@@ -58,3 +58,8 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   attempts may change τ, φ or min_gap one at a time within N = 10".
 - Config: configs/d3_attempt02.json, sha256 76b067072cc42037f554ed3a3ba439c289243ecf8b40fa68043a93f1cb657e47.
 - Run: scripts/d3_attempt.sh 02.
+- Outcome (exploratory dev): proxy NOT met, worse than attempt 01.
+  Exit 0, wall 2:19; A == B (sha256
+  efdefb8c7717043c4d2a6536c60990c610ea3f5b34d5849d344ea6f3cb56a60f);
+  validity ok. proxy_every_margin = an exploratory −6.997258832169862;
+  proxy_rel_gain = an exploratory −0.021569861187996732.
