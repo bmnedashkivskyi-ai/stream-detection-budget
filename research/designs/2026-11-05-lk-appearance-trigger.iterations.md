@@ -112,3 +112,20 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   C_max = 2 caps gaps at 32 frames (my call, OC-026).
 - Config: configs/d3_attempt05.json, sha256 e53f60fc5fd62c0fd729030c7eb21d8a6cc5e4dc5898d0280b221cdb81ec9500.
 - Run: scripts/d3_attempt.sh 05.
+- Outcome of attempt 05 (exploratory dev): proxy NOT met, worse than 04.
+  Exit 0, wall 2:19; A == B (sha256
+  516b23ea3a2e67c57b485ef2ddc1250bdbb911655720553e0ce2a781285815cc);
+  validity ok. proxy_every_margin = an exploratory −6.330345730137026;
+  proxy_rel_gain = an exploratory 0.005803837604097168.
+- Reading: capping gaps at 32 lost most of attempt 04's gain, so in 04 the
+  long gaps fell where app stayed high and the saved credit was useful
+  later.
+
+## Attempt 06
+- Change: from attempt 04, C_max 4 → 8.
+- Why: attempt 05 (C_max 2) showed that limiting saved credit hurts when
+  the rule decides where it is spent (with min_gap 8); letting more credit
+  build up in stretches where app stays high tests the other side of the
+  same lever (my call, OC-027).
+- Config: configs/d3_attempt06.json, sha256 348724aac37bd2f4357edc04256dc6a118ef7c43871493ce51816c91a3adafbb.
+- Run: scripts/d3_attempt.sh 06.
