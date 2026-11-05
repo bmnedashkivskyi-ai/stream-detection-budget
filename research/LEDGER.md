@@ -306,3 +306,21 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 02's last direction spent on a signal that may not see boxes sliding onto look-alike dancers (named risk).
 - Evidence: research/designs/2026-11-05-lk-appearance-trigger.md; research/decisions-log.md
 - Source: conversation 2026-11-05.
+
+## 2026-11-05 · Gate-committed · G-0007 D3: trigger beats phase-mean stride 16 by >= 5% relative HOTA on val (LK carrier, appearance signal)
+- Decision: Commit G-0007 for D3 (Goal 02, direction 2) before any D3 run and before val is downloaded.
+- Why: Same bar as the corresponding Goal 01 and D2 gates (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0007.toml @ 3bd5456621b9 sha256:61ad7e6c7689e91ecc1f532652e3def0c5b07097c0bfe9053823bebf353c9901
+
+## 2026-11-05 · Gate-committed · G-0008 D3: trigger within 5 HOTA points of every-frame detection on val (LK carrier, appearance signal)
+- Decision: Commit G-0008 for D3 (Goal 02, direction 2) before any D3 run and before val is downloaded.
+- Why: Same bar as the corresponding Goal 01 and D2 gates (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0008.toml @ 3bd5456621b9 sha256:9f1eb118b7ec93067b4ee9964d291c5b30e79e2a8251588f2a756f072e3366ab
+
+## 2026-11-05 · Gate-committed · G-0009 D3: paired bootstrap 95% CI lower bound of trigger - stride 16 HOTA > 0 on val (LK carrier, appearance signal)
+- Decision: Commit G-0009 for D3 (Goal 02, direction 2) before any D3 run and before val is downloaded.
+- Why: Same bar as the corresponding Goal 01 and D2 gates (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0009.toml @ 3bd5456621b9 sha256:fa7efe8d1ab4e9d0815aabb6ba25d2545636f10f5a5584aebb53234c84d63c59
