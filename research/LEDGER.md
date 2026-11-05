@@ -229,3 +229,17 @@ Goal-opened · Concept-review · Goal-closed
 - Why: Same bar as the corresponding Goal 01 gate (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
 - Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
 - Evidence: research/gates/G-0006.toml @ dea8728c121e sha256:b7a7c31950df88eed5f4700e1e3b1bffae2dc0537399a9b50d46fd7ec35c605b
+
+## 2026-11-05 · Ruling · claim-audit: research/goal-02-kalman-appearance-trigger.md — clear
+- Decision: Verdict line: "Verdict: clear" (claim-audit: research/goal-02-kalman-appearance-trigger.md @ 513adf9, whole artifact). Findings: none (no ORPHAN, no TOO BROAD).
+- Why: Auditor: "the note states design parameters and pre-committed bars, not measured results"; "The D1 diagnosis is labelled \"(exploratory, dev)\" in its own clause."
+- Cost if wrong: An unlabelled exploratory figure in the Goal Note would travel into later write-ups; noticed at the next whole-artifact audit.
+- Evidence: research/goal-02-kalman-appearance-trigger.md @ 513adf9
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-kalman-appearance-trigger.md — clear
+- Decision: Verdict line: "Verdict: clear" (claim-audit: research/designs/2026-11-05-kalman-appearance-trigger.md @ 513adf9, whole artifact). Findings: none (no ORPHAN, no TOO BROAD). Advisory notes from the auditor, not findings: "\"Not run: nothing of the Kalman tracker or of this trigger exists yet\" … the sentence is stale against the commit"; "with height-scaled noise, P depends on the state's h, so \"only update history\" is approximate. It must not be reported as a finding without the planned diagnostic."
+- Why: Auditor: each D1 figure is "labelled in its own clause"; "an exploratory 30.84 and an exploratory 24.36" reproduced from results/d1_dev_base.csv as 30.835 and 24.363.
+- Cost if wrong: As above; the two advisories are carried into the outcome note of D2 (the unc property is a design statement, not a finding).
+- Evidence: research/designs/2026-11-05-kalman-appearance-trigger.md @ 513adf9
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
