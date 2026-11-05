@@ -1,0 +1,5 @@
+dancetrack0006 calls=76 rule=59 max=10 catch=6 gap min/median/max=8/12/33 gaps>=24=18
+dancetrack0008 calls=56 rule=45 max=5 catch=5 gap min/median/max=8/13/33 gaps>=24=11
+dancetrack0012 calls=76 rule=65 max=6 catch=4 gap min/median/max=8/14/33 gaps>=24=15
+dancetrack0032 calls=38 rule=37 max=0 catch=0 gap min/median/max=8/16/33 gaps>=24=5
+dancetrack0051 calls=76 rule=72 max=3 catch=0 gap min/median/max=8/16/33 gaps>=24=11

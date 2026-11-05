@@ -21,3 +21,20 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   b3eaae21af8d2cc8106d4ab9df785ee726b889fa898b3798a7ff829660d3431f);
   validity ok. proxy_every_margin = an exploratory −5.332769758297069
   (bar ≥ −5); proxy_rel_gain = an exploratory 0.04674971809758433 (bar ≥ 0.05).
+- Diagnosis (research/diagnostics/d4_attempt_diag.py →
+  d4_attempt01_diag_dev.txt; exploratory dev, no HOTA): of 317 trigger
+  calls, 278 fired by the rule, 24 by the max gap, 15 by catch-up; median
+  gap 12–16; 60 gaps of ≥ 24 frames. The rule fires as soon as min_gap and
+  the pace bound allow, so the borrowed calls go to ordinary frames and the
+  window then waits up to the max gap.
+
+## Attempt 02
+- Change: from attempt 01, τ from the 20th to the 10th percentile of app
+  (0.7778434216976166, D3 attempt-02 calibration).
+- Why: with the max gap and catch-up already spending the allowance, a
+  stricter rule should keep the borrowed calls for sharp appearance drops
+  instead of spending them on ordinary frames (my call, OC-035). D3's
+  attempt 02 lost with the same τ because there nothing but the C_max cap
+  spent held-back credit; here max gap and catch-up do.
+- Config: configs/d4_attempt02.json, sha256 f6791fab54f54bce2e9b52a5bbaf5236a3b125f91753e4e5880e96b6b4436e49.
+- Run: scripts/d4_attempt.sh 02.
