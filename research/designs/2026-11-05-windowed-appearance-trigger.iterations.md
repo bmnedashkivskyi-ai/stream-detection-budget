@@ -1,0 +1,18 @@
+# Iteration log — D4 (Goal 03, direction 1): appearance trigger under a 128-frame windowed budget
+
+Design Note: research/designs/2026-11-05-windowed-appearance-trigger.md
+Plan: docs/superpowers/plans/2026-11-05-d4-windowed-trigger.md
+Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_dev_base.csv. Budget N = 10.
+
+## Before attempt 1
+- Determinism: duplicate run of the attempt-1 config on dancetrack0032
+  (code @ 44ec12a, not an attempt, its HOTA not used): CSV and tracker
+  files A == B, CSV sha256
+  040ddc00ed33a058d73d35b260a672b305704dfd5bcc9531e341ddd742e11e0a.
+- τ carried over from D3 attempt 01 (0.811842942237854), as designed.
+
+## Attempt 01
+- Change: none (as designed): W 128, A 8, B 2, min_gap 8, max_gap 32,
+  τ 0.811842942237854, φ 0.25, ResNet-18 ImageNet on CUDA.
+- Config: configs/d4_attempt01.json, sha256 2f6e5b06d2d3ed70319ef567859b39b6298e301bda2677eb740a763e91c4a6b0.
+- Run: scripts/d4_attempt.sh 01 (after the final-review fix wave).
