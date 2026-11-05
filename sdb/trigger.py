@@ -1,0 +1,45 @@
+"""Budgeted trigger schedule: calls the detector when tracker confidence is
+low, under a hard budget of at most one call per `budget` frames."""
+import hashlib
+import json
+from pathlib import Path
+
+from sdb.track import FrameState
+
+
+class BudgetedTrigger:
+    """Stateful; one instance per sequence. Called once per frame from frame 2."""
+
+    def __init__(self, tau: float, phi: float, c_max: float, budget: int = 16):
+        self.tau, self.phi, self.c_max, self.budget = tau, phi, c_max, budget
+        self.credit = 0.0
+        self.calls = 0  # excluding frame 1
+
+    def _rule(self, st: FrameState) -> bool:
+        n = len(st.track_confs)
+        if n == 0:
+            return True
+        low = sum(1 for c in st.track_confs if c < self.tau)
+        return low / n >= self.phi
+
+    def __call__(self, st: FrameState) -> bool:
+        self.credit += 1.0 / self.budget
+        if self.credit >= 1 and (self._rule(st) or self.credit >= self.c_max):
+            self.credit -= 1
+            self.calls += 1
+            return True
+        return False
+
+
+def load_trigger(path: Path) -> BudgetedTrigger:
+    cfg = json.loads(Path(path).read_text())
+    if cfg.get("rule") != "frac_low_conf":
+        raise ValueError(f"unknown rule: {cfg.get('rule')!r}")
+    if cfg.get("tau") is None:
+        raise ValueError("tau is null/missing (calibration not done)")
+    return BudgetedTrigger(tau=cfg["tau"], phi=cfg["phi"], c_max=cfg["c_max"],
+                           budget=cfg.get("budget", 16))
+
+
+def config_sha256(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()

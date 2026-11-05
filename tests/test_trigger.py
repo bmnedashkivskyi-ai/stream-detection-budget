@@ -1,0 +1,64 @@
+import json
+from math import floor
+
+import pytest
+
+from sdb.track import FrameState
+from sdb.trigger import BudgetedTrigger, config_sha256, load_trigger
+
+
+def run(trig, n, confs):
+    for t in range(2, n + 1):
+        trig(FrameState(frame=t, frames_since_call=1, track_confs=list(confs)))
+    return trig.calls
+
+
+@pytest.mark.parametrize("n", [10, 17, 1203])
+def test_cap_always_true(n):
+    t = BudgetedTrigger(0.5, 0.25, 4, 16)
+    assert 1 + run(t, n, [0.1, 0.1]) == 1 + floor((n - 1) / 16)
+
+
+def test_never_trigger_uses_budget():
+    # Rule never fires; the c_max=4 safety valve fires first at credit 4
+    # (frame 65), then every 16 frames. Banked credit above c_max is lost, so
+    # this is floor((1202 - 3*16)/16) = 72, below the cap of 75 (see report).
+    t = BudgetedTrigger(0.5, 0.25, 4, 16)
+    assert run(t, 1203, [1.0, 1.0]) == 72
+    assert run(BudgetedTrigger(0.5, 0.25, 4, 16), 1203, [1.0]) <= floor(1202 / 16)
+
+
+def test_no_tracks_fires_when_credit():
+    t = BudgetedTrigger(0.5, 0.25, 4, 16)
+    fired = [f for f in range(2, 40)
+             if t(FrameState(frame=f, frames_since_call=1, track_confs=[]))]
+    assert fired[0] == 17
+
+
+def test_threshold_strict():
+    t = BudgetedTrigger(0.5, 0.25, 1e9, 16)
+    assert run(t, 200, [0.5, 0.5]) == 0
+
+
+def _phi(phi):
+    t = BudgetedTrigger(0.5, phi, 1e9, 16)
+    return run(t, 17, [0.1, 0.9, 0.9, 0.9])
+
+
+def test_phi():
+    assert _phi(0.25) == 1
+    assert _phi(0.3) == 0
+
+
+def test_load_trigger(tmp_path):
+    p = tmp_path / "c.json"
+    base = {"rule": "frac_low_conf", "tau": 0.4, "phi": 0.25, "c_max": 4, "budget": 16}
+    p.write_text(json.dumps(base))
+    t = load_trigger(p)
+    assert t.tau == 0.4 and t.calls == 0
+    assert len(config_sha256(p)) == 64
+    for bad in ({**base, "tau": None}, {**base, "rule": "x"},
+                {k: v for k, v in base.items() if k != "tau"}):
+        p.write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            load_trigger(p)
