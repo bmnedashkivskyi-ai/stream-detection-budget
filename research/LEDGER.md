@@ -331,3 +331,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Sequential threshold changes on dev are a search of up to 10 configurations; the dev proxy result of the passing attempt is optimistic by selection, which the val gate does not share. Noticed if val falls well short of dev.
 - Evidence: research/diagnostics/d3_attempt01_diag_dev.txt @ 4abd4ab
 - Source: conversation 2026-11-05, owner chose "Дозволити послідовні спроби (Recommended)".
+
+## 2026-11-05 · Ruling · Owner closes D3 after attempt 7 of 10
+- Decision: D3 is closed after 7 of its 10 dev attempts; attempts 8–10 are not run; val is not downloaded; G-0007..G-0009 stay committed without a [result].
+- Why: Owner chose "Закрити D3 зараз (Recommended)" when shown that no attempt met the dev proxy and the iteration log's reading after attempt 7 (research/designs/2026-11-05-lk-appearance-trigger.iterations.md).
+- Cost if wrong: Three unused attempts might have met the proxy.
+- Evidence: research/designs/2026-11-05-lk-appearance-trigger.iterations.md @ d091400
+- Source: conversation 2026-11-05, owner answer "Закрити D3 зараз (Recommended)".
+
+## 2026-11-05 · Direction-closed · D3 (Goal 02, direction 2): negative on the dev proxy
+- Decision: Close D3 negative: 7 of 10 attempts, none met the dev proxy (proxy lines per attempt in the iteration log, exploratory dev); no gate evaluated; val unspent. K = 2 of Goal 02 is reached; a Concept-review is due before anything else opens or runs.
+- Why: Ruling "Owner closes D3 after attempt 7 of 10".
+- Cost if wrong: Goal 02's last direction closed without a val test.
+- Evidence: research/designs/2026-11-05-lk-appearance-trigger.iterations.md; results/d3_dev_attempt0[1-7].csv @ d091400
+- Source: conversation 2026-11-05.
