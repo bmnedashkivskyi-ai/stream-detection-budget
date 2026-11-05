@@ -324,3 +324,10 @@ Goal-opened · Concept-review · Goal-closed
 - Why: Same bar as the corresponding Goal 01 and D2 gates (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
 - Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
 - Evidence: research/gates/G-0009.toml @ 3bd5456621b9 sha256:fa7efe8d1ab4e9d0815aabb6ba25d2545636f10f5a5584aebb53234c84d63c59
+
+## 2026-11-05 · Ruling · D3 attempts may change τ, φ or min_gap one at a time within N = 10 (practice 6 stays skipped)
+- Decision: Within D3's budget of N = 10 attempts, an attempt may change one threshold of the schedule (τ, φ or min_gap), as any other single change, written with its reason to the iteration log before it runs. The first attempt that meets the dev proxy goes to val unchanged; no choice among several passing attempts is made; every claim names the attempt as "attempt k of 10". Practice 6 stays skipped. This departs, for D3 only, from the reading in "Owner closes D1 after attempt 3 of 10" (Cost if wrong: "any further tuning of τ, φ or min_gap would have needed practice 6 adopted first").
+- Why: D3 attempt 01 diagnosis (research/designs/2026-11-05-lk-appearance-trigger.iterations.md): the appearance signal tracks box error more closely than elapsed time on four of five dev sequences, but the rule fires almost whenever credit allows, so the next useful change is a stricter threshold. The fresh val gate stays the only judge.
+- Cost if wrong: Sequential threshold changes on dev are a search of up to 10 configurations; the dev proxy result of the passing attempt is optimistic by selection, which the val gate does not share. Noticed if val falls well short of dev.
+- Evidence: research/diagnostics/d3_attempt01_diag_dev.txt @ 4abd4ab
+- Source: conversation 2026-11-05, owner chose "Дозволити послідовні спроби (Recommended)".
