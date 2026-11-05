@@ -211,3 +211,21 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: One of two directions of Goal 02 spent on a signal whose covariance part is elapsed time by construction and whose appearance part may not tell look-alike dancers apart (named risk).
 - Evidence: research/designs/2026-11-05-kalman-appearance-trigger.md; research/decisions-log.md
 - Source: conversation 2026-11-05; owner delegated design calls ("питання що закрити можеш автоматично виконуй").
+
+## 2026-11-05 · Gate-committed · G-0004 D2: trigger beats phase-mean stride 16 by >= 5% relative HOTA on val (Kalman tracker)
+- Decision: Commit G-0004 for D2 (Goal 02, direction 1) before any D2 run and before val is downloaded.
+- Why: Same bar as the corresponding Goal 01 gate (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0004.toml @ dea8728c121e sha256:a5ceb12c469ceacfb5abf0b147fb2048c60337ca75a4500212057afc9d5b189e
+
+## 2026-11-05 · Gate-committed · G-0005 D2: trigger within 5 HOTA points of every-frame detection on val (Kalman tracker)
+- Decision: Commit G-0005 for D2 (Goal 02, direction 1) before any D2 run and before val is downloaded.
+- Why: Same bar as the corresponding Goal 01 gate (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0005.toml @ dea8728c121e sha256:f4e2c9ba0a49e798736dde343096c00ca2a0209b4e292db9b66d05a1a6e1bf8f
+
+## 2026-11-05 · Gate-committed · G-0006 D2: paired bootstrap 95% CI lower bound of trigger - stride 16 HOTA > 0 on val (Kalman tracker)
+- Decision: Commit G-0006 for D2 (Goal 02, direction 1) before any D2 run and before val is downloaded.
+- Why: Same bar as the corresponding Goal 01 gate (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0006.toml @ dea8728c121e sha256:b7a7c31950df88eed5f4700e1e3b1bffae2dc0537399a9b50d46fd7ec35c605b
