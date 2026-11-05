@@ -10,8 +10,13 @@ from sdb.track import FrameState
 class BudgetedTrigger:
     """Stateful; one instance per sequence. Called once per frame from frame 2."""
 
-    def __init__(self, tau: float, phi: float, c_max: float, budget: int = 16):
+    def __init__(self, tau: float, phi: float, c_max: float, budget: int = 16,
+                 min_gap: int = 0):
+        # min_gap (D1 attempt 3): rule (i) may fire only when the gap since the
+        # last call, frames_since_call + 1, is >= min_gap. Full credit is not
+        # affected. 0 keeps the attempt 1-2 behaviour.
         self.tau, self.phi, self.c_max, self.budget = tau, phi, c_max, budget
+        self.min_gap = min_gap
         self.credit = 0.0
         self.calls = 0  # excluding frame 1
 
@@ -24,14 +29,15 @@ class BudgetedTrigger:
 
     def __call__(self, st: FrameState) -> bool:
         self.credit += 1.0 / self.budget
-        if self.credit >= 1 and (self._rule(st) or self.credit >= self.c_max):
+        rule_ok = st.frames_since_call + 1 >= self.min_gap and self._rule(st)
+        if self.credit >= 1 and (rule_ok or self.credit >= self.c_max):
             self.credit -= 1
             self.calls += 1
             return True
         return False
 
 
-ALLOWED_KEYS = {"rule", "tau", "phi", "c_max", "budget"}
+ALLOWED_KEYS = {"rule", "tau", "phi", "c_max", "budget", "min_gap"}
 
 
 def parse_trigger_config(path: Path) -> tuple[dict, str]:
@@ -50,7 +56,8 @@ def parse_trigger_config(path: Path) -> tuple[dict, str]:
     for k in ("phi", "c_max"):
         if k not in cfg:
             raise ValueError(f"{k} missing")
-    params = {"tau": cfg["tau"], "phi": cfg["phi"], "c_max": cfg["c_max"], "budget": 16}
+    params = {"tau": cfg["tau"], "phi": cfg["phi"], "c_max": cfg["c_max"], "budget": 16,
+              "min_gap": int(cfg.get("min_gap", 0))}
     return params, hashlib.sha256(raw).hexdigest()
 
 

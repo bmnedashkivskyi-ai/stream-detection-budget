@@ -45,4 +45,22 @@ fallback does not apply. No HOTA was read.
 - Run: trigger only, twice (A → results/d1_dev_attempt02.csv,
   B → runs/d1_dev/check/d1_dev_attempt02_B.csv), 4 workers; accepted only if
   A == B; proxy over results/d1_dev_base.csv + attempt CSV.
+- Outcome: proxy NOT met. A == B (sha256 df068346…a0e3), validity ok.
+  proxy_every_margin = -7.664520224737718, proxy_rel_gain =
+  -0.04895785569593229. Trigger above the phase-mean stride on 1 of 5
+  sequences (0051: 25.33 vs 24.51). Small gain over attempt 1; the
+  timing fix alone does not close the gap.
+
+## Attempt 3
+- Change (one): rule (i) may fire only when the gap since the last call is
+  at least 8 frames (new optional key min_gap = 8; full-credit calls not
+  affected). Aimed at attempt 1's diagnosis that 10–27% of tracks are below
+  τ on the first frame after a detection: the rule fires right after a
+  fresh detection on persistently low-texture tracks, spending calls when
+  boxes are freshest. With C_max = 2, calls fall 8–32 frames apart.
+- Code: sdb/trigger.py min_gap (default 0 keeps attempts 1–2 unchanged),
+  tests in tests/test_trigger.py.
+- Config: configs/d1_attempt03.json — τ = 0.546875, φ = 0.25, C_max = 2,
+  min_gap = 8, budget 16; sha256 8d6fd36f3ad0855cf258db508d37066016ffc7683289cf25438cd4f4dbd20acd.
+- Run: scripts/d1_attempt.sh 03 (A, B, compare, validity, proxy).
 - Outcome: (appended after the run)

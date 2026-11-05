@@ -80,5 +80,42 @@ def test_parse_trigger_config_sha_of_parsed_bytes(tmp_path):
     p.write_text(json.dumps({"rule": "frac_low_conf", "tau": 0.4, "phi": 0.25,
                              "c_max": 4, "budget": 16}))
     params, sha = parse_trigger_config(p)
-    assert params == {"tau": 0.4, "phi": 0.25, "c_max": 4, "budget": 16}
+    assert params == {"tau": 0.4, "phi": 0.25, "c_max": 4, "budget": 16, "min_gap": 0}
     assert sha == config_sha256(p)
+
+
+
+def _st(frame, since, confs):
+    return FrameState(frame=frame, frames_since_call=since, track_confs=list(confs))
+
+
+def test_min_gap_blocks_rule_only():
+    # gap = frames_since_call + 1. Rule fires only when gap >= min_gap.
+    t = BudgetedTrigger(tau=0.5, phi=0.25, c_max=4, min_gap=8)
+    t.credit = 1.0
+    assert not t(_st(20, 6, [0.1]))   # gap 7 < 8: rule blocked (credit 1.0625 < c_max)
+    assert t(_st(21, 7, [0.1]))       # gap 8: rule allowed
+    assert t.calls == 1
+
+
+def test_min_gap_does_not_block_full_credit():
+    t = BudgetedTrigger(tau=0.5, phi=0.25, c_max=2, min_gap=8)
+    t.credit = 1.95
+    assert t(_st(30, 0, [1.0]))       # credit 2.0125 >= c_max fires even at gap 1
+
+
+def test_min_gap_default_zero_keeps_old_behaviour():
+    a = BudgetedTrigger(tau=0.5, phi=0.25, c_max=2)
+    b = BudgetedTrigger(tau=0.5, phi=0.25, c_max=2, min_gap=0)
+    seq = [(t, (t * 7) % 5, [0.1 if t % 3 else 0.9]) for t in range(2, 400)]
+    assert [a(_st(*x)) for x in seq] == [b(_st(*x)) for x in seq]
+
+
+def test_config_min_gap_optional(tmp_path):
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps({"rule": "frac_low_conf", "tau": 0.5, "phi": 0.25,
+                             "c_max": 2, "budget": 16, "min_gap": 8}))
+    assert load_trigger(p).min_gap == 8
+    p.write_text(json.dumps({"rule": "frac_low_conf", "tau": 0.5, "phi": 0.25,
+                             "c_max": 2, "budget": 16}))
+    assert load_trigger(p).min_gap == 0
