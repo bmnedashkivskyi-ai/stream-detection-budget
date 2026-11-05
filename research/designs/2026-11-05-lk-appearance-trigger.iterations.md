@@ -43,3 +43,18 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
     lower or φ higher), i.e. a threshold change. The owner's D1 closure
     Ruling says further tuning of τ, φ or min_gap needs practice 6 adopted
     first; this goes to the owner before attempt 02.
+
+## Attempt 02
+- Change: τ from the 20th to the 10th percentile of app (same label-free
+  calibration, phase-0 stride 16, 5 dev sequences, run twice, identical:
+  n = 47,102, τ = 0.7778434216976166). Everything else as attempt 01.
+- Why: attempt 01's rule fired on 305 of 319 calls, almost whenever credit
+  reached 1, so the schedule stayed close to stride 16. A lower τ counts
+  only the sharper drops in appearance consistency, so the rule fires less
+  readily and credit can build up for the frames where tracks look wrong.
+  τ rather than φ (my call, decisions-log OC-023): a box sliding off one
+  dancer lowers one track's app; φ = 0.5 would ignore such single-track
+  failures, a lower τ keeps them. Allowed by owner Ruling 2026-11-05 "D3
+  attempts may change τ, φ or min_gap one at a time within N = 10".
+- Config: configs/d3_attempt02.json, sha256 76b067072cc42037f554ed3a3ba439c289243ecf8b40fa68043a93f1cb657e47.
+- Run: scripts/d3_attempt.sh 02.
