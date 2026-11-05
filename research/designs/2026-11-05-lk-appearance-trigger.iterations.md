@@ -76,3 +76,23 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   call of saved credit for the frames where app drops (my call, OC-024).
 - Config: configs/d3_attempt03.json, sha256 6dc4cdb02dac8ac6ea67ab05b3e510933f1a1958c29e76244fbed4089959a70d.
 - Run: scripts/d3_attempt.sh 03.
+- Outcome (exploratory dev): proxy NOT met. Exit 0, wall 2:20; A == B
+  (sha256 ffc1ac96bfe59600b54fabff15d90832e8f353391c3f87debb45c628bf1cdbba);
+  validity ok. proxy_every_margin = an exploratory −6.7041398384894855;
+  proxy_rel_gain = an exploratory −0.009538681985202706.
+- Reading after 02 and 03 (exploratory dev): both changes that let credit
+  build up (lower τ; lower τ with C_max 2) did worse than attempt 01,
+  whose rule fired almost whenever credit allowed. Holding calls back
+  costs more than the signal gains here.
+
+## Attempt 04
+- Change: from attempt 01 (τ at the 20th percentile, C_max 4), min_gap
+  0 → 8: the rule may fire only when at least 8 frames have passed since
+  the last call; full credit is unaffected.
+- Why: attempt 01 is the best so far and its schedule is close to stride
+  16 with small shifts; its diagnosis shows 14 gaps of ≤ 4 frames, i.e.
+  calls spent on nearly the same frames. min_gap 8 removes those bursts
+  without holding calls back otherwise. Same change as D1's attempt 3,
+  which helped there (my call, OC-025).
+- Config: configs/d3_attempt04.json, sha256 a31f7b9bcab7f95392a5c635bba03b58e0597ccffc0cdfb074aba092d67b8466.
+- Run: scripts/d3_attempt.sh 04.
