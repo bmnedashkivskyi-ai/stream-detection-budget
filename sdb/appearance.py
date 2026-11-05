@@ -85,22 +85,29 @@ class AppUncSignal:
             self._rgb, self._path = cv2.cvtColor(img, cv2.COLOR_BGR2RGB), path
         return self._rgb
 
-    def _embed(self, path: Path, boxes: np.ndarray) -> np.ndarray:
+    def _embed(self, t: int, path: Path, boxes: np.ndarray) -> np.ndarray:
+        """decode_ms: frame read (0 if cached); embed_ms: crop + embedder call
+        only, synchronised on CUDA. One entry per call, tagged with frame t."""
         t0 = time.perf_counter()
         rgb = self._frame(path)
+        t1 = time.perf_counter()
         e = self.embedder(rgb, boxes)
         if self.timing is not None:
-            if getattr(self.embedder, "device", None) is not None \
-                    and self.embedder.device.type == "cuda":
+            dev = getattr(self.embedder, "device", None)
+            if dev is not None and dev.type == "cuda":
                 torch.cuda.synchronize()
-            self.timing.setdefault("embed_ms", []).append((time.perf_counter() - t0) * 1e3)
-            self.timing.setdefault("n_boxes", []).append(len(boxes))
+            t2 = time.perf_counter()
+            tm = self.timing
+            tm.setdefault("t", []).append(t)
+            tm.setdefault("decode_ms", []).append((t1 - t0) * 1e3)
+            tm.setdefault("embed_ms", []).append((t2 - t1) * 1e3)
+            tm.setdefault("n_boxes", []).append(len(boxes))
         return e
 
     def on_frame(self, t: int, frame_path: Path, tracks: list) -> list[float]:
         if not tracks:
             return []
-        e = self._embed(frame_path, np.stack([tr.box for tr in tracks]))
+        e = self._embed(t, frame_path, np.stack([tr.box for tr in tracks]))
         confs = []
         for tr, ep in zip(tracks, e):
             ref = self.refs.get(tr.tid)
@@ -113,7 +120,7 @@ class AppUncSignal:
     def on_match(self, t: int, frame_path: Path, pairs: list) -> None:
         if not pairs:
             return
-        e = self._embed(frame_path, np.stack([np.asarray(b, np.float64) for _, b in pairs]))
+        e = self._embed(t, frame_path, np.stack([np.asarray(b, np.float64) for _, b in pairs]))
         for (tr, _), ei in zip(pairs, e):
             self.refs[tr.tid] = (ei, t)
         for tid in [k for k, (_, ts) in self.refs.items() if t - ts > STALE_FRAMES]:

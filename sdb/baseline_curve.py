@@ -25,6 +25,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data", type=Path, required=True)
     ap.add_argument("--dets", type=Path, required=True)
     ap.add_argument("--seqs", nargs="+", required=True)
+    ap.add_argument("--tracker", choices=["lk", "kalman"], default="lk")
     ap.add_argument("--strides", nargs="+", type=int, default=[1, 2, 4, 8])
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV")
@@ -40,7 +41,11 @@ def main(argv=None) -> int:
             dets = dict(np.load(a.dets / f"{seq}.npz"))
             if int(dets["n_frames"]) != len(files):
                 raise RuntimeError(f"{seq}: cached {dets['n_frames']} frames, found {len(files)}")
-            rows, n_calls = run_sequence(files, dets, stride_schedule(k))
+            if a.tracker == "kalman":
+                from sdb.kalman import run_sequence_kf
+                rows, n_calls = run_sequence_kf(files, dets, stride_schedule(k))
+            else:
+                rows, n_calls = run_sequence(files, dets, stride_schedule(k))
             write_mot(rows, trk_dir / f"{seq}.txt")
             calls[seq], frames[seq] = n_calls, len(files)
             print(f"stride {k} {seq}: {n_calls}/{len(files)} calls, {time.time() - t0:.0f}s",

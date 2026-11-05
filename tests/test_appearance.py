@@ -70,3 +70,25 @@ def test_signal_flow(tmp_path):
     out = sig.on_frame(3, p, [tr])
     assert abs(out[0] - np.exp(-0.05)) < 1e-9
     assert len(sig.timing["embed_ms"]) == len(sig.timing["n_boxes"]) == 3
+
+
+def test_timing_records_frame_and_separates_decode(tmp_path):
+    import cv2
+    from sdb.kalman import KTrack
+    p = tmp_path / "a.jpg"
+    cv2.imwrite(str(p), _img(seed=1))
+
+    class Fake:
+        def __call__(self, rgb, boxes):
+            return np.ones((len(boxes), 512), np.float32)
+    sig = AppUncSignal(Fake(), timing={})
+    mean = np.array([100, 100, 0.5, 100, 0, 0, 0, 0.0])
+    tr = KTrack(1, mean, np.eye(8))
+    sig.on_frame(2, p, [tr])
+    sig.on_match(2, p, [(tr, tr.box)])
+    sig.on_frame(3, p, [tr])
+    tm = sig.timing
+    assert tm["t"] == [2, 2, 3]
+    assert len(tm["embed_ms"]) == len(tm["decode_ms"]) == len(tm["t"])
+    assert tm["decode_ms"][0] > 0          # first call at this path decodes
+    assert tm["decode_ms"][1] < tm["decode_ms"][0] / 5   # cached frame: no decode

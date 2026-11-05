@@ -41,3 +41,40 @@ def test_build_meta(tmp_path):
     assert len(m["git_commit"]) == 40 and isinstance(m["git_dirty"], bool)
     assert m["utc_timestamp"].endswith("+00:00")
     assert build_meta([], tmp_path, ["a"], "")["config_sha256"] is None
+
+
+def test_run_schedules_kalman_stride_smoke(tmp_path, make_dataset):
+    import csv
+    from sdb.run_schedules import FIELDS
+    seqs = make_dataset(tmp_path)
+    out = tmp_path / "o.csv"
+    rc = main(["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+               "--tracker", "kalman", "--schedules", "every", "stride16",
+               "--runs", str(tmp_path / "runs"), "--out", str(out), "--workers", "2"])
+    assert rc == 0
+    with open(out, newline="") as fh:
+        rd = csv.DictReader(fh)
+        rows = list(rd)
+        assert rd.fieldnames == FIELDS
+    assert len(rows) == 2 + 2 * 16      # every + 16 phases, per sequence = 34
+    assert json.loads(meta_path(out).read_text())["tracker"] == "kalman"
+    tm = json.loads(out.with_name(out.name + ".timing.json").read_text())
+    assert len(tm["jobs"]) == 34 and tm["jobs"][0]["frames"] == 40
+    assert tm["jobs"][0]["kalman_ms_mean"] > 0 and "embed_ms_mean" not in tm["jobs"][0]
+
+
+def test_run_schedules_kalman_trigger_timing(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path)
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps({
+        "rule": "frac_low_conf_app_unc", "tau": 1.01, "phi": 0.25, "c_max": 4, "budget": 16,
+        "min_gap": 0, "embed_model": "resnet18_imagenet1k_v1", "embed_device": "cpu"}))
+    out = tmp_path / "o.csv"
+    rc = main(_args(tmp_path, seqs, cfg) + ["--tracker", "kalman", "--workers", "2"])
+    assert rc == 0
+    tm = json.loads(out.with_name(out.name + ".timing.json").read_text())
+    j = tm["jobs"][0]
+    assert {"embed_ms_mean", "embed_ms_median", "decode_ms_mean", "kalman_ms_mean",
+            "kalman_ms_median", "frames"} <= set(j)
+    assert j["embed_ms_mean"] > 0
+    assert len(out.read_text().splitlines()) == 3

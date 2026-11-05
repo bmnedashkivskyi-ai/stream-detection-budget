@@ -1,10 +1,13 @@
+import hashlib
 import json
 from math import floor
 
+import numpy as np
 import pytest
 
 from sdb.track import FrameState
-from sdb.trigger import BudgetedTrigger, config_sha256, load_trigger, parse_trigger_config
+from sdb.trigger import (BudgetedTrigger, config_sha256, load_trigger, parse_trigger_config,
+                         split_trigger_params)
 
 
 def run(trig, n, confs):
@@ -119,3 +122,43 @@ def test_config_min_gap_optional(tmp_path):
     p.write_text(json.dumps({"rule": "frac_low_conf", "tau": 0.5, "phi": 0.25,
                              "c_max": 2, "budget": 16}))
     assert load_trigger(p).min_gap == 0
+
+
+D2 = {"rule": "frac_low_conf_app_unc", "tau": 0.5, "phi": 0.25, "c_max": 4, "budget": 16,
+      "min_gap": 0, "embed_model": "resnet18_imagenet1k_v1", "embed_device": "cpu"}
+
+
+def test_parse_d2_config(tmp_path):
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps(D2))
+    params, sha = parse_trigger_config(p)
+    assert params == {"tau": 0.5, "phi": 0.25, "c_max": 4, "budget": 16, "min_gap": 0,
+                      "embed_model": "resnet18_imagenet1k_v1", "embed_device": "cpu"}
+    assert sha == hashlib.sha256(p.read_bytes()).hexdigest()
+    t = load_trigger(p)
+    assert isinstance(t, BudgetedTrigger) and t.tau == 0.5
+    kw, emb = split_trigger_params(params)
+    assert set(kw) == {"tau", "phi", "c_max", "budget", "min_gap"}
+    assert emb == {"embed_model": "resnet18_imagenet1k_v1", "embed_device": "cpu"}
+    assert split_trigger_params({"tau": 1, "phi": 1, "c_max": 1, "budget": 16,
+                                 "min_gap": 0})[1] is None
+    for bad in ({**D2, "embed_model": "resnet50"}, {**D2, "tau": None},
+                {**D2, "embed_device": "tpu"},
+                {k: v for k, v in D2.items() if k != "embed_model"},
+                {**D2, "rule": "frac_low_conf"}):
+        p.write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            parse_trigger_config(p)
+
+
+def test_trigger_cap_kalman(tmp_path, make_dataset):
+    from sdb.appearance import AppUncSignal, Embedder
+    from sdb.kalman import run_sequence_kf
+    seqs = make_dataset(tmp_path)
+    emb = Embedder(device="cpu")
+    for s in seqs:
+        files = sorted((tmp_path / s / "img1").glob("*.jpg"))
+        dets = dict(np.load(tmp_path / f"{s}.npz"))
+        trig = BudgetedTrigger(tau=1.01, phi=0.25, c_max=4, budget=16)
+        _, n_calls = run_sequence_kf(files, dets, trig, signal=AppUncSignal(emb))
+        assert n_calls == 1 + floor((40 - 1) / 16)
