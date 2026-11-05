@@ -116,12 +116,18 @@ def test_empty_call_frame():
     rows, n = run_sequence_kf(fake_files(), dets, stride_schedule(16, 0))
     assert n == 3
     assert not any(r[0] >= 17 for r in rows)  # unconfirmed tracks are not reported
-    dets2 = make_dets(60)
-    keep = ~np.isin(dets2["frame"], [17, 33, 49])
+    # calls at 1, 17, 33, 49, 65; detections only at 1 and 65: the three
+    # original tracks miss 3 consecutive calls and are gone at 65
+    dets2 = make_dets(65)
+    keep = np.isin(dets2["frame"], [1, 65])
     dets2 = {**dets2, "frame": dets2["frame"][keep], "boxes": dets2["boxes"][keep],
              "scores": dets2["scores"][keep]}
-    rows, n = run_sequence_kf(fake_files(60), dets2, stride_schedule(16, 0))
-    assert n == 4 and rows  # no exception; tracks dropped after 3 misses
+    rows, n = run_sequence_kf(fake_files(65), dets2, stride_schedule(16, 0))
+    assert n == 5
+    old = {r[1] for r in rows if r[0] < 17}
+    assert old == {1, 2, 3}
+    late = {r[1] for r in rows if r[0] >= 65}
+    assert late and not (late & old)
 
 
 def test_shrinking_track_reported_finite():
@@ -138,3 +144,14 @@ def test_shrinking_track_reported_finite():
     assert max(r[0] for r in rows) < 30  # track stops being reported once h <= 1
     for r in rows:
         assert np.isfinite(r[2:6]).all() and r[4] > 0 and r[5] > 1
+    # last reported frame is before the frame where predicted h first reaches <= 1
+    kf = KalmanXYAH()
+    mean, cov = kf.initiate(xyxy_to_xyah(np.array(bx[0], np.float64)))
+    for k in (1, 2):
+        mean, cov = kf.predict(mean, cov)
+        mean, cov = kf.update(mean, cov, xyxy_to_xyah(np.array(bx[k], np.float64)))
+    t = 3
+    while mean[3] > 1.0:
+        mean, cov = kf.predict(mean, cov)
+        t += 1
+    assert max(r[0] for r in rows) < t
