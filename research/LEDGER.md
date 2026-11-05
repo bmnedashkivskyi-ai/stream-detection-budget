@@ -88,3 +88,21 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: One of K = 3 directions spent; claims scoped as in the note.
 - Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.md
 - Source: conversation 2026-11-05: owner "approve, go ahead".
+
+## 2026-11-05 · Gate-committed · G-0001 D1: trigger beats phase-mean stride 16 by >= 5% relative HOTA on val
+- Decision: Commit G-0001 for direction 1 before any trigger run and before val is downloaded.
+- Why: Bars from the owner's Rulings of 2026-11-05; one number per gate (ADR-0012); the Design Note's validity check (d) is a hard assertion in sdb/run_schedules.py, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0001.toml @ d21f8d1ba62b sha256:7f5f4723d2a18a0d816e20b8f5d73bd4d07f903d5895fd1a62360e1e784033ee
+
+## 2026-11-05 · Gate-committed · G-0002 D1: trigger within 5 HOTA points of every-frame detection on val
+- Decision: Commit G-0002 for direction 1 before any trigger run and before val is downloaded.
+- Why: Bars from the owner's Rulings of 2026-11-05; one number per gate (ADR-0012); the Design Note's validity check (d) is a hard assertion in sdb/run_schedules.py, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0002.toml @ d21f8d1ba62b sha256:8f8855ee72e832c302ce0d8d0b35aeb7f81e855adc461154f0691630f41096a6
+
+## 2026-11-05 · Gate-committed · G-0003 D1: paired bootstrap 95% CI lower bound of trigger - stride 16 HOTA > 0 on val
+- Decision: Commit G-0003 for direction 1 before any trigger run and before val is downloaded.
+- Why: Bars from the owner's Rulings of 2026-11-05; one number per gate (ADR-0012); the Design Note's validity check (d) is a hard assertion in sdb/run_schedules.py, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0003.toml @ d21f8d1ba62b sha256:554b9f3c490777611debcee7e0b130fb03501bd4b152207d8174dfc49c3917d6
