@@ -100,3 +100,15 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   A == B (sha256 2975206893a10b844f05112ecd85fb73683c875677b98758d58a5b5905c78fc5);
   validity ok. proxy_every_margin = an exploratory −5.7406612255940175;
   proxy_rel_gain = an exploratory 0.03000765960208015.
+- Diagnosis (d3_attempt04_diag_dev.txt, exploratory dev): no gaps ≤ 4
+  left; 292 of 316 calls by the rule, 19 by full credit; still 21 gaps of
+  ≥ 32 frames (up to 64), where app stayed high and credit built up to
+  C_max = 4.
+
+## Attempt 05
+- Change: from attempt 04, C_max 4 → 2.
+- Why: attempt 04's remaining long gaps (21 of ≥ 32 frames) are where
+  credit runs to C_max = 4; attempts 02–03 showed long holds cost HOTA.
+  C_max = 2 caps gaps at 32 frames (my call, OC-026).
+- Config: configs/d3_attempt05.json, sha256 e53f60fc5fd62c0fd729030c7eb21d8a6cc5e4dc5898d0280b221cdb81ec9500.
+- Run: scripts/d3_attempt.sh 05.
