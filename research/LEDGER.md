@@ -81,3 +81,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for fairness. CPU time of about 1–2 h on val; if it overruns, it is a long job under practice 12, not a reason to drop phases.
 - Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.md
 - Source: conversation 2026-11-05: builder check question 5; owner chose "Mean over 16 phases (Recommended)".
+
+## 2026-11-05 · Direction-opened · D1 budgeted confidence trigger at 1 in 16
+- Decision: Open direction 1 of Goal 01 as described in its approved Design Note: a budgeted trigger on LK point-survival confidence, 10 sequential attempts on 5 train dev sequences, gate G-0001 on DanceTrack val.
+- Why: The baseline curve puts the bend between 1/8 and 1/16; both gate bars bind at 1/16.
+- Cost if wrong: One of K = 3 directions spent; claims scoped as in the note.
+- Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.md
+- Source: conversation 2026-11-05: owner "approve, go ahead".

@@ -52,3 +52,4 @@ this Goal, open a new one), or refuted (close this Goal as negative
 within the tested scope).
 
 ## Directions
+- 2026-11-05 · research/designs/2026-11-05-budgeted-confidence-trigger.md · open

@@ -1,6 +1,6 @@
 # Design Note: Budgeted confidence trigger at 1 in 16 detector calls
 
-Date: 2026-11-05 · Status: draft
+Date: 2026-11-05 · Status: approved (owner, 2026-11-05)
 Goal: research/goal-01-confidence-triggered-detection.md
 
 ## Hypothesis
