@@ -190,3 +190,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Two more directions on a question that may still be bounded by the stride.
 - Evidence: research/goal-02-kalman-appearance-trigger.md
 - Source: conversation 2026-11-05, owner chose "K = 2 (Recommended)" and "10 GPU-h, to 2026-11-12 (Recommended)".
+
+## 2026-11-05 · Ruling · Goal 02 appearance feature: a small CNN embedding is allowed, its compute reported
+- Decision: The appearance-consistency check of Goal 02 may use a small CNN embedding (not only CPU colour histograms). Its compute is measured and reported next to the detector calls in every result of Goal 02; the call budget (1 in 16 detector calls) and the gate bars are unchanged.
+- Why: A learned embedding is more likely than colour histograms to separate look-alike dancers in uniform costumes, which is where D1's diagnosis placed the box errors. Our cost measure counts only detector calls, so an embedding run on every box in every frame could cost close to the detector; reporting its compute keeps the comparison honest.
+- Cost if wrong: If the embedding's compute approaches the detector's, a passing trigger saves detector calls without saving compute, and claims must say so; the specific model, its input size and licence are a design question of the first direction.
+- Evidence: research/goal-02-kalman-appearance-trigger.md
+- Source: conversation 2026-11-05, owner answered "можна малий CNN" to "colour histograms only, or a small CNN embedding with its compute measured and reported?".
