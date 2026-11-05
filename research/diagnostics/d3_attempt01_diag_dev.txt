@@ -1,3 +1,4 @@
+dancetrack0006 n=11303 app=+0.546 since=-0.225 | calls=76 rule=70 full=5 gap min/median/max=2/16/55 gaps<=4=6 gaps>=32=9
 dancetrack0008 n=7200 app=+0.567 since=-0.292 | calls=56 rule=55 full=0 gap min/median/max=3/16/62 gaps<=4=2 gaps>=32=5
 dancetrack0012 n=14040 app=+0.295 since=-0.216 | calls=74 rule=69 full=4 gap min/median/max=3/16/64 gaps<=4=1 gaps>=32=5
 dancetrack0032 n=3149 app=+0.142 since=-0.129 | calls=38 rule=37 full=0 gap min/median/max=9/16/24 gaps<=4=0 gaps>=32=0
