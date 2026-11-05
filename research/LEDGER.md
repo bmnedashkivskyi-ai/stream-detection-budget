@@ -113,3 +113,45 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: About 2× CPU time and about 1 extra GPU-hour for val detection. If the instability is in software rather than hardware, the duplicate check still holds (it detects any non-determinism). It does not detect an error that happens identically in both runs, which a random hardware fault essentially never does.
 - Evidence: runs/d1_dev/base_crashed.time, runs/d1_dev/base.time (faulthandler trace in numpy allocation), kernel log "general protection fault ... python3.12" 2026-11-05; /proc/cpuinfo model name.
 - Source: conversation 2026-11-05: owner chose "Duplicate runs + fewer workers (Recommended)".
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md — blocking
+- Decision: Verdict line "Verdict: blocking". Finding: "the owner closed the direction after attempt 3 (Ledger, 2026-11-05)" → NOT SUPPORTED: "research/LEDGER.md has no Direction-closed entry or Ruling closing D1". All numbers sourced and labelled; no ORPHAN numbers; no TOO BROAD claims.
+- Why: Auditor: "Blocking finding: unsupported Ledger citation for the closure decision ("Ledger, 2026-11-05"; no Direction-closed entry exists). All other numbers and claims check out."
+- Cost if wrong: none; fix is to record the closure in the Ledger and cite it, then a scoped re-audit.
+- Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md (working tree)
+- Source: claim-audit dispatch 2026-11-05 (fresh auditor, whole artifact).
+
+## 2026-11-05 · Ruling · Owner closes D1 after attempt 3 of 10
+- Decision: Direction 1 is closed after 3 of its 10 dev attempts; attempts 4–10 are not run; val is not downloaded.
+- Why: Owner chose "Close D1 negative now (Recommended)" when shown that no attempt met the dev proxy and the iteration log's diagnosis after attempt 3 (research/designs/2026-11-05-budgeted-confidence-trigger.iterations.md).
+- Cost if wrong: Seven unused attempts might have met the proxy; any further tuning of τ, φ or min_gap would have needed practice 6 adopted first (Ruling 2026-11-05 "Practice selection for stride-detection-budget").
+- Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.iterations.md
+- Source: conversation 2026-11-05, owner answer "Close D1 negative now (Recommended)".
+
+## 2026-11-05 · Direction-closed · D1 budgeted confidence trigger at 1 in 16 — negative on the dev proxy
+- Decision: Close D1 negative. No attempt met the dev proxy (iteration log, attempts 1–3); G-0001, G-0002 and G-0003 stay committed and unevaluated, with no `[result]`: their scores are missing, not failed. DanceTrack val stays unspent.
+- Why: Iteration log outcomes: proxy_every_margin -7.894970513981466, -7.664520224737718, -6.662788371130102 and proxy_rel_gain -0.05841677438426043, -0.04895785569593229, -0.007841395474176656 (exploratory dev values, attempts 1–3), against bars ≥ -5 and ≥ 0.05.
+- Cost if wrong: A direction closed that a later attempt could have rescued; one of K = 3 directions is spent.
+- Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md; results/d1_dev_base.csv, results/d1_dev_attempt01.csv, results/d1_dev_attempt02.csv, results/d1_dev_attempt03.csv
+- Source: Ruling 2026-11-05 "Owner closes D1 after attempt 3 of 10".
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md — clear
+- Decision: Verdict line "Verdict: clear" (scoped re-audit of research/designs/2026-11-05-budgeted-confidence-trigger.outcome.reaudit1.diff). Previous finding "the owner closed the direction after attempt 3 (Ledger, 2026-11-05)" → "resolved".
+- Why: Auditor: "LEDGER.md now holds "2026-11-05 · Ruling · Owner closes D1 after attempt 3 of 10" and "2026-11-05 · Direction-closed · D1 budgeted confidence trigger at 1 in 16 — negative on the dev proxy". OK."
+- Cost if wrong: none beyond the audit's own coverage.
+- Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md
+- Source: claim-audit re-audit dispatch 2026-11-05.
+
+## 2026-11-05 · Ruling · Budgeted trigger may leave up to C_max − 1 calls unused (promoted from plan workspace)
+- Decision: The budgeted trigger keeps the Design Note rule; with C_max = 4 it can end a sequence with up to 3 budget calls in reserve, so its calls are at most, not exactly, the stride-16 count. Claims say "at most the stride's calls" and report realized calls.
+- Why: The plan's expected count (75 when nothing triggers) was a plan defect; the rule gives 72 (test_never_trigger_uses_budget).
+- Cost if wrong: A handicap against the trigger of up to 3 calls per sequence; it cannot inflate a pass.
+- Evidence: sdb/trigger.py, tests/test_trigger.py @ 63793ee
+- Source: plan docs/superpowers/plans/2026-11-05-d1-budgeted-trigger.md, SDD ledger line: "Ruling: plan's test_never_trigger_uses_budget expectation (1 + floor(1202/16) = 76 total) was a plan defect: with c_max = 4 the first full-credit call is at frame 65, so up to c_max - 1 = 3 budget calls stay in reserve at sequence end; keep the Design Note rule unchanged, test asserts 72 + cap bound — cost if wrong: the trigger runs with up to 3 fewer calls than stride 16 per sequence (about 4% of budget at 1,200 frames, 8% at 600), a handicap against the trigger, so a pass is not inflated; claims must say "at most the stride's calls" and report the realized call fraction."
+
+## 2026-11-05 · Ruling · Dev attempts as base CSV plus per-attempt trigger CSV; validity check on every result CSV (promoted from plan workspace)
+- Decision: Dev attempts are scored as results/d1_dev_base.csv (every + 16-phase stride 16, run once) plus a trigger-only CSV per attempt; `gate_stats validity` (frames consistent, call cap, single matching config sha, expected sequences, no duplicate rows) runs on every dev attempt and is to run on any val CSV next to gate_check. Gate values and gate files are unchanged.
+- Why: The final whole-branch review found the earlier multi-CSV plan always gave -1e9 from attempt 2 on, and that nothing checked that concatenated rows belong together.
+- Cost if wrong: none for the gates; the check can only block a run.
+- Evidence: sdb/gate_stats.py @ d592b7a; scripts/d1_attempt.sh
+- Source: plan docs/superpowers/plans/2026-11-05-d1-budgeted-trigger.md, SDD ledger lines: "Ruling: R2 amended — dev runs are one base CSV (every + stride16, run once: results/d1_dev_base.csv) plus one trigger-only CSV per attempt (results/d1_dev_attemptNN.csv, its own --runs dir runs/d1_dev/attemptNN); proxy = gate_stats proxy base + attemptNN; val stays one invocation producing results/d1_val_gate.csv as the gate texts say — cost if wrong: none; the old R2 workflow could not run." / "Ruling: add `gate_stats validity` (frames identical per seq, trigger calls <= 1+(frames-1)//16, exactly one non-empty config_sha256 equal to --sha, optional --expect-seqs), run on every dev attempt and on val next to gate_check; gate values unchanged (gate texts untouched) — cost if wrong: an extra check that could only block, never pass, a run."

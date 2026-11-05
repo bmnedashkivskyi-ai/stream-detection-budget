@@ -14,13 +14,17 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | task reviewer T2 (sonnet) | spec+quality | clean |
 | 2026-11-05 | implementer T3 (sonnet) | runner, tau calibration, gate stats | DONE |
 | 2026-11-05 | task reviewer T3 (sonnet) | spec+quality | clean |
-| 2026-11-05 | final reviewer (opus) | whole branch abd467b..303ea4d | pending |
+| 2026-11-05 | final reviewer (opus) | whole branch abd467b..303ea4d | With fixes: 2 Important (multi-CSV proxy always -1e9; no validity check), fix wave d592b7a, re-review (sonnet) clean |
+| 2026-11-05 | claim auditor (sonnet, practice 10) | D1 outcome note, whole artifact | blocking: 1 unsupported Ledger citation (closure not yet recorded) |
+| 2026-11-05 | claim auditor (sonnet, practice 10) | scoped re-audit (diff only) | clear |
 | 2026-11-05 | builder check (general-purpose, practice 1) | read Design Note draft of direction 1 | 5 questions: 4 settled as orchestrator calls, 1 to the owner (stride phase) |
 
 ## Review rounds
 
 | Date | Text / gate | Reviewer | Round | Blocking findings |
 |---|---|---|---|---|
+| 2026-11-05 | D1 outcome note | claim audit | 1 (whole) | Ledger citation to a closure entry that did not exist yet |
+| 2026-11-05 | D1 outcome note | claim audit | 2 (scoped re-audit) | none |
 | 2026-11-05 | Design Note direction 1 | builder check | 1 | stride phase luck (owner Ruling); τ degenerate at 1.0 (fallback pre-specified) |
 
 ## Lost compute
@@ -36,6 +40,8 @@ Skipped: 6 (parallel variants). Minimal: 7.
 
 | Date | Practice | What happened |
 |---|---|---|
+| 2026-11-05 | 6 (skipped) | Bit: after attempt 3 the only remaining moves were threshold tuning (τ, φ, min_gap) chosen by dev result; the skip condition forced a stop-or-adopt decision, and the owner closed D1. Practice 6 was not needed to catch an error, but its skip condition bounded the search. |
+| 2026-11-05 | 7 (minimal) | Reading real signatures before the smoke run found nothing wrong; the plan's own arithmetic (expected call count) was wrong and was caught by the implementer's test, not by practice 7. |
 
 ## Notes
 
@@ -43,3 +49,5 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-05: owner's "5%" margin over stride was held after a reading that stride 2 may sit near every-frame HOTA; a baseline-only curve on 5 train sequences (practice 1 / 3) runs before the gate is fixed.
 
 - 2026-11-05: practice selection recorded (LEDGER Ruling, same date).
+
+- 2026-11-05: D1 closed negative on the dev proxy after 3 of 10 attempts; 0 gates evaluated; val unspent. GPU used so far: about 9 min (two train-detection passes of ~4.5 min); CPU dominated (tracking + TrackEval).
