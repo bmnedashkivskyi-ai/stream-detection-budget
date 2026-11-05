@@ -23,12 +23,12 @@ def test_duplicate_seqs_rejected_before_work(tmp_path):
 
 def test_stale_out_and_meta_removed_at_start(tmp_path):
     cfg = tmp_path / "c.json"
-    cfg.write_text(json.dumps({"rule": "frac_low_conf", "tau": None, "phi": 0.25,
+    cfg.write_text(json.dumps({"rule": "frac_low_conf", "tau": 0.5, "phi": 0.25,
                                "c_max": 4, "budget": 16}))
     out = tmp_path / "o.csv"
     out.write_text("stale")
     meta_path(out).write_text("stale")
-    with pytest.raises(ValueError):
+    with pytest.raises(Exception):  # validation passes; the job fails (no data)
         main(_args(tmp_path, ["a"], cfg))
     assert not out.exists() and not meta_path(out).exists()
 
@@ -97,6 +97,34 @@ def test_rule_tracker_mismatch_rejected(tmp_path, rule, tracker):
         main(_args(tmp_path, ["a"], _cfg(tmp_path, rule)) + ["--tracker", tracker])
     assert e.value.code == 2
     assert not (tmp_path / "runs").exists()
+    assert out.read_text() == "stale"  # rejected call deletes nothing
+
+
+def test_null_tau_rejected_keeps_stale(tmp_path):
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps({"rule": "frac_low_conf", "tau": None, "phi": 0.25,
+                               "c_max": 4, "budget": 16}))
+    out = tmp_path / "o.csv"
+    out.write_text("stale")
+    with pytest.raises(ValueError):
+        main(_args(tmp_path, ["a"], cfg))
+    assert out.read_text() == "stale"
+
+
+def test_lk_d3_only_trigger_job_embeds(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path)
+    out = tmp_path / "o.csv"
+    args = ["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+            "--runs", str(tmp_path / "runs"), "--out", str(out),
+            "--schedules", "every", "trigger",
+            "--trigger-config", str(_cfg(tmp_path, "frac_low_conf_app")),
+            "--tracker", "lk", "--workers", "2"]
+    assert main(args) == 0
+    tm = json.loads(out.with_name(out.name + ".timing.json").read_text())
+    # every-schedule jobs get no signal, hence no timing entry at all
+    assert len(tm["jobs"]) == 2 and all(j["schedule"] == "trigger" for j in tm["jobs"])
+    assert all(j["embed_ms_mean"] > 0 and "decode_ms_mean" in j for j in tm["jobs"])
+    assert len(out.read_text().splitlines()) == 1 + 2 * 2  # every + trigger rows
 
 
 def test_run_schedules_lk_app_trigger_timing(tmp_path, make_dataset):

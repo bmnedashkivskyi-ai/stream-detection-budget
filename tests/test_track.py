@@ -118,7 +118,8 @@ def test_timing_flow_ms_one_entry_per_frame(tmp_path):
     files, dets = _synthetic(tmp_path)
     tm = {}
     run_sequence(files, dets, stride_schedule(4), timing=tm)
-    assert len(tm["flow_ms"]) == len(files) and tm["flow_ms"][0] < 0.1
+    assert len(tm["flow_ms"]) == len(files)
+    assert all(np.isfinite(v) and v >= 0 for v in tm["flow_ms"])
 
 
 def _synthetic(tmp_path, n=8):

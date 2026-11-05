@@ -11,6 +11,8 @@ SHA=$(sha256sum $CFG | cut -d' ' -f1)
 BASE=results/d1_dev_base.csv  # LK base; D1 meta predates the tracker key
 $PY -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]+".meta.json")).get("tracker", "lk")=="lk" else 1)' $BASE \
   || { echo "$BASE meta tracker is not lk (or absent)" >&2; exit 4; }
+$PY -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("rule")=="frac_low_conf_app" else 1)' $CFG \
+  || { echo "$CFG rule is not frac_low_conf_app" >&2; exit 5; }
 run() { # $1 runs dir, $2 out csv
   rm -rf "$1"
   $PY -m sdb.run_schedules --data data/dancetrack/train1 --dets runs/dets/train1 --seqs $SEQS \
@@ -18,6 +20,8 @@ run() { # $1 runs dir, $2 out csv
   test "$(($(wc -l < "$2")-1))" -eq 5
 }
 run runs/d3_dev/attempt${NN}_A results/d3_dev_attempt$NN.csv
+$PY -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]+".meta.json"))["dets_sha256"]==json.load(open(sys.argv[2]+".meta.json"))["dets_sha256"] else 1)' $BASE results/d3_dev_attempt$NN.csv \
+  || { echo "dets_sha256 differs between $BASE and attempt $NN A meta" >&2; exit 6; }
 run runs/d3_dev/attempt${NN}_B $C/d3_dev_attempt${NN}_B.csv
 scripts/ab_check.sh results/d3_dev_attempt$NN.csv $C/d3_dev_attempt${NN}_B.csv \
   runs/d3_dev/attempt${NN}_A runs/d3_dev/attempt${NN}_B

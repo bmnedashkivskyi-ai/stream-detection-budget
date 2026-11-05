@@ -101,7 +101,7 @@ def _job(job):
             from sdb.appearance import AppUncSignal
             signal = AppUncSignal(_embedder(embed_cfg["embed_device"]), timing=timing)
         rows, n_calls = run_sequence_kf(files, dets, sch, signal=signal, timing=timing)
-    elif embed_cfg is not None:  # D3: LK tracker, appearance signal for the schedule only
+    elif embed_cfg is not None and schedule == "trigger":  # D3: LK, signal for the trigger job only
         from sdb.appearance import AppSignal
         timing = {}
         signal = AppSignal(_embedder(embed_cfg["embed_device"]), timing=timing)
@@ -168,8 +168,6 @@ def main(argv=None) -> int:
     from sdb.evaluate import evaluate
     from sdb.trigger import D2_RULE, parse_trigger_config_rule, split_trigger_params
 
-    for stale in (a.out, meta_path(a.out), timing_path(a.out)):
-        stale.unlink(missing_ok=True)
     sha, trig_params, embed_cfg = "", None, None
     if "trigger" in a.schedules:
         # Parsed once, here; workers get the parameters, never the file. The
@@ -179,6 +177,8 @@ def main(argv=None) -> int:
         if a.tracker != want:
             ap.error(f"rule {rule} needs --tracker {want}, got {a.tracker}")
         trig_params, embed_cfg = split_trigger_params(trig_params)
+    for stale in (a.out, meta_path(a.out), timing_path(a.out)):  # only after validation
+        stale.unlink(missing_ok=True)
     raw_argv = list(sys.argv if argv is None else ["run_schedules", *argv])
 
     jobs = []
