@@ -39,7 +39,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | D1 dev base run, re-run with faulthandler | 5 min 9 s CPU-only | second SIGSEGV, faulthandler: numpy allocation (np.ones) inside TrackEval preprocessing at phase 5. H2 test (34 sequential evals, no pool) once raised an exception in hota.py:92, once passed 34/34: non-deterministic failures of deterministic code, i9-14900K. Owner Ruling: duplicate runs, ≤ 4 workers. |
 | 2026-11-05 | D1 dev base run (every + 16-phase stride16, 5 seqs) | 5 min 47 s CPU-only (8 workers) | parent python killed by SIGSEGV (kernel: general protection fault in python3.12) during TrackEval of phase 15; not reproducible (phase 15 evaluated alone 3/3 ok); treated as a host event; partial output not used, re-run with -X faulthandler. Caught by the long-job done criterion (exit status + row count): /usr/bin/time's later "Exit status: 0" line was misleading, its first line said signal 11. |
 
-| 2026-11-05 | D2 final review (opus) | whole D2 code branch c362f1d..5a5f925 | 1 Critical: scripts/d1_attempt.sh and d2_attempt.sh used `cmp A B && echo` under `set -e`, which does not stop on A != B; D1 acceptance re-checked by the orchestrator with cmp on all three attempts: identical, so no D1 number is affected |
+| 2026-11-05 | D2 code branch c362f1d..5a5f925 | final review (opus) | 1 | 1 Critical: scripts/d1_attempt.sh and d2_attempt.sh used `cmp A B && echo` under `set -e`, which does not stop on A != B; D1 acceptance re-checked by the orchestrator with cmp on all three attempts: identical, so no D1 number is affected |
 
 ## Where a skipped practice would have caught something
 
