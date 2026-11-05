@@ -380,3 +380,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 02's question (Kalman + appearance) is left with one direction that never ran an attempt and one negative on dev.
 - Evidence: research/goal-02-kalman-appearance-trigger.md; Concept-review 2026-11-05 · Goal 02 after D2 and D3
 - Source: conversation 2026-11-05.
+
+## 2026-11-05 · Ruling · Goal 03 budget and stop rules
+- Decision: Goal 03 has K = 2, M = 3, a resource budget of 10 GPU-hours and calendar time to 2026-11-12; everything else carried over from Goal 02 as amended (LK carrier, appearance-consistency signal, DanceTrack dev and val split, detector and cache, HOTA, 1 in 16 with the per-sequence cap of stride 16, 16-phase stride 16, the three gate bars, duplicate runs with ≤ 4 workers, sequential single-change attempts within N).
+- Why: Revision of Goal 02 toward the budget scheme.
+- Cost if wrong: Two more directions on a question that may be limited by the 1-in-16 operating point rather than the scheme.
+- Evidence: research/goal-03-windowed-budget-appearance-trigger.md
+- Source: conversation 2026-11-05, owner chose "K = 2, 10 GPU-год до 2026-11-12 (Recommended)".
+
+## 2026-11-05 · Goal-opened · Appearance-consistency trigger under a windowed call budget vs fixed stride on DanceTrack
+- Decision: Open Goal 03 with K = 2, M = 3, 10 GPU-hours, to 2026-11-12.
+- Why: Revision of Goal 02 after its concept review.
+- Cost if wrong: As in the Ruling above.
+- Evidence: research/goal-03-windowed-budget-appearance-trigger.md
+- Source: conversation 2026-11-05.
