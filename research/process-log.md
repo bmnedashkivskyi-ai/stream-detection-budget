@@ -8,6 +8,13 @@ compute, and where a skipped practice would have caught something.
 | Date | Role | Task | Outcome |
 |---|---|---|---|
 | 2026-11-05 | none (orchestrator inline) | env set-up, data download, baseline pipeline, smoke run | no subagents so far |
+| 2026-11-05 | implementer T1 (sonnet) | phased stride, wider FrameState | DONE_WITH_CONCERNS; 1 fix round |
+| 2026-11-05 | task reviewer T1 (sonnet) + re-review (haiku) | spec+quality | 1 Important (misses==0 filter untested), fixed |
+| 2026-11-05 | implementer T2 (sonnet) | budgeted trigger | DONE_WITH_CONCERNS: plan's expected call count wrong (75 vs 72), ruled plan defect |
+| 2026-11-05 | task reviewer T2 (sonnet) | spec+quality | clean |
+| 2026-11-05 | implementer T3 (sonnet) | runner, tau calibration, gate stats | DONE |
+| 2026-11-05 | task reviewer T3 (sonnet) | spec+quality | clean |
+| 2026-11-05 | final reviewer (opus) | whole branch abd467b..303ea4d | pending |
 | 2026-11-05 | builder check (general-purpose, practice 1) | read Design Note draft of direction 1 | 5 questions: 4 settled as orchestrator calls, 1 to the owner (stride phase) |
 
 ## Review rounds
