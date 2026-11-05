@@ -23,7 +23,8 @@ within 5 HOTA points of detecting every frame.
 - D1 outcome (claim audit clear):
   research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md.
   With LK point survival, three attempts missed the dev proxy
-  (relative to stride 16: −0.058, −0.049, −0.008, exploratory dev);
+  (relative to stride 16: an exploratory −0.058, an exploratory −0.049
+  and an exploratory −0.008, dev);
   the trigger's calls came in bursts; point-survival confidence
   correlated with box IoU to GT no better than frames since the last
   call (research/diagnostics/d1_signal_candidates_dev.txt).
@@ -56,10 +57,10 @@ within 5 HOTA points of detecting every frame.
   matched track reports the posterior mean. (OC-013)
 - No tuning of the filter. If on dev the Kalman every-frame or 16-phase
   stride 16 mean HOTA is more than 2.0 points below the LK tracker's
-  (30.84 and 24.36, means of per-sequence HOTA in
-  results/d1_dev_base.csv), the direction stops before attempt 1 and
+  (an exploratory 30.84 and an exploratory 24.36 on dev, means of
+  per-sequence HOTA in results/d1_dev_base.csv), the direction stops before attempt 1 and
   goes to the owner. 2.0 is about the spread of a 5-sequence mean given
-  the ±4-point per-sequence spread seen in Goal 01. (OC-013)
+  the exploratory ±4-point per-sequence spread seen on dev in Goal 01. (OC-013)
 - Appearance plays no part in association, so the tracker's boxes and
   IDs are a function of the call frames only. Baselines (every frame,
   strides) never compute an embedding, and a change of the embedding is
