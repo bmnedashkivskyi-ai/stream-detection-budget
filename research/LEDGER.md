@@ -292,3 +292,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in the blocking entry; the narrowed wording is the one committed.
 - Evidence: research/designs/2026-11-05-kalman-appearance-trigger.outcome.md
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Ruling · D2 counts toward K = 2 of Goal 02; the next direction is the last
+- Decision: D2 (closed before any attempt) counts as one of Goal 02's K = 2 directions, as provisionally recorded in its Direction-closed entry. The next direction (LK carrier, appearance-consistency trigger) is Goal 02's last; after it a Concept-review is due.
+- Why: The owner accepted the conservative reading.
+- Cost if wrong: One fewer direction available for Goal 02.
+- Evidence: Ledger 2026-11-05 · Direction-closed · D2 (Goal 02, direction 1): closed before any attempt, carrier unfit
+- Source: conversation 2026-11-05, owner: "добре, продовжуй" in reply to "Рахувати D2 до K? І чи починати дизайн наступного напрямку …".
