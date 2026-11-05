@@ -27,3 +27,19 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   validity ok. proxy_every_margin = an exploratory −5.825903545075526
   (bar ≥ −5); proxy_rel_gain = an exploratory 0.02650885657854715
   (bar ≥ 0.05).
+- Diagnosis (research/diagnostics/d3_attempt_diag.py →
+  d3_attempt01_diag_dev.txt; exploratory dev, no HOTA):
+  - Under phase-0 stride 16, Spearman of app with a track's IoU to its best
+    GT box: an exploratory +0.546, +0.567, +0.295, +0.142, +0.535 on
+    0006, 0008, 0012, 0032, 0051; of frames since the last call: an
+    exploratory −0.225, −0.292, −0.216, −0.129, −0.240. On four of five
+    sequences app tracks box error more closely than elapsed time (unlike
+    D1's point survival).
+  - Calls of attempt 01: 305 of 319 calls fired by the rule, 9 by full
+    credit; median gap 16 on every sequence. The rule is satisfied almost
+    whenever credit reaches 1, so the schedule is close to a stride 16 with
+    small shifts: it rarely saves credit for later.
+  - Reading: the next useful change makes the rule fire less readily (τ
+    lower or φ higher), i.e. a threshold change. The owner's D1 closure
+    Ruling says further tuning of τ, φ or min_gap needs practice 6 adopted
+    first; this goes to the owner before attempt 02.
