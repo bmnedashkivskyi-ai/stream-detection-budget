@@ -299,3 +299,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: One fewer direction available for Goal 02.
 - Evidence: Ledger 2026-11-05 · Direction-closed · D2 (Goal 02, direction 1): closed before any attempt, carrier unfit
 - Source: conversation 2026-11-05, owner: "добре, продовжуй" in reply to "Рахувати D2 до K? І чи починати дизайн наступного напрямку …".
+
+## 2026-11-05 · Direction-opened · D3 (Goal 02, direction 2 of K = 2): budgeted trigger on appearance consistency with the LK carrier
+- Decision: Open D3 as written in its Design Note: LK tracker of sdb/track.py unchanged (optional signal hook only), conf = cosine of ImageNet ResNet-18 embeddings of the current box and of the last matched detection box, D1's budgeted trigger at 1 in 16, N = 10 attempts on the 5 dev train sequences with results/d1_dev_base.csv as the dev base, gates G-0007..G-0009 with Goal 01's bars, committed with the plan before attempt 1. Goal 02's last direction.
+- Why: Owner Rulings 2026-11-05 "Goal 02 carrier changed: LK flow carries boxes, the confidence is appearance consistency" and "D2 counts toward K = 2 of Goal 02; the next direction is the last"; design calls OC-017..OC-021 under delegation; builder check: "Nothing important left."
+- Cost if wrong: Goal 02's last direction spent on a signal that may not see boxes sliding onto look-alike dancers (named risk).
+- Evidence: research/designs/2026-11-05-lk-appearance-trigger.md; research/decisions-log.md
+- Source: conversation 2026-11-05.

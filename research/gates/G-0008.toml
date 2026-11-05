@@ -1,0 +1,18 @@
+id = "G-0008"
+title = "D3: trigger within 5 HOTA points of every-frame detection on val (LK carrier, appearance signal)"
+status = "committed"
+plan = "docs/superpowers/plans/2026-11-05-d3-lk-appearance-trigger.md"
+design_note = "research/designs/2026-11-05-lk-appearance-trigger.md"
+
+stage = "dev iteration (5 train sequences, proxy met) -> DanceTrack val (25 sequences, unspent)"
+metric = """
+Raw file: results/d3_val_gate.csv, one row per (schedule, phase, seq) with columns schedule (every | stride16 | trigger), phase (0..15 for stride16, -1 otherwise), seq, calls, frames, HOTA (percent, TrackEval, as written by sdb.run_schedules with the LK tracker of sdb/track.py and the trigger config pinned for D3), over the 25 DanceTrack val sequences. Per sequence: E = HOTA of schedule every; S = mean of HOTA over the 16 stride16 rows (phases 0..15); T = HOTA of schedule trigger. If the file does not have exactly 25 sequences with exactly 1 every row, 16 stride16 rows (phases 0..15) and 1 trigger row each, the value is -1000000000.0.
+Value = mean over sequences of T - mean over sequences of E, in HOTA points.
+"""
+comparison = ">="
+threshold = -5.0
+threshold_derivation = """
+Same bar as G-0002 (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"). Owner: at most 5 HOTA points (absolute) below every-frame detection (Ledger 2026-11-05 Ruling "Accuracy margin vs every-frame; call budget and stride margin wait for a baseline curve on train"). Threshold = 0 - 5.0.
+"""
+on_pass = "with G-0007 and G-0009 passed: results-critique, claim audit, then report D3 (Goal 02 direction 2) positive within its scope"
+on_fail = "close D3 (Goal 02 direction 2); document as negative result"

@@ -1,6 +1,6 @@
 # Design Note: Budgeted trigger on appearance consistency, LK carrier, 1 in 16 calls
 
-Date: 2026-11-05 · Status: approved under delegation (owner Ruling 2026-11-05 "Owner delegates closable design calls to the orchestrator"; orchestrator calls are marked "my call" and listed in research/decisions-log.md)
+Date: 2026-11-05 · Status: approved under delegation after one builder-check round ("nothing important left") (owner Ruling 2026-11-05 "Owner delegates closable design calls to the orchestrator"; orchestrator calls are marked "my call" and listed in research/decisions-log.md)
 Goal: research/goal-02-kalman-appearance-trigger.md, as amended by the Ledger Ruling 2026-11-05 "Goal 02 carrier changed: LK flow carries boxes, the confidence is appearance consistency". This is Goal 02's last direction (Ruling "D2 counts toward K = 2 of Goal 02; the next direction is the last").
 
 ## Hypothesis
