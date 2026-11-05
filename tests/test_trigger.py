@@ -162,3 +162,52 @@ def test_trigger_cap_kalman(tmp_path, make_dataset):
         trig = BudgetedTrigger(tau=1.01, phi=0.25, c_max=4, budget=16)
         _, n_calls = run_sequence_kf(files, dets, trig, signal=AppUncSignal(emb))
         assert n_calls == 1 + floor((40 - 1) / 16)
+
+
+D3 = {**D2, "rule": "frac_low_conf_app"}
+
+
+def test_parse_d3_config(tmp_path):
+    from sdb.trigger import parse_trigger_config_rule
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps(D3))
+    params, sha, rule = parse_trigger_config_rule(p)
+    assert rule == "frac_low_conf_app" and params == parse_trigger_config(p)[0]
+    assert params["embed_device"] == "cpu" and params["budget"] == 16
+    assert split_trigger_params(params)[1]["embed_model"] == "resnet18_imagenet1k_v1"
+    assert sha == hashlib.sha256(p.read_bytes()).hexdigest()
+    for bad in ({**D3, "extra": 1}, {**D3, "tau": None}, {**D3, "budget": 8},
+                {**D3, "embed_model": "resnet50"}, {**D3, "embed_device": "tpu"},
+                {k: v for k, v in D3.items() if k != "embed_device"}):
+        p.write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            parse_trigger_config(p)
+    p.write_text(json.dumps({**D3, "tau": None}))
+    assert parse_trigger_config(p, allow_null_tau=True)[0]["tau"] is None
+    # D1 and D2 parse as before
+    p.write_text(json.dumps(D2))
+    assert parse_trigger_config_rule(p)[2] == "frac_low_conf_app_unc"
+    p.write_text(json.dumps({"rule": "frac_low_conf", "tau": 0.4, "phi": 0.25,
+                             "c_max": 4, "budget": 16}))
+    assert parse_trigger_config_rule(p)[2] == "frac_low_conf"
+    assert "embed_model" not in parse_trigger_config(p)[0]
+
+
+def _lk_cap(tmp_path, files, dets):
+    from sdb.appearance import AppSignal, Embedder
+    from sdb.track import run_sequence
+    trig = BudgetedTrigger(tau=1.01, phi=0.25, c_max=4, budget=16)
+    _, n_calls = run_sequence(files, dets, trig, signal=AppSignal(Embedder(device="cpu")))
+    return n_calls
+
+
+def test_trigger_cap_lk_app(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path)
+    for s in seqs:
+        files = sorted((tmp_path / s / "img1").glob("*.jpg"))
+        dets = dict(np.load(tmp_path / f"{s}.npz"))
+        assert _lk_cap(tmp_path, files, dets) == 1 + floor((40 - 1) / 16)
+        keep = ~((dets["frame"] >= 10) & (dets["frame"] <= 30))   # no detections 10-30
+        dets2 = {**dets, "boxes": dets["boxes"][keep], "scores": dets["scores"][keep],
+                 "frame": dets["frame"][keep]}
+        assert _lk_cap(tmp_path, files, dets2) <= 1 + floor((40 - 1) / 16)

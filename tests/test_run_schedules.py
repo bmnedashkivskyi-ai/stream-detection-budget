@@ -78,3 +78,43 @@ def test_run_schedules_kalman_trigger_timing(tmp_path, make_dataset):
             "kalman_ms_median", "frames"} <= set(j)
     assert j["embed_ms_mean"] > 0
     assert len(out.read_text().splitlines()) == 3
+
+
+def _cfg(tmp_path, rule):
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps({
+        "rule": rule, "tau": 1.01, "phi": 0.25, "c_max": 4, "budget": 16, "min_gap": 0,
+        "embed_model": "resnet18_imagenet1k_v1", "embed_device": "cpu"}))
+    return cfg
+
+
+@pytest.mark.parametrize("rule,tracker", [("frac_low_conf_app", "kalman"),
+                                          ("frac_low_conf_app_unc", "lk")])
+def test_rule_tracker_mismatch_rejected(tmp_path, rule, tracker):
+    out = tmp_path / "o.csv"
+    out.write_text("stale")
+    with pytest.raises(SystemExit) as e:
+        main(_args(tmp_path, ["a"], _cfg(tmp_path, rule)) + ["--tracker", tracker])
+    assert e.value.code == 2
+    assert not (tmp_path / "runs").exists()
+
+
+def test_run_schedules_lk_app_trigger_timing(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path)
+    out = tmp_path / "o.csv"
+    rc = main(_args(tmp_path, seqs, _cfg(tmp_path, "frac_low_conf_app"))
+              + ["--tracker", "lk", "--workers", "2"])
+    assert rc == 0
+    assert json.loads(meta_path(out).read_text())["tracker"] == "lk"
+    tm = json.loads(out.with_name(out.name + ".timing.json").read_text())
+    j = tm["jobs"][0]
+    assert tm["tracker"] == "lk" and len(tm["jobs"]) == 2
+    assert {"embed_ms_mean", "decode_ms_mean", "flow_ms_mean", "flow_ms_median",
+            "frames"} <= set(j) and "kalman_ms_mean" not in j
+    assert j["flow_ms_mean"] > 0 and j["embed_ms_mean"] > 0
+
+
+def test_summarize_timing_flow():
+    from sdb.run_schedules import summarize_timing
+    s = summarize_timing({"flow_ms": [0.0, 2.0, 4.0]}, 3)
+    assert s["flow_ms_mean"] == 2.0 and s["flow_ms_median"] == 2.0

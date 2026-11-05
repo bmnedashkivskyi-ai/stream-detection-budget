@@ -89,3 +89,80 @@ def test_framestate_excludes_missed_tracks(tmp_path, monkeypatch):
 
 def image_size_ok(st):
     return st.image_size == (100, 80)
+
+
+class _Stub:
+    def __init__(self, val=0.0):
+        self.val, self.frames, self.matches, self.tracks = val, [], [], []
+
+    def on_frame(self, t, path, tracks):
+        self.frames.append(t)
+        self.tracks.append([tr.tid for tr in tracks])
+        return [self.val] * len(tracks)
+
+    def on_match(self, t, path, pairs):
+        self.matches.append((t, [(tr.tid, np.asarray(b).copy()) for tr, b in pairs]))
+
+
+@needs_data
+def test_signal_none_byte_identical():
+    files, dets = _first_frames()
+    a, na = run_sequence(files, dets, stride_schedule(16))
+    b, nb = run_sequence(files, dets, stride_schedule(16), signal=_Stub(0.0))
+    c, nc = run_sequence(files, dets, stride_schedule(16), timing={})
+    assert a == b == c and na == nb == nc == 3
+    assert len(a) > 0
+
+
+def test_timing_flow_ms_one_entry_per_frame(tmp_path):
+    files, dets = _synthetic(tmp_path)
+    tm = {}
+    run_sequence(files, dets, stride_schedule(4), timing=tm)
+    assert len(tm["flow_ms"]) == len(files) and tm["flow_ms"][0] < 0.1
+
+
+def _synthetic(tmp_path, n=8):
+    import cv2
+    files = []
+    for i in range(1, n + 1):
+        p = tmp_path / f"{i:08d}.jpg"
+        img = np.zeros((80, 100), np.uint8)
+        img[10:40, 10 + i:30 + i] = 200
+        cv2.imwrite(str(p), img)
+        files.append(p)
+    a, b = [10, 10, 30, 40], [60, 10, 90, 40]
+    dets = {"boxes": np.array([a, b, a, [5, 50, 25, 70]], np.float32),
+            "scores": np.array([0.9, 0.9, 0.9, 0.9]),
+            "frame": np.array([1, 1, 5, 5])}
+    return files, dets
+
+
+def test_signal_call_order(tmp_path):
+    files, dets = _synthetic(tmp_path)
+    stub = _Stub(0.3)
+    seen = {}
+
+    def sched(st):
+        seen[st.frame] = st.track_confs
+        return st.frame == 5
+
+    run_sequence(files, dets, sched, signal=stub)
+    assert stub.frames == list(range(2, 9))          # never frame 1
+    assert [t for t, _ in stub.matches] == [1, 5]
+    # frame 1: two new tracks; frame 5: A matched, new track 3 (B unmatched, misses=1)
+    assert [tid for tid, _ in stub.matches[0][1]] == [1, 2]
+    assert sorted(tid for tid, _ in stub.matches[1][1]) == [1, 3]
+    for b in (x for _, p in stub.matches for _, x in p):
+        assert b.shape == (4,)
+    assert stub.tracks[0] == [1, 2]                  # frame 2: both reported
+    assert stub.tracks[6] == [1, 3]                  # frame 8: B (misses=1) excluded
+    assert seen[5] == [0.3, 0.3]                     # schedule sees the signal's confs
+
+
+def test_signal_not_called_on_match_without_pairs(tmp_path):
+    files, dets = _synthetic(tmp_path)
+    dets = {"boxes": dets["boxes"][:2], "scores": dets["scores"][:2],
+            "frame": np.array([1, 1])}
+    stub = _Stub()
+    run_sequence(files, dets, lambda st: st.frame == 4, signal=stub)
+    assert [t for t, _ in stub.matches] == [1]       # frame 4 call: no dets, no pairs
