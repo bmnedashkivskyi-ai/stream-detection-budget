@@ -155,3 +155,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: none for the gates; the check can only block a run.
 - Evidence: sdb/gate_stats.py @ d592b7a; scripts/d1_attempt.sh
 - Source: plan docs/superpowers/plans/2026-11-05-d1-budgeted-trigger.md, SDD ledger lines: "Ruling: R2 amended — dev runs are one base CSV (every + stride16, run once: results/d1_dev_base.csv) plus one trigger-only CSV per attempt (results/d1_dev_attemptNN.csv, its own --runs dir runs/d1_dev/attemptNN); proxy = gate_stats proxy base + attemptNN; val stays one invocation producing results/d1_val_gate.csv as the gate texts say — cost if wrong: none; the old R2 workflow could not run." / "Ruling: add `gate_stats validity` (frames identical per seq, trigger calls <= 1+(frames-1)//16, exactly one non-empty config_sha256 equal to --sha, optional --expect-seqs), run on every dev attempt and on val next to gate_check; gate values unchanged (gate texts untouched) — cost if wrong: an extra check that could only block, never pass, a run."
+
+## 2026-11-05 · Concept-review · Goal 01 after D1 (owner-requested, 1 of K = 3 directions spent)
+- Decision: Concept review of Goal 01 requested by the owner after one negative direction (M = 3 not reached). Nothing opens or runs until the owner chooses continue, revise or refuted.
+- Why: D1 closed negative on the dev proxy (Direction-closed 2026-11-05; research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md). Its diagnosis, labelled exploratory there, found that the LK tracker's point-survival confidence correlated with box error about as weakly as elapsed time since the last call, and that dev results improved as the trigger's call spacing approached the fixed stride's. The Goal's question fixes the tracker (LK flow) and the signal (tracker confidence).
+- Cost if wrong: Continuing with the same tracker may spend the remaining 2 directions on a signal that carries little information; revising spends set-up time on a new stack.
+- Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md, research/diagnostics/d1_signal_candidates_dev.txt
+- Source: conversation 2026-11-05, owner chose "Concept review now".
