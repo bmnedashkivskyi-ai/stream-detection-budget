@@ -51,3 +51,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-05: practice selection recorded (LEDGER Ruling, same date).
 
 - 2026-11-05: D1 closed negative on the dev proxy after 3 of 10 attempts; 0 gates evaluated; val unspent. GPU used so far: about 9 min (two train-detection passes of ~4.5 min); CPU dominated (tracking + TrackEval).
+- 2026-11-05: host BIOS updated on the owner's side (Gigabyte Z790 AORUS ELITE AX ICE, BIOS F10 dated 2026-09-29; Windows reports CPU microcode revision 0x137; WSL shows 0xffffffff). This explains the WSL restart at about 14:52; no job was running (last commit 12:50, no files written after it). The microcode limits further Raptor Lake degradation but does not undo any that already happened, so the duplicate-run Ruling (2026-11-05) stands until the owner changes it.
