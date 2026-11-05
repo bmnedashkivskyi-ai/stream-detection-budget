@@ -96,3 +96,7 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   which helped there (my call, OC-025).
 - Config: configs/d3_attempt04.json, sha256 a31f7b9bcab7f95392a5c635bba03b58e0597ccffc0cdfb074aba092d67b8466.
 - Run: scripts/d3_attempt.sh 04.
+- Outcome (exploratory dev): proxy NOT met; best so far. Exit 0, wall 2:22;
+  A == B (sha256 2975206893a10b844f05112ecd85fb73683c875677b98758d58a5b5905c78fc5);
+  validity ok. proxy_every_margin = an exploratory −5.7406612255940175;
+  proxy_rel_gain = an exploratory 0.03000765960208015.
