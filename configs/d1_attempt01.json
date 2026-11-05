@@ -1,1 +1,7 @@
-{"rule": "frac_low_conf", "tau": null, "phi": 0.25, "c_max": 4, "budget": 16}
+{
+  "rule": "frac_low_conf",
+  "tau": 0.546875,
+  "phi": 0.25,
+  "c_max": 4,
+  "budget": 16
+}
