@@ -147,3 +147,15 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   not the cap, release the credit (my call, OC-028).
 - Config: configs/d3_attempt07.json, sha256 b200f58733a37ebe14d42262e6614d170d489ea153ee194d0306cee04edc51b1.
 - Run: scripts/d3_attempt.sh 07.
+- Outcome of attempt 07 (exploratory dev): proxy NOT met, worst so far.
+  Exit 0, wall 2:16; A == B (sha256
+  9c7baeae94d542a59306aceebccb26ee87db734368655b9804f48d2d8077b359);
+  validity ok. proxy_every_margin = an exploratory −7.559839912285497;
+  proxy_rel_gain = an exploratory −0.04466121294923112.
+- Reading after 7 of 10 attempts (exploratory dev): every change that lets
+  the rule hold calls back (02, 03, 07) did worse than attempt 01; capping
+  saved credit (05) also did worse; the best attempts (04, 06: an
+  exploratory +0.030 relative to stride 16, an exploratory −5.73 against
+  every frame) keep the schedule close to stride 16 and only remove
+  bursts. Remaining moves are further threshold nudges in the same space.
+  Asked the owner whether to run attempts 08–10 or close D3 now.
