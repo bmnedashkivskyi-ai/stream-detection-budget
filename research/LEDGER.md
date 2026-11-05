@@ -169,3 +169,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The LK-tracker question is left with one direction tried, not three.
 - Evidence: research/goal-01-confidence-triggered-detection.md; Concept-review 2026-11-05
 - Source: conversation 2026-11-05.
+
+## 2026-11-05 · Ruling · Goal 02 tracker: SORT-style Kalman with appearance consistency
+- Decision: The cheap tracker of Goal 02 is a SORT-style Kalman filter (own code, numpy/scipy) carrying boxes between detector calls; its confidence combines predicted covariance and appearance consistency with the last detected box. The appearance feature (colour histogram or a small CNN embedding, and its licence) is a design question of the first direction.
+- Why: D1's diagnosis showed LK point survival carried little information about box error; a motion-uncertainty and appearance signal grows with the conditions (time, crossing look-alike dancers) where boxes go wrong.
+- Cost if wrong: A Kalman tracker does not look at the image between calls except through the appearance check; if appearance is uninformative on look-alike dancers, the signal reduces to elapsed time, i.e. the stride.
+- Evidence: research/goal-02-kalman-appearance-trigger.md
+- Source: conversation 2026-11-05, owner chose "Kalman + appearance (Recommended)".
+
+## 2026-11-05 · Ruling · Goal 02 carries over everything else from Goal 01
+- Decision: DanceTrack with the same 5 train dev sequences and val unspent for the gate; the Faster R-CNN detector and its train cache; HOTA primary; call budget 1 in 16; stride 16 as the 16-phase mean; gate bars within 5 HOTA points of every frame, ≥ 5% relative over stride 16, paired bootstrap 95% CI lower bound > 0; duplicate runs with ≤ 4 workers. Baselines are re-measured with the new tracker.
+- Why: Changing only the tracker isolates what D1 identified as the weak part.
+- Cost if wrong: The 1/16 operating point was chosen from the LK tracker's curve; with a Kalman tracker the bend may sit elsewhere. Noticed in the new baseline curve, which is measured before any gate is committed.
+- Evidence: research/goal-02-kalman-appearance-trigger.md
+- Source: conversation 2026-11-05, owner chose "All the rest (Recommended)".
+
+## 2026-11-05 · Goal-opened · Kalman + appearance confidence trigger vs fixed stride on DanceTrack
+- Decision: Open Goal 02 with K = 2, M = 3, budget 10 GPU-hours and calendar time to 2026-11-12.
+- Why: Revision of Goal 01 after its concept review.
+- Cost if wrong: Two more directions on a question that may still be bounded by the stride.
+- Evidence: research/goal-02-kalman-appearance-trigger.md
+- Source: conversation 2026-11-05, owner chose "K = 2 (Recommended)" and "10 GPU-h, to 2026-11-12 (Recommended)".
