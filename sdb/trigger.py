@@ -31,14 +31,31 @@ class BudgetedTrigger:
         return False
 
 
-def load_trigger(path: Path) -> BudgetedTrigger:
-    cfg = json.loads(Path(path).read_text())
+ALLOWED_KEYS = {"rule", "tau", "phi", "c_max", "budget"}
+
+
+def parse_trigger_config(path: Path) -> tuple[dict, str]:
+    """Read the file once; return (BudgetedTrigger kwargs, sha256 of those bytes)."""
+    raw = Path(path).read_bytes()
+    cfg = json.loads(raw)
     if cfg.get("rule") != "frac_low_conf":
         raise ValueError(f"unknown rule: {cfg.get('rule')!r}")
+    extra = set(cfg) - ALLOWED_KEYS
+    if extra:
+        raise ValueError(f"unknown config keys: {sorted(extra)}")
     if cfg.get("tau") is None:
         raise ValueError("tau is null/missing (calibration not done)")
-    return BudgetedTrigger(tau=cfg["tau"], phi=cfg["phi"], c_max=cfg["c_max"],
-                           budget=cfg.get("budget", 16))
+    if cfg.get("budget") != 16:
+        raise ValueError(f"budget must be 16, got {cfg.get('budget')!r}")
+    for k in ("phi", "c_max"):
+        if k not in cfg:
+            raise ValueError(f"{k} missing")
+    params = {"tau": cfg["tau"], "phi": cfg["phi"], "c_max": cfg["c_max"], "budget": 16}
+    return params, hashlib.sha256(raw).hexdigest()
+
+
+def load_trigger(path: Path) -> BudgetedTrigger:
+    return BudgetedTrigger(**parse_trigger_config(path)[0])
 
 
 def config_sha256(path: Path) -> str:

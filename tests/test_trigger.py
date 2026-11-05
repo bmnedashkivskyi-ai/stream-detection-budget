@@ -4,7 +4,7 @@ from math import floor
 import pytest
 
 from sdb.track import FrameState
-from sdb.trigger import BudgetedTrigger, config_sha256, load_trigger
+from sdb.trigger import BudgetedTrigger, config_sha256, load_trigger, parse_trigger_config
 
 
 def run(trig, n, confs):
@@ -21,8 +21,9 @@ def test_cap_always_true(n):
 
 def test_never_trigger_uses_budget():
     # Rule never fires; the c_max=4 safety valve fires first at credit 4
-    # (frame 65), then every 16 frames. Banked credit above c_max is lost, so
-    # this is floor((1202 - 3*16)/16) = 72, below the cap of 75 (see report).
+    # (frame 65), then every 16 frames. Credit is not lost: up to c_max - 1 calls
+    # stay in reserve at sequence end, so this is floor((1202 - 3*16)/16) = 72,
+    # below the cap of 75 (see report).
     t = BudgetedTrigger(0.5, 0.25, 4, 16)
     assert run(t, 1203, [1.0, 1.0]) == 72
     assert run(BudgetedTrigger(0.5, 0.25, 4, 16), 1203, [1.0]) <= floor(1202 / 16)
@@ -62,3 +63,22 @@ def test_load_trigger(tmp_path):
         p.write_text(json.dumps(bad))
         with pytest.raises(ValueError):
             load_trigger(p)
+
+
+def test_load_trigger_budget_and_keys(tmp_path):
+    p = tmp_path / "c.json"
+    base = {"rule": "frac_low_conf", "tau": 0.4, "phi": 0.25, "c_max": 4, "budget": 16}
+    for bad in ({**base, "budget": 8}, {k: v for k, v in base.items() if k != "budget"},
+                {**base, "extra": 1}):
+        p.write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            load_trigger(p)
+
+
+def test_parse_trigger_config_sha_of_parsed_bytes(tmp_path):
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps({"rule": "frac_low_conf", "tau": 0.4, "phi": 0.25,
+                             "c_max": 4, "budget": 16}))
+    params, sha = parse_trigger_config(p)
+    assert params == {"tau": 0.4, "phi": 0.25, "c_max": 4, "budget": 16}
+    assert sha == config_sha256(p)

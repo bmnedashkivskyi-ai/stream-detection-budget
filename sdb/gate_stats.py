@@ -3,8 +3,12 @@
 Implements the metric texts of research/gates/G-0001..G-0003.toml.
 
 Usage: python -m sdb.gate_stats MODE CSV [CSV ...]
-MODE is G-0001, G-0002, G-0003 or proxy (dev). Rows of all CSVs are
-concatenated. The value is printed last, via repr(). Gate modes need exactly
+       python -m sdb.gate_stats validity CSV [CSV ...] --sha HEX [--expect-seqs NAME ...]
+MODE is G-0001, G-0002, G-0003 (exactly one CSV) or proxy (dev; several CSVs,
+concatenated). validity checks the concatenated rows (frames constant per
+sequence, trigger calls <= 1 + (frames-1)//16, config sha, expected sequence
+set, no duplicate rows) and prints "validity ok" (exit 0) or the violations
+(exit 1). The value is printed last, via repr(). Gate modes need exactly
 25 sequences, each with 1 every row, 16 stride16 rows (phases 0..15) and 1
 trigger row; otherwise the value is -1000000000.0. proxy needs >= 1 sequence
 with the same per-sequence completeness, and prints two lines.
@@ -92,12 +96,75 @@ def compute(mode: str, paths) -> list[float]:
     raise ValueError(mode)
 
 
+def validity_violations(paths, sha, expect_seqs=None) -> list[str]:
+    """List of violation messages over the concatenated rows; [] if valid."""
+    out: list[str] = []
+    rows = []
+    try:
+        for p in paths:
+            with open(p, newline="") as fh:
+                rd = csv.DictReader(fh)
+                need = {"schedule", "phase", "seq", "calls", "frames", "config_sha256"}
+                if not need <= set(rd.fieldnames or []):
+                    return [f"{p}: missing columns {sorted(need - set(rd.fieldnames or []))}"]
+                rows += [dict(r, _n=str(p)) for r in rd]
+    except (OSError, csv.Error) as e:
+        return [f"unreadable: {e}"]
+    frames: dict = {}
+    seen: dict = {}
+    trig_shas = set()
+    for r in rows:
+        seq, sch = r["seq"], r["schedule"]
+        try:
+            fr, calls, ph = int(r["frames"]), int(r["calls"]), int(r["phase"])
+        except ValueError:
+            out.append(f"non-integer frames/calls/phase in row {sch} {r['phase']} {seq}")
+            continue
+        frames.setdefault(seq, set()).add(fr)
+        key = (sch, ph, seq)
+        seen[key] = seen.get(key, 0) + 1
+        if sch == "trigger":
+            cap = 1 + (fr - 1) // 16
+            if calls > cap:
+                out.append(f"cap: trigger {seq} calls {calls} > {cap} (frames {fr})")
+            trig_shas.add(r["config_sha256"])
+        elif r["config_sha256"] != "":
+            out.append(f"sha: {sch} row {ph} {seq} has non-empty config_sha256")
+    for seq in sorted(frames):
+        if len(frames[seq]) > 1:
+            out.append(f"frames differ within {seq}: {sorted(frames[seq])}")
+    if trig_shas != {sha}:
+        out.append(f"sha: trigger config_sha256 values {sorted(trig_shas)} != expected {sha!r}")
+    if expect_seqs is not None and set(frames) != set(expect_seqs):
+        out.append(f"sequences: got {sorted(frames)}, expected {sorted(set(expect_seqs))}")
+    for key, n in sorted(seen.items()):
+        if n > 1:
+            out.append(f"duplicate rows x{n}: schedule={key[0]} phase={key[1]} seq={key[2]}")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "proxy"])
-    ap.add_argument("csv", nargs="+", type=Path, help="one or more CSVs, concatenated")
+    ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "proxy", "validity"])
+    ap.add_argument("csv", nargs="+", type=Path,
+                    help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
+    ap.add_argument("--sha", help="validity: expected trigger config sha256")
+    ap.add_argument("--expect-seqs", nargs="+", help="validity: exact sequence set")
     a = ap.parse_args(argv)
+    if a.mode.startswith("G-") and len(a.csv) != 1:
+        ap.error(f"{a.mode} takes exactly one CSV")
+    if a.mode == "validity":
+        if a.sha is None:
+            ap.error("validity requires --sha")
+        v = validity_violations(a.csv, a.sha, a.expect_seqs)
+        if v:
+            print("\n".join(v))
+            return 1
+        print("validity ok")
+        return 0
+    if a.sha is not None or a.expect_seqs is not None:
+        ap.error("--sha/--expect-seqs are only for validity")
     v = compute(a.mode, a.csv)
     if a.mode == "proxy":
         print(f"proxy_every_margin {v[0]!r}")

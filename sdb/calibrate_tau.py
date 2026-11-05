@@ -30,6 +30,8 @@ def main(argv=None) -> int:
     ap.add_argument("--seqs", nargs="+", required=True)
     ap.add_argument("--q", type=float, required=True, help="percentile, e.g. 20")
     a = ap.parse_args(argv)
+    import cv2
+    cv2.setNumThreads(1)
     all_confs: list[float] = []
     for seq in a.seqs:
         files = sorted((a.data / seq / "img1").glob("*.jpg"))

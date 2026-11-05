@@ -12,8 +12,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime
+import hashlib
+import json
 import multiprocessing as mp
 import resource
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -32,8 +36,10 @@ def run_dir(runs: Path, schedule: str, phase: int) -> Path:
 
 
 def _job(job):
-    schedule, phase, seq, data, dets_dir, runs, trig_cfg = job
-    from sdb.trigger import load_trigger  # imported in worker; state never shared
+    schedule, phase, seq, data, dets_dir, runs, trig_params = job
+    import cv2
+    cv2.setNumThreads(1)  # one CPU thread per worker; no oversubscription
+    from sdb.trigger import BudgetedTrigger  # imported in worker; state never shared
     t0 = time.time()
     files = sorted((Path(data) / seq / "img1").glob("*.jpg"))
     dets = dict(np.load(Path(dets_dir) / f"{seq}.npz"))
@@ -44,12 +50,36 @@ def _job(job):
     elif schedule == "stride16":
         sch = stride_schedule(BUDGET, phase)
     else:
-        sch = load_trigger(Path(trig_cfg))
+        sch = BudgetedTrigger(**trig_params)  # parsed once in the parent
     rows, n_calls = run_sequence(files, dets, sch)
     write_mot(rows, run_dir(Path(runs), schedule, phase) / f"{seq}.txt")
     print(f"{schedule} p{phase} {seq}: {n_calls}/{len(files)} calls, {time.time() - t0:.0f}s",
           flush=True)
     return schedule, phase, seq, n_calls, len(files)
+
+
+def _sha_file(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _git(*args, cwd=None) -> str:
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True,
+                          cwd=cwd).stdout
+
+
+def build_meta(argv, dets_dir: Path, seqs, sha) -> dict:
+    return {
+        "git_commit": _git("rev-parse", "HEAD").strip(),
+        "git_dirty": bool(_git("status", "--porcelain").strip()),
+        "argv": list(argv),
+        "dets_sha256": {q: _sha_file(Path(dets_dir) / f"{q}.npz") for q in seqs},
+        "config_sha256": sha or None,
+        "utc_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    }
+
+
+def meta_path(out: Path) -> Path:
+    return out.with_name(out.name + ".meta.json")
 
 
 def main(argv=None) -> int:
@@ -65,16 +95,22 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True, help="CSV")
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args(argv)
+    if len(set(a.seqs)) != len(a.seqs):
+        ap.error("duplicate names in --seqs")
     if "trigger" in a.schedules and a.trigger_config is None:
         ap.error("--trigger-config is required with --schedules trigger")
 
     from sdb.evaluate import evaluate
-    from sdb.trigger import config_sha256, load_trigger
+    from sdb.trigger import parse_trigger_config
 
-    sha = ""
+    for stale in (a.out, meta_path(a.out)):
+        stale.unlink(missing_ok=True)
+    sha, trig_params = "", None
     if "trigger" in a.schedules:
-        load_trigger(a.trigger_config)  # fail early on null tau / bad rule
-        sha = config_sha256(a.trigger_config)
+        # Parsed once, here; workers get the parameters, never the file. The
+        # sha is of the bytes that were parsed. Fails early on null tau etc.
+        trig_params, sha = parse_trigger_config(a.trigger_config)
+    raw_argv = list(sys.argv if argv is None else ["run_schedules", *argv])
 
     jobs = []
     for sch in a.schedules:
@@ -82,7 +118,7 @@ def main(argv=None) -> int:
         for ph in phases:
             for seq in a.seqs:
                 jobs.append((sch, ph, seq, str(a.data), str(a.dets), str(a.runs),
-                             str(a.trigger_config) if a.trigger_config else None))
+                             trig_params))
     ctx = mp.get_context("spawn")
     with ctx.Pool(a.workers) as pool:
         done = pool.map(_job, jobs, chunksize=1)
@@ -117,6 +153,9 @@ def main(argv=None) -> int:
         w = csv.DictWriter(fh, fieldnames=FIELDS)
         w.writeheader()
         w.writerows(rows_out)
+    mtmp = meta_path(a.out).with_suffix(".tmp")
+    mtmp.write_text(json.dumps(build_meta(raw_argv, a.dets, a.seqs, sha), indent=2) + "\n")
+    mtmp.replace(meta_path(a.out))  # both files land back to back
     tmp.replace(a.out)
     print(f"wrote {len(rows_out)} rows to {a.out}", flush=True)
     return 0
