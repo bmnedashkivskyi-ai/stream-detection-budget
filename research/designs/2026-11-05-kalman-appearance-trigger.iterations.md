@@ -38,3 +38,25 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Budget N = 10 attempts.
 - Outcome: the OC-013 stop fires. Per the Design Note, the direction stops
   before attempt 1 and goes to the owner. τ is not calibrated; no attempt
   has run.
+
+### Diagnosis of the every-frame gap (owner Ruling 2026-11-05), code @ 8c615bb
+research/diagnostics/d2_kf_every_gap.py → d2_kf_every_gap_dev.txt; all
+values exploratory dev, combined-sequence HOTA / DetA / AssA; no trigger run.
+- V0 (frozen tracker) reproduces the committed curve exactly: every frame an
+  exploratory 25.71 / 57.80 / 11.60, stride 16 phase 0 an exploratory
+  16.03 / 41.15 / 6.42. Posterior-vs-detection IoU at matched calls: an
+  exploratory mean 0.852, p10 0.698.
+- V1 (report the detection box at call frames): every frame an exploratory
+  27.62; stride 16 an exploratory 16.08.
+- V2 (aspect ratio taken from the detection at each update): every frame an
+  exploratory 29.41 / 62.06 / 14.11; stride 16 an exploratory 16.57.
+- V3 (V1 + V2): every frame an exploratory 29.55; stride 16 an exploratory 16.57.
+- Reading: the every-frame gap to LK (an exploratory 30.24 combined,
+  results/baseline_curve_train_dev.csv) comes mostly from the aspect ratio
+  barely updating: with the specified ByteTrack noise (aspect measurement
+  std 1e-1 against an initial and process std of 1e-2) the gain on a is
+  about 0.01, so box width stays near its first value. This is the
+  specification working as written, not a code defect. The stride 16 gap
+  (an exploratory 16.6 at best against an exploratory 22.88 for LK) is not
+  closed by any variant: constant-velocity prediction carries boxes between
+  calls much worse than LK flow on these sequences.
