@@ -250,3 +250,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: About 30 CPU-minutes; a diagnosis on dev that later informs a tracker change is a tuning step, recorded as such.
 - Evidence: research/designs/2026-11-05-kalman-appearance-trigger.iterations.md; results/d2_dev_base.csv @ 53a050e
 - Source: conversation 2026-11-05, owner chose "Спершу діагностика (Recommended)".
+
+## 2026-11-05 · Ruling · Goal 02 carrier changed: LK flow carries boxes, the confidence is appearance consistency
+- Decision: Amends 2026-11-05 · Ruling · Goal 02 tracker: SORT-style Kalman with appearance consistency. From now on the boxes of Goal 02 are carried between detector calls by the LK tracker of Goal 01 (sdb/track.py, unchanged, so its committed dev baselines results/d1_dev_base.csv and results/baseline_curve_train_dev*.csv apply), and the trigger's confidence is the appearance consistency of a track (ResNet-18 embedding of its current box against the one at its last matched detection, sdb/appearance.py). The Kalman tracker is not used further in Goal 02. Everything else carried over from Goal 01 stays (data, detector, HOTA, 1 in 16, 16-phase stride, the three gate bars, duplicate runs).
+- Why: D2 diagnosis (research/designs/2026-11-05-kalman-appearance-trigger.iterations.md): with the Kalman carrier an exploratory 16.6 at best on stride 16 against an exploratory 22.9 for LK on dev, so the carrier, not the signal, would decide the gate.
+- Cost if wrong: Goal 02's question loses the motion-uncertainty half of its signal; if appearance alone is uninformative on look-alike dancers, Goal 02 ends with the same carrier as Goal 01 and a different signal only.
+- Evidence: research/diagnostics/d2_kf_every_gap_dev.txt, research/diagnostics/d2_stop_checks_dev.txt @ 94b8c19
+- Source: conversation 2026-11-05, owner chose "LK як носій + сигнал вигляду (Recommended)".
+
+## 2026-11-05 · Direction-closed · D2 (Goal 02, direction 1): closed before any attempt, carrier unfit
+- Decision: Close D2 with no attempt run and no gate evaluated (G-0004..G-0006 stay committed without a [result]); val unspent. The pre-registered stop OC-013 fired and the diagnosis placed the cause in the Kalman carrier. This is not a result about the appearance trigger. Whether D2 counts toward K = 2 is the owner's call; until the owner rules, it counts (one direction of Goal 02 left).
+- Why: Owner Ruling of the same date changing the carrier; the D2 Design Note's hypothesis names the Kalman tracker.
+- Cost if wrong: One of two directions of Goal 02 spent on a carrier check.
+- Evidence: research/designs/2026-11-05-kalman-appearance-trigger.iterations.md; research/diagnostics/d2_stop_checks_dev.txt; research/diagnostics/d2_kf_every_gap_dev.txt @ 94b8c19
+- Source: conversation 2026-11-05.
