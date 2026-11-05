@@ -211,3 +211,181 @@ def test_trigger_cap_lk_app(tmp_path, make_dataset):
         dets2 = {**dets, "boxes": dets["boxes"][keep], "scores": dets["scores"][keep],
                  "frame": dets["frame"][keep]}
         assert _lk_cap(tmp_path, files, dets2) <= 1 + floor((40 - 1) / 16)
+
+
+# ---- D4 WindowedTrigger ----
+from sdb.trigger import WindowedTrigger  # noqa: E402
+
+D4 = {"rule": "windowed_app", "tau": 0.5, "phi": 0.25, "budget": 16, "W": 128, "A": 8,
+      "B": 2, "min_gap": 8, "max_gap": 32, "embed_model": "resnet18_imagenet1k_v1",
+      "embed_device": "cpu"}
+LENGTHS = [2, 17, 129, 130, 145, 257, 604, 883, 1203]
+
+
+def sim(n, confs, trig=None, **kw):
+    """Mimic run_sequence's call loop; returns the call frames (frame 1 included)."""
+    trig = trig or WindowedTrigger(0.5, 0.25, **kw)
+    calls, since = [1], 0
+    for t in range(2, n + 1):
+        c = confs(t) if callable(confs) else confs
+        if trig(FrameState(frame=t, frames_since_call=since, track_confs=list(c), n_frames=n)):
+            calls.append(t)
+            since = 0
+        else:
+            since += 1
+    assert trig.calls == len(calls) - 1
+    return calls
+
+
+@pytest.mark.parametrize("n", LENGTHS)
+@pytest.mark.parametrize("confs", [[1.0, 1.0], []], ids=["never", "always"])
+def test_windowed_total_is_cap(n, confs):
+    # last window r % 16 == 0, < 16, > 16 are all covered by LENGTHS
+    calls = sim(n, confs)
+    assert len(calls) == 1 + (n - 1) // 16
+    gaps = np.diff(calls)
+    if len(gaps):
+        # Never firing: the max_gap path calls at gap 32. Always firing: a window's
+        # allowance is used up before its end, so the next call can only come in the
+        # next window, which allows a gap of up to 33 frames.
+        assert gaps.min() >= 8 and gaps.max() <= (32 if confs else 33)
+
+
+@pytest.mark.parametrize("n", LENGTHS)
+def test_windowed_never_fires_gaps(n):
+    calls = sim(n, [1.0, 1.0])
+    gaps = np.diff(calls)
+    assert len(calls) == 1 + (n - 1) // 16
+    if n >= 129:
+        assert (gaps > 1).all()          # no consecutive-frame bursts
+        assert gaps.max() <= 32
+
+
+@pytest.mark.parametrize("n", [129, 257, 604, 1203])
+def test_windowed_always_fires_within_allowance(n):
+    t = WindowedTrigger(0.5, 0.25)
+    calls = sim(n, [], trig=t)
+    for w in range(0, (n - 1 + 127) // 128):
+        in_w = [c for c in calls[1:] if 2 + 128 * w <= c < 2 + 128 * (w + 1)]
+        assert len(in_w) <= 8
+    assert (np.diff(calls) >= 8).all()   # rule path: min_gap holds everywhere
+
+
+def test_windowed_min_gap_across_boundary():
+    # window 0 = frames 2..129; spend the allowance so the last call lands on 129 or so
+    t = WindowedTrigger(0.5, 0.25)
+    calls = sim(300, [], trig=t)
+    # first call of window 1 (frame >= 130) is at least min_gap after the last of window 0
+    last0 = max(c for c in calls if c < 130)
+    first1 = min(c for c in calls if c >= 130)
+    assert first1 - last0 >= 8
+    # direct: a call right before the boundary blocks the rule for the next 7 frames
+    t2 = WindowedTrigger(0.5, 0.25)
+    n = 400
+    # at frame 130 (window 1, e=1), since=0 (call on 129): rule blocked
+    assert not t2(FrameState(frame=130, frames_since_call=0, track_confs=[], n_frames=n))
+    assert not t2(FrameState(frame=137, frames_since_call=6, track_confs=[], n_frames=n))  # gap 7
+    assert t2(FrameState(frame=138, frames_since_call=7, track_confs=[], n_frames=n))      # gap 8
+
+
+@pytest.mark.parametrize("kw", [{}, {"n_frames": 0}])
+def test_windowed_requires_n_frames(kw):
+    t = WindowedTrigger(0.5, 0.25)
+    with pytest.raises(ValueError, match="n_frames"):
+        t(FrameState(frame=5, frames_since_call=1, track_confs=[], **kw))
+
+
+def test_windowed_no_more_than_b_ahead():
+    # rule always true: used < e // 16 + B caps the early spending; with since large
+    n = 400
+    t = WindowedTrigger(0.5, 0.25)
+    fired = [f for f in range(2, 30)
+             if t(FrameState(frame=f, frames_since_call=20, track_confs=[], n_frames=n))]
+    assert fired == [2, 3, 17]          # B = 2 ahead; the third waits until e = 16
+
+
+def test_parse_windowed_config(tmp_path):
+    from sdb.trigger import parse_trigger_config_rule
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps(D4))
+    params, sha, rule = parse_trigger_config_rule(p)
+    assert rule == "windowed_app" and params == parse_trigger_config(p)[0]
+    assert sha == hashlib.sha256(p.read_bytes()).hexdigest()
+    kw, emb = split_trigger_params(params)
+    assert set(kw) == {"tau", "phi", "W", "A", "B", "min_gap", "max_gap", "budget"}
+    assert emb == {"embed_model": "resnet18_imagenet1k_v1", "embed_device": "cpu"}
+    assert isinstance(load_trigger(p), WindowedTrigger)
+    assert WindowedTrigger(**kw).max_gap == 32
+    for bad in ({**D4, "extra": 1}, {**D4, "tau": None}, {**D4, "budget": 8},
+                {**D4, "A": 7}, {**D4, "W": 64}, {**D4, "embed_model": "resnet50"},
+                {**D4, "embed_device": "tpu"}, {**D4, "c_max": 4},
+                {k: v for k, v in D4.items() if k != "max_gap"},
+                {**D4, "B": 1.5}):
+        p.write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            parse_trigger_config(p)
+    p.write_text(json.dumps({**D4, "tau": None}))
+    assert parse_trigger_config(p, allow_null_tau=True)[0]["tau"] is None
+    p.write_text(json.dumps({**D4, "W": 64, "A": 4}))
+    assert parse_trigger_config(p)[0]["W"] == 64
+    # D1, D2, D3 unchanged
+    p.write_text(json.dumps(D3))
+    assert parse_trigger_config_rule(p)[2] == "frac_low_conf_app"
+    assert split_trigger_params(parse_trigger_config(p)[0])[0].keys() == {
+        "tau", "phi", "c_max", "budget", "min_gap"}
+    p.write_text(json.dumps(D2))
+    assert parse_trigger_config_rule(p)[2] == "frac_low_conf_app_unc"
+    p.write_text(json.dumps({"rule": "frac_low_conf", "tau": 0.4, "phi": 0.25,
+                             "c_max": 4, "budget": 16}))
+    assert isinstance(load_trigger(p), BudgetedTrigger)
+
+
+def test_windowed_cap_lk_app(tmp_path, make_dataset):
+    from sdb.appearance import AppSignal, Embedder
+    from sdb.track import run_sequence
+    seqs = make_dataset(tmp_path)
+    emb = Embedder(device="cpu")
+    for s in seqs:
+        files = sorted((tmp_path / s / "img1").glob("*.jpg"))
+        dets = dict(np.load(tmp_path / f"{s}.npz"))
+        for tau in (1.01, -1.0):   # rule always / never true
+            trig = WindowedTrigger(tau, 0.25)
+            _, n_calls = run_sequence(files, dets, trig, signal=AppSignal(emb))
+            assert n_calls == 1 + floor((40 - 1) / 16) == trig.calls + 1
+
+
+# ---- D4 final-review fixes ----
+@pytest.mark.parametrize("W", [16, 64, 128, 256])
+@pytest.mark.parametrize("n", [2, 17, 129, 130, 145, 257, 604, 1203])
+@pytest.mark.parametrize("confs", [[1.0, 1.0], []], ids=["never", "always"])
+def test_windowed_total_is_cap_any_W(W, n, confs):
+    calls = sim(n, confs, W=W, A=W // 16)
+    assert len(calls) == 1 + (n - 1) // 16
+
+
+def test_parse_windowed_rejects_bad_W_and_gaps(tmp_path):
+    p = tmp_path / "c.json"
+    for bad in ({**D4, "W": 100, "A": 6}, {**D4, "max_gap": 4}, {**D4, "min_gap": 0},
+                {**D4, "min_gap": 0, "max_gap": 0}):
+        p.write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            parse_trigger_config(p)
+    p.write_text(json.dumps({**D4, "min_gap": 8, "max_gap": 8}))
+    assert parse_trigger_config(p)[0]["max_gap"] == 8
+
+
+@pytest.mark.parametrize("confs", [[1.0, 1.0], []], ids=["never", "always"])
+def test_windowed_instance_reuse_resets(confs):
+    t = WindowedTrigger(0.5, 0.25)
+    first = sim(300, confs, trig=t)
+    fresh = sim(300, confs)
+    # second use of the same instance: calls counter restarts too
+    calls, since = [1], 0
+    for f in range(2, 301):
+        if t(FrameState(frame=f, frames_since_call=since, track_confs=list(confs), n_frames=300)):
+            calls.append(f)
+            since = 0
+        else:
+            since += 1
+    assert first == fresh == calls
+    assert t.calls == len(calls) - 1

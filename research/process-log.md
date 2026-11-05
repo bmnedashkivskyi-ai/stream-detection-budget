@@ -45,6 +45,10 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | D3 outcome note | claim audit | 2 (scoped) | 1 TOO BROAD in the fix (attempt 06 also changed C_max) |
 | 2026-11-05 | D3 outcome note | claim audit | 3 (scoped) | none |
 
+| 2026-11-05 | D4 Design Note | builder check | 1 | catch-up would burst on consecutive frames (spec defect, fixed before code); 5 more questions settled as orchestrator calls |
+| 2026-11-05 | D4 code branch | task review (sonnet), final review (opus) | 1 + 1 fix wave | 1 Important: W not a multiple of 16 accepted (would under-spend vs stride 16); fixed before attempt 01 |
+| 2026-11-05 | D4 outcome note | claim audit | 1 (whole) | none |
+
 ## Lost compute
 
 | Date | Job | Wall time lost | Cause |
@@ -75,3 +79,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-05: D2 closed before any attempt: the pre-registered stop OC-013 (an orchestrator call under delegation) fired on the Kalman baselines; a single diagnosis (owner Ruling) then led the owner to change Goal 02's carrier to LK. Compute: about 2 min for the duplicated baselines, a few minutes for the diagnosis; GPU only for the determinism checks and the smoke run. Practice 7 (minimal) did not catch the aspect-noise effect: the ByteTrack values were copied as specified, and the stop rule, not a read of the code, caught the weak tracker.
 - 2026-11-05: D3 closed by the owner after 7 of 10 dev attempts (none met the proxy; val unspent). Each attempt about 2 min 20 s wall (duplicate runs, 4 workers, GPU embedding); τ calibration twice per value. One own slip: a cleanup `sed -i '1d'` dropped a data line from research/diagnostics/d3_attempt01_diag_dev.txt; restored from the job output in the next commit.
 - 2026-11-05: practice 6 (skipped) bit again: after attempt 01 the diagnosis pointed at threshold changes, which the D1 closure Ruling tied to practice 6; the owner allowed sequential single changes within N for D3 instead (Ledger Ruling "D3 attempts may change τ, φ or min_gap one at a time within N = 10").
+- 2026-11-05: D4 closed by the owner after 6 of 10 dev attempts (best of 6: attempt 01, close to both bars; every single change around it scored lower). A pre-plan simulation of the windowed rule (counts only, no data) confirmed the per-sequence cap before any code; the D4 implementer drafted code before tests (TDD order deviation, RED shown afterwards by stashing).

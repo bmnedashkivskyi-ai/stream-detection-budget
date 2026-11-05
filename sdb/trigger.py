@@ -37,10 +37,76 @@ class BudgetedTrigger:
         return False
 
 
+class WindowedTrigger:
+    """D4: a fixed number of detector calls per W-frame window, spent where the
+    appearance signal asks for them. Stateless apart from per-window counters;
+    one instance per sequence, called once per frame from frame 2 (frame 1 is
+    the call made by run_sequence). Needs st.n_frames to size the last window.
+
+    Windows cover frames 2..W+1, W+2..2W+1, ...; a window of r frames allows
+    min(r, W) // 16 calls (A for a full window). At frame t, with e = frames of
+    the window elapsed including t, used = calls made in it, left = allowance -
+    used, frames_left = frames remaining including t, since = frames_since_call
+    (excluding t), call iff left > 0 and any of
+      (i)   since + 1 >= min_gap, used < e // 16 + B, and the appearance rule
+            (no reported tracks, or fraction of confs < tau is >= phi);
+      (ii)  since + 1 >= max_gap;
+      (iii) frames_left <= left * min_gap and since + 1 >= max(1, frames_left // left)
+            (catch-up so the allowance is spent).
+    """
+
+    def __init__(self, tau: float, phi: float, W: int = 128, A: int = 8, B: int = 2,
+                 min_gap: int = 8, max_gap: int = 32, budget: int = 16):
+        self.tau, self.phi, self.W, self.A, self.B = tau, phi, W, A, B
+        self.min_gap, self.max_gap, self.budget = min_gap, max_gap, budget
+        self.calls = 0          # excluding frame 1
+        self.window_calls = 0   # calls in the current window
+        self._window = -1
+
+    def _rule(self, st: FrameState) -> bool:
+        n = len(st.track_confs)
+        if n == 0:
+            return True
+        low = sum(1 for c in st.track_confs if c < self.tau)
+        return low / n >= self.phi
+
+    def __call__(self, st: FrameState) -> bool:
+        if st.n_frames < 2 or st.frame < 2 or st.frame > st.n_frames:
+            raise ValueError(
+                f"WindowedTrigger needs FrameState.n_frames >= frame >= 2, got "
+                f"n_frames={st.n_frames}, frame={st.frame}")
+        if st.frame == 2:   # first call of a sequence: reset, so an instance can be reused
+            self.calls = self.window_calls = 0
+            self._window = -1
+        w = (st.frame - 2) // self.W
+        if w != self._window:
+            self._window, self.window_calls = w, 0
+        start = 2 + w * self.W
+        r = min(self.W, st.n_frames - 1 - w * self.W)       # frames in this window
+        allowance = self.A if r >= self.W else r // self.budget
+        left = allowance - self.window_calls
+        if left <= 0:
+            return False
+        e = st.frame - start + 1
+        frames_left = start + r - st.frame   # includes this frame
+        gap = st.frames_since_call + 1
+        fire = ((gap >= self.min_gap and self.window_calls < e // self.budget + self.B
+                 and self._rule(st))
+                or gap >= self.max_gap
+                or (frames_left <= left * self.min_gap and gap >= max(1, frames_left // left)))
+        if fire:
+            self.calls += 1
+            self.window_calls += 1
+        return fire
+
+
 D1_RULE = "frac_low_conf"
 D2_RULE = "frac_low_conf_app_unc"
 D3_RULE = "frac_low_conf_app"
+D4_RULE = "windowed_app"
 EMBED_RULES = (D2_RULE, D3_RULE)
+WINDOW_KEYS = ("tau", "phi", "W", "A", "B", "min_gap", "max_gap", "budget")
+ALLOWED_KEYS_D4 = {"rule", *WINDOW_KEYS, "embed_model", "embed_device"}
 TRIGGER_KEYS = ("tau", "phi", "c_max", "budget", "min_gap")
 EMBED_KEYS = ("embed_model", "embed_device")
 EMBED_MODELS = ("resnet18_imagenet1k_v1",)
@@ -69,8 +135,10 @@ def parse_trigger_config_rule(path: Path, allow_null_tau: bool = False
     raw = Path(path).read_bytes()
     cfg = json.loads(raw)
     rule = cfg.get("rule")
-    if rule not in (D1_RULE, *EMBED_RULES):
+    if rule not in (D1_RULE, *EMBED_RULES, D4_RULE):
         raise ValueError(f"unknown rule: {rule!r}")
+    if rule == D4_RULE:
+        return _parse_windowed(cfg, allow_null_tau), hashlib.sha256(raw).hexdigest(), rule
     extra = set(cfg) - (ALLOWED_KEYS_D2 if rule in EMBED_RULES else ALLOWED_KEYS)
     if extra:
         raise ValueError(f"unknown config keys: {sorted(extra)}")
@@ -95,15 +163,46 @@ def parse_trigger_config_rule(path: Path, allow_null_tau: bool = False
     return params, hashlib.sha256(raw).hexdigest(), rule
 
 
+def _parse_windowed(cfg: dict, allow_null_tau: bool) -> dict:
+    extra = set(cfg) - ALLOWED_KEYS_D4
+    if extra:
+        raise ValueError(f"unknown config keys: {sorted(extra)}")
+    missing = [k for k in (*WINDOW_KEYS, *EMBED_KEYS) if k not in cfg]
+    if missing:
+        raise ValueError(f"missing config keys: {missing}")
+    if cfg["tau"] is None and not allow_null_tau:
+        raise ValueError("tau is null/missing (calibration not done)")
+    if cfg["budget"] != 16:
+        raise ValueError(f"budget must be 16, got {cfg['budget']!r}")
+    for k in ("W", "A", "B", "min_gap", "max_gap"):
+        if type(cfg[k]) is not int or cfg[k] < 0:
+            raise ValueError(f"{k} must be a non-negative integer, got {cfg[k]!r}")
+    if cfg["W"] < 1 or cfg["W"] % 16 != 0 or cfg["A"] * 16 != cfg["W"]:
+        raise ValueError(f"W must be a multiple of 16 with A = W / 16 "
+                         f"(W={cfg['W']!r}, A={cfg['A']!r})")
+    if cfg["min_gap"] < 1 or cfg["max_gap"] < cfg["min_gap"]:
+        raise ValueError(f"need 1 <= min_gap <= max_gap, got min_gap={cfg['min_gap']!r}, "
+                         f"max_gap={cfg['max_gap']!r}")
+    if cfg["embed_model"] not in EMBED_MODELS:
+        raise ValueError(f"embed_model must be one of {EMBED_MODELS}, got {cfg['embed_model']!r}")
+    if cfg["embed_device"] not in EMBED_DEVICES:
+        raise ValueError(f"embed_device must be one of {EMBED_DEVICES}, got {cfg['embed_device']!r}")
+    return {k: cfg[k] for k in (*WINDOW_KEYS, *EMBED_KEYS)}
+
+
 def split_trigger_params(params: dict) -> tuple[dict, dict | None]:
-    """(BudgetedTrigger kwargs, embedder settings or None for the D1 rule)."""
-    kw = {k: params[k] for k in TRIGGER_KEYS}
+    """(trigger kwargs, embedder settings or None for the D1 rule). Kwargs are
+    WindowedTrigger's for the D4 rule (recognised by the key W), else BudgetedTrigger's."""
+    kw = {k: params[k] for k in (WINDOW_KEYS if "W" in params else TRIGGER_KEYS)}
     emb = {k: params[k] for k in EMBED_KEYS} if EMBED_KEYS[0] in params else None
     return kw, emb
 
 
-def load_trigger(path: Path) -> BudgetedTrigger:
-    return BudgetedTrigger(**split_trigger_params(parse_trigger_config(path)[0])[0])
+def load_trigger(path: Path):
+    params = parse_trigger_config(path)[0]
+    if "W" in params:
+        return WindowedTrigger(**split_trigger_params(params)[0])
+    return BudgetedTrigger(**split_trigger_params(params)[0])
 
 
 def config_sha256(path: Path) -> str:

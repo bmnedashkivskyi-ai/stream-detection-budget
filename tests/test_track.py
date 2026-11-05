@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from sdb.track import run_sequence, stride_schedule, write_mot
+from sdb.track import FrameState, run_sequence, stride_schedule, write_mot
 
 ROOT = Path(__file__).resolve().parents[1]
 SEQ = "dancetrack0032"
@@ -167,3 +167,12 @@ def test_signal_not_called_on_match_without_pairs(tmp_path):
     stub = _Stub()
     run_sequence(files, dets, lambda st: st.frame == 4, signal=stub)
     assert [t for t, _ in stub.matches] == [1]       # frame 4 call: no dets, no pairs
+
+
+@needs_data
+def test_framestate_n_frames():
+    files, dets = _first_frames(12)
+    seen = []
+    run_sequence(files, dets, lambda st: seen.append(st.n_frames) or False)
+    assert seen == [12] * 11
+    assert FrameState(frame=2, frames_since_call=0).n_frames == 0

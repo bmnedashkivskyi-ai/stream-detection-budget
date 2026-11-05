@@ -146,3 +146,21 @@ def test_summarize_timing_flow():
     from sdb.run_schedules import summarize_timing
     s = summarize_timing({"flow_ms": [0.0, 2.0, 4.0]}, 3)
     assert s["flow_ms_mean"] == 2.0 and s["flow_ms_median"] == 2.0
+
+
+def test_windowed_trigger_run_and_rule_tracker(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path)
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps({
+        "rule": "windowed_app", "tau": 1.01, "phi": 0.25, "budget": 16, "W": 128, "A": 8,
+        "B": 2, "min_gap": 8, "max_gap": 32,
+        "embed_model": "resnet18_imagenet1k_v1", "embed_device": "cpu"}))
+    out = tmp_path / "o.csv"
+    with pytest.raises(SystemExit) as e:   # needs LK
+        main(_args(tmp_path, seqs, cfg) + ["--tracker", "kalman"])
+    assert e.value.code == 2
+    assert main(_args(tmp_path, seqs, cfg) + ["--tracker", "lk", "--workers", "2"]) == 0
+    import csv
+    with open(out, newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert [int(r["calls"]) for r in rows] == [1 + 39 // 16] * 2

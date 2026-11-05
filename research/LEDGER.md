@@ -394,3 +394,49 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in the Ruling above.
 - Evidence: research/goal-03-windowed-budget-appearance-trigger.md
 - Source: conversation 2026-11-05.
+
+## 2026-11-05 · Direction-opened · D4 (Goal 03, direction 1 of K = 2): appearance trigger under a 128-frame windowed budget
+- Decision: Open D4 as written in its Design Note: LK tracker unchanged, AppSignal, WindowedTrigger (W = 128, A = 8 per full window, floor(r/16) for a last partial window, frame 1 always called; rule with min_gap 8, pace bound B = 2, τ from D3 attempt 01, φ 0.25; max gap 32; spaced catch-up), N = 10 attempts on the 5 dev sequences with results/d1_dev_base.csv as base, gates G-0010..G-0012 with the same bars, committed with the plan before attempt 1.
+- Why: Goal 03 (opened 2026-11-05); design calls OC-029..OC-033 under delegation after one builder-check round.
+- Cost if wrong: One of Goal 03's two directions spent on one window length and one pacing rule.
+- Evidence: research/designs/2026-11-05-windowed-appearance-trigger.md; research/decisions-log.md
+- Source: conversation 2026-11-05.
+
+## 2026-11-05 · Gate-committed · G-0010 D4: windowed trigger beats phase-mean stride 16 by >= 5% relative HOTA on val
+- Decision: Commit G-0010 for D4 (Goal 03, direction 1) before any D4 run and before val is downloaded.
+- Why: Same bar as the corresponding gates of Goals 01 and 02 (Ledger 2026-11-05 Rulings "Goal 02 carries over everything else from Goal 01" and "Goal 03 budget and stop rules"); one number per gate (ADR-0012); the per-sequence call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0010.toml @ 6fa0b004d72e sha256:47b56e0e3d8536aac895dbd29ea4d8359421be9e0e8f59e35960edf74fe50277
+
+## 2026-11-05 · Gate-committed · G-0011 D4: windowed trigger within 5 HOTA points of every-frame detection on val
+- Decision: Commit G-0011 for D4 (Goal 03, direction 1) before any D4 run and before val is downloaded.
+- Why: Same bar as the corresponding gates of Goals 01 and 02 (Ledger 2026-11-05 Rulings "Goal 02 carries over everything else from Goal 01" and "Goal 03 budget and stop rules"); one number per gate (ADR-0012); the per-sequence call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0011.toml @ 6fa0b004d72e sha256:f0269b9a3ec03e53516c250ac49f4e4382ef58e917b483fe40b7837ddeaf7928
+
+## 2026-11-05 · Gate-committed · G-0012 D4: paired bootstrap 95% CI lower bound of windowed trigger - stride 16 HOTA > 0 on val
+- Decision: Commit G-0012 for D4 (Goal 03, direction 1) before any D4 run and before val is downloaded.
+- Why: Same bar as the corresponding gates of Goals 01 and 02 (Ledger 2026-11-05 Rulings "Goal 02 carries over everything else from Goal 01" and "Goal 03 budget and stop rules"); one number per gate (ADR-0012); the per-sequence call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0012.toml @ 6fa0b004d72e sha256:d3dd41d725efca89d4e59e84324f71cab8854f5babf4039368ce1270dd703511
+
+## 2026-11-05 · Ruling · Owner closes D4 after attempt 6 of 10
+- Decision: D4 is closed after 6 of its 10 dev attempts; attempts 7–10 are not run; val is not downloaded; G-0010..G-0012 stay committed without a [result].
+- Why: Owner chose "Закрити D4 зараз (Recommended)" when shown that no attempt met the dev proxy and the iteration log's reading after attempt 6 (research/designs/2026-11-05-windowed-appearance-trigger.iterations.md).
+- Cost if wrong: Four unused attempts might have met the proxy.
+- Evidence: research/designs/2026-11-05-windowed-appearance-trigger.iterations.md @ 89d042a
+- Source: conversation 2026-11-05, owner answer "Закрити D4 зараз (Recommended)".
+
+## 2026-11-05 · Direction-closed · D4 (Goal 03, direction 1): negative on the dev proxy
+- Decision: Close D4 negative: 6 of 10 attempts, none met the dev proxy (proxy lines per attempt in the iteration log, exploratory dev); no gate evaluated; val unspent. Goal 03 has one direction left (K = 2).
+- Why: Ruling "Owner closes D4 after attempt 6 of 10".
+- Cost if wrong: One of Goal 03's two directions closed without a val test.
+- Evidence: research/designs/2026-11-05-windowed-appearance-trigger.iterations.md; results/d4_dev_attempt0[1-6].csv @ 89d042a
+- Source: conversation 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-windowed-appearance-trigger.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, first audit). Findings: none. Advisory, not a finding: "317 = 278+24+15 excludes the five frame-1 calls (file lines say calls=322 total)".
+- Why: Auditor: "Orphans: none."; every proxy figure reproduced with `python -m sdb.gate_stats proxy`.
+- Cost if wrong: An overstated D4 sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
+- Evidence: research/designs/2026-11-05-windowed-appearance-trigger.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.

@@ -80,7 +80,7 @@ def _job(job):
     schedule, phase, seq, data, dets_dir, runs, trig_params, tracker, embed_cfg = job
     import cv2
     cv2.setNumThreads(1)  # one CPU thread per worker; no oversubscription
-    from sdb.trigger import BudgetedTrigger  # imported in worker; state never shared
+    from sdb.trigger import BudgetedTrigger, WindowedTrigger  # imported in worker; state never shared
     t0 = time.time()
     files = sorted((Path(data) / seq / "img1").glob("*.jpg"))
     dets = dict(np.load(Path(dets_dir) / f"{seq}.npz"))
@@ -91,7 +91,8 @@ def _job(job):
     elif schedule == "stride16":
         sch = stride_schedule(BUDGET, phase)
     else:
-        sch = BudgetedTrigger(**trig_params)  # parsed once in the parent
+        # parsed once in the parent; D4 params carry W
+        sch = (WindowedTrigger if "W" in trig_params else BudgetedTrigger)(**trig_params)
     timing = None
     if tracker == "kalman":
         from sdb.kalman import run_sequence_kf
@@ -101,7 +102,7 @@ def _job(job):
             from sdb.appearance import AppUncSignal
             signal = AppUncSignal(_embedder(embed_cfg["embed_device"]), timing=timing)
         rows, n_calls = run_sequence_kf(files, dets, sch, signal=signal, timing=timing)
-    elif embed_cfg is not None and schedule == "trigger":  # D3: LK, signal for the trigger job only
+    elif embed_cfg is not None and schedule == "trigger":  # D3, D4: LK, signal for the trigger job only
         from sdb.appearance import AppSignal
         timing = {}
         signal = AppSignal(_embedder(embed_cfg["embed_device"]), timing=timing)
@@ -173,7 +174,7 @@ def main(argv=None) -> int:
         # Parsed once, here; workers get the parameters, never the file. The
         # sha is of the bytes that were parsed. Fails early on null tau etc.
         trig_params, sha, rule = parse_trigger_config_rule(a.trigger_config)
-        want = "kalman" if rule == D2_RULE else "lk"  # D1 and D3 rules run on LK
+        want = "kalman" if rule == D2_RULE else "lk"  # D1, D3 and D4 rules run on LK
         if a.tracker != want:
             ap.error(f"rule {rule} needs --tracker {want}, got {a.tracker}")
         trig_params, embed_cfg = split_trigger_params(trig_params)
