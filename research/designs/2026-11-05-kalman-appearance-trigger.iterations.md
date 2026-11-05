@@ -60,3 +60,9 @@ values exploratory dev, combined-sequence HOTA / DetA / AssA; no trigger run.
   (an exploratory 16.6 at best against an exploratory 22.88 for LK) is not
   closed by any variant: constant-velocity prediction carries boxes between
   calls much worse than LK flow on these sequences.
+- Correction (claim audit of the outcome note, 2026-11-05): the "Reading"
+  above says more than was tested. No aspect gain was measured and no code
+  defect audit was run, so "the specification working as written, not a
+  code defect" is an untested explanation; and the stride 16 comparison is
+  of the Kalman tracker as a whole against the LK tracker (phase 0, combined
+  HOTA), not of the carrier in isolation.

@@ -278,3 +278,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: none found; if a D1 copy had differed, the D1 attempt would have to be re-run.
 - Evidence: scripts/ab_check.sh @ 9e1c902; research/process-log.md
 - Source: plan docs/superpowers/plans/2026-11-05-d2-kalman-appearance-trigger.md, SDD ledger line: "Ruling: D1 acceptance not compromised by the d1_attempt.sh cmp bug — controller re-ran cmp on results/d1_dev_attempt0{1,2,3}.csv vs runs/d1_dev/check/*_B.csv: all identical, and the iteration log recorded A == B with sha256 — cost if wrong: none found."
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-kalman-appearance-trigger.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). Findings: no ORPHAN; TOO BROAD (1) "Every run was computed twice and accepted only when both copies were byte-identical." — the diagnosis variants ran once; TOO BROAD (2) "With the specified noise values the filter barely updates the aspect ratio." — no gain was measured; TOO BROAD (3) "This follows from the specification, not from a code defect." — no defect audit was run; TOO BROAD (4) "On these 5 sequences, this constant-velocity Kalman filter carried boxes between calls 16 frames apart worse than LK flow did." — the carrier was not isolated. All four sentences are narrowed in the outcome note. The same narrowing applies to the reading of two earlier entries, which stay as written: in "Goal 02 carrier changed: LK flow carries boxes, the confidence is appearance consistency" the Why's "the carrier, not the signal, would decide the gate", and in "D2 (Goal 02, direction 1): closed before any attempt, carrier unfit" "the diagnosis placed the cause in the Kalman carrier": what was measured is that the Kalman tracker as a whole scored lower than the LK tracker at phase-0 stride 16 on dev; the carrier was not isolated.
+- Why: Auditor: "The tracker differs from LK in more than the carrier (association, reporting), and \"carrying boxes\" is not isolated."; "No tracked output measures the filter's aspect gain."
+- Cost if wrong: none; the narrowed wording is weaker than the original.
+- Evidence: research/designs/2026-11-05-kalman-appearance-trigger.outcome.md (working tree, re-audit diff in the plan workspace)
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-kalman-appearance-trigger.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit; the named diff was empty because the note was a new file, so the auditor audited the whole file). Findings: none; previous findings TOO BROAD (1)–(4) "resolved". Advisory, not a finding: the stop bars 28.84 and 22.36 "are derived from exploratory figures".
+- Why: Auditor: "No ORPHAN."; on (4): "now compares the whole trackers at phase-0 stride 16 and says the carrier was not isolated."
+- Cost if wrong: As in the blocking entry; the narrowed wording is the one committed.
+- Evidence: research/designs/2026-11-05-kalman-appearance-trigger.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.

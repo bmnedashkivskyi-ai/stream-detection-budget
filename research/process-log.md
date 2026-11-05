@@ -22,6 +22,9 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | claim auditors ×2 (sonnet, practice 10) | Goal 02 note; D2 Design Note (whole artifacts) | both clear; cleared the pending claim-audit after Goal 01 closure |
 | 2026-11-05 | implementer T1 (sonnet) + reviewer (sonnet) + re-review (haiku) | D2 Kalman tracker | 1 Important (drop-after-3-misses test vacuous), fixed in 1 round |
 | 2026-11-05 | implementer T2 (sonnet) | D2 appearance embedder | DONE; report first lacked TDD evidence and misstated the weights as pre-cached (corrected on request) |
+| 2026-11-05 | implementer T3 (sonnet) + reviewer (sonnet) | D2 runner, calibration, attempt script | clean (5 minors deferred) |
+| 2026-11-05 | final reviewer (opus) + fix (sonnet) + re-review (sonnet) | D2 code branch | With fixes: 1 Critical (A/B script did not stop on mismatch, also in D1), 2 Important; one fix wave, all addressed |
+| 2026-11-05 | claim auditor (sonnet, practice 10) ×2 | D2 outcome note: whole, then scoped re-audit | blocking (4 TOO BROAD), then clear |
 
 ## Review rounds
 
@@ -31,6 +34,9 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | D1 outcome note | claim audit | 2 (scoped re-audit) | none |
 | 2026-11-05 | Design Note direction 1 | builder check | 1 | stride phase luck (owner Ruling); τ degenerate at 1.0 (fallback pre-specified) |
 | 2026-11-05 | Design Note D2 | builder check | 1 | weak-filter stop undefined; GPU determinism fallback; covariance factor shared across tracks |
+
+| 2026-11-05 | D2 outcome note | claim audit | 1 (whole) | 4 TOO BROAD: duplicate runs overstated; untested aspect-gain and no-defect explanations; carrier not isolated |
+| 2026-11-05 | D2 outcome note | claim audit | 2 (scoped re-audit) | none |
 
 ## Lost compute
 
@@ -59,3 +65,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 
 - 2026-11-05: D1 closed negative on the dev proxy after 3 of 10 attempts; 0 gates evaluated; val unspent. GPU used so far: about 9 min (two train-detection passes of ~4.5 min); CPU dominated (tracking + TrackEval).
 - 2026-11-05: host BIOS updated on the owner's side (Gigabyte Z790 AORUS ELITE AX ICE, BIOS F10 dated 2026-09-29; Windows reports CPU microcode revision 0x137; WSL shows 0xffffffff). This explains the WSL restart at about 14:52; no job was running (last commit 12:50, no files written after it). The microcode limits further Raptor Lake degradation but does not undo any that already happened, so the duplicate-run Ruling (2026-11-05) stands until the owner changes it.
+- 2026-11-05: D2 closed before any attempt: the pre-registered stop OC-013 (an orchestrator call under delegation) fired on the Kalman baselines; a single diagnosis (owner Ruling) then led the owner to change Goal 02's carrier to LK. Compute: about 2 min for the duplicated baselines, a few minutes for the diagnosis; GPU only for the determinism checks and the smoke run. Practice 7 (minimal) did not catch the aspect-noise effect: the ByteTrack values were copied as specified, and the stop rule, not a read of the code, caught the weak tracker.
