@@ -197,3 +197,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: If the embedding's compute approaches the detector's, a passing trigger saves detector calls without saving compute, and claims must say so; the specific model, its input size and licence are a design question of the first direction.
 - Evidence: research/goal-02-kalman-appearance-trigger.md
 - Source: conversation 2026-11-05, owner answered "можна малий CNN" to "colour histograms only, or a small CNN embedding with its compute measured and reported?".
+
+## 2026-11-05 · Ruling · Owner delegates closable design calls to the orchestrator
+- Decision: From now on the orchestrator settles by itself every design question it can close without the owner (defaults, implementation choices, numbers set before any result is seen) and records each one: in the Design Note marked "my call", and in research/decisions-log.md with what was chosen, the alternatives and why, for later analysis. Questions that change the Goal, a gate bar, the budget K/N/GPU-hours, val use, or a Ruling already made by the owner still go to the owner.
+- Why: The owner asked to move faster and to keep every decision analysable afterwards.
+- Cost if wrong: A call the owner would have made differently goes unnoticed until review; mitigated by the decisions log, which lists every such call with its alternatives.
+- Evidence: research/decisions-log.md
+- Source: conversation 2026-11-05, owner: "повертаємося до дизайну. питання що закрити можеш автоматично виконуй. журналуй всі рішення для можливого аналізу."
