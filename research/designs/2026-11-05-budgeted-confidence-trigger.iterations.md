@@ -63,4 +63,16 @@ fallback does not apply. No HOTA was read.
 - Config: configs/d1_attempt03.json — τ = 0.546875, φ = 0.25, C_max = 2,
   min_gap = 8, budget 16; sha256 8d6fd36f3ad0855cf258db508d37066016ffc7683289cf25438cd4f4dbd20acd.
 - Run: scripts/d1_attempt.sh 03 (A, B, compare, validity, proxy).
-- Outcome: (appended after the run)
+- Outcome: proxy NOT met. A == B (sha256 21958181…a821), validity ok.
+  proxy_every_margin = -6.662788371130102, proxy_rel_gain =
+  -0.007841395474176656. Trigger above the phase-mean stride on 2 of 5
+  sequences (0008, 0032).
+- Diagnosis after attempt 3 (research/diagnostics/d1_signal_candidates.py,
+  output d1_signal_candidates_dev.txt; dev GT, phase-0 stride 16, no HOTA):
+  Spearman with box IoU — frames since call −0.13 to −0.29 on all five;
+  point-survival confidence +0.19 to +0.27 on four, −0.08 on 0012; median
+  FB error −0.26 to +0.03; crowding (max IoU with another track) −0.05 to
+  −0.22. No exposed per-track signal predicts box error better than the
+  elapsed time a fixed stride already spaces evenly. Trend over attempts
+  1→3 (rel. gain −5.8% → −4.9% → −0.8%) follows how stride-like the call
+  spacing became.
