@@ -243,3 +243,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As above; the two advisories are carried into the outcome note of D2 (the unc property is a design statement, not a finding).
 - Evidence: research/designs/2026-11-05-kalman-appearance-trigger.md @ 513adf9
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Ruling · D2 stop OC-013 fired: diagnose the Kalman every-frame gap before deciding
+- Decision: Before any τ calibration or attempt, run an exploratory diagnosis on the 5 dev sequences of where the Kalman tracker loses HOTA to the LK tracker at every-frame detection (reported box: posterior vs detection; association on predicted boxes; implementation defects), with no trigger run; then the owner decides how D2 continues. The tracker stays frozen meanwhile; any change to it found by the diagnosis is the owner's Ruling and re-runs both baselines before attempt 1.
+- Why: The pre-registered stop fired (research/diagnostics/d2_stop_checks_dev.txt: an exploratory 25.633 every-frame and an exploratory 16.307 stride 16 against bars 28.84 and 22.36). With a detection on every frame both trackers see the same boxes, so a gap there may be an implementation defect rather than the motion model.
+- Cost if wrong: About 30 CPU-minutes; a diagnosis on dev that later informs a tracker change is a tuning step, recorded as such.
+- Evidence: research/designs/2026-11-05-kalman-appearance-trigger.iterations.md; results/d2_dev_base.csv @ 53a050e
+- Source: conversation 2026-11-05, owner chose "Спершу діагностика (Recommended)".
