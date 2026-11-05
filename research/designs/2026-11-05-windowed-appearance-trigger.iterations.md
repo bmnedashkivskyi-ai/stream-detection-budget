@@ -38,3 +38,18 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   spent held-back credit; here max gap and catch-up do.
 - Config: configs/d4_attempt02.json, sha256 f6791fab54f54bce2e9b52a5bbaf5236a3b125f91753e4e5880e96b6b4436e49.
 - Run: scripts/d4_attempt.sh 02.
+- Outcome of attempt 02 (exploratory dev): proxy NOT met, worse than 01.
+  Exit 0, wall 2:22; A == B (sha256
+  f3600bbdf0a4ef65beae2192deefc815d5a2ed105004d8a62db8c91a8a6322cb);
+  validity ok. proxy_every_margin = an exploratory −6.281781811359085;
+  proxy_rel_gain = an exploratory 0.00779716189288225.
+
+## Attempt 03
+- Change: from attempt 01, B 2 → 4 (the rule may run up to 4 calls ahead
+  of stride pace within a window).
+- Why: attempt 02 (fewer rule calls, more max-gap and catch-up calls) did
+  worse than 01, so the rule's choices are worth more than the fallback's;
+  a larger B lets the rule place more of each window's calls (my call,
+  OC-036).
+- Config: configs/d4_attempt03.json, sha256 7f0e4b33dbb8de3111ad543338e144a6c0b1cafa34df89b973dceaed441dfbef.
+- Run: scripts/d4_attempt.sh 03.
