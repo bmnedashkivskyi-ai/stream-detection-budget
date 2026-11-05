@@ -4,3 +4,4 @@ runs/
 *.pt
 *.pth
 __pycache__/
+.superpowers/
