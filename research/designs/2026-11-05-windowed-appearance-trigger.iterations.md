@@ -81,3 +81,18 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   waits while the rule keeps the same room (my call, OC-038).
 - Config: configs/d4_attempt05.json, sha256 eb5ead10300b899a72f1f87b0cf48258f5d5cb9a2a522688c1208510f4ba37a1.
 - Run: scripts/d4_attempt.sh 05.
+- Outcome of attempt 05 (exploratory dev): proxy NOT met, a little worse
+  than 01. Exit 0, wall 2:23; A == B (sha256
+  98c470932146099de4d47711b9d8973fc3d36cb7217e18477f699120df1d93db);
+  validity ok. proxy_every_margin = an exploratory −5.579524799841359;
+  proxy_rel_gain = an exploratory 0.036621564726365304.
+
+## Attempt 06
+- Change: from attempt 01, W 128 → 256 with A 8 → 16 (A = W/16 as the
+  parser requires; one change, the window length).
+- Why: with B and max_gap tried both ways around attempt 01's values, the
+  remaining lever on the budget scheme itself is the window length; a
+  longer window lets the same pace bound and catch-up place calls over a
+  longer stretch (my call, OC-039).
+- Config: configs/d4_attempt06.json, sha256 88f74e66f97b9bbefd978a75b1199f7c0c826b44c3d1a87187011a2e4464ea38.
+- Run: scripts/d4_attempt.sh 06.
