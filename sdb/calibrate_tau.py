@@ -29,7 +29,7 @@ def resolve_embed_device(trigger_config, override):
         from sdb.trigger import parse_trigger_config
         params, _ = parse_trigger_config(trigger_config, allow_null_tau=True)
         if "embed_device" not in params:
-            raise ValueError("trigger config has no embed_device (not a D2/D3 rule)")
+            raise ValueError("trigger config has no embed_device (not a D2/D3/D4 rule)")
         return params["embed_device"]
     return override or "cuda"
 
@@ -55,9 +55,9 @@ def main(argv=None) -> int:
     emb = None
     app_lk = False
     if a.tracker == "lk" and a.trigger_config is not None:
-        from sdb.trigger import D3_RULE, parse_trigger_config_rule
+        from sdb.trigger import D3_RULE, D4_RULE, parse_trigger_config_rule
         rule = parse_trigger_config_rule(a.trigger_config, allow_null_tau=True)[2]
-        app_lk = rule == D3_RULE
+        app_lk = rule in (D3_RULE, D4_RULE)  # tau statistic: phase-0 stride 16 either way
         if rule == "frac_low_conf_app_unc":
             ap.error("rule frac_low_conf_app_unc needs --tracker kalman")
     elif a.tracker == "kalman" and a.trigger_config is not None:

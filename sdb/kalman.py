@@ -138,7 +138,7 @@ def run_sequence_kf(frame_files: list[Path], dets: dict, schedule: Schedule,
         st = FrameState(
             frame=t, frames_since_call=since, track_confs=confs,
             track_boxes=np.array([tr.box for tr in rep], np.float32).reshape(-1, 4),
-            image_size=size)
+            image_size=size, n_frames=len(frame_files))
         pairs: list[tuple[KTrack, np.ndarray]] = []
         if t == 1 or schedule(st):
             n_calls += 1
