@@ -66,3 +66,18 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   OC-037).
 - Config: configs/d4_attempt04.json, sha256 b0af4d3a447e9f7b7c228345f7d311e0ef37231541cfa55074eb9f8d42db5862.
 - Run: scripts/d4_attempt.sh 04.
+- Outcome of attempt 04 (exploratory dev): proxy NOT met, worse than 01.
+  Exit 0, wall 2:28; A == B (sha256
+  46e19f61fbf861022e792f7af210a8691e0473195f599cee6696e8ddffa6eab3);
+  validity ok. proxy_every_margin = an exploratory −6.611054707499399;
+  proxy_rel_gain = an exploratory −0.005717967817227374.
+- Reading: B = 1, 2, 4 gave an exploratory −0.0057, +0.0467, +0.0195
+  relative to stride 16; B = 2 is kept.
+
+## Attempt 05
+- Change: from attempt 01, max_gap 32 → 24.
+- Why: attempt 01 had 60 gaps of ≥ 24 frames, mostly windows waiting after
+  the rule spent its borrowed calls; a 24-frame max gap shortens those
+  waits while the rule keeps the same room (my call, OC-038).
+- Config: configs/d4_attempt05.json, sha256 eb5ead10300b899a72f1f87b0cf48258f5d5cb9a2a522688c1208510f4ba37a1.
+- Run: scripts/d4_attempt.sh 05.
