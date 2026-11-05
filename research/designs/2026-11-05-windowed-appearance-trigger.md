@@ -1,6 +1,6 @@
 # Design Note: Appearance-consistency trigger under a 128-frame windowed call budget
 
-Date: 2026-11-05 · Status: draft (approval under delegation after the builder check; owner Ruling 2026-11-05 "Owner delegates closable design calls to the orchestrator"; orchestrator calls marked "my call", decisions-log OC-029..)
+Date: 2026-11-05 · Status: approved under delegation after one builder-check round (6 questions, all settled as orchestrator calls, OC-032..OC-033; owner Ruling 2026-11-05 "Owner delegates closable design calls to the orchestrator"; orchestrator calls marked "my call", decisions-log OC-029..)
 Goal: research/goal-03-windowed-budget-appearance-trigger.md (direction 1 of K = 2)
 
 ## Hypothesis
@@ -45,8 +45,26 @@ within 5 HOTA points of detecting every frame.
       t), and the fraction of reported tracks with conf < τ is ≥ φ, or there
       are no reported tracks;
   (ii) max gap: frames since the last call + 1 ≥ max_gap;
-  (iii) catch-up: frames_left ≤ left × min_gap, so the allowance is spent
-      before the window ends instead of being lost.
+  (iii) catch-up, spaced: frames_left ≤ left × min_gap and frames since
+      the last call + 1 ≥ max(1, floor(frames_left / left)), so the
+      remaining allowance is spread evenly over the rest of the window and
+      spent before it ends instead of being lost (builder check: the
+      unspaced form would fire on consecutive frames; my call, OC-032).
+- Window boundaries: windows cover frames 2..129, 130..257, …; e counts
+  frames of the current window from 1; frames since the last call carries
+  across windows, so min_gap and max_gap apply across a boundary, while the
+  pace bound restarts (up to B calls early in a window is the intended
+  borrowing). The budget is per window and per sequence; there is no local
+  cap of one call per 16 frames (Goal 03 Ruling: "1 in 16 with the
+  per-sequence cap of stride 16"; Goal question: budget "counted over a
+  window").
+- Config: new rule `windowed_app` in `parse_trigger_config` with keys
+  `tau, phi, budget (16), W, A, B, min_gap, max_gap, embed_model,
+  embed_device`; validated like the D3 rule (unknown keys, null τ, budget ≠
+  16, A ≠ W/16 rejected). τ is the D3 statistic (computed under phase-0
+  stride 16, independent of the schedule under test), so carrying it over
+  is exact; later attempts may change it like any other number. Compute is
+  reported with the D3 timing harness.
 - Attempt-1 numbers, set without looking at any HOTA: min_gap = 8 (D3's best
   attempts used it), max_gap = 32, B = 2 (borrow at most two calls ahead of
   stride pace, so the rule cannot spend a window's allowance in its first

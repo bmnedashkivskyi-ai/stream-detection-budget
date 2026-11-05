@@ -394,3 +394,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in the Ruling above.
 - Evidence: research/goal-03-windowed-budget-appearance-trigger.md
 - Source: conversation 2026-11-05.
+
+## 2026-11-05 · Direction-opened · D4 (Goal 03, direction 1 of K = 2): appearance trigger under a 128-frame windowed budget
+- Decision: Open D4 as written in its Design Note: LK tracker unchanged, AppSignal, WindowedTrigger (W = 128, A = 8 per full window, floor(r/16) for a last partial window, frame 1 always called; rule with min_gap 8, pace bound B = 2, τ from D3 attempt 01, φ 0.25; max gap 32; spaced catch-up), N = 10 attempts on the 5 dev sequences with results/d1_dev_base.csv as base, gates G-0010..G-0012 with the same bars, committed with the plan before attempt 1.
+- Why: Goal 03 (opened 2026-11-05); design calls OC-029..OC-033 under delegation after one builder-check round.
+- Cost if wrong: One of Goal 03's two directions spent on one window length and one pacing rule.
+- Evidence: research/designs/2026-11-05-windowed-appearance-trigger.md; research/decisions-log.md
+- Source: conversation 2026-11-05.
