@@ -75,6 +75,9 @@ class WindowedTrigger:
             raise ValueError(
                 f"WindowedTrigger needs FrameState.n_frames >= frame >= 2, got "
                 f"n_frames={st.n_frames}, frame={st.frame}")
+        if st.frame == 2:   # first call of a sequence: reset, so an instance can be reused
+            self.calls = self.window_calls = 0
+            self._window = -1
         w = (st.frame - 2) // self.W
         if w != self._window:
             self._window, self.window_calls = w, 0
@@ -174,8 +177,12 @@ def _parse_windowed(cfg: dict, allow_null_tau: bool) -> dict:
     for k in ("W", "A", "B", "min_gap", "max_gap"):
         if type(cfg[k]) is not int or cfg[k] < 0:
             raise ValueError(f"{k} must be a non-negative integer, got {cfg[k]!r}")
-    if cfg["W"] < 1 or cfg["A"] != cfg["W"] // 16:
-        raise ValueError(f"A must equal W // 16 (W={cfg['W']!r}, A={cfg['A']!r})")
+    if cfg["W"] < 1 or cfg["W"] % 16 != 0 or cfg["A"] * 16 != cfg["W"]:
+        raise ValueError(f"W must be a multiple of 16 with A = W / 16 "
+                         f"(W={cfg['W']!r}, A={cfg['A']!r})")
+    if cfg["min_gap"] < 1 or cfg["max_gap"] < cfg["min_gap"]:
+        raise ValueError(f"need 1 <= min_gap <= max_gap, got min_gap={cfg['min_gap']!r}, "
+                         f"max_gap={cfg['max_gap']!r}")
     if cfg["embed_model"] not in EMBED_MODELS:
         raise ValueError(f"embed_model must be one of {EMBED_MODELS}, got {cfg['embed_model']!r}")
     if cfg["embed_device"] not in EMBED_DEVICES:

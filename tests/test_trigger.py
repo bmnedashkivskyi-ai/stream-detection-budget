@@ -245,6 +245,9 @@ def test_windowed_total_is_cap(n, confs):
     assert len(calls) == 1 + (n - 1) // 16
     gaps = np.diff(calls)
     if len(gaps):
+        # Never firing: the max_gap path calls at gap 32. Always firing: a window's
+        # allowance is used up before its end, so the next call can only come in the
+        # next window, which allows a gap of up to 33 frames.
         assert gaps.min() >= 8 and gaps.max() <= (32 if confs else 33)
 
 
@@ -349,3 +352,40 @@ def test_windowed_cap_lk_app(tmp_path, make_dataset):
             trig = WindowedTrigger(tau, 0.25)
             _, n_calls = run_sequence(files, dets, trig, signal=AppSignal(emb))
             assert n_calls == 1 + floor((40 - 1) / 16) == trig.calls + 1
+
+
+# ---- D4 final-review fixes ----
+@pytest.mark.parametrize("W", [16, 64, 128, 256])
+@pytest.mark.parametrize("n", [2, 17, 129, 130, 145, 257, 604, 1203])
+@pytest.mark.parametrize("confs", [[1.0, 1.0], []], ids=["never", "always"])
+def test_windowed_total_is_cap_any_W(W, n, confs):
+    calls = sim(n, confs, W=W, A=W // 16)
+    assert len(calls) == 1 + (n - 1) // 16
+
+
+def test_parse_windowed_rejects_bad_W_and_gaps(tmp_path):
+    p = tmp_path / "c.json"
+    for bad in ({**D4, "W": 100, "A": 6}, {**D4, "max_gap": 4}, {**D4, "min_gap": 0},
+                {**D4, "min_gap": 0, "max_gap": 0}):
+        p.write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            parse_trigger_config(p)
+    p.write_text(json.dumps({**D4, "min_gap": 8, "max_gap": 8}))
+    assert parse_trigger_config(p)[0]["max_gap"] == 8
+
+
+@pytest.mark.parametrize("confs", [[1.0, 1.0], []], ids=["never", "always"])
+def test_windowed_instance_reuse_resets(confs):
+    t = WindowedTrigger(0.5, 0.25)
+    first = sim(300, confs, trig=t)
+    fresh = sim(300, confs)
+    # second use of the same instance: calls counter restarts too
+    calls, since = [1], 0
+    for f in range(2, 301):
+        if t(FrameState(frame=f, frames_since_call=since, track_confs=list(confs), n_frames=300)):
+            calls.append(f)
+            since = 0
+        else:
+            since += 1
+    assert first == fresh == calls
+    assert t.calls == len(calls) - 1
