@@ -52,7 +52,7 @@ within 5 HOTA points of detecting every frame.
   `misses == 0` are reported (as in D1).
 - Kalman noise and initial covariance follow ByteTrack's
   `KalmanFilterXYAH` (measurement std h/20 for position and height,
-  1e-2 for aspect; initial std 2·h/20, 10·h/160). At a call frame a
+  1e-1 for aspect; initial std 2·h/20, 10·h/160; exact values in the plan). At a call frame a
   matched track reports the posterior mean. (OC-013)
 - No tuning of the filter. If on dev the Kalman every-frame or 16-phase
   stride 16 mean HOTA is more than 2.0 points below the LK tracker's
