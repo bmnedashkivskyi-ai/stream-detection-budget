@@ -21,3 +21,9 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   min_gap = 0, budget 16, ResNet-18 ImageNet, CUDA.
 - Config: configs/d3_attempt01.json, sha256 a6f6a2c2552a4d5c456dd1bac1983c28f4ce9bf4244c52f5bc96a44a44a0b2c7.
 - Run: scripts/d3_attempt.sh 01.
+- Outcome (exploratory dev): proxy NOT met. scripts/d3_attempt.sh exit 0,
+  wall 2:19; CSV and tracker files A == B (sha256
+  8617d66be38f4bcf1efda106cfc6d34e8d490a607d4b8ae9a16fb59d6948adfa);
+  validity ok. proxy_every_margin = an exploratory −5.825903545075526
+  (bar ≥ −5); proxy_rel_gain = an exploratory 0.02650885657854715
+  (bar ≥ 0.05).
