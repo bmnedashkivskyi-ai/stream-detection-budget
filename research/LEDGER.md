@@ -229,3 +229,66 @@ Goal-opened · Concept-review · Goal-closed
 - Why: Same bar as the corresponding Goal 01 gate (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
 - Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
 - Evidence: research/gates/G-0006.toml @ dea8728c121e sha256:b7a7c31950df88eed5f4700e1e3b1bffae2dc0537399a9b50d46fd7ec35c605b
+
+## 2026-11-05 · Ruling · claim-audit: research/goal-02-kalman-appearance-trigger.md — clear
+- Decision: Verdict line: "Verdict: clear" (claim-audit: research/goal-02-kalman-appearance-trigger.md @ 513adf9, whole artifact). Findings: none (no ORPHAN, no TOO BROAD).
+- Why: Auditor: "the note states design parameters and pre-committed bars, not measured results"; "The D1 diagnosis is labelled \"(exploratory, dev)\" in its own clause."
+- Cost if wrong: An unlabelled exploratory figure in the Goal Note would travel into later write-ups; noticed at the next whole-artifact audit.
+- Evidence: research/goal-02-kalman-appearance-trigger.md @ 513adf9
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-kalman-appearance-trigger.md — clear
+- Decision: Verdict line: "Verdict: clear" (claim-audit: research/designs/2026-11-05-kalman-appearance-trigger.md @ 513adf9, whole artifact). Findings: none (no ORPHAN, no TOO BROAD). Advisory notes from the auditor, not findings: "\"Not run: nothing of the Kalman tracker or of this trigger exists yet\" … the sentence is stale against the commit"; "with height-scaled noise, P depends on the state's h, so \"only update history\" is approximate. It must not be reported as a finding without the planned diagnostic."
+- Why: Auditor: each D1 figure is "labelled in its own clause"; "an exploratory 30.84 and an exploratory 24.36" reproduced from results/d1_dev_base.csv as 30.835 and 24.363.
+- Cost if wrong: As above; the two advisories are carried into the outcome note of D2 (the unc property is a design statement, not a finding).
+- Evidence: research/designs/2026-11-05-kalman-appearance-trigger.md @ 513adf9
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Ruling · D2 stop OC-013 fired: diagnose the Kalman every-frame gap before deciding
+- Decision: Before any τ calibration or attempt, run an exploratory diagnosis on the 5 dev sequences of where the Kalman tracker loses HOTA to the LK tracker at every-frame detection (reported box: posterior vs detection; association on predicted boxes; implementation defects), with no trigger run; then the owner decides how D2 continues. The tracker stays frozen meanwhile; any change to it found by the diagnosis is the owner's Ruling and re-runs both baselines before attempt 1.
+- Why: The pre-registered stop fired (research/diagnostics/d2_stop_checks_dev.txt: an exploratory 25.633 every-frame and an exploratory 16.307 stride 16 against bars 28.84 and 22.36). With a detection on every frame both trackers see the same boxes, so a gap there may be an implementation defect rather than the motion model.
+- Cost if wrong: About 30 CPU-minutes; a diagnosis on dev that later informs a tracker change is a tuning step, recorded as such.
+- Evidence: research/designs/2026-11-05-kalman-appearance-trigger.iterations.md; results/d2_dev_base.csv @ 53a050e
+- Source: conversation 2026-11-05, owner chose "Спершу діагностика (Recommended)".
+
+## 2026-11-05 · Ruling · Goal 02 carrier changed: LK flow carries boxes, the confidence is appearance consistency
+- Decision: Amends 2026-11-05 · Ruling · Goal 02 tracker: SORT-style Kalman with appearance consistency. From now on the boxes of Goal 02 are carried between detector calls by the LK tracker of Goal 01 (sdb/track.py, unchanged, so its committed dev baselines results/d1_dev_base.csv and results/baseline_curve_train_dev*.csv apply), and the trigger's confidence is the appearance consistency of a track (ResNet-18 embedding of its current box against the one at its last matched detection, sdb/appearance.py). The Kalman tracker is not used further in Goal 02. Everything else carried over from Goal 01 stays (data, detector, HOTA, 1 in 16, 16-phase stride, the three gate bars, duplicate runs).
+- Why: D2 diagnosis (research/designs/2026-11-05-kalman-appearance-trigger.iterations.md): with the Kalman carrier an exploratory 16.6 at best on stride 16 against an exploratory 22.9 for LK on dev, so the carrier, not the signal, would decide the gate.
+- Cost if wrong: Goal 02's question loses the motion-uncertainty half of its signal; if appearance alone is uninformative on look-alike dancers, Goal 02 ends with the same carrier as Goal 01 and a different signal only.
+- Evidence: research/diagnostics/d2_kf_every_gap_dev.txt, research/diagnostics/d2_stop_checks_dev.txt @ 94b8c19
+- Source: conversation 2026-11-05, owner chose "LK як носій + сигнал вигляду (Recommended)".
+
+## 2026-11-05 · Direction-closed · D2 (Goal 02, direction 1): closed before any attempt, carrier unfit
+- Decision: Close D2 with no attempt run and no gate evaluated (G-0004..G-0006 stay committed without a [result]); val unspent. The pre-registered stop OC-013 fired and the diagnosis placed the cause in the Kalman carrier. This is not a result about the appearance trigger. Whether D2 counts toward K = 2 is the owner's call; until the owner rules, it counts (one direction of Goal 02 left).
+- Why: Owner Ruling of the same date changing the carrier; the D2 Design Note's hypothesis names the Kalman tracker.
+- Cost if wrong: One of two directions of Goal 02 spent on a carrier check.
+- Evidence: research/designs/2026-11-05-kalman-appearance-trigger.iterations.md; research/diagnostics/d2_stop_checks_dev.txt; research/diagnostics/d2_kf_every_gap_dev.txt @ 94b8c19
+- Source: conversation 2026-11-05.
+
+## 2026-11-05 · Ruling · Embedding compute is reported per frame: decode separate from crop + embedding
+- Decision: The appearance signal's cost is reported per frame as three sums over the frame's entries: decode_ms (JPEG decode), embed_ms (crop + embedder call, CUDA-synchronised) and kalman_ms; frames with no embedding count as 0; timings live only in <out>.timing.json, never in byte-checked CSVs.
+- Why: A call frame embeds twice (on_frame, then on_match) and decode was first timed inside embed_ms; the owner's compute-reporting Ruling needs a per-frame cost that does not overstate the embedding.
+- Cost if wrong: A small change in the timing summary; no effect on any HOTA or gate number.
+- Evidence: sdb/appearance.py, sdb/run_schedules.py (summarize_timing) @ 9e1c902
+- Source: plan docs/superpowers/plans/2026-11-05-d2-kalman-appearance-trigger.md, SDD ledger line: "Ruling: T2 timing minors (embed entries per call, decode inside embed_ms) are fixed in Task 3, which owns the timing summary: AppUncSignal records frame index t with each entry and times decode separately (decode_ms) from crop+embed (embed_ms); summary sums per frame — compute reporting is gated on it; cost if wrong: a small extra change in T3."
+
+## 2026-11-05 · Ruling · D1 duplicate-run acceptance holds despite the latent A/B script bug
+- Decision: The D1 numbers stand. scripts/d1_attempt.sh used `cmp A B && echo`, which under `set -e` does not stop on a mismatch (found by the D2 final review); re-running cmp on the D1 A and B copies of attempts 1–3 showed them identical. Both attempt scripts now call scripts/ab_check.sh, which exits non-zero on any difference in CSVs or tracker files.
+- Why: The owner's duplicate-run Ruling is only enforced if the script stops on a mismatch.
+- Cost if wrong: none found; if a D1 copy had differed, the D1 attempt would have to be re-run.
+- Evidence: scripts/ab_check.sh @ 9e1c902; research/process-log.md
+- Source: plan docs/superpowers/plans/2026-11-05-d2-kalman-appearance-trigger.md, SDD ledger line: "Ruling: D1 acceptance not compromised by the d1_attempt.sh cmp bug — controller re-ran cmp on results/d1_dev_attempt0{1,2,3}.csv vs runs/d1_dev/check/*_B.csv: all identical, and the iteration log recorded A == B with sha256 — cost if wrong: none found."
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-kalman-appearance-trigger.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). Findings: no ORPHAN; TOO BROAD (1) "Every run was computed twice and accepted only when both copies were byte-identical." — the diagnosis variants ran once; TOO BROAD (2) "With the specified noise values the filter barely updates the aspect ratio." — no gain was measured; TOO BROAD (3) "This follows from the specification, not from a code defect." — no defect audit was run; TOO BROAD (4) "On these 5 sequences, this constant-velocity Kalman filter carried boxes between calls 16 frames apart worse than LK flow did." — the carrier was not isolated. All four sentences are narrowed in the outcome note. The same narrowing applies to the reading of two earlier entries, which stay as written: in "Goal 02 carrier changed: LK flow carries boxes, the confidence is appearance consistency" the Why's "the carrier, not the signal, would decide the gate", and in "D2 (Goal 02, direction 1): closed before any attempt, carrier unfit" "the diagnosis placed the cause in the Kalman carrier": what was measured is that the Kalman tracker as a whole scored lower than the LK tracker at phase-0 stride 16 on dev; the carrier was not isolated.
+- Why: Auditor: "The tracker differs from LK in more than the carrier (association, reporting), and \"carrying boxes\" is not isolated."; "No tracked output measures the filter's aspect gain."
+- Cost if wrong: none; the narrowed wording is weaker than the original.
+- Evidence: research/designs/2026-11-05-kalman-appearance-trigger.outcome.md (working tree, re-audit diff in the plan workspace)
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-kalman-appearance-trigger.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit; the named diff was empty because the note was a new file, so the auditor audited the whole file). Findings: none; previous findings TOO BROAD (1)–(4) "resolved". Advisory, not a finding: the stop bars 28.84 and 22.36 "are derived from exploratory figures".
+- Why: Auditor: "No ORPHAN."; on (4): "now compares the whole trackers at phase-0 stride 16 and says the carrier was not isolated."
+- Cost if wrong: As in the blocking entry; the narrowed wording is the one committed.
+- Evidence: research/designs/2026-11-05-kalman-appearance-trigger.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.

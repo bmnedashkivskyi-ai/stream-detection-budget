@@ -35,8 +35,47 @@ def run_dir(runs: Path, schedule: str, phase: int) -> Path:
     return runs / (schedule if phase < 0 else f"{schedule}_p{phase}")
 
 
+_EMBEDDERS: dict = {}  # per worker process; the embedder is stateless
+
+
+def _embedder(device: str):
+    if device not in _EMBEDDERS:
+        from sdb.appearance import Embedder
+        _EMBEDDERS[device] = Embedder(device=device)
+    return _EMBEDDERS[device]
+
+
+def _per_frame(vals, ts):
+    """Sum entries that share a frame index; returns one value per distinct frame."""
+    acc: dict = {}
+    for v, t in zip(vals, ts):
+        acc[t] = acc.get(t, 0.0) + v
+    return list(acc.values())
+
+
+def summarize_timing(tm: dict, frames: int) -> dict:
+    """Per-job timing summary. Embedding and decode entries are summed per
+    frame, then mean/median are taken over all `frames` of the sequence
+    (frames without any embedding count as 0). Kalman has one entry per frame."""
+    out = {"frames": frames}
+    ts = tm.get("t", [])
+    for name in ("embed_ms", "decode_ms"):
+        if name in tm:
+            per = _per_frame(tm[name], ts)
+            per += [0.0] * (frames - len(per))
+            out[f"{name}_mean"] = float(np.mean(per))
+            out[f"{name}_median"] = float(np.median(per))
+    if "embed_ms" in tm:
+        out["frames_embedded"] = len(set(ts))
+    k = tm.get("kalman_ms", [])
+    if k:
+        out["kalman_ms_mean"] = float(np.mean(k))
+        out["kalman_ms_median"] = float(np.median(k))
+    return out
+
+
 def _job(job):
-    schedule, phase, seq, data, dets_dir, runs, trig_params = job
+    schedule, phase, seq, data, dets_dir, runs, trig_params, tracker, embed_cfg = job
     import cv2
     cv2.setNumThreads(1)  # one CPU thread per worker; no oversubscription
     from sdb.trigger import BudgetedTrigger  # imported in worker; state never shared
@@ -51,11 +90,24 @@ def _job(job):
         sch = stride_schedule(BUDGET, phase)
     else:
         sch = BudgetedTrigger(**trig_params)  # parsed once in the parent
-    rows, n_calls = run_sequence(files, dets, sch)
+    timing = None
+    if tracker == "kalman":
+        from sdb.kalman import run_sequence_kf
+        timing = {}
+        signal = None
+        if schedule == "trigger":
+            from sdb.appearance import AppUncSignal
+            signal = AppUncSignal(_embedder(embed_cfg["embed_device"]), timing=timing)
+        rows, n_calls = run_sequence_kf(files, dets, sch, signal=signal, timing=timing)
+    else:
+        rows, n_calls = run_sequence(files, dets, sch)
     write_mot(rows, run_dir(Path(runs), schedule, phase) / f"{seq}.txt")
     print(f"{schedule} p{phase} {seq}: {n_calls}/{len(files)} calls, {time.time() - t0:.0f}s",
           flush=True)
-    return schedule, phase, seq, n_calls, len(files)
+    summ = None if timing is None else {
+        "schedule": schedule, "phase": phase, "seq": seq,
+        **summarize_timing(timing, len(files))}
+    return schedule, phase, seq, n_calls, len(files), summ
 
 
 def _sha_file(path: Path) -> str:
@@ -67,8 +119,9 @@ def _git(*args, cwd=None) -> str:
                           cwd=cwd).stdout
 
 
-def build_meta(argv, dets_dir: Path, seqs, sha) -> dict:
+def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk") -> dict:
     return {
+        "tracker": tracker,
         "git_commit": _git("rev-parse", "HEAD").strip(),
         "git_dirty": bool(_git("status", "--porcelain").strip()),
         "argv": list(argv),
@@ -82,6 +135,10 @@ def meta_path(out: Path) -> Path:
     return out.with_name(out.name + ".meta.json")
 
 
+def timing_path(out: Path) -> Path:
+    return out.with_name(out.name + ".timing.json")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -93,6 +150,7 @@ def main(argv=None) -> int:
     ap.add_argument("--trigger-config", type=Path)
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV")
+    ap.add_argument("--tracker", choices=["lk", "kalman"], default="lk")
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args(argv)
     if len(set(a.seqs)) != len(a.seqs):
@@ -101,15 +159,19 @@ def main(argv=None) -> int:
         ap.error("--trigger-config is required with --schedules trigger")
 
     from sdb.evaluate import evaluate
-    from sdb.trigger import parse_trigger_config
+    from sdb.trigger import parse_trigger_config, split_trigger_params
 
-    for stale in (a.out, meta_path(a.out)):
+    for stale in (a.out, meta_path(a.out), timing_path(a.out)):
         stale.unlink(missing_ok=True)
-    sha, trig_params = "", None
+    sha, trig_params, embed_cfg = "", None, None
     if "trigger" in a.schedules:
         # Parsed once, here; workers get the parameters, never the file. The
         # sha is of the bytes that were parsed. Fails early on null tau etc.
         trig_params, sha = parse_trigger_config(a.trigger_config)
+        if ("embed_model" in trig_params) != (a.tracker == "kalman"):
+            raise ValueError("rule frac_low_conf_app_unc needs --tracker kalman, and "
+                             "--tracker kalman needs that rule")
+        trig_params, embed_cfg = split_trigger_params(trig_params)
     raw_argv = list(sys.argv if argv is None else ["run_schedules", *argv])
 
     jobs = []
@@ -118,13 +180,13 @@ def main(argv=None) -> int:
         for ph in phases:
             for seq in a.seqs:
                 jobs.append((sch, ph, seq, str(a.data), str(a.dets), str(a.runs),
-                             trig_params))
+                             trig_params, a.tracker, embed_cfg))
     ctx = mp.get_context("spawn")
     with ctx.Pool(a.workers) as pool:
         done = pool.map(_job, jobs, chunksize=1)
     peak_kb = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
     print(f"peak worker RSS (max over workers): {peak_kb / 1024:.0f} MiB", flush=True)
-    info = {(s, p, q): (c, n) for s, p, q, c, n in done}
+    info = {(s, p, q): (c, n) for s, p, q, c, n, _ in done}
 
     # Hard cap on trigger calls, checked before anything is written to --out.
     bad = [(q, c, n) for (s, p, q), (c, n) in info.items()
@@ -154,8 +216,11 @@ def main(argv=None) -> int:
         w.writeheader()
         w.writerows(rows_out)
     mtmp = meta_path(a.out).with_suffix(".tmp")
-    mtmp.write_text(json.dumps(build_meta(raw_argv, a.dets, a.seqs, sha), indent=2) + "\n")
-    mtmp.replace(meta_path(a.out))  # both files land back to back
+    mtmp.write_text(json.dumps(build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker), indent=2) + "\n")
+    if a.tracker == "kalman":  # timings never enter the CSV
+        timing_path(a.out).write_text(json.dumps(
+            {"tracker": "kalman", "jobs": [d[5] for d in done]}, indent=2) + "\n")
+    mtmp.replace(meta_path(a.out))  # files land back to back
     tmp.replace(a.out)
     print(f"wrote {len(rows_out)} rows to {a.out}", flush=True)
     return 0

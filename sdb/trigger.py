@@ -37,19 +37,33 @@ class BudgetedTrigger:
         return False
 
 
-ALLOWED_KEYS = {"rule", "tau", "phi", "c_max", "budget", "min_gap"}
+D1_RULE = "frac_low_conf"
+D2_RULE = "frac_low_conf_app_unc"
+TRIGGER_KEYS = ("tau", "phi", "c_max", "budget", "min_gap")
+EMBED_KEYS = ("embed_model", "embed_device")
+EMBED_MODELS = ("resnet18_imagenet1k_v1",)
+EMBED_DEVICES = ("cuda", "cpu")
+ALLOWED_KEYS = {"rule", *TRIGGER_KEYS}
+ALLOWED_KEYS_D2 = ALLOWED_KEYS | set(EMBED_KEYS)
 
 
-def parse_trigger_config(path: Path) -> tuple[dict, str]:
-    """Read the file once; return (BudgetedTrigger kwargs, sha256 of those bytes)."""
+def parse_trigger_config(path: Path, allow_null_tau: bool = False) -> tuple[dict, str]:
+    """Read the file once; return (params, sha256 of those bytes).
+
+    D1 rule: params are BudgetedTrigger kwargs. D2 rule additionally holds
+    embed_model and embed_device; use split_trigger_params to separate them.
+
+    allow_null_tau is for the calibration read path only (tau is what is being
+    calibrated); runs never pass it."""
     raw = Path(path).read_bytes()
     cfg = json.loads(raw)
-    if cfg.get("rule") != "frac_low_conf":
-        raise ValueError(f"unknown rule: {cfg.get('rule')!r}")
-    extra = set(cfg) - ALLOWED_KEYS
+    rule = cfg.get("rule")
+    if rule not in (D1_RULE, D2_RULE):
+        raise ValueError(f"unknown rule: {rule!r}")
+    extra = set(cfg) - (ALLOWED_KEYS_D2 if rule == D2_RULE else ALLOWED_KEYS)
     if extra:
         raise ValueError(f"unknown config keys: {sorted(extra)}")
-    if cfg.get("tau") is None:
+    if cfg.get("tau") is None and not allow_null_tau:
         raise ValueError("tau is null/missing (calibration not done)")
     if cfg.get("budget") != 16:
         raise ValueError(f"budget must be 16, got {cfg.get('budget')!r}")
@@ -58,11 +72,27 @@ def parse_trigger_config(path: Path) -> tuple[dict, str]:
             raise ValueError(f"{k} missing")
     params = {"tau": cfg["tau"], "phi": cfg["phi"], "c_max": cfg["c_max"], "budget": 16,
               "min_gap": int(cfg.get("min_gap", 0))}
+    if rule == D2_RULE:
+        if cfg.get("embed_model") not in EMBED_MODELS:
+            raise ValueError(f"embed_model must be one of {EMBED_MODELS}, "
+                             f"got {cfg.get('embed_model')!r}")
+        if cfg.get("embed_device") not in EMBED_DEVICES:
+            raise ValueError(f"embed_device must be one of {EMBED_DEVICES}, "
+                             f"got {cfg.get('embed_device')!r}")
+        params["embed_model"] = cfg["embed_model"]
+        params["embed_device"] = cfg["embed_device"]
     return params, hashlib.sha256(raw).hexdigest()
 
 
+def split_trigger_params(params: dict) -> tuple[dict, dict | None]:
+    """(BudgetedTrigger kwargs, embedder settings or None for the D1 rule)."""
+    kw = {k: params[k] for k in TRIGGER_KEYS}
+    emb = {k: params[k] for k in EMBED_KEYS} if EMBED_KEYS[0] in params else None
+    return kw, emb
+
+
 def load_trigger(path: Path) -> BudgetedTrigger:
-    return BudgetedTrigger(**parse_trigger_config(path)[0])
+    return BudgetedTrigger(**split_trigger_params(parse_trigger_config(path)[0])[0])
 
 
 def config_sha256(path: Path) -> str:

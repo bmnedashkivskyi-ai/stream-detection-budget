@@ -23,23 +23,51 @@ def recording(inner):
     return sch
 
 
+def resolve_embed_device(trigger_config, override):
+    """Device the attempts use: from the config if given, else the override, else cuda."""
+    if trigger_config is not None:
+        from sdb.trigger import parse_trigger_config
+        params, _ = parse_trigger_config(trigger_config, allow_null_tau=True)
+        if "embed_device" not in params:
+            raise ValueError("trigger config has no embed_device (not a D2 rule)")
+        return params["embed_device"]
+    return override or "cuda"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data", type=Path, required=True)
     ap.add_argument("--dets", type=Path, required=True)
     ap.add_argument("--seqs", nargs="+", required=True)
+    ap.add_argument("--tracker", choices=["lk", "kalman"], default="lk")
+    ap.add_argument("--embed-device", choices=["cuda", "cpu"], default=None,
+                    help="explicit override; only valid without --trigger-config (default cuda)")
+    ap.add_argument("--trigger-config", type=Path,
+                    help="take embed_device from this config (tau may be null)")
     ap.add_argument("--q", type=float, required=True, help="percentile, e.g. 20")
     a = ap.parse_args(argv)
+    if a.trigger_config is not None and a.embed_device is not None:
+        ap.error("--embed-device cannot be combined with --trigger-config")
+    embed_device = resolve_embed_device(a.trigger_config, a.embed_device)
     import cv2
     cv2.setNumThreads(1)
     all_confs: list[float] = []
+    emb = None
+    if a.tracker == "kalman":
+        from sdb.appearance import Embedder
+        emb = Embedder(device=embed_device)
     for seq in a.seqs:
         files = sorted((a.data / seq / "img1").glob("*.jpg"))
         dets = dict(np.load(a.dets / f"{seq}.npz"))
         if int(dets["n_frames"]) != len(files):
             raise RuntimeError(f"{seq}: cached {dets['n_frames']} frames, found {len(files)}")
         sch = recording(stride_schedule(16, 0))  # fresh wrapper per sequence
-        run_sequence(files, dets, sch)
+        if emb is None:
+            run_sequence(files, dets, sch)
+        else:  # the signal supplies conf = app * exp(-unc); tracking is unchanged
+            from sdb.appearance import AppUncSignal
+            from sdb.kalman import run_sequence_kf
+            run_sequence_kf(files, dets, sch, signal=AppUncSignal(emb))
         all_confs.extend(sch.confs)
         print(f"{seq}: {len(sch.confs)} confidences", flush=True)
     print(f"n={len(all_confs)} q={a.q}")

@@ -16,7 +16,7 @@ run() { # $1 runs dir, $2 out csv
 }
 run runs/d1_dev/attempt${NN}_A results/d1_dev_attempt$NN.csv
 run runs/d1_dev/attempt${NN}_B $C/d1_dev_attempt${NN}_B.csv
-cmp results/d1_dev_attempt$NN.csv $C/d1_dev_attempt${NN}_B.csv && echo "attempt $NN: A == B"
+scripts/ab_check.sh results/d1_dev_attempt$NN.csv $C/d1_dev_attempt${NN}_B.csv
 sha256sum results/d1_dev_attempt$NN.csv $C/d1_dev_attempt${NN}_B.csv
 $PY -m sdb.gate_stats validity results/d1_dev_base.csv results/d1_dev_attempt$NN.csv --sha $SHA --expect-seqs $SEQS
 $PY -m sdb.gate_stats proxy results/d1_dev_base.csv results/d1_dev_attempt$NN.csv
