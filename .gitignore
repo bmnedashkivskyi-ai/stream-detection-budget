@@ -1,6 +1,6 @@
-__pycache__/
 .venv/
-.superpowers/
 data/
-weights/
 runs/
+*.pt
+*.pth
+__pycache__/

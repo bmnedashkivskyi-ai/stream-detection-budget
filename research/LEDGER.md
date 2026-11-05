@@ -60,3 +60,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A badly scoped Goal spends directions on the wrong question; caught at the concept review.
 - Evidence: research/goal-01-confidence-triggered-detection.md
 - Source: conversation 2026-11-05, owner chose K = 3 and "10 GPU-hours, 1 week".
+
+## 2026-11-05 · Ruling · Accuracy margin vs every-frame; call budget and stride margin wait for a baseline curve on train
+- Decision: The confidence-triggered rule may lose at most 5 HOTA points (absolute) against every-frame detection. The call budget (fraction of frames sent to the detector) and the required improvement over an equal-cost fixed stride are not fixed yet. The owner asked for "5%" over the stride, and that is held until a baseline-only measurement of HOTA versus call fraction (every frame; fixed strides 2, 4, 8 with the LK-flow tracker) on a few DanceTrack train sequences shows where the curve bends. No trigger rule is run in that measurement, and val is not touched.
+- Why: At half the calls (stride 2 at 20 fps), stride likely sits within 1–2 HOTA points of every-frame (a guess), so a 5% bar over stride could be out of reach by construction. The informative operating point may be sparser; the curve decides that before any gate is committed.
+- Cost if wrong: If the budget or margins are chosen after seeing the trigger rule's results, the bar moves; prevented by measuring only baselines now and committing the gate before any trigger run. The measured train sequences become spent dev data and are listed in the Design Note.
+- Evidence: research/goal-01-confidence-triggered-detection.md; baseline curve to be committed under results/
+- Source: conversation 2026-11-05: owner said "5 points" (absolute, vs every-frame), "5%" (vs equal-cost stride) and "yes" to measuring the baseline curve first.
