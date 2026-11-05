@@ -8,11 +8,13 @@ compute, and where a skipped practice would have caught something.
 | Date | Role | Task | Outcome |
 |---|---|---|---|
 | 2026-11-05 | none (orchestrator inline) | env set-up, data download, baseline pipeline, smoke run | no subagents so far |
+| 2026-11-05 | builder check (general-purpose, practice 1) | read Design Note draft of direction 1 | 5 questions: 4 settled as orchestrator calls, 1 to the owner (stride phase) |
 
 ## Review rounds
 
 | Date | Text / gate | Reviewer | Round | Blocking findings |
 |---|---|---|---|---|
+| 2026-11-05 | Design Note direction 1 | builder check | 1 | stride phase luck (owner Ruling); τ degenerate at 1.0 (fallback pre-specified) |
 
 ## Lost compute
 

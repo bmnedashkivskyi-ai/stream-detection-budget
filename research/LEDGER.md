@@ -74,3 +74,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The 1/16 operating point may favour or penalise the trigger compared with other budgets; claims are scoped to 1/16. A bootstrap over 25 sequences treats sequences as exchangeable, so it says nothing about other scene types.
 - Evidence: results/baseline_curve_train_dev.csv, results/baseline_curve_train_dev_sparse.csv @ 97f9d14
 - Source: conversation 2026-11-05: owner chose "1 in 16 (6.25%)", "5% relative", "Bootstrap CI > 0".
+
+## 2026-11-05 · Ruling · Stride 16 as a 16-phase mean
+- Decision: In the dev proxy and in G-0001 bars (b) and (c), the stride-16 HOTA of a sequence is the mean over the 16 phases (phase p calls frame 1 and every frame t with (t − 1 − p) mod 16 = 0). Every frame stays a single run. This refines the 2026-11-05 Ruling "Call budget 1/16, stride bar 5% relative, paired bootstrap on val", whose "stride 16" meant this from now on.
+- Why: Per-sequence HOTA moves by a few points with the schedule's alignment (baseline curve spread about ±4); one phase can land lucky or unlucky for the stride. Detections are cached, so the mean costs only CPU.
+- Cost if wrong: None for fairness. CPU time of about 1–2 h on val; if it overruns, it is a long job under practice 12, not a reason to drop phases.
+- Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.md
+- Source: conversation 2026-11-05: builder check question 5; owner chose "Mean over 16 phases (Recommended)".
