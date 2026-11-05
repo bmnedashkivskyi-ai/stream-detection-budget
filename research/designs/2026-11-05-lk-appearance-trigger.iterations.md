@@ -129,3 +129,21 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   same lever (my call, OC-027).
 - Config: configs/d3_attempt06.json, sha256 348724aac37bd2f4357edc04256dc6a118ef7c43871493ce51816c91a3adafbb.
 - Run: scripts/d3_attempt.sh 06.
+- Outcome of attempt 06 (exploratory dev): proxy NOT met, about equal to
+  04. Exit 0, wall 2:21; A == B (sha256
+  91b17c538c78fdf0df4587a88f103064203fd9a528511b86cc2267d1d019a570);
+  validity ok. proxy_every_margin = an exploratory −5.728092448352481;
+  proxy_rel_gain = an exploratory 0.030523549785292977.
+
+## Attempt 07
+- Change: from attempt 06, τ from the 20th to the 10th percentile
+  (0.7778434216976166, the attempt-02 calibration).
+- Why: with min_gap 8 and C_max 8 the rule still fires on most calls as
+  soon as credit allows, and raising C_max alone changed little. A lower τ
+  makes the rule wait in stretches where app stays high, so credit builds
+  up and is spent when app drops sharply. Attempt 02 tried the same τ
+  without min_gap and with C_max 4, where most extra calls came from the
+  cap after long gaps; here min_gap stops bursts and C_max 8 lets the rule,
+  not the cap, release the credit (my call, OC-028).
+- Config: configs/d3_attempt07.json, sha256 b200f58733a37ebe14d42262e6614d170d489ea153ee194d0306cee04edc51b1.
+- Run: scripts/d3_attempt.sh 07.
