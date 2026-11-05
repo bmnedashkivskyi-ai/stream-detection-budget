@@ -401,3 +401,21 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: One of Goal 03's two directions spent on one window length and one pacing rule.
 - Evidence: research/designs/2026-11-05-windowed-appearance-trigger.md; research/decisions-log.md
 - Source: conversation 2026-11-05.
+
+## 2026-11-05 · Gate-committed · G-0010 D4: windowed trigger beats phase-mean stride 16 by >= 5% relative HOTA on val
+- Decision: Commit G-0010 for D4 (Goal 03, direction 1) before any D4 run and before val is downloaded.
+- Why: Same bar as the corresponding gates of Goals 01 and 02 (Ledger 2026-11-05 Rulings "Goal 02 carries over everything else from Goal 01" and "Goal 03 budget and stop rules"); one number per gate (ADR-0012); the per-sequence call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0010.toml @ 6fa0b004d72e sha256:47b56e0e3d8536aac895dbd29ea4d8359421be9e0e8f59e35960edf74fe50277
+
+## 2026-11-05 · Gate-committed · G-0011 D4: windowed trigger within 5 HOTA points of every-frame detection on val
+- Decision: Commit G-0011 for D4 (Goal 03, direction 1) before any D4 run and before val is downloaded.
+- Why: Same bar as the corresponding gates of Goals 01 and 02 (Ledger 2026-11-05 Rulings "Goal 02 carries over everything else from Goal 01" and "Goal 03 budget and stop rules"); one number per gate (ADR-0012); the per-sequence call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0011.toml @ 6fa0b004d72e sha256:f0269b9a3ec03e53516c250ac49f4e4382ef58e917b483fe40b7837ddeaf7928
+
+## 2026-11-05 · Gate-committed · G-0012 D4: paired bootstrap 95% CI lower bound of windowed trigger - stride 16 HOTA > 0 on val
+- Decision: Commit G-0012 for D4 (Goal 03, direction 1) before any D4 run and before val is downloaded.
+- Why: Same bar as the corresponding gates of Goals 01 and 02 (Ledger 2026-11-05 Rulings "Goal 02 carries over everything else from Goal 01" and "Goal 03 budget and stop rules"); one number per gate (ADR-0012); the per-sequence call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0012.toml @ 6fa0b004d72e sha256:d3dd41d725efca89d4e59e84324f71cab8854f5babf4039368ce1270dd703511
