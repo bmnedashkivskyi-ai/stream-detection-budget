@@ -53,3 +53,16 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   OC-036).
 - Config: configs/d4_attempt03.json, sha256 7f0e4b33dbb8de3111ad543338e144a6c0b1cafa34df89b973dceaed441dfbef.
 - Run: scripts/d4_attempt.sh 03.
+- Outcome of attempt 03 (exploratory dev): proxy NOT met, worse than 01.
+  Exit 0, wall 2:26; A == B (sha256
+  02a56d80b01853624479379d62f1c194cc59d132e85445478f84238de3af7d16);
+  validity ok. proxy_every_margin = an exploratory −5.9963405410948205;
+  proxy_rel_gain = an exploratory 0.01951320605400287.
+
+## Attempt 04
+- Change: from attempt 01, B 2 → 1.
+- Why: B = 4 did worse than B = 2, so more borrowing room front-loads
+  windows and lengthens later waits; B = 1 tests the other side (my call,
+  OC-037).
+- Config: configs/d4_attempt04.json, sha256 b0af4d3a447e9f7b7c228345f7d311e0ef37231541cfa55074eb9f8d42db5862.
+- Run: scripts/d4_attempt.sh 04.

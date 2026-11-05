@@ -1,0 +1,13 @@
+{
+  "rule": "windowed_app",
+  "tau": 0.811842942237854,
+  "phi": 0.25,
+  "budget": 16,
+  "W": 128,
+  "A": 8,
+  "B": 1,
+  "min_gap": 8,
+  "max_gap": 32,
+  "embed_model": "resnet18_imagenet1k_v1",
+  "embed_device": "cuda"
+}
