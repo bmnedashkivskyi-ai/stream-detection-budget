@@ -16,3 +16,8 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   τ 0.811842942237854, φ 0.25, ResNet-18 ImageNet on CUDA.
 - Config: configs/d4_attempt01.json, sha256 2f6e5b06d2d3ed70319ef567859b39b6298e301bda2677eb740a763e91c4a6b0.
 - Run: scripts/d4_attempt.sh 01 (after the final-review fix wave).
+- Outcome (exploratory dev): proxy NOT met, close on both bars. Code @
+  87ab86e; exit 0, wall 2:23; CSV and tracker files A == B (sha256
+  b3eaae21af8d2cc8106d4ab9df785ee726b889fa898b3798a7ff829660d3431f);
+  validity ok. proxy_every_margin = an exploratory −5.332769758297069
+  (bar ≥ −5); proxy_rel_gain = an exploratory 0.04674971809758433 (bar ≥ 0.05).
