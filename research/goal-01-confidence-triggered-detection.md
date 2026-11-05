@@ -1,6 +1,6 @@
 # Goal Note: Confidence-triggered detection vs fixed stride on DanceTrack
 
-Date: 2026-11-05 · Status: open
+Date: 2026-11-05 · Status: revised (closed 2026-11-05; see Ledger Goal-closed)
 
 Commit this note and record a `Goal-opened` Ledger entry before the
 first direction under it (spec §4.6, ADR-0006). The numbers below are

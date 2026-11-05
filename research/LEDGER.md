@@ -162,3 +162,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing with the same tracker may spend the remaining 2 directions on a signal that carries little information; revising spends set-up time on a new stack.
 - Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md, research/diagnostics/d1_signal_candidates_dev.txt
 - Source: conversation 2026-11-05, owner chose "Concept review now".
+
+## 2026-11-05 · Goal-closed · Goal 01 revised
+- Decision: Close Goal 01 as revised; a Goal 02 with a different cheap tracker is to be opened. DanceTrack val remains unspent; the train dev sequences, the detection cache and the stride baselines carry over as dev data and grounding.
+- Why: Concept review 2026-11-05; owner chose "Revise the Goal (Recommended)".
+- Cost if wrong: The LK-tracker question is left with one direction tried, not three.
+- Evidence: research/goal-01-confidence-triggered-detection.md; Concept-review 2026-11-05
+- Source: conversation 2026-11-05.
