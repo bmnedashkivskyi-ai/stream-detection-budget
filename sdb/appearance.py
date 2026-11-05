@@ -130,3 +130,22 @@ class AppUncSignal:
             self.refs[tr.tid] = (ei, t)
         for tid in [k for k, (_, ts) in self.refs.items() if t - ts > STALE_FRAMES]:
             del self.refs[tid]
+
+
+class AppSignal(AppUncSignal):
+    """D3: conf = app = cos(e_now, e_ref) of the track's current box against the
+    detection box at its last match; 0.0 without a reference or on a zero
+    embedding (degenerate or off-image box). Never touches tracking."""
+
+    def on_frame(self, t: int, frame_path: Path, tracks: list) -> list[float]:
+        if not tracks:
+            return []
+        e = self._embed(t, frame_path, np.stack([tr.box for tr in tracks]))
+        confs = []
+        for tr, ep in zip(tracks, e):
+            ref = self.refs.get(tr.tid)
+            app = 0.0
+            if ref is not None and ep.any() and ref[0].any():
+                app = float(ep @ ref[0])
+            confs.append(app)
+        return confs

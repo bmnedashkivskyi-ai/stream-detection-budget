@@ -1,0 +1,5 @@
+dancetrack0006 calls=76 rule=66 full=9 gap min/median/max=8/15/54 gaps<=4=0 gaps>=32=7
+dancetrack0008 calls=54 rule=52 full=1 gap min/median/max=8/14/53 gaps<=4=0 gaps>=32=7
+dancetrack0012 calls=73 rule=63 full=9 gap min/median/max=8/16/64 gaps<=4=0 gaps>=32=4
+dancetrack0032 calls=38 rule=37 full=0 gap min/median/max=9/16/24 gaps<=4=0 gaps>=32=0
+dancetrack0051 calls=75 rule=74 full=0 gap min/median/max=8/16/51 gaps<=4=0 gaps>=32=3

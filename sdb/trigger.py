@@ -39,6 +39,8 @@ class BudgetedTrigger:
 
 D1_RULE = "frac_low_conf"
 D2_RULE = "frac_low_conf_app_unc"
+D3_RULE = "frac_low_conf_app"
+EMBED_RULES = (D2_RULE, D3_RULE)
 TRIGGER_KEYS = ("tau", "phi", "c_max", "budget", "min_gap")
 EMBED_KEYS = ("embed_model", "embed_device")
 EMBED_MODELS = ("resnet18_imagenet1k_v1",)
@@ -49,8 +51,17 @@ ALLOWED_KEYS_D2 = ALLOWED_KEYS | set(EMBED_KEYS)
 
 def parse_trigger_config(path: Path, allow_null_tau: bool = False) -> tuple[dict, str]:
     """Read the file once; return (params, sha256 of those bytes).
+    See parse_trigger_config_rule for the variant that also returns the rule.
+    """
+    params, sha, _ = parse_trigger_config_rule(path, allow_null_tau)
+    return params, sha
 
-    D1 rule: params are BudgetedTrigger kwargs. D2 rule additionally holds
+
+def parse_trigger_config_rule(path: Path, allow_null_tau: bool = False
+                              ) -> tuple[dict, str, str]:
+    """As parse_trigger_config, plus the rule name: (params, sha256, rule).
+
+    D1 rule: params are BudgetedTrigger kwargs. D2 and D3 rules additionally holds
     embed_model and embed_device; use split_trigger_params to separate them.
 
     allow_null_tau is for the calibration read path only (tau is what is being
@@ -58,9 +69,9 @@ def parse_trigger_config(path: Path, allow_null_tau: bool = False) -> tuple[dict
     raw = Path(path).read_bytes()
     cfg = json.loads(raw)
     rule = cfg.get("rule")
-    if rule not in (D1_RULE, D2_RULE):
+    if rule not in (D1_RULE, *EMBED_RULES):
         raise ValueError(f"unknown rule: {rule!r}")
-    extra = set(cfg) - (ALLOWED_KEYS_D2 if rule == D2_RULE else ALLOWED_KEYS)
+    extra = set(cfg) - (ALLOWED_KEYS_D2 if rule in EMBED_RULES else ALLOWED_KEYS)
     if extra:
         raise ValueError(f"unknown config keys: {sorted(extra)}")
     if cfg.get("tau") is None and not allow_null_tau:
@@ -72,7 +83,7 @@ def parse_trigger_config(path: Path, allow_null_tau: bool = False) -> tuple[dict
             raise ValueError(f"{k} missing")
     params = {"tau": cfg["tau"], "phi": cfg["phi"], "c_max": cfg["c_max"], "budget": 16,
               "min_gap": int(cfg.get("min_gap", 0))}
-    if rule == D2_RULE:
+    if rule in EMBED_RULES:
         if cfg.get("embed_model") not in EMBED_MODELS:
             raise ValueError(f"embed_model must be one of {EMBED_MODELS}, "
                              f"got {cfg.get('embed_model')!r}")
@@ -81,7 +92,7 @@ def parse_trigger_config(path: Path, allow_null_tau: bool = False) -> tuple[dict
                              f"got {cfg.get('embed_device')!r}")
         params["embed_model"] = cfg["embed_model"]
         params["embed_device"] = cfg["embed_device"]
-    return params, hashlib.sha256(raw).hexdigest()
+    return params, hashlib.sha256(raw).hexdigest(), rule
 
 
 def split_trigger_params(params: dict) -> tuple[dict, dict | None]:

@@ -299,3 +299,70 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: One fewer direction available for Goal 02.
 - Evidence: Ledger 2026-11-05 · Direction-closed · D2 (Goal 02, direction 1): closed before any attempt, carrier unfit
 - Source: conversation 2026-11-05, owner: "добре, продовжуй" in reply to "Рахувати D2 до K? І чи починати дизайн наступного напрямку …".
+
+## 2026-11-05 · Direction-opened · D3 (Goal 02, direction 2 of K = 2): budgeted trigger on appearance consistency with the LK carrier
+- Decision: Open D3 as written in its Design Note: LK tracker of sdb/track.py unchanged (optional signal hook only), conf = cosine of ImageNet ResNet-18 embeddings of the current box and of the last matched detection box, D1's budgeted trigger at 1 in 16, N = 10 attempts on the 5 dev train sequences with results/d1_dev_base.csv as the dev base, gates G-0007..G-0009 with Goal 01's bars, committed with the plan before attempt 1. Goal 02's last direction.
+- Why: Owner Rulings 2026-11-05 "Goal 02 carrier changed: LK flow carries boxes, the confidence is appearance consistency" and "D2 counts toward K = 2 of Goal 02; the next direction is the last"; design calls OC-017..OC-021 under delegation; builder check: "Nothing important left."
+- Cost if wrong: Goal 02's last direction spent on a signal that may not see boxes sliding onto look-alike dancers (named risk).
+- Evidence: research/designs/2026-11-05-lk-appearance-trigger.md; research/decisions-log.md
+- Source: conversation 2026-11-05.
+
+## 2026-11-05 · Gate-committed · G-0007 D3: trigger beats phase-mean stride 16 by >= 5% relative HOTA on val (LK carrier, appearance signal)
+- Decision: Commit G-0007 for D3 (Goal 02, direction 2) before any D3 run and before val is downloaded.
+- Why: Same bar as the corresponding Goal 01 and D2 gates (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0007.toml @ 3bd5456621b9 sha256:61ad7e6c7689e91ecc1f532652e3def0c5b07097c0bfe9053823bebf353c9901
+
+## 2026-11-05 · Gate-committed · G-0008 D3: trigger within 5 HOTA points of every-frame detection on val (LK carrier, appearance signal)
+- Decision: Commit G-0008 for D3 (Goal 02, direction 2) before any D3 run and before val is downloaded.
+- Why: Same bar as the corresponding Goal 01 and D2 gates (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0008.toml @ 3bd5456621b9 sha256:9f1eb118b7ec93067b4ee9964d291c5b30e79e2a8251588f2a756f072e3366ab
+
+## 2026-11-05 · Gate-committed · G-0009 D3: paired bootstrap 95% CI lower bound of trigger - stride 16 HOTA > 0 on val (LK carrier, appearance signal)
+- Decision: Commit G-0009 for D3 (Goal 02, direction 2) before any D3 run and before val is downloaded.
+- Why: Same bar as the corresponding Goal 01 and D2 gates (Ledger 2026-11-05 Ruling "Goal 02 carries over everything else from Goal 01"); one number per gate (ADR-0012); the call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0009.toml @ 3bd5456621b9 sha256:fa7efe8d1ab4e9d0815aabb6ba25d2545636f10f5a5584aebb53234c84d63c59
+
+## 2026-11-05 · Ruling · D3 attempts may change τ, φ or min_gap one at a time within N = 10 (practice 6 stays skipped)
+- Decision: Within D3's budget of N = 10 attempts, an attempt may change one threshold of the schedule (τ, φ or min_gap), as any other single change, written with its reason to the iteration log before it runs. The first attempt that meets the dev proxy goes to val unchanged; no choice among several passing attempts is made; every claim names the attempt as "attempt k of 10". Practice 6 stays skipped. This departs, for D3 only, from the reading in "Owner closes D1 after attempt 3 of 10" (Cost if wrong: "any further tuning of τ, φ or min_gap would have needed practice 6 adopted first").
+- Why: D3 attempt 01 diagnosis (research/designs/2026-11-05-lk-appearance-trigger.iterations.md): the appearance signal tracks box error more closely than elapsed time on four of five dev sequences, but the rule fires almost whenever credit allows, so the next useful change is a stricter threshold. The fresh val gate stays the only judge.
+- Cost if wrong: Sequential threshold changes on dev are a search of up to 10 configurations; the dev proxy result of the passing attempt is optimistic by selection, which the val gate does not share. Noticed if val falls well short of dev.
+- Evidence: research/diagnostics/d3_attempt01_diag_dev.txt @ 4abd4ab
+- Source: conversation 2026-11-05, owner chose "Дозволити послідовні спроби (Recommended)".
+
+## 2026-11-05 · Ruling · Owner closes D3 after attempt 7 of 10
+- Decision: D3 is closed after 7 of its 10 dev attempts; attempts 8–10 are not run; val is not downloaded; G-0007..G-0009 stay committed without a [result].
+- Why: Owner chose "Закрити D3 зараз (Recommended)" when shown that no attempt met the dev proxy and the iteration log's reading after attempt 7 (research/designs/2026-11-05-lk-appearance-trigger.iterations.md).
+- Cost if wrong: Three unused attempts might have met the proxy.
+- Evidence: research/designs/2026-11-05-lk-appearance-trigger.iterations.md @ d091400
+- Source: conversation 2026-11-05, owner answer "Закрити D3 зараз (Recommended)".
+
+## 2026-11-05 · Direction-closed · D3 (Goal 02, direction 2): negative on the dev proxy
+- Decision: Close D3 negative: 7 of 10 attempts, none met the dev proxy (proxy lines per attempt in the iteration log, exploratory dev); no gate evaluated; val unspent. K = 2 of Goal 02 is reached; a Concept-review is due before anything else opens or runs.
+- Why: Ruling "Owner closes D3 after attempt 7 of 10".
+- Cost if wrong: Goal 02's last direction closed without a val test.
+- Evidence: research/designs/2026-11-05-lk-appearance-trigger.iterations.md; results/d3_dev_attempt0[1-7].csv @ d091400
+- Source: conversation 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-lk-appearance-trigger.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). Findings: no ORPHAN; TOO BROAD (1) "On four of the five sequences the appearance similarity ranked box error more closely than elapsed time." — the cited file gives larger absolute correlation for appearance on all five; TOO BROAD (2) "The two best attempts kept a schedule close to stride 16 and only removed calls less than 8 frames apart (04, 06)." — closeness to stride 16 not measured for 04/06; minor wording: the detector's 47–49 ms is "per frame" in its source, not "per call"; the 305-of-319 count lacked an in-clause label. All are fixed in the note. The same "four of five" wording stands in the earlier entry "D3 attempts may change τ, φ or min_gap one at a time within N = 10" (its Why) and in the iteration log; read it as "all five, dancetrack0032 only marginally" (the iteration log now carries a correction line).
+- Why: Auditor: "The note's own figures give |app| > |since| on all five sequences (0.546>0.225, 0.567>0.292, 0.295>0.216, 0.142>0.129, 0.535>0.240)."
+- Cost if wrong: none; the corrected wording follows the committed diagnostic file.
+- Evidence: research/diagnostics/d3_attempt01_diag_dev.txt; research/designs/2026-11-05-lk-appearance-trigger.outcome.md (working tree)
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-lk-appearance-trigger.outcome.md — blocking (re-audit 1)
+- Decision: Verdict line: "Verdict: blocking" (scoped re-audit of the first fix). Previous findings resolved: TOO BROAD (1), TOO BROAD (2) as worded, both minors. New finding in changed text: TOO BROAD "The two best attempts (04, 06; best of 7) added min_gap 8 to attempt 01's rule." — attempt 06 also changed C_max. Fixed: "Of the two best attempts (best of 7), attempt 04 added min_gap 8 to attempt 01's rule, and attempt 06 added min_gap 8 and C_max 8."
+- Why: Auditor: "04 = 01 + min_gap 8, but 06 = 04 + C_max 8, so 06 also differs from 01 in C_max."
+- Cost if wrong: none.
+- Evidence: research/designs/2026-11-05-lk-appearance-trigger.outcome.md (working tree)
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-lk-appearance-trigger.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit 2). Previous finding of re-audit 1 "resolved". No ORPHAN, no TOO BROAD.
+- Why: Auditor: "the sentence now says 04 added min_gap 8 and 06 added min_gap 8 and C_max 8, which matches the iteration log".
+- Cost if wrong: As in the blocking entries; the narrowed wording is the one committed.
+- Evidence: research/designs/2026-11-05-lk-appearance-trigger.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.

@@ -1,0 +1,10 @@
+{
+  "rule": "frac_low_conf_app",
+  "tau": 0.811842942237854,
+  "phi": 0.25,
+  "c_max": 4,
+  "budget": 16,
+  "min_gap": 0,
+  "embed_model": "resnet18_imagenet1k_v1",
+  "embed_device": "cuda"
+}

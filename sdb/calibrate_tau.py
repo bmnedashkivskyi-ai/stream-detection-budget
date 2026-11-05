@@ -29,7 +29,7 @@ def resolve_embed_device(trigger_config, override):
         from sdb.trigger import parse_trigger_config
         params, _ = parse_trigger_config(trigger_config, allow_null_tau=True)
         if "embed_device" not in params:
-            raise ValueError("trigger config has no embed_device (not a D2 rule)")
+            raise ValueError("trigger config has no embed_device (not a D2/D3 rule)")
         return params["embed_device"]
     return override or "cuda"
 
@@ -53,7 +53,18 @@ def main(argv=None) -> int:
     cv2.setNumThreads(1)
     all_confs: list[float] = []
     emb = None
-    if a.tracker == "kalman":
+    app_lk = False
+    if a.tracker == "lk" and a.trigger_config is not None:
+        from sdb.trigger import D3_RULE, parse_trigger_config_rule
+        rule = parse_trigger_config_rule(a.trigger_config, allow_null_tau=True)[2]
+        app_lk = rule == D3_RULE
+        if rule == "frac_low_conf_app_unc":
+            ap.error("rule frac_low_conf_app_unc needs --tracker kalman")
+    elif a.tracker == "kalman" and a.trigger_config is not None:
+        from sdb.trigger import D2_RULE, parse_trigger_config_rule
+        if parse_trigger_config_rule(a.trigger_config, allow_null_tau=True)[2] != D2_RULE:
+            ap.error("--tracker kalman needs rule frac_low_conf_app_unc")
+    if a.tracker == "kalman" or app_lk:
         from sdb.appearance import Embedder
         emb = Embedder(device=embed_device)
     for seq in a.seqs:
@@ -64,6 +75,9 @@ def main(argv=None) -> int:
         sch = recording(stride_schedule(16, 0))  # fresh wrapper per sequence
         if emb is None:
             run_sequence(files, dets, sch)
+        elif app_lk:  # D3: the signal supplies conf = app; tracking is unchanged
+            from sdb.appearance import AppSignal
+            run_sequence(files, dets, sch, signal=AppSignal(emb))
         else:  # the signal supplies conf = app * exp(-unc); tracking is unchanged
             from sdb.appearance import AppUncSignal
             from sdb.kalman import run_sequence_kf

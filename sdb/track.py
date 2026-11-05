@@ -17,6 +17,7 @@ detections on those frames are visible to the tracker.
 """
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -140,11 +141,21 @@ def load_gray(path: Path, s: float = FLOW_SCALE) -> np.ndarray:
     return load_gray_sized(path, s)[0]
 
 
-def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule):
+def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
+                 signal=None, timing: dict | None = None):
     """Track one sequence. dets: npz-like with boxes, scores, frame.
 
     Returns (rows, n_calls) where rows are MOT rows
-    (frame, id, x, y, w, h, conf)."""
+    (frame, id, x, y, w, h, conf).
+
+    signal (optional) only supplies the confidences the schedule sees; it never
+    changes boxes, IDs or association, and rows keep the point-survival conf.
+    Frame t >= 2: flow step, then confs = signal.on_frame(t, path, reported
+    tracks); after a detector call, signal.on_match(t, path, pairs) with
+    (track, detection box) for each matched and each new track (skipped when
+    there are none). With signal=None the output is that of the signal-free
+    tracker. timing["flow_ms"] gets the flow step time of each frame (about 0 on
+    frame 1); it never enters rows."""
     by_frame: dict[int, np.ndarray] = {}
     keep = dets["scores"] >= DET_SCORE
     for f in np.unique(dets["frame"][keep]):
@@ -155,16 +166,25 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule):
     n_calls = 0
     since = 0
     prev = None
+    flow_ms = timing.setdefault("flow_ms", []) if timing is not None else None
     for t, path in enumerate(frame_files, start=1):
         cur, size = load_gray_sized(path)
+        t0 = time.perf_counter()
         if prev is not None:
             for tr in tracks:
                 tr.box, tr.conf, tr.fb = flow_box(prev, cur, tr.box)
+        if flow_ms is not None:
+            flow_ms.append((time.perf_counter() - t0) * 1000.0)
         rep = [tr for tr in tracks if tr.misses == 0]
+        if signal is not None and t >= 2:
+            confs = [float(c) for c in signal.on_frame(t, path, rep)]
+        else:
+            confs = [tr.conf for tr in rep]
         st = FrameState(frame=t, frames_since_call=since,
-                        track_confs=[tr.conf for tr in rep],
+                        track_confs=confs,
                         track_boxes=np.array([tr.box for tr in rep], np.float32).reshape(-1, 4),
                         track_fb=[tr.fb for tr in rep], image_size=size)
+        pairs_sig: list = []
         if t == 1 or schedule(st):
             n_calls += 1
             since = 0
@@ -175,14 +195,18 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule):
                 tracks[i].box = d[j].copy()
                 tracks[i].conf = 1.0
                 tracks[i].misses = 0
+                pairs_sig.append((tracks[i], d[j]))
             for i in ut:
                 tracks[i].misses += 1
             tracks = [tr for tr in tracks if tr.misses <= MAX_MISSES]
             for j in ud:
                 tracks.append(Track(next_id, d[j].copy()))
+                pairs_sig.append((tracks[-1], d[j]))
                 next_id += 1
         else:
             since += 1
+        if signal is not None and pairs_sig:
+            signal.on_match(t, path, pairs_sig)
         for tr in tracks:
             if tr.misses == 0:  # do not report tracks unconfirmed at the last call
                 x1, y1, x2, y2 = tr.box
