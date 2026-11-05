@@ -41,6 +41,10 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | D2 outcome note | claim audit | 1 (whole) | 4 TOO BROAD: duplicate runs overstated; untested aspect-gain and no-defect explanations; carrier not isolated |
 | 2026-11-05 | D2 outcome note | claim audit | 2 (scoped re-audit) | none |
 
+| 2026-11-05 | D3 outcome note | claim audit | 1 (whole) | 2 TOO BROAD ("four of five" where the file shows all five; schedule closeness not measured), 2 minors |
+| 2026-11-05 | D3 outcome note | claim audit | 2 (scoped) | 1 TOO BROAD in the fix (attempt 06 also changed C_max) |
+| 2026-11-05 | D3 outcome note | claim audit | 3 (scoped) | none |
+
 ## Lost compute
 
 | Date | Job | Wall time lost | Cause |

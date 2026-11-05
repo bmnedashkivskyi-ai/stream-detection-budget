@@ -345,3 +345,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 02's last direction closed without a val test.
 - Evidence: research/designs/2026-11-05-lk-appearance-trigger.iterations.md; results/d3_dev_attempt0[1-7].csv @ d091400
 - Source: conversation 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-lk-appearance-trigger.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). Findings: no ORPHAN; TOO BROAD (1) "On four of the five sequences the appearance similarity ranked box error more closely than elapsed time." — the cited file gives larger absolute correlation for appearance on all five; TOO BROAD (2) "The two best attempts kept a schedule close to stride 16 and only removed calls less than 8 frames apart (04, 06)." — closeness to stride 16 not measured for 04/06; minor wording: the detector's 47–49 ms is "per frame" in its source, not "per call"; the 305-of-319 count lacked an in-clause label. All are fixed in the note. The same "four of five" wording stands in the earlier entry "D3 attempts may change τ, φ or min_gap one at a time within N = 10" (its Why) and in the iteration log; read it as "all five, dancetrack0032 only marginally" (the iteration log now carries a correction line).
+- Why: Auditor: "The note's own figures give |app| > |since| on all five sequences (0.546>0.225, 0.567>0.292, 0.295>0.216, 0.142>0.129, 0.535>0.240)."
+- Cost if wrong: none; the corrected wording follows the committed diagnostic file.
+- Evidence: research/diagnostics/d3_attempt01_diag_dev.txt; research/designs/2026-11-05-lk-appearance-trigger.outcome.md (working tree)
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-lk-appearance-trigger.outcome.md — blocking (re-audit 1)
+- Decision: Verdict line: "Verdict: blocking" (scoped re-audit of the first fix). Previous findings resolved: TOO BROAD (1), TOO BROAD (2) as worded, both minors. New finding in changed text: TOO BROAD "The two best attempts (04, 06; best of 7) added min_gap 8 to attempt 01's rule." — attempt 06 also changed C_max. Fixed: "Of the two best attempts (best of 7), attempt 04 added min_gap 8 to attempt 01's rule, and attempt 06 added min_gap 8 and C_max 8."
+- Why: Auditor: "04 = 01 + min_gap 8, but 06 = 04 + C_max 8, so 06 also differs from 01 in C_max."
+- Cost if wrong: none.
+- Evidence: research/designs/2026-11-05-lk-appearance-trigger.outcome.md (working tree)
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-lk-appearance-trigger.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit 2). Previous finding of re-audit 1 "resolved". No ORPHAN, no TOO BROAD.
+- Why: Auditor: "the sentence now says 04 added min_gap 8 and 06 added min_gap 8 and C_max 8, which matches the iteration log".
+- Cost if wrong: As in the blocking entries; the narrowed wording is the one committed.
+- Evidence: research/designs/2026-11-05-lk-appearance-trigger.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.

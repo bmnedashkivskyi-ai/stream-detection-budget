@@ -159,3 +159,9 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   every frame) keep the schedule close to stride 16 and only remove
   bursts. Remaining moves are further threshold nudges in the same space.
   Asked the owner whether to run attempts 08–10 or close D3 now.
+- Correction (claim audit of the outcome note, 2026-11-05): the attempt-01
+  diagnosis above says app tracks box error more closely than elapsed time
+  "on four of five sequences"; by absolute Spearman value it does on all
+  five (dancetrack0032 only marginally: an exploratory 0.142 against an
+  exploratory 0.129). The attempt-04 and attempt-06 entries do not measure
+  how close their schedules are to stride 16.
