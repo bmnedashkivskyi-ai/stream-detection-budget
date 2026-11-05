@@ -65,24 +65,25 @@ def match(tracks: np.ndarray, dets: np.ndarray, thr: float = IOU_MATCH):
             [j for j in range(len(dets)) if j not in md])
 
 
-def flow_box(prev: np.ndarray, cur: np.ndarray, box: np.ndarray, s: float = FLOW_SCALE):
+def flow_box(prev: np.ndarray, cur: np.ndarray, box: np.ndarray, s: float = FLOW_SCALE
+             ) -> tuple[np.ndarray, float, np.ndarray]:
     """Move one box (full-res coords) from gray frame prev to cur (both at scale s).
 
-    Returns (new_box, confidence in [0, 1])."""
+    Returns (new_box, confidence in [0, 1], per-point forward-backward error)."""
     x1, y1, x2, y2 = box * s
     w, h = x2 - x1, y2 - y1
     if w < 2 or h < 2:
-        return box.copy(), 0.0
+        return box.copy(), 0.0, np.full(GRID * GRID, np.inf, np.float32)
     gx = np.linspace(x1 + 0.1 * w, x2 - 0.1 * w, GRID)
     gy = np.linspace(y1 + 0.1 * h, y2 - 0.1 * h, GRID)
     p0 = np.stack(np.meshgrid(gx, gy), -1).reshape(-1, 1, 2).astype(np.float32)
     p1, st1, _ = cv2.calcOpticalFlowPyrLK(prev, cur, p0, None, **LK_PARAMS)
     p0b, st2, _ = cv2.calcOpticalFlowPyrLK(cur, prev, p1, None, **LK_PARAMS)
-    fb = np.linalg.norm((p0 - p0b).reshape(-1, 2), axis=1)
+    fb = np.linalg.norm((p0 - p0b).reshape(-1, 2), axis=1).astype(np.float32)
     ok = (st1.ravel() == 1) & (st2.ravel() == 1) & (fb < FB_MAX)
     conf = float(ok.mean())
     if ok.sum() < MIN_POINTS:
-        return box.copy(), conf
+        return box.copy(), conf, fb
     a, b = p0.reshape(-1, 2)[ok], p1.reshape(-1, 2)[ok]
     d = np.median(b - a, axis=0)
     i, j = np.triu_indices(len(a), 1)
@@ -94,7 +95,7 @@ def flow_box(prev: np.ndarray, cur: np.ndarray, box: np.ndarray, s: float = FLOW
     cx, cy = (x1 + x2) / 2 + d[0], (y1 + y2) / 2 + d[1]
     nb = np.array([cx - w * scale / 2, cy - h * scale / 2,
                    cx + w * scale / 2, cy + h * scale / 2], np.float32) / s
-    return nb, conf
+    return nb, conf, fb
 
 
 @dataclass
@@ -103,6 +104,7 @@ class Track:
     box: np.ndarray
     conf: float = 1.0
     misses: int = 0
+    fb: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
 
 @dataclass
@@ -111,21 +113,31 @@ class FrameState:
     frame: int                       # 1-based index of the frame being processed
     frames_since_call: int
     track_confs: list[float] = field(default_factory=list)
+    # Only reported tracks (misses == 0), same order as track_confs.
+    track_boxes: np.ndarray = field(default_factory=lambda: np.zeros((0, 4), np.float32))
+    track_fb: list[np.ndarray] = field(default_factory=list)  # per-point FB error, last flow step
+    image_size: tuple[int, int] = (0, 0)  # (width, height) of the full-resolution frame
 
 
 Schedule = Callable[[FrameState], bool]
 
 
-def stride_schedule(k: int) -> Schedule:
-    """Call the detector on frames 1, 1+k, 1+2k, ..."""
-    return lambda st: (st.frame - 1) % k == 0
+def stride_schedule(k: int, phase: int = 0) -> Schedule:
+    """Call the detector on frames 1+phase, 1+phase+k, ... (frame 1 is always called)."""
+    return lambda st: (st.frame - 1) % k == phase % k
 
 
-def load_gray(path: Path, s: float = FLOW_SCALE) -> np.ndarray:
+def load_gray_sized(path: Path, s: float = FLOW_SCALE) -> tuple[np.ndarray, tuple[int, int]]:
+    """Gray frame at scale s, and the full-resolution (width, height)."""
     img = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
     if img is None:
         raise IOError(path)
-    return cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+    size = (img.shape[1], img.shape[0])
+    return cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA), size
+
+
+def load_gray(path: Path, s: float = FLOW_SCALE) -> np.ndarray:
+    return load_gray_sized(path, s)[0]
 
 
 def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule):
@@ -144,12 +156,15 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule):
     since = 0
     prev = None
     for t, path in enumerate(frame_files, start=1):
-        cur = load_gray(path)
+        cur, size = load_gray_sized(path)
         if prev is not None:
             for tr in tracks:
-                tr.box, tr.conf = flow_box(prev, cur, tr.box)
+                tr.box, tr.conf, tr.fb = flow_box(prev, cur, tr.box)
+        rep = [tr for tr in tracks if tr.misses == 0]
         st = FrameState(frame=t, frames_since_call=since,
-                        track_confs=[tr.conf for tr in tracks])
+                        track_confs=[tr.conf for tr in rep],
+                        track_boxes=np.array([tr.box for tr in rep], np.float32).reshape(-1, 4),
+                        track_fb=[tr.fb for tr in rep], image_size=size)
         if t == 1 or schedule(st):
             n_calls += 1
             since = 0

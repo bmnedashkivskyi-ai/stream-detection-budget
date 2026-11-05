@@ -1,0 +1,5 @@
+dancetrack0006 n=11303 since=-0.225 conf=+0.243 med_fb=-0.256 crowd=-0.187
+dancetrack0008 n=7200 since=-0.292 conf=+0.245 med_fb=-0.204 crowd=-0.206
+dancetrack0012 n=14040 since=-0.216 conf=-0.075 med_fb=+0.010 crowd=-0.049
+dancetrack0032 n=3149 since=-0.129 conf=+0.273 med_fb=+0.025 crowd=-0.181
+dancetrack0051 n=11410 since=-0.240 conf=+0.185 med_fb=-0.179 crowd=-0.222

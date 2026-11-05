@@ -8,18 +8,31 @@ compute, and where a skipped practice would have caught something.
 | Date | Role | Task | Outcome |
 |---|---|---|---|
 | 2026-11-05 | none (orchestrator inline) | env set-up, data download, baseline pipeline, smoke run | no subagents so far |
+| 2026-11-05 | implementer T1 (sonnet) | phased stride, wider FrameState | DONE_WITH_CONCERNS; 1 fix round |
+| 2026-11-05 | task reviewer T1 (sonnet) + re-review (haiku) | spec+quality | 1 Important (misses==0 filter untested), fixed |
+| 2026-11-05 | implementer T2 (sonnet) | budgeted trigger | DONE_WITH_CONCERNS: plan's expected call count wrong (75 vs 72), ruled plan defect |
+| 2026-11-05 | task reviewer T2 (sonnet) | spec+quality | clean |
+| 2026-11-05 | implementer T3 (sonnet) | runner, tau calibration, gate stats | DONE |
+| 2026-11-05 | task reviewer T3 (sonnet) | spec+quality | clean |
+| 2026-11-05 | final reviewer (opus) | whole branch abd467b..303ea4d | With fixes: 2 Important (multi-CSV proxy always -1e9; no validity check), fix wave d592b7a, re-review (sonnet) clean |
+| 2026-11-05 | claim auditor (sonnet, practice 10) | D1 outcome note, whole artifact | blocking: 1 unsupported Ledger citation (closure not yet recorded) |
+| 2026-11-05 | claim auditor (sonnet, practice 10) | scoped re-audit (diff only) | clear |
 | 2026-11-05 | builder check (general-purpose, practice 1) | read Design Note draft of direction 1 | 5 questions: 4 settled as orchestrator calls, 1 to the owner (stride phase) |
 
 ## Review rounds
 
 | Date | Text / gate | Reviewer | Round | Blocking findings |
 |---|---|---|---|---|
+| 2026-11-05 | D1 outcome note | claim audit | 1 (whole) | Ledger citation to a closure entry that did not exist yet |
+| 2026-11-05 | D1 outcome note | claim audit | 2 (scoped re-audit) | none |
 | 2026-11-05 | Design Note direction 1 | builder check | 1 | stride phase luck (owner Ruling); τ degenerate at 1.0 (fallback pre-specified) |
 
 ## Lost compute
 
 | Date | Job | Wall time lost | Cause |
 |---|---|---|---|
+| 2026-11-05 | D1 dev base run, re-run with faulthandler | 5 min 9 s CPU-only | second SIGSEGV, faulthandler: numpy allocation (np.ones) inside TrackEval preprocessing at phase 5. H2 test (34 sequential evals, no pool) once raised an exception in hota.py:92, once passed 34/34: non-deterministic failures of deterministic code, i9-14900K. Owner Ruling: duplicate runs, ≤ 4 workers. |
+| 2026-11-05 | D1 dev base run (every + 16-phase stride16, 5 seqs) | 5 min 47 s CPU-only (8 workers) | parent python killed by SIGSEGV (kernel: general protection fault in python3.12) during TrackEval of phase 15; not reproducible (phase 15 evaluated alone 3/3 ok); treated as a host event; partial output not used, re-run with -X faulthandler. Caught by the long-job done criterion (exit status + row count): /usr/bin/time's later "Exit status: 0" line was misleading, its first line said signal 11. |
 
 ## Where a skipped practice would have caught something
 
@@ -27,6 +40,8 @@ Skipped: 6 (parallel variants). Minimal: 7.
 
 | Date | Practice | What happened |
 |---|---|---|
+| 2026-11-05 | 6 (skipped) | Bit: after attempt 3 the only remaining moves were threshold tuning (τ, φ, min_gap) chosen by dev result; the skip condition forced a stop-or-adopt decision, and the owner closed D1. Practice 6 was not needed to catch an error, but its skip condition bounded the search. |
+| 2026-11-05 | 7 (minimal) | Reading real signatures before the smoke run found nothing wrong; the plan's own arithmetic (expected call count) was wrong and was caught by the implementer's test, not by practice 7. |
 
 ## Notes
 
@@ -34,3 +49,5 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-05: owner's "5%" margin over stride was held after a reading that stride 2 may sit near every-frame HOTA; a baseline-only curve on 5 train sequences (practice 1 / 3) runs before the gate is fixed.
 
 - 2026-11-05: practice selection recorded (LEDGER Ruling, same date).
+
+- 2026-11-05: D1 closed negative on the dev proxy after 3 of 10 attempts; 0 gates evaluated; val unspent. GPU used so far: about 9 min (two train-detection passes of ~4.5 min); CPU dominated (tracking + TrackEval).

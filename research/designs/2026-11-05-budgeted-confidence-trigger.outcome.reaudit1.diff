@@ -1,0 +1,29 @@
+diff --git a/research/LEDGER.md b/research/LEDGER.md
+index 45ee827..eeae3c5 100755
+--- a/research/LEDGER.md
++++ b/research/LEDGER.md
+@@ -113,3 +113,24 @@ Goal-opened · Concept-review · Goal-closed
+ - Cost if wrong: About 2× CPU time and about 1 extra GPU-hour for val detection. If the instability is in software rather than hardware, the duplicate check still holds (it detects any non-determinism). It does not detect an error that happens identically in both runs, which a random hardware fault essentially never does.
+ - Evidence: runs/d1_dev/base_crashed.time, runs/d1_dev/base.time (faulthandler trace in numpy allocation), kernel log "general protection fault ... python3.12" 2026-11-05; /proc/cpuinfo model name.
+ - Source: conversation 2026-11-05: owner chose "Duplicate runs + fewer workers (Recommended)".
++
++## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md — blocking
++- Decision: Verdict line "Verdict: blocking". Finding: "the owner closed the direction after attempt 3 (Ledger, 2026-11-05)" → NOT SUPPORTED: "research/LEDGER.md has no Direction-closed entry or Ruling closing D1". All numbers sourced and labelled; no ORPHAN numbers; no TOO BROAD claims.
++- Why: Auditor: "Blocking finding: unsupported Ledger citation for the closure decision ("Ledger, 2026-11-05"; no Direction-closed entry exists). All other numbers and claims check out."
++- Cost if wrong: none; fix is to record the closure in the Ledger and cite it, then a scoped re-audit.
++- Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md (working tree)
++- Source: claim-audit dispatch 2026-11-05 (fresh auditor, whole artifact).
++
++## 2026-11-05 · Ruling · Owner closes D1 after attempt 3 of 10
++- Decision: Direction 1 is closed after 3 of its 10 dev attempts; attempts 4–10 are not run; val is not downloaded.
++- Why: Owner chose "Close D1 negative now (Recommended)" when shown that no attempt met the dev proxy and the iteration log's diagnosis after attempt 3 (research/designs/2026-11-05-budgeted-confidence-trigger.iterations.md).
++- Cost if wrong: Seven unused attempts might have met the proxy; any further tuning of τ, φ or min_gap would have needed practice 6 adopted first (Ruling 2026-11-05 "Practice selection for stride-detection-budget").
++- Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.iterations.md
++- Source: conversation 2026-11-05, owner answer "Close D1 negative now (Recommended)".
++
++## 2026-11-05 · Direction-closed · D1 budgeted confidence trigger at 1 in 16 — negative on the dev proxy
++- Decision: Close D1 negative. No attempt met the dev proxy (iteration log, attempts 1–3); G-0001, G-0002 and G-0003 stay committed and unevaluated, with no `[result]`: their scores are missing, not failed. DanceTrack val stays unspent.
++- Why: Iteration log outcomes: proxy_every_margin -7.894970513981466, -7.664520224737718, -6.662788371130102 and proxy_rel_gain -0.05841677438426043, -0.04895785569593229, -0.007841395474176656 (exploratory dev values, attempts 1–3), against bars ≥ -5 and ≥ 0.05.
++- Cost if wrong: A direction closed that a later attempt could have rescued; one of K = 3 directions is spent.
++- Evidence: research/designs/2026-11-05-budgeted-confidence-trigger.outcome.md; results/d1_dev_base.csv, results/d1_dev_attempt01.csv, results/d1_dev_attempt02.csv, results/d1_dev_attempt03.csv
++- Source: Ruling 2026-11-05 "Owner closes D1 after attempt 3 of 10".
