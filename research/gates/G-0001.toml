@@ -1,0 +1,18 @@
+id = "G-0001"
+title = "D1: trigger beats phase-mean stride 16 by >= 5% relative HOTA on val"
+status = "committed"
+plan = "docs/superpowers/plans/2026-11-05-d1-budgeted-trigger.md"
+design_note = "research/designs/2026-11-05-budgeted-confidence-trigger.md"
+
+stage = "dev iteration (5 train sequences, proxy met) -> DanceTrack val (25 sequences, unspent)"
+metric = """
+Raw file: results/d1_val_gate.csv, one row per (schedule, phase, seq) with columns schedule (every | stride16 | trigger), phase (0..15 for stride16, -1 otherwise), seq, calls, frames, HOTA (percent, TrackEval, as written by sdb.run_schedules), over the 25 DanceTrack val sequences. Per sequence: E = HOTA of schedule every; S = mean of HOTA over the 16 stride16 rows (phases 0..15); T = HOTA of schedule trigger. If the file does not have exactly 25 sequences with exactly 1 every row, 16 stride16 rows (phases 0..15) and 1 trigger row each, the value is -1000000000.0.
+Value = (mean over sequences of T - mean over sequences of S) / (mean over sequences of S).
+"""
+comparison = ">="
+threshold = 0.05
+threshold_derivation = """
+Owner's bar "5% relative" over the equal-cost fixed stride (Ledger 2026-11-05 Ruling "Call budget 1/16, stride bar 5% relative, paired bootstrap on val"), stride as the 16-phase mean (Ledger 2026-11-05 Ruling "Stride 16 as a 16-phase mean"). 0.05 = 5/100.
+"""
+on_pass = "with G-0002 and G-0003 passed: results-critique, claim audit, then report direction 1 positive within its scope"
+on_fail = "close direction 1; document as negative result"
