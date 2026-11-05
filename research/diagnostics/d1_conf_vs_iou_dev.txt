@@ -1,0 +1,5 @@
+dancetrack0006 n=11303 spearman(conf,IoU)=0.243 spearman(since,IoU)=-0.225 meanIoU low=0.522 high=0.668 P(IoU<0.5|low)=0.38 P(IoU<0.5|high)=0.19 P(low | since<=1)=0.10
+dancetrack0008 n=7200 spearman(conf,IoU)=0.245 spearman(since,IoU)=-0.292 meanIoU low=0.594 high=0.671 P(IoU<0.5|low)=0.30 P(IoU<0.5|high)=0.21 P(low | since<=1)=0.21
+dancetrack0012 n=14040 spearman(conf,IoU)=-0.075 spearman(since,IoU)=-0.216 meanIoU low=0.599 high=0.616 P(IoU<0.5|low)=0.29 P(IoU<0.5|high)=0.26 P(low | since<=1)=0.19
+dancetrack0032 n=3149 spearman(conf,IoU)=0.273 spearman(since,IoU)=-0.129 meanIoU low=0.358 high=0.596 P(IoU<0.5|low)=0.58 P(IoU<0.5|high)=0.28 P(low | since<=1)=0.10
+dancetrack0051 n=11410 spearman(conf,IoU)=0.185 spearman(since,IoU)=-0.240 meanIoU low=0.595 high=0.652 P(IoU<0.5|low)=0.30 P(IoU<0.5|high)=0.24 P(low | since<=1)=0.27

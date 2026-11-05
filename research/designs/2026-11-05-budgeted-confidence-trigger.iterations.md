@@ -21,4 +21,28 @@ fallback does not apply. No HOTA was read.
 - Config: configs/d1_attempt01.json — rule frac_low_conf, τ = 0.546875,
   φ = 0.25, C_max = 4, budget 16; sha256 761187e725c185ced9fafc1ec76b5e2279e098641fa3630b39464bcbc6e3ee47.
 - Run: `python -m sdb.run_schedules --schedules trigger --trigger-config configs/d1_attempt01.json --runs runs/d1_dev/attempt01 --out results/d1_dev_attempt01.csv` on the 5 dev sequences.
+- Outcome: proxy NOT met. Duplicate runs identical (sha256 838ce8b8…a4bf2;
+  base A == B, c3bf577e…d9d1). validity ok. proxy_every_margin =
+  -7.894970513981466 (bar ≥ -5), proxy_rel_gain = -0.05841677438426043
+  (bar ≥ 0.05). Trigger below the phase-mean stride on 4 of 5 sequences;
+  calls 75/56/76/38/75 vs stride-p0 76/56/76/38/76.
+- Diagnosis (no HOTA computed; research/diagnostics/):
+  d1_call_spacing.py: calls come in bursts (gaps ≤ 4 frames: 30, 11, 9, 7, 9
+  per sequence) followed by long gaps (max 42–64; gaps ≥ 32: 15, 4, 7, 5, 7);
+  most calls are fired by rule (i). d1_conf_vs_iou.py
+  (d1_conf_vs_iou_dev.txt, dev GT, phase-0 stride 16): Spearman(conf, IoU)
+  0.19–0.27 on four sequences, −0.08 on 0012; Spearman(frames since call,
+  IoU) −0.13 to −0.29; 10–27% of tracks are below τ already on the first
+  frame after a detection. Reading: a weak signal, spent in bursts that
+  leave long gaps where drift grows.
+
+## Attempt 2
+- Change (one): C_max 4 → 2. Aimed at the bursts-then-long-gaps failure of
+  attempt 1: at most one extra call in a burst, and the longest gap without
+  a rule fire becomes 32 frames instead of 64.
+- Config: configs/d1_attempt02.json — τ = 0.546875, φ = 0.25, C_max = 2,
+  budget 16; sha256 13c82b3cd734b6118152bc78b395e187c13cc26fe5382483aeaf9f3885573368.
+- Run: trigger only, twice (A → results/d1_dev_attempt02.csv,
+  B → runs/d1_dev/check/d1_dev_attempt02_B.csv), 4 workers; accepted only if
+  A == B; proxy over results/d1_dev_base.csv + attempt CSV.
 - Outcome: (appended after the run)
