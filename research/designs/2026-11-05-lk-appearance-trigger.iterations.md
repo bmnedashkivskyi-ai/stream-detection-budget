@@ -63,3 +63,16 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   efdefb8c7717043c4d2a6536c60990c610ea3f5b34d5849d344ea6f3cb56a60f);
   validity ok. proxy_every_margin = an exploratory −6.997258832169862;
   proxy_rel_gain = an exploratory −0.021569861187996732.
+- Diagnosis (d3_attempt02_diag_dev.txt, exploratory dev): with the lower τ
+  the rule fired on 222 of 313 calls and full credit (C_max = 4) on 86;
+  gaps up to 63 frames, 27 gaps of ≥ 32 frames (attempt 01: 22). Credit
+  now builds up, but it is released mostly by the C_max cap after long
+  gaps rather than by the rule, and HOTA fell.
+
+## Attempt 03
+- Change: C_max 4 → 2 (from attempt 02; τ stays at the 10th percentile).
+- Why: attempt 02's loss came with more full-credit calls after gaps of up
+  to 63 frames. C_max = 2 caps any gap at 32 frames while keeping one
+  call of saved credit for the frames where app drops (my call, OC-024).
+- Config: configs/d3_attempt03.json, sha256 6dc4cdb02dac8ac6ea67ab05b3e510933f1a1958c29e76244fbed4089959a70d.
+- Run: scripts/d3_attempt.sh 03.
