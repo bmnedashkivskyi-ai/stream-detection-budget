@@ -47,11 +47,14 @@ ALLOWED_KEYS = {"rule", *TRIGGER_KEYS}
 ALLOWED_KEYS_D2 = ALLOWED_KEYS | set(EMBED_KEYS)
 
 
-def parse_trigger_config(path: Path) -> tuple[dict, str]:
+def parse_trigger_config(path: Path, allow_null_tau: bool = False) -> tuple[dict, str]:
     """Read the file once; return (params, sha256 of those bytes).
 
     D1 rule: params are BudgetedTrigger kwargs. D2 rule additionally holds
-    embed_model and embed_device; use split_trigger_params to separate them."""
+    embed_model and embed_device; use split_trigger_params to separate them.
+
+    allow_null_tau is for the calibration read path only (tau is what is being
+    calibrated); runs never pass it."""
     raw = Path(path).read_bytes()
     cfg = json.loads(raw)
     rule = cfg.get("rule")
@@ -60,7 +63,7 @@ def parse_trigger_config(path: Path) -> tuple[dict, str]:
     extra = set(cfg) - (ALLOWED_KEYS_D2 if rule == D2_RULE else ALLOWED_KEYS)
     if extra:
         raise ValueError(f"unknown config keys: {sorted(extra)}")
-    if cfg.get("tau") is None:
+    if cfg.get("tau") is None and not allow_null_tau:
         raise ValueError("tau is null/missing (calibration not done)")
     if cfg.get("budget") != 16:
         raise ValueError(f"budget must be 16, got {cfg.get('budget')!r}")

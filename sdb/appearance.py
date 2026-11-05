@@ -23,12 +23,17 @@ MIN_SIDE = 2
 STALE_FRAMES = 1024   # drop references not refreshed for this many frames
 
 
+CPU_THREADS = 4
+
+
 class Embedder:
     def __init__(self, device: str = "cuda") -> None:
         os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
         torch.use_deterministic_algorithms(True)
         torch.backends.cudnn.benchmark = False
         self.device = torch.device(device)
+        if self.device.type == "cpu":
+            torch.set_num_threads(CPU_THREADS)  # fixed, so the CPU fallback is deterministic
         w = torchvision.models.ResNet18_Weights.IMAGENET1K_V1
         m = torchvision.models.resnet18(weights=w)
         m.fc = torch.nn.Identity()

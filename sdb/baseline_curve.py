@@ -2,14 +2,16 @@
 
 No trigger rule is run here (Ledger 2026-11-05 Ruling "Accuracy margin vs
 every-frame; call budget and stride margin wait for a baseline curve on
-train"). Reads cached detections from sdb.detect, runs the LK tracker under
-each stride, scores with TrackEval, writes one CSV row per (stride, seq)
-plus a COMBINED row per stride.
+train"). Reads cached detections from sdb.detect, runs the chosen tracker
+(--tracker lk|kalman) under each stride, scores with TrackEval, writes one CSV row per (stride, seq)
+plus a COMBINED row per stride. Also writes <out>.meta.json (build_meta,
+including "tracker").
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import json
 import sys
 import time
 from pathlib import Path
@@ -17,6 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from sdb.evaluate import evaluate
+from sdb.run_schedules import build_meta, meta_path
 from sdb.track import run_sequence, stride_schedule, write_mot
 
 
@@ -31,6 +34,9 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True, help="CSV")
     a = ap.parse_args(argv)
 
+    raw_argv = list(sys.argv if argv is None else ["baseline_curve", *argv])
+    for stale in (a.out, meta_path(a.out)):
+        stale.unlink(missing_ok=True)
     rows_out = []
     for k in a.strides:
         trk_dir = a.runs / f"stride{k}"
@@ -63,6 +69,9 @@ def main(argv=None) -> int:
         w = csv.DictWriter(fh, fieldnames=list(rows_out[0]))
         w.writeheader()
         w.writerows(rows_out)
+    mtmp = meta_path(a.out).with_suffix(".tmp")
+    mtmp.write_text(json.dumps(build_meta(raw_argv, a.dets, a.seqs, "", a.tracker), indent=2) + "\n")
+    mtmp.replace(meta_path(a.out))  # files land back to back
     tmp.replace(a.out)
     print(f"wrote {len(rows_out)} rows to {a.out}", flush=True)
     return 0
