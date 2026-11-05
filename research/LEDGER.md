@@ -264,3 +264,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: One of two directions of Goal 02 spent on a carrier check.
 - Evidence: research/designs/2026-11-05-kalman-appearance-trigger.iterations.md; research/diagnostics/d2_stop_checks_dev.txt; research/diagnostics/d2_kf_every_gap_dev.txt @ 94b8c19
 - Source: conversation 2026-11-05.
+
+## 2026-11-05 · Ruling · Embedding compute is reported per frame: decode separate from crop + embedding
+- Decision: The appearance signal's cost is reported per frame as three sums over the frame's entries: decode_ms (JPEG decode), embed_ms (crop + embedder call, CUDA-synchronised) and kalman_ms; frames with no embedding count as 0; timings live only in <out>.timing.json, never in byte-checked CSVs.
+- Why: A call frame embeds twice (on_frame, then on_match) and decode was first timed inside embed_ms; the owner's compute-reporting Ruling needs a per-frame cost that does not overstate the embedding.
+- Cost if wrong: A small change in the timing summary; no effect on any HOTA or gate number.
+- Evidence: sdb/appearance.py, sdb/run_schedules.py (summarize_timing) @ 9e1c902
+- Source: plan docs/superpowers/plans/2026-11-05-d2-kalman-appearance-trigger.md, SDD ledger line: "Ruling: T2 timing minors (embed entries per call, decode inside embed_ms) are fixed in Task 3, which owns the timing summary: AppUncSignal records frame index t with each entry and times decode separately (decode_ms) from crop+embed (embed_ms); summary sums per frame — compute reporting is gated on it; cost if wrong: a small extra change in T3."
+
+## 2026-11-05 · Ruling · D1 duplicate-run acceptance holds despite the latent A/B script bug
+- Decision: The D1 numbers stand. scripts/d1_attempt.sh used `cmp A B && echo`, which under `set -e` does not stop on a mismatch (found by the D2 final review); re-running cmp on the D1 A and B copies of attempts 1–3 showed them identical. Both attempt scripts now call scripts/ab_check.sh, which exits non-zero on any difference in CSVs or tracker files.
+- Why: The owner's duplicate-run Ruling is only enforced if the script stops on a mismatch.
+- Cost if wrong: none found; if a D1 copy had differed, the D1 attempt would have to be re-run.
+- Evidence: scripts/ab_check.sh @ 9e1c902; research/process-log.md
+- Source: plan docs/superpowers/plans/2026-11-05-d2-kalman-appearance-trigger.md, SDD ledger line: "Ruling: D1 acceptance not compromised by the d1_attempt.sh cmp bug — controller re-ran cmp on results/d1_dev_attempt0{1,2,3}.csv vs runs/d1_dev/check/*_B.csv: all identical, and the iteration log recorded A == B with sha256 — cost if wrong: none found."
