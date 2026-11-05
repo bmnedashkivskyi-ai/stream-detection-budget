@@ -1,6 +1,6 @@
 # Goal Note: Kalman + appearance confidence trigger vs fixed stride on DanceTrack
 
-Date: 2026-11-05 · Status: open
+Date: 2026-11-05 · Status: closed (revised, Ledger Goal-closed 2026-11-05)
 
 Commit this note and record a `Goal-opened` Ledger entry before the
 first direction under it (spec §4.6, ADR-0006). The numbers below are

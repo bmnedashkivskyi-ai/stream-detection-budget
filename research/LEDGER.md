@@ -373,3 +373,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing at the same budget and credit scheme may spend more directions where the schedule, not the signal, limits the result; revising spends set-up time; refuting closes the question within the tested scope.
 - Evidence: research/designs/2026-11-05-lk-appearance-trigger.outcome.md; research/designs/2026-11-05-kalman-appearance-trigger.outcome.md; research/diagnostics/d3_attempt01_diag_dev.txt
 - Source: research-cycle step 8.
+
+## 2026-11-05 · Goal-closed · Goal 02 revised
+- Decision: Close Goal 02 as revised; a Goal 03 is to be opened that keeps the LK carrier and the appearance-consistency signal and changes the schedule's budget scheme so that a call can be taken earlier than per-frame credit accrual allows, at the same total call count as stride 16. DanceTrack val remains unspent; the train dev sequences, the detection cache, results/d1_dev_base.csv and the D3 code carry over.
+- Why: Concept review 2026-11-05 of Goal 02; owner chose "Ревізія: схема бюджету (Recommended)".
+- Cost if wrong: Goal 02's question (Kalman + appearance) is left with one direction that never ran an attempt and one negative on dev.
+- Evidence: research/goal-02-kalman-appearance-trigger.md; Concept-review 2026-11-05 · Goal 02 after D2 and D3
+- Source: conversation 2026-11-05.
