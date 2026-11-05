@@ -366,3 +366,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in the blocking entries; the narrowed wording is the one committed.
 - Evidence: research/designs/2026-11-05-lk-appearance-trigger.outcome.md
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-05 · Concept-review · Goal 02 after D2 and D3 (K = 2 reached)
+- Decision: Concept review of Goal 02 at K = 2. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: D2 closed before any attempt (Kalman tracker below the pre-registered stop bars on dev; outcome note research/designs/2026-11-05-kalman-appearance-trigger.outcome.md). D3 closed negative on the dev proxy after 7 of 10 attempts (outcome note research/designs/2026-11-05-lk-appearance-trigger.outcome.md, claim audit clear): best of 7 an exploratory +0.0305 relative to stride 16 and an exploratory −5.73 against every frame, against bars 0.05 and −5. Its diagnosis, labelled exploratory there, found appearance similarity correlated with box IoU to GT more strongly than elapsed time on all five dev sequences, while schedules that held calls back scored lower. Across Goal 01 and Goal 02, three directions with two signals and the 1-in-16 credit scheme have not met the dev proxy; val remains unspent.
+- Cost if wrong: Continuing at the same budget and credit scheme may spend more directions where the schedule, not the signal, limits the result; revising spends set-up time; refuting closes the question within the tested scope.
+- Evidence: research/designs/2026-11-05-lk-appearance-trigger.outcome.md; research/designs/2026-11-05-kalman-appearance-trigger.outcome.md; research/diagnostics/d3_attempt01_diag_dev.txt
+- Source: research-cycle step 8.
