@@ -19,6 +19,9 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | claim auditor (sonnet, practice 10) | scoped re-audit (diff only) | clear |
 | 2026-11-05 | builder check (general-purpose, practice 1) | read Design Note draft of direction 1 | 5 questions: 4 settled as orchestrator calls, 1 to the owner (stride phase) |
 | 2026-11-05 | builder check (general-purpose, practice 1) | read Design Note draft of D2 (Goal 02) | 3 questions, all settled as orchestrator calls under delegation (OC-013..OC-015), none to the owner |
+| 2026-11-05 | claim auditors ×2 (sonnet, practice 10) | Goal 02 note; D2 Design Note (whole artifacts) | both clear; cleared the pending claim-audit after Goal 01 closure |
+| 2026-11-05 | implementer T1 (sonnet) + reviewer (sonnet) + re-review (haiku) | D2 Kalman tracker | 1 Important (drop-after-3-misses test vacuous), fixed in 1 round |
+| 2026-11-05 | implementer T2 (sonnet) | D2 appearance embedder | DONE; report first lacked TDD evidence and misstated the weights as pre-cached (corrected on request) |
 
 ## Review rounds
 
