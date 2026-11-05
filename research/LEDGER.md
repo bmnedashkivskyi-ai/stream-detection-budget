@@ -25,3 +25,38 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: If 6 is skipped while thresholds are in practice tuned on results, the reported comparison is a hidden best-of-N; noticed when more than one configuration of a rule reaches a gate. If 7 is too light, a wrapper binds to a wrong API and runs produce wrong outputs; noticed by recomputation (8) or a failed smoke test.
 - Evidence: /home/consul/prjs/research-methodology/playbook/README.md (selection table)
 - Source: conversation 2026-11-05: the owner accepted the proposal ("погоджуй пропозицію") in which 1–5, 8–13 were adopted, 7 minimal, 6 skipped if each rule is one pre-specified configuration.
+
+## 2026-11-05 · Ruling · Primary metric HOTA
+- Decision: The Goal's primary accuracy metric is HOTA, computed with TrackEval; IDF1, MOTA, DetA and AssA are reported as secondary metrics, and no gate decides on them unless a gate names them before its run.
+- Why: HOTA balances detection and association. Sparse detection degrades both (boxes drift and identities switch), so a single metric that sees both fits the question.
+- Cost if wrong: An effect that only shows in identity (IDF1) could be diluted in HOTA. Noticed when the secondary metrics disagree with HOTA, which is reported, not gated.
+- Evidence: research/goal-01-confidence-triggered-detection.md
+- Source: conversation 2026-11-05, owner chose "HOTA (Recommended)".
+
+## 2026-11-05 · Ruling · Benchmark and split: DanceTrack, dev from train, gate on val
+- Decision: The benchmark is DanceTrack. Dev and iteration data come from the train split only; the val split (25 sequences, public GT) is gate data, unspent: no run of any direction's intervention or baseline is scored on val before its gate is committed. The exact dev subset is fixed in the first Design Note. Licence (per the DanceTrack repository, to be confirmed at download and recorded in data/README): videos for non-commercial research only, annotations CC BY 4.0. This project is non-commercial research.
+- Why: Val gives 25 sequences of gate data with public GT, against 7 for MOT17 train. Dancers who look alike and move nonlinearly stress a cheap appearance-free tracker, which is where a confidence trigger should matter.
+- Cost if wrong: Results may not transfer to pedestrian MOT (MOT17/20), so claims are scoped to DanceTrack. If val were touched early, the gate would not be fresh; noticed by a gate_check audit and the run logs.
+- Evidence: research/goal-01-confidence-triggered-detection.md
+- Source: conversation 2026-11-05, owner chose "DanceTrack (Recommended)".
+
+## 2026-11-05 · Ruling · Detector, tracker and licences
+- Decision: Detector: torchvision `fasterrcnn_resnet50_fpn_v2` with COCO weights, person class only, no fine-tuning (torchvision code BSD-3-Clause; weight terms to be confirmed and recorded at download). Cheap tracker: per-box Lucas–Kanade optical flow (OpenCV, Apache-2.0); the box moves by the median flow of points tracked inside it, and its confidence comes from forward–backward error and the fraction of surviving points. Association at detection frames: own SORT-style IoU plus Hungarian matching (scipy, BSD-3). Evaluation: TrackEval (MIT), vendored at a pinned commit.
+- Why: All licences are permissive and no training is needed. The tracker looks at the image between detections, so it has a confidence signal that a Kalman-only predictor (ByteTrack) lacks. AGPL Ultralytics was avoided.
+- Cost if wrong: Faster R-CNN is slow, which makes every-frame baselines cost GPU time against the 10 h budget; this is checked by timing in the first direction. A detector weaker than DanceTrack-tuned ones lowers absolute HOTA, so claims are relative and within this stack.
+- Evidence: research/goal-01-confidence-triggered-detection.md
+- Source: conversation 2026-11-05, owner chose "torchvision + LK flow (Recommended)".
+
+## 2026-11-05 · Ruling · Python environment
+- Decision: Project-local `.venv` (git-ignored) created with `python3 -m venv` on system Python 3.12.3, with pip installing from a pinned `requirements.txt` (torch/torchvision CUDA 12.x wheels, opencv-python-headless, numpy, scipy). TrackEval is vendored at a pinned commit. Nothing is installed outside the repository.
+- Why: There is no uv or conda on the host; this keeps the environment reproducible and contained.
+- Cost if wrong: Slower installs and no lockfile hashes. Reproducibility then rests on exact pins plus `pip freeze` output, which is committed.
+- Evidence: requirements.txt (to be committed with the environment set-up)
+- Source: conversation 2026-11-05, owner chose "python -m venv + pip (Recommended)".
+
+## 2026-11-05 · Goal-opened · Confidence-triggered detection vs fixed stride on DanceTrack
+- Decision: Open Goal 01 with K = 3, M = 3, budget of 10 GPU-hours and calendar time to 2026-11-12.
+- Why: The starting question from ADR-0026, worded with the owner's metric, benchmark and stack Rulings above.
+- Cost if wrong: A badly scoped Goal spends directions on the wrong question; caught at the concept review.
+- Evidence: research/goal-01-confidence-triggered-detection.md
+- Source: conversation 2026-11-05, owner chose K = 3 and "10 GPU-hours, 1 week".
