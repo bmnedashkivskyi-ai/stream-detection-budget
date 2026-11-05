@@ -419,3 +419,17 @@ Goal-opened · Concept-review · Goal-closed
 - Why: Same bar as the corresponding gates of Goals 01 and 02 (Ledger 2026-11-05 Rulings "Goal 02 carries over everything else from Goal 01" and "Goal 03 budget and stop rules"); one number per gate (ADR-0012); the per-sequence call cap is a hard assertion in sdb/run_schedules.py and gate_stats validity, not a gate.
 - Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
 - Evidence: research/gates/G-0012.toml @ 6fa0b004d72e sha256:d3dd41d725efca89d4e59e84324f71cab8854f5babf4039368ce1270dd703511
+
+## 2026-11-05 · Ruling · Owner closes D4 after attempt 6 of 10
+- Decision: D4 is closed after 6 of its 10 dev attempts; attempts 7–10 are not run; val is not downloaded; G-0010..G-0012 stay committed without a [result].
+- Why: Owner chose "Закрити D4 зараз (Recommended)" when shown that no attempt met the dev proxy and the iteration log's reading after attempt 6 (research/designs/2026-11-05-windowed-appearance-trigger.iterations.md).
+- Cost if wrong: Four unused attempts might have met the proxy.
+- Evidence: research/designs/2026-11-05-windowed-appearance-trigger.iterations.md @ 89d042a
+- Source: conversation 2026-11-05, owner answer "Закрити D4 зараз (Recommended)".
+
+## 2026-11-05 · Direction-closed · D4 (Goal 03, direction 1): negative on the dev proxy
+- Decision: Close D4 negative: 6 of 10 attempts, none met the dev proxy (proxy lines per attempt in the iteration log, exploratory dev); no gate evaluated; val unspent. Goal 03 has one direction left (K = 2).
+- Why: Ruling "Owner closes D4 after attempt 6 of 10".
+- Cost if wrong: One of Goal 03's two directions closed without a val test.
+- Evidence: research/designs/2026-11-05-windowed-appearance-trigger.iterations.md; results/d4_dev_attempt0[1-6].csv @ 89d042a
+- Source: conversation 2026-11-05.
