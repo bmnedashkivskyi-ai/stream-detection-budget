@@ -433,3 +433,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: One of Goal 03's two directions closed without a val test.
 - Evidence: research/designs/2026-11-05-windowed-appearance-trigger.iterations.md; results/d4_dev_attempt0[1-6].csv @ 89d042a
 - Source: conversation 2026-11-05.
+
+## 2026-11-05 · Ruling · claim-audit: research/designs/2026-11-05-windowed-appearance-trigger.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, first audit). Findings: none. Advisory, not a finding: "317 = 278+24+15 excludes the five frame-1 calls (file lines say calls=322 total)".
+- Why: Auditor: "Orphans: none."; every proxy figure reproduced with `python -m sdb.gate_stats proxy`.
+- Cost if wrong: An overstated D4 sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
+- Evidence: research/designs/2026-11-05-windowed-appearance-trigger.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
