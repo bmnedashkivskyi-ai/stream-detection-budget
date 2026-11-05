@@ -96,3 +96,13 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d1_de
   longer stretch (my call, OC-039).
 - Config: configs/d4_attempt06.json, sha256 88f74e66f97b9bbefd978a75b1199f7c0c826b44c3d1a87187011a2e4464ea38.
 - Run: scripts/d4_attempt.sh 06.
+- Outcome of attempt 06 (exploratory dev): proxy NOT met, worse than 01.
+  Exit 0, wall 2:23; A == B (sha256
+  d9dc996431ba89bdcd1fde34562fb42a8d68e995108e7bb167e12f8fe425c072);
+  validity ok. proxy_every_margin = an exploratory −6.09858155880708;
+  proxy_rel_gain = an exploratory 0.015316685076199784.
+- Reading after 6 of 10 attempts (exploratory dev): every single change
+  around attempt 01 (τ lower, B 1 or 4, max_gap 24, W 256) scored lower
+  than attempt 01 on both proxy numbers; relative gains over stride 16 span
+  an exploratory −0.006 to +0.047. Asked the owner whether to run attempts
+  07–10 or close D4 now.
