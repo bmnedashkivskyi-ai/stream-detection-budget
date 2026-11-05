@@ -204,3 +204,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A call the owner would have made differently goes unnoticed until review; mitigated by the decisions log, which lists every such call with its alternatives.
 - Evidence: research/decisions-log.md
 - Source: conversation 2026-11-05, owner: "повертаємося до дизайну. питання що закрити можеш автоматично виконуй. журналуй всі рішення для можливого аналізу."
+
+## 2026-11-05 · Direction-opened · D2 (Goal 02, direction 1 of K = 2): budgeted trigger on Kalman uncertainty and appearance consistency
+- Decision: Open direction D2 under Goal 02 as written in its Design Note: SORT-style Kalman tracker (IoU association), conf = appearance cosine (ImageNet ResNet-18) × exp(−position std / h), D1's budgeted trigger at 1 in 16, N = 10 attempts on the 5 dev train sequences, gates G-0004..G-0006 with Goal 01's bars, committed with the plan before attempt 1.
+- Why: Goal 02 Rulings (tracker, carry-over, small CNN allowed with compute reported); design calls settled by the orchestrator under the owner's delegation (research/decisions-log.md OC-002..OC-015), after one builder-check round.
+- Cost if wrong: One of two directions of Goal 02 spent on a signal whose covariance part is elapsed time by construction and whose appearance part may not tell look-alike dancers apart (named risk).
+- Evidence: research/designs/2026-11-05-kalman-appearance-trigger.md; research/decisions-log.md
+- Source: conversation 2026-11-05; owner delegated design calls ("питання що закрити можеш автоматично виконуй").

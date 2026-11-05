@@ -1,6 +1,6 @@
 # Design Note: Budgeted trigger on Kalman uncertainty and appearance consistency, 1 in 16 calls
 
-Date: 2026-11-05 · Status: approved under delegation (owner Ruling 2026-11-05 "Owner delegates closable design calls to the orchestrator"; every orchestrator call is marked "my call" and listed in research/decisions-log.md)
+Date: 2026-11-05 · Status: approved under delegation, after one builder-check round (owner Ruling 2026-11-05 "Owner delegates closable design calls to the orchestrator"; every orchestrator call is marked "my call" and listed in research/decisions-log.md)
 Goal: research/goal-02-kalman-appearance-trigger.md
 
 ## Hypothesis
@@ -38,7 +38,7 @@ within 5 HOTA points of detecting every frame.
 - Not run: nothing of the Kalman tracker or of this trigger exists yet.
   The LK baselines do not carry over (Goal 02 Ruling).
 
-## The tracker (shared by every schedule) — my calls, decisions-log OC-002..OC-005
+## The tracker (shared by every schedule) — my calls, decisions-log OC-002..OC-005, OC-013
 - Own code `sdb/kalman.py`, numpy/scipy only. State (cx, cy, a, h,
   vcx, vcy, va, vh), constant velocity, noise scaled by box height as in
   the ByteTrack/DeepSORT `KalmanFilterXYAH` (position std h/20, velocity
@@ -50,12 +50,22 @@ within 5 HOTA points of detecting every frame.
   an unmatched detection starts a track; a track unmatched at
   `MAX_MISSES = 2` consecutive calls is removed; only tracks with
   `misses == 0` are reported (as in D1).
+- Kalman noise and initial covariance follow ByteTrack's
+  `KalmanFilterXYAH` (measurement std h/20 for position and height,
+  1e-2 for aspect; initial std 2·h/20, 10·h/160). At a call frame a
+  matched track reports the posterior mean. (OC-013)
+- No tuning of the filter. If on dev the Kalman every-frame or 16-phase
+  stride 16 mean HOTA is more than 2.0 points below the LK tracker's
+  (30.84 and 24.36, means of per-sequence HOTA in
+  results/d1_dev_base.csv), the direction stops before attempt 1 and
+  goes to the owner. 2.0 is about the spread of a 5-sequence mean given
+  the ±4-point per-sequence spread seen in Goal 01. (OC-013)
 - Appearance plays no part in association, so the tracker's boxes and
   IDs are a function of the call frames only. Baselines (every frame,
   strides) never compute an embedding, and a change of the embedding is
   a change of the schedule's input, not of the tracker. (OC-004)
 
-## The confidence signal — my calls, OC-006..OC-008
+## The confidence signal — my calls, OC-006..OC-008, OC-015
 - Embedding: torchvision ResNet-18, ImageNet-1K V1 weights, output of
   the global average pool (512-d), L2-normalised; input is the box crop
   from the full-resolution RGB frame, clipped to the image, resized to
@@ -68,6 +78,15 @@ within 5 HOTA points of detecting every frame.
   `unc = sqrt(P_cx + P_cy) / h` from the predicted covariance; the
   confidence is `conf = app · exp(−unc)`. Both factors are in (0, 1] in
   practice; no free weight. (OC-007)
+- Intended property: with height-scaled noise, `unc` follows only a
+  track's update history, so it is the same for all tracks matched at
+  the last call and differs only for tracks born recently or rematched
+  after a miss. It acts as a threshold on `app` that tightens with time
+  since the call; telling tracks apart is the job of `app`. The Goal
+  Ruling asks for both parts; this note does not claim the covariance
+  separates tracks. The diagnosis after a failed attempt reports the
+  Spearman correlation with IoU to GT for `app`, `conf` and frames since
+  the call. (OC-015)
 - Compute is measured and reported (owner Ruling "Goal 02 appearance
   feature … compute reported"): per frame, wall time of crop + embedding
   (GPU, synchronised) and of the Kalman step (CPU), mean and median per
@@ -130,6 +149,15 @@ if attempt 1 fails), and (b) a trigger HOTA within noise of stride 16.
   run. Extending N is the owner's Ruling.
 - Every run is computed twice and accepted only when both copies are
   byte-identical (tracker files and CSV), ≤ 4 workers (owner Ruling).
+- Determinism check before τ is computed: the embedding of the same
+  crops twice in separate processes and a duplicate smoke trigger run on
+  one dev sequence must be byte-identical, with
+  `torch.use_deterministic_algorithms(True)` and
+  `CUBLAS_WORKSPACE_CONFIG=:4096:8`. If not, the embedding moves to the
+  CPU with a fixed thread count (no rounding of `conf`, no change to the
+  owner's byte-identity rule); per-frame cost is then reported both as
+  measured on the CPU and from a separate GPU timing pass. Timings never
+  go into byte-checked files. (OC-014)
 - Iteration log: research/designs/2026-11-05-kalman-appearance-trigger.iterations.md.
 
 ## Proposed Gates (committed with the plan, before attempt 1)

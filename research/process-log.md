@@ -18,6 +18,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | claim auditor (sonnet, practice 10) | D1 outcome note, whole artifact | blocking: 1 unsupported Ledger citation (closure not yet recorded) |
 | 2026-11-05 | claim auditor (sonnet, practice 10) | scoped re-audit (diff only) | clear |
 | 2026-11-05 | builder check (general-purpose, practice 1) | read Design Note draft of direction 1 | 5 questions: 4 settled as orchestrator calls, 1 to the owner (stride phase) |
+| 2026-11-05 | builder check (general-purpose, practice 1) | read Design Note draft of D2 (Goal 02) | 3 questions, all settled as orchestrator calls under delegation (OC-013..OC-015), none to the owner |
 
 ## Review rounds
 
@@ -26,6 +27,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | D1 outcome note | claim audit | 1 (whole) | Ledger citation to a closure entry that did not exist yet |
 | 2026-11-05 | D1 outcome note | claim audit | 2 (scoped re-audit) | none |
 | 2026-11-05 | Design Note direction 1 | builder check | 1 | stride phase luck (owner Ruling); τ degenerate at 1.0 (fallback pre-specified) |
+| 2026-11-05 | Design Note D2 | builder check | 1 | weak-filter stop undefined; GPU determinism fallback; covariance factor shared across tracks |
 
 ## Lost compute
 
