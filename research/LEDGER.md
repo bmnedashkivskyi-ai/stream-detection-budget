@@ -488,3 +488,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The owner chose the Goal 04 operating point from an option text that said "на 25 % менше викликів, ніж крок 8" with "бюджетом 1/12"; the Ruling "Goal 04 operating point, bar and budget" fixes 1 + floor((n − 1)/12), which is a third fewer. The owner is told and decides whether 1 in 12 stands.
 - Evidence: research/goal-04-call-savings-at-stride8-quality.md; .superpowers/sdd/2026-11-06-d5-trigger-1in12/goal04-reaudit1.diff (workspace)
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · Goal 04 keeps 1 in 12 after the "25%" correction
+- Decision: The Goal 04 operating point stays at most 1 + floor((n − 1)/12) calls per sequence (a third fewer than stride 8); G-0013 stands unchanged. Names the entry "2026-11-06 · Ruling · Goal 04 operating point, bar and budget", whose option text shown to the owner had the wrong "25%".
+- Why: Owner was shown the correction and chose "Лишити 1/12 (−33 %) (Recommended)".
+- Cost if wrong: none beyond the original Ruling's.
+- Evidence: research/goal-04-call-savings-at-stride8-quality.md @ 22ec562; research/gates/G-0013.toml
+- Source: conversation 2026-11-06.
