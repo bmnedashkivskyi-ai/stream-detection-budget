@@ -57,3 +57,21 @@ Training: 15 non-dev train1 sequences. Dev: dancetrack0006, 0008, 0012, 0032, 00
   rest of each window's allowance to max gap and catch-up spacing.
 - Config: configs/d6_attempt02.json, sha256 e15ca3c4e7ba4210825de47818241a1d0bde44e1f0c96db0b499edd1def5e378.
 - Run: scripts/d6_attempt.sh 02.
+- Outcome (exploratory dev): proxy NOT met. Code @ 8614035; exit 0, A 11:29:46,
+  B 11:30:59; A == B; validity ok. proxy_s8_diff = an exploratory
+  −0.8603900145365451 (bar ≥ 0). Mean trigger HOTA an exploratory 25.48, about
+  the 12-phase stride 12 (an exploratory 25.50); dancetrack0032 rose to an
+  exploratory 25.98, dancetrack0008 fell to an exploratory 25.67.
+- Diagnosis (d6_attempt02_diag_dev.txt; exploratory dev): the rule still fired
+  62–80 of the calls per sequence, median gap 10 on every sequence, 7 gaps of
+  ≥ 24 frames: a selective rule consulted from gap 9 on still runs ahead of the
+  stride-12 pace (borrowing up to B = 2), so windows run dry before their end.
+
+## Attempt 03
+- Change (from 02): B 2 → 0 (my call, OC-062).
+- Reason: with no borrowing the rule may call only when the window is at or
+  behind stride-12 pace, so windows cannot run dry; the model then only moves
+  each call within the gap range the pace allows, earlier or later, instead
+  of spending calls early.
+- Config: configs/d6_attempt03.json, sha256 c868b9f1232b3aadad17b7ca93d7f7b5503f89617f2cb5a829b10add4e9994d2.
+- Run: scripts/d6_attempt.sh 03.
