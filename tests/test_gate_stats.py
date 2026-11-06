@@ -329,3 +329,10 @@ def test_g0014_equals_g0013(tmp_path):
     assert compute("G-0014", [p]) == compute("G-0013", [p])
     assert compute("G-0014", [p])[0] != BAD
     assert compute("G-0014", [write(tmp_path / "b.csv", s8_rows(n_seq=3))])[0] == BAD
+
+
+def test_g0015_equals_g0013(tmp_path):
+    rng = np.random.default_rng(3)
+    p = write(tmp_path / "a.csv", s8_rows(d=rng.normal(-0.2, 1.5, size=25)))
+    assert compute("G-0015", [p]) == compute("G-0013", [p]) != [BAD]
+    assert compute("G-0015", [write(tmp_path / "b.csv", s8_rows(n_seq=24))]) == [BAD]
