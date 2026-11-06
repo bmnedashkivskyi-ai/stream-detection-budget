@@ -56,3 +56,4 @@ within the tested scope).
 
 ## Directions
 - 2026-11-06 · research/designs/2026-11-06-learned-call-policy.md · closed negative on the dev proxy (D6)
+- 2026-11-06 · research/designs/2026-11-06-call-gain-policy.md · open (D7)
