@@ -3,7 +3,7 @@
 | Item | Local path | Source | sha256 | Licence |
 |---|---|---|---|---|
 | DanceTrack train1.zip (3,606,300,312 B) | data/raw/train1.zip, unpacked to data/dancetrack/train1/ (20 sequences) | https://huggingface.co/datasets/noahcao/dancetrack (resolve/main/train1.zip) | 70a66f10d8d71df94d03059fc4f966cb719e61e8e7136d2886fd6345ed1ff6dd (checked) | Annotations CC BY 4.0; videos and images for non-commercial research only (DanceTrack README, "Agreement") |
-| DanceTrack val.zip (4,209,785,614 B) | not downloaded; gate data, unspent | same, resolve/main/val.zip | 90ba30973761ce0b81a9654c11086d87537392475ac8bc666d842e645641277c (expected, LFS) | as above |
+| DanceTrack val.zip (4,209,785,614 B) | data/raw/val.zip, unpacked to data/dancetrack/val/ (25 sequences); downloaded 2026-11-06 for G-0015 only (Ledger Ruling "D7 attempt 02 pinned for G-0015 on DanceTrack val") | same, resolve/main/val.zip | 90ba30973761ce0b81a9654c11086d87537392475ac8bc666d842e645641277c (checked) | as above |
 | Faster R-CNN R50-FPN v2 COCO weights | /home/consul/.cache/torch/hub/checkpoints/fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth | https://download.pytorch.org/models/fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth | dd69338a24b8d7381807e247652bdc356325bcbaf1cd3e092e00e0a1a58706bf | torchvision BSD-3-Clause; weights trained on COCO (COCO images under their own Flickr terms) |
 | ResNet-18 ImageNet-1K V1 weights (46,830,571 B), appearance embedding | /home/consul/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth | https://download.pytorch.org/models/resnet18-f37072fd.pth (torchvision `ResNet18_Weights.IMAGENET1K_V1`) | f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec | torchvision BSD-3-Clause; weights trained on ImageNet-1K (ImageNet terms of access, non-commercial research) |
 
@@ -16,7 +16,7 @@ Derived, not in git: cached detections `runs/dets/<split>/<seq>.npz`
   dancetrack0006, 0008, 0012, 0032, 0051, drawn with
   `random.Random(20261105).sample(sorted(train1), 5)`. Spent for
   development from 2026-11-05.
-- Gate: DanceTrack val (25 sequences). Not downloaded, not scored.
+- Gate: DanceTrack val (25 sequences). Downloaded 2026-11-06; used only for the G-0015 run (D7 pinned config).
 
 ## Python packages added for D6
 
@@ -45,3 +45,33 @@ Derived, not in git: cached detections `runs/dets/<split>/<seq>.npz`
   - dancetrack0044 0647c63f135fa3e55df3dbb278539bde955125e24214f72b997b1f32a8494d60
   - dancetrack0045 f841c0d2acdcd2433aac1965af4e18274000cb27983582b47b4ed7353eba9424
   - dancetrack0049 082523f13ab3d595b5d3e17c8c46c8c1c854ac04b7055f2f9cbedc537ea724c5
+
+## Val detections (G-0015)
+
+- Cached twice on 2026-11-06 (runs/dets/val, runs/dets_check/val); `sdb.compare_dets`: all 25 MATCH with max_dbox 0.0 and max_dscore 0.0. sha256 of runs/dets/val/<seq>.npz:
+
+  - dancetrack0004 454304afc1254ac8b03368914a0f8e15054aa75ad1d324a8fe0d4afb9fcd957f
+  - dancetrack0005 0cbdffa63c2f3fe94e83c95fc33c8b08a9e2e368bb98af41ed1b3eb774dd06e4
+  - dancetrack0007 c621552e4209c05b87d28aa4ad0e0ded8d23827022b840346ee4721d3b59e816
+  - dancetrack0010 2d377b6acca63db4a8ad3653828c6e4602f7dcca4d71cc239f657522a7afc2e2
+  - dancetrack0014 abf0bdfbb7ae10d51901413dc51e866112d1696379a4483e69f6bbde28d99785
+  - dancetrack0018 064f188f7fbab384ae45d6f28fdf9c15379d14b172ff34863767ba24a7c5b1f9
+  - dancetrack0019 538e79408bc0c035307a8df111aedb52876152955685084f7818d83968affa7e
+  - dancetrack0025 b188a01be592bd4df6eb3ef0fbbc3b947c13616fe37d075b8de02a72fc567167
+  - dancetrack0026 4a6f520e7b3b9e74a985cb03219e4ec50b57fa7019a4c232ee8a73dc7a79905c
+  - dancetrack0030 3f533f276699adb7fe5541e44a24ef5db2f631b273ddb24993ba64963b1f0843
+  - dancetrack0034 6d8ccbd92cfbdfbf2e26f3a107274d30a9e4cf52f5f44b9afe3d8fc6a6b8ce74
+  - dancetrack0035 f32e53332d880d230085f3ef6eb9bdf9a878cd4aa21087e2af73dbfee3bb2147
+  - dancetrack0041 19ed66fcf25fb2dab750e3a1132f97c14a1f41231b9be8ecd663c77d2773e47f
+  - dancetrack0043 2a73cf0e934a85f31d1d748d76cb576afd97a8e7b4c41784ce7d9672c3f3c173
+  - dancetrack0047 52234ed1a649f1199c8acf4f8cd5cd297f74b25ec750784fafab01e2256a2677
+  - dancetrack0058 80e016a5a632c443247993c9d41490cc94fbde92973c68b7ee5fab905fbf4dd7
+  - dancetrack0063 5b2c239e54c23be43c7a8b9a2759d26390d62d2ab89d48b390e66f81da75cb77
+  - dancetrack0065 c7147e64552d85ca673e1dfd46eaa993cf13d15cf71b84007e810adc6c3039e0
+  - dancetrack0073 ea04277ac62ea0557f8f967b6203a0db94170a38e062cddfbe82786e337b761d
+  - dancetrack0077 8fd0b1a924865a82112fb1a9bb512281fbeaae8b43949ff232fc52ca1d106779
+  - dancetrack0079 3443f3ad1be09cb8f916c63c1996ace24a4864560a6a5933ca55d3ae6cac7e14
+  - dancetrack0081 b2910db9ddcacb61f6bc9d4d514b8180e06ccbb9062e3a284931be3d83ba7a35
+  - dancetrack0090 871919c531923cb74a8ac7b91e2dc5fda5d4a11d34eed1d990cc9bf4865e9a28
+  - dancetrack0094 af029198abece72808631331e87f1b45294edb260a828e7349546183e170be18
+  - dancetrack0097 eb4ceb2308c64d24161ff88e4982455fde315b9272d310120e82fa47d6348521
