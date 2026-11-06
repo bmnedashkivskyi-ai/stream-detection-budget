@@ -8,7 +8,7 @@ On DanceTrack val, with the torchvision Faster R-CNN R50-FPN v2 detector
 (COCO person), the LK tracker of `sdb/track.py` and the appearance signal
 `AppSignal` of `sdb/appearance.py`, the windowed schedule `WindowedTrigger`
 run at 1 in 12 (a 96-frame window with 8 calls, at most 1 + floor((n − 1)/12)
-calls per sequence, 25% fewer than stride 8) gives per-sequence HOTA whose
+calls per sequence, a third fewer than stride 8) gives per-sequence HOTA whose
 paired difference to the 8-phase-mean stride 8 has a 95% bootstrap CI lower
 bound above −1 HOTA point.
 
@@ -50,7 +50,8 @@ bound above −1 HOTA point.
 
 ## Comparisons and dev base — my call, OC-042
 `sdb/run_schedules.py` gains schedules `stride8` (8 phases) and `stride12`
-(12 phases) next to `stride16`, and `--budget` (12 or 16) for the trigger.
+(12 phases) next to `stride16`; the trigger's cap comes from its config's
+budget (12 or 16) (final review: corrected from a `--budget` option).
 Dev base `results/d5_dev_base.csv`: every, stride8 (8 phases), stride12
 (12 phases), LK tracker, 5 dev train sequences, duplicate runs. stride12
 is context only (the trigger against a fixed stride of equal call count),
@@ -58,7 +59,7 @@ not a bar. On val: every, stride8, stride12 and trigger in one invocation
 from one detector cache; only stride8 and trigger enter the gate.
 
 ## Named risk
-At 25% fewer calls the fixed-stride loss between stride 8 and stride 12 may
+At a third fewer calls the fixed-stride loss between stride 8 and stride 12 may
 be larger than what the signal recovers; D4's recovery at 1 in 16 was
 about 1 HOTA point (exploratory). We would see it on dev as trigger below
 stride 8 by more than the proxy allows, with trigger closer to stride 12
@@ -82,7 +83,8 @@ than to stride 8.
 
 ## Statistics code — my call, OC-046 (builder check)
 `sdb/gate_stats.py` keeps its G-0001..G-0003 and `proxy` modes unchanged
-and gains: a loader that keeps rows of any `strideK` schedule by K (phases
+and gains (final review: the D5 modes accept stride8 and stride12 only,
+reject stride16): a loader that keeps rows of a `strideK` schedule by K (phases
 0..K−1); mode `G-0013` (the gate text below); mode `proxy-s8` printing
 mean T − mean S8 in HOTA points last; `validity --budget {12,16}` (default
 16) for the cap. stride12 rows never enter S8.

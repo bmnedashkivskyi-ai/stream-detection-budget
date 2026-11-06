@@ -1,0 +1,10 @@
+# .venv/bin/python research/diagnostics/d4_attempt_diag.py configs/d5_attempt03.json dancetrack0006 dancetrack0008 dancetrack0012 dancetrack0032 dancetrack0051  (code @ 87f73ac; exploratory dev, no HOTA)
+dancetrack0006 calls=101 rule=25 max=31 catch=44 gap min/median/max=9/10/16 gaps>=24=0
+dancetrack0008 calls=74 rule=17 max=24 catch=32 gap min/median/max=9/10/16 gaps>=24=0
+dancetrack0012 calls=101 rule=18 max=34 catch=48 gap min/median/max=9/10/16 gaps>=24=0
+dancetrack0032 calls=51 rule=37 max=6 catch=7 gap min/median/max=9/9/25 gaps>=24=3
+dancetrack0051 calls=101 rule=54 max=26 catch=20 gap min/median/max=9/10/19 gaps>=24=0
+# Phase spread of the fixed strides in results/d5_dev_base.csv (exploratory dev), HOTA min/max/sd over phases:
+# 0006 stride12 22.70/26.18/1.13 stride8 23.71/27.00/1.20; 0008 stride12 25.06/28.68/1.11 stride8 28.12/30.30/0.67
+# 0012 stride12 21.45/23.93/0.66 stride8 22.24/24.41/0.68; 0032 stride12 22.93/30.71/2.87 stride8 24.53/29.34/1.52
+# 0051 stride12 23.50/28.45/1.51 stride8 25.72/28.46/0.83

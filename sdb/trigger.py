@@ -44,11 +44,11 @@ class WindowedTrigger:
     the call made by run_sequence). Needs st.n_frames to size the last window.
 
     Windows cover frames 2..W+1, W+2..2W+1, ...; a window of r frames allows
-    min(r, W) // 16 calls (A for a full window). At frame t, with e = frames of
+    min(r, W) // budget calls (A for a full window). At frame t, with e = frames of
     the window elapsed including t, used = calls made in it, left = allowance -
     used, frames_left = frames remaining including t, since = frames_since_call
     (excluding t), call iff left > 0 and any of
-      (i)   since + 1 >= min_gap, used < e // 16 + B, and the appearance rule
+      (i)   since + 1 >= min_gap, used < e // budget + B, and the appearance rule
             (no reported tracks, or fraction of confs < tau is >= phi);
       (ii)  since + 1 >= max_gap;
       (iii) frames_left <= left * min_gap and since + 1 >= max(1, frames_left // left)
@@ -105,6 +105,7 @@ D2_RULE = "frac_low_conf_app_unc"
 D3_RULE = "frac_low_conf_app"
 D4_RULE = "windowed_app"
 EMBED_RULES = (D2_RULE, D3_RULE)
+WINDOW_BUDGETS = (12, 16)
 WINDOW_KEYS = ("tau", "phi", "W", "A", "B", "min_gap", "max_gap", "budget")
 ALLOWED_KEYS_D4 = {"rule", *WINDOW_KEYS, "embed_model", "embed_device"}
 TRIGGER_KEYS = ("tau", "phi", "c_max", "budget", "min_gap")
@@ -172,13 +173,14 @@ def _parse_windowed(cfg: dict, allow_null_tau: bool) -> dict:
         raise ValueError(f"missing config keys: {missing}")
     if cfg["tau"] is None and not allow_null_tau:
         raise ValueError("tau is null/missing (calibration not done)")
-    if cfg["budget"] != 16:
-        raise ValueError(f"budget must be 16, got {cfg['budget']!r}")
+    if cfg["budget"] not in WINDOW_BUDGETS or type(cfg["budget"]) is not int:
+        raise ValueError(f"budget must be one of {WINDOW_BUDGETS}, got {cfg['budget']!r}")
     for k in ("W", "A", "B", "min_gap", "max_gap"):
         if type(cfg[k]) is not int or cfg[k] < 0:
             raise ValueError(f"{k} must be a non-negative integer, got {cfg[k]!r}")
-    if cfg["W"] < 1 or cfg["W"] % 16 != 0 or cfg["A"] * 16 != cfg["W"]:
-        raise ValueError(f"W must be a multiple of 16 with A = W / 16 "
+    b = cfg["budget"]
+    if cfg["W"] < 1 or cfg["W"] % b != 0 or cfg["A"] * b != cfg["W"]:
+        raise ValueError(f"W must be a multiple of budget {b} with A = W / {b} "
                          f"(W={cfg['W']!r}, A={cfg['A']!r})")
     if cfg["min_gap"] < 1 or cfg["max_gap"] < cfg["min_gap"]:
         raise ValueError(f"need 1 <= min_gap <= max_gap, got min_gap={cfg['min_gap']!r}, "

@@ -1,0 +1,6 @@
+# .venv/bin/python research/diagnostics/d4_attempt_diag.py configs/d5_attempt02.json dancetrack0006 dancetrack0008 dancetrack0012 dancetrack0032 dancetrack0051  (code @ 11c870a; exploratory dev, no HOTA)
+dancetrack0006 calls=101 rule=58 max=23 catch=19 gap min/median/max=9/10/16 gaps>=24=0
+dancetrack0008 calls=74 rule=43 max=19 catch=11 gap min/median/max=9/11/24 gaps>=24=1
+dancetrack0012 calls=101 rule=61 max=24 catch=15 gap min/median/max=9/11/24 gaps>=24=1
+dancetrack0032 calls=51 rule=49 max=1 catch=0 gap min/median/max=9/10/25 gaps>=24=4
+dancetrack0051 calls=101 rule=83 max=15 catch=2 gap min/median/max=9/10/25 gaps>=24=2

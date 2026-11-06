@@ -164,3 +164,70 @@ def test_windowed_trigger_run_and_rule_tracker(tmp_path, make_dataset):
     with open(out, newline="") as fh:
         rows = list(csv.DictReader(fh))
     assert [int(r["calls"]) for r in rows] == [1 + 39 // 16] * 2
+
+
+# ---- D5: budget 12, stride8 / stride12 ----
+D5_CFG = {"rule": "windowed_app", "tau": 1.01, "phi": 0.25, "budget": 12, "W": 96, "A": 8,
+          "B": 2, "min_gap": 6, "max_gap": 16,
+          "embed_model": "resnet18_imagenet1k_v1", "embed_device": "cpu"}
+
+
+def test_cap_violations_uses_given_budget():
+    from sdb.run_schedules import cap_violations
+    info = {("trigger", -1, "a"): (4, 40), ("trigger", -1, "b"): (5, 40),
+            ("stride12", 3, "a"): (99, 40)}
+    assert cap_violations(info, 12) == [("b", 5, 40)]      # cap 1 + 39 // 12 = 4
+    assert cap_violations(info, 16) == [("a", 4, 40), ("b", 5, 40)]  # cap 3
+
+
+def test_cap_violation_exit_2_budget12(tmp_path, monkeypatch, capsys):
+    import sdb.run_schedules as rs
+
+    class FakePool:
+        def __init__(self, n): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def map(self, fn, jobs, chunksize=1):
+            return [(s, p, q, 5 if s == "trigger" else 1, 40, None)
+                    for s, p, q, *_ in jobs]
+
+    class FakeCtx:
+        Pool = FakePool
+
+    monkeypatch.setattr(rs.mp, "get_context", lambda name: FakeCtx())
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps(D5_CFG))
+    assert main(_args(tmp_path, ["a"], cfg)) == 2
+    assert "CAP VIOLATION a: 5 calls > 4" in capsys.readouterr().err
+    assert not (tmp_path / "o.csv").exists()
+
+
+def test_budget12_trigger_row_at_cap_written(tmp_path, make_dataset):
+    import csv
+    seqs = make_dataset(tmp_path)
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps(D5_CFG))
+    out = tmp_path / "o.csv"
+    assert main(_args(tmp_path, seqs, cfg) + ["--workers", "2"]) == 0
+    rows = list(csv.DictReader(open(out, newline="")))
+    assert len(rows) == 2 and all(r["schedule"] == "trigger" for r in rows)
+    assert all(int(r["calls"]) == 1 + 39 // 12 == 4 for r in rows)  # 4 > 1 + 39 // 16
+
+
+def test_stride8_stride12_phases_and_run_dirs(tmp_path, make_dataset):
+    import csv
+    seqs = make_dataset(tmp_path, n_seq=1)
+    out = tmp_path / "o.csv"
+    rc = main(["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+               "--schedules", "stride8", "stride12", "--runs", str(tmp_path / "runs"),
+               "--out", str(out), "--workers", "2"])
+    assert rc == 0
+    rows = list(csv.DictReader(open(out, newline="")))
+    assert [(r["schedule"], int(r["phase"])) for r in rows] == (
+        [("stride8", p) for p in range(8)] + [("stride12", p) for p in range(12)])
+    for p in range(8):
+        assert (tmp_path / "runs" / f"stride8_p{p}" / f"{seqs[0]}.txt").exists()
+    for p in range(12):
+        assert (tmp_path / "runs" / f"stride12_p{p}" / f"{seqs[0]}.txt").exists()
+    calls = {(r["schedule"], int(r["phase"])): int(r["calls"]) for r in rows}
+    assert calls[("stride8", 0)] == 1 + 39 // 8 and calls[("stride12", 0)] == 1 + 39 // 12

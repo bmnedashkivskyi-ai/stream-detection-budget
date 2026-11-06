@@ -475,3 +475,72 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 04's first direction spent on the D4 mechanism at a new operating point.
 - Evidence: research/designs/2026-11-06-windowed-trigger-1in12.md; research/decisions-log.md OC-040..OC-046
 - Source: conversation 2026-11-06, owner "так" to starting the first direction's design.
+
+## 2026-11-06 · Gate-committed · G-0013 D5: paired bootstrap 95% CI lower bound of 1-in-12 trigger - 8-phase stride 8 HOTA > -1 on val
+- Decision: Commit G-0013 before any D5 run: lower bound of the 95% paired bootstrap CI (seed 20261106) of per-sequence trigger − 8-phase-mean stride 8 HOTA on 25 DanceTrack val sequences > −1; −1000000000.0 if any trigger row exceeds 1 + (frames − 1) // 12 calls or the file is incomplete.
+- Why: Owner Ruling 2026-11-06 "Goal 04 operating point, bar and budget"; Design Note research/designs/2026-11-06-windowed-trigger-1in12.md.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0013.toml @ f375ce4f86ae sha256:e18df49cf538b41f30276eb963b5a5ecbd58bf9eae18c3832d272671bb9c3371
+
+## 2026-11-06 · Ruling · claim-audit: research/goal-04-call-savings-at-stride8-quality.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, first audit). Findings: ORPHAN "25% fewer detector calls than a fixed stride of 8" (1 in 12 against 1 in 8 is 1 − 8/12, a third fewer); TOO BROAD (minor) "appearance similarity correlated with box IoU to GT more strongly than elapsed time on all five dev sequences" (narrower: Spearman, under phase-0 stride 16, frames since the last call). Both fixed in the working tree; the same "25%" in research/designs/2026-11-06-windowed-trigger-1in12.md fixed too; scoped re-audit next.
+- Why: Auditor: "1 in 12 against 1 in 8 is 1 − 8/12 = 33.3% fewer calls, not 25%. Verified by running `python3 -c "print(1-8/12)"` → 0.3333."
+- Cost if wrong: The owner chose the Goal 04 operating point from an option text that said "на 25 % менше викликів, ніж крок 8" with "бюджетом 1/12"; the Ruling "Goal 04 operating point, bar and budget" fixes 1 + floor((n − 1)/12), which is a third fewer. The owner is told and decides whether 1 in 12 stands.
+- Evidence: research/goal-04-call-savings-at-stride8-quality.md; .superpowers/sdd/2026-11-06-d5-trigger-1in12/goal04-reaudit1.diff (workspace)
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · Goal 04 keeps 1 in 12 after the "25%" correction
+- Decision: The Goal 04 operating point stays at most 1 + floor((n − 1)/12) calls per sequence (a third fewer than stride 8); G-0013 stands unchanged. Names the entry "2026-11-06 · Ruling · Goal 04 operating point, bar and budget", whose option text shown to the owner had the wrong "25%".
+- Why: Owner was shown the correction and chose "Лишити 1/12 (−33 %) (Recommended)".
+- Cost if wrong: none beyond the original Ruling's.
+- Evidence: research/goal-04-call-savings-at-stride8-quality.md @ 22ec562; research/gates/G-0013.toml
+- Source: conversation 2026-11-06.
+
+## 2026-11-06 · Ruling · claim-audit: research/goal-04-call-savings-at-stride8-quality.md — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit of the "25%" and Spearman fixes). Previous findings: ORPHAN "25% fewer …" resolved; TOO BROAD (minor) correlation sentence resolved. Findings: none. Correction to "2026-11-06 · Ruling · claim-audit: research/goal-04-call-savings-at-stride8-quality.md — blocking": its fixes were not in commit 22ec562 (that commit holds only the Ledger entry, though its message names the fixes); they are committed with this entry. The re-audit read them in the working tree and took its scope from `git diff 22ec562` because the workspace diff file was empty.
+- Why: Auditor: "No ORPHANs."; "no \"25%\" remains in the file".
+- Cost if wrong: As in the blocking entry.
+- Evidence: research/goal-04-call-savings-at-stride8-quality.md; research/designs/2026-11-06-windowed-trigger-1in12.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · G-0013 code reads non-finite HOTA in any row as an invalid file
+- Decision: `sdb/gate_stats.py` mode G-0013 returns −1000000000.0 if any row of the file, including every and stride12 rows that the gate text excludes from the value, has a non-finite or unparseable HOTA. Kept as is and named here before any val data exists; G-0013's text is not changed.
+- Why: Final code review of D5 (opus), Minor 3: "a NaN in a stride12 row would make the value BAD where the text implies it should still be computed. This is unlikely with TrackEval output." The stricter reading can only block a value, never pass one.
+- Cost if wrong: a G-0013 value of −1000000000.0 caused by a context row; it would be seen at evaluation and resolved under research-gate, not by editing the bar.
+- Evidence: sdb/gate_stats.py @ 7cabf37; research/gates/G-0013.toml
+- Source: plan docs/superpowers/plans/2026-11-06-d5-trigger-1in12.md, SDD ledger line: "minor 3: G-0013 code returns BAD on a non-finite HOTA in any row, incl. every/stride12 which the gate text excludes — stricter reading, can only block, recorded in Ledger before evaluation — cost if wrong: a gate value BAD for a NaN in a context row".
+
+## 2026-11-06 · Ruling · Owner closes D5 after attempt 3 of 10
+- Decision: D5 is closed after 3 of its 10 dev attempts; attempts 4–10 are not run; val is not downloaded; G-0013 stays committed without a [result].
+- Why: Owner chose "Закрити D5 зараз (Recommended)" when shown that no attempt met the dev proxy and the iteration log's reading after attempt 3 (research/designs/2026-11-06-windowed-trigger-1in12.iterations.md).
+- Cost if wrong: Seven unused attempts might have met the proxy.
+- Evidence: research/designs/2026-11-06-windowed-trigger-1in12.iterations.md @ 3f16faa
+- Source: conversation 2026-11-06, owner answer "Закрити D5 зараз (Recommended)".
+
+## 2026-11-06 · Direction-closed · D5 (Goal 04, direction 1): negative on the dev proxy
+- Decision: Close D5 negative: 3 of 10 attempts, none met the dev proxy (proxy lines per attempt in the iteration log, exploratory dev); no gate evaluated; val unspent. Goal 04 has one direction left (K = 2).
+- Why: Ruling "Owner closes D5 after attempt 3 of 10".
+- Cost if wrong: One of Goal 04's two directions closed without a val test.
+- Evidence: research/designs/2026-11-06-windowed-trigger-1in12.iterations.md; results/d5_dev_attempt0[1-3].csv @ 3f16faa
+- Source: conversation 2026-11-06.
+
+## 2026-11-06 · Ruling · claim-audit: research/designs/2026-11-06-windowed-trigger-1in12.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, first audit). Findings: TOO BROAD "the spread of the three attempts' proxy values (an exploratory 0.43) is smaller than that" (a range of 5-sequence means against a per-sequence phase sd). No ORPHAN. Fixed in the working tree with the auditor's narrower wording; the same comparison in the iteration log's reading after 3 of 10 is withdrawn by an appended correction there. It was also in the option text shown to the owner before "Owner closes D5 after attempt 3 of 10"; the owner is told.
+- Why: Auditor: "these are different quantities. A 5-sequence mean has a smaller sd than one sequence's phase sd, so the comparison does not show the attempts are within noise."
+- Cost if wrong: The closing decision partly rested on an overstated noise argument; the proxy values themselves (all below 0) are unaffected.
+- Evidence: research/designs/2026-11-06-windowed-trigger-1in12.outcome.md; research/designs/2026-11-06-windowed-trigger-1in12.iterations.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · claim-audit: research/designs/2026-11-06-windowed-trigger-1in12.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit). Previous finding TOO BROAD (spread of means against per-sequence phase sd) resolved. Findings: none.
+- Why: Auditor: "The comparison is removed. The two figures now sit in separate statements with different units, and the text says explicitly that no noise estimate for the mean exists."
+- Cost if wrong: An overstated D5 sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
+- Evidence: research/designs/2026-11-06-windowed-trigger-1in12.outcome.md @ 3fddad2
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · Fixed-stride phases p ≥ 1 make one call more than the phase-0 count
+- Decision: `stride_schedule(k, p)` stays unchanged for stride8 and stride12: run_sequence always calls frame 1, so a phase p ≥ 1 also calls frames 1 + p, 1 + p + k, … and makes one call more than 1 + floor((n − 1)/k) when p ≤ (n − 1) mod k, as stride16 has since D1. The D5 plan's Review Focus line saying stride phases never exceed the cap was a plan error; tests assert the true counts.
+- Why: Changing it would change D1–D4 baselines; the extra call can only favour the fixed-stride baseline against the trigger.
+- Cost if wrong: The 8-phase stride 8 baseline in results/d5_dev_base.csv and in G-0013 has slightly more calls than 1 in 8 on some phases.
+- Evidence: tests/test_trigger.py @ 7cabf37 (test_stride12_calls); results/d5_dev_base.csv
+- Source: plan docs/superpowers/plans/2026-11-06-d5-trigger-1in12.md, SDD ledger line: "Ruling: Review Focus line \"stride12 phase p never calls more than 1+(n-1)//12\" was a plan error: run_sequence always calls frame 1, so phase p>=1 gets one extra call when p <= (n-1)%k, same as stride16 in D1-D4; keep stride_schedule unchanged, test asserts true counts — cost if wrong: baseline stride8 has slightly more calls than 1+(n-1)//8 on some phases, which only favours the baseline against the trigger."
