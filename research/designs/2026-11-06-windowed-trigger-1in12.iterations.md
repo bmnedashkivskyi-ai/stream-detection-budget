@@ -41,3 +41,21 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d5_de
   so fewer windows run dry before their end.
 - Config: configs/d5_attempt02.json, sha256 6b00bed32e10131b3c008771ea6b8320150eb63e0a8b9dca925d4adc13e774a2.
 - Run: scripts/d5_attempt.sh 02.
+- Outcome (exploratory dev): proxy NOT met. Code @ 11c870a; exit 0, A 08:38:15,
+  B 08:39:25; A == B; validity ok. proxy_s8_diff = an exploratory
+  −1.2949664002002557 (bar ≥ 0). Per sequence (exploratory): above stride 8 on
+  dancetrack0006 and 0008, below on 0012, 0032 (by about 4 points) and 0051;
+  mean still below the 12-phase stride 12.
+- Diagnosis (d5_attempt02_diag_dev.txt; exploratory dev, no HOTA): gaps ≥ 24
+  fell from 19 to 8 and median gap is 10–11; on dancetrack0032 and 0051 the
+  rule fired 49 of 50 and 83 of 100 trigger calls, i.e. at almost every frame
+  min_gap allowed, so those windows still ran dry before their end.
+
+## Attempt 03
+- Change (from 02, named base per OC-045): φ 0.25 → 0.5 (my call, OC-048).
+- Reason: the rule fires at nearly every allowed frame on 0032 and 0051; asking
+  for half the reported tracks below τ instead of a quarter keeps calls for
+  frames where many boxes drift together and leaves the rest to max gap and
+  catch-up spacing.
+- Config: configs/d5_attempt03.json, sha256 db5b6bb4c0796612c9bdeeb8b9a78127836f0cf9de856d180a19d15d3693eb60.
+- Run: scripts/d5_attempt.sh 03.

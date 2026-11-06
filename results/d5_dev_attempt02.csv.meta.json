@@ -1,0 +1,39 @@
+{
+  "tracker": "lk",
+  "git_commit": "11c870a13f1fa2a1332261415bc44d8a93840f4a",
+  "git_dirty": true,
+  "argv": [
+    "/home/consul/prjs/stream-detection-budget/sdb/run_schedules.py",
+    "--data",
+    "data/dancetrack/train1",
+    "--dets",
+    "runs/dets/train1",
+    "--seqs",
+    "dancetrack0006",
+    "dancetrack0008",
+    "dancetrack0012",
+    "dancetrack0032",
+    "dancetrack0051",
+    "--tracker",
+    "lk",
+    "--schedules",
+    "trigger",
+    "--trigger-config",
+    "configs/d5_attempt02.json",
+    "--runs",
+    "runs/d5_dev/attempt02_A",
+    "--out",
+    "results/d5_dev_attempt02.csv",
+    "--workers",
+    "4"
+  ],
+  "dets_sha256": {
+    "dancetrack0006": "408d955325c2fe45b5077b6202f8c02ca2bc58114cbd7bf4f662df10a3b4d0ce",
+    "dancetrack0008": "7bb6474f897f9a54446438f2fd28a5c9cde41cd2a44c8b92da45497eaaa85670",
+    "dancetrack0012": "a3fc41812be389d3263076206e8fe0a3e66b417c71ba9614dd8cca7020f7ea88",
+    "dancetrack0032": "d89aecf033b42016ee5c9732c0179d0a7c60769bfdf22f6595ca1b599a21d359",
+    "dancetrack0051": "c62abfaf961a3f4bcc326df0a8f6105300988592289fed62de6f22f415ccff20"
+  },
+  "config_sha256": "6b00bed32e10131b3c008771ea6b8320150eb63e0a8b9dca925d4adc13e774a2",
+  "utc_timestamp": "2026-11-06T08:38:15.649786+00:00"
+}
