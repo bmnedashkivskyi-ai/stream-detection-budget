@@ -592,3 +592,10 @@ Goal-opened · Concept-review · Goal-closed
 - Why: Owner Ruling 2026-11-06 "Goal 05: learned call policy, operating point, bar and budget"; Design Note research/designs/2026-11-06-learned-call-policy.md.
 - Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
 - Evidence: research/gates/G-0014.toml @ 152c4e261dcc sha256:f8d73585ae18caa126247dc42d036be5443e21de65a2a501bfaa4bbc6a85f593
+
+## 2026-11-06 · Ruling · D6: one more substantive attempt, then decide
+- Decision: D6 runs one more attempt (07, from attempt 03): the model retrained on rows logged under the attempt-03 policy itself on the 15 training sequences, added to the stride rows (on-policy retraining, a single change allowed by the Design Note). If attempt 07 does not meet the proxy (≥ 0), D6 closes.
+- Why: Owner chose "Одна суттєва спроба, потім рішення (Recommended)" after the iteration log's reading after 6 of 10 (best of 6: attempt 03, an exploratory −0.13 against stride 8; attempts 03–06 above the 12-phase stride 12 on the 5-sequence mean, exploratory).
+- Cost if wrong: Attempts 8–10 are not used.
+- Evidence: research/designs/2026-11-06-learned-call-policy.iterations.md @ f214792
+- Source: conversation 2026-11-06.
