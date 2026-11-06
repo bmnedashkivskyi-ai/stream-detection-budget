@@ -565,3 +565,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: An overstated summary sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
 - Evidence: research/summary-2026-11-06-goals-01-04.md
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · Goal 05: learned call policy, operating point, bar and budget
+- Decision: Goal 05 asks whether a small model trained to decide when to call the detector, from several cheap per-frame tracker-state features, keeps HOTA not worse than the 8-phase-mean stride 8 within 1 HOTA point (gate: lower bound of the 95% paired bootstrap CI of per-sequence policy − stride 8 HOTA > −1 on DanceTrack val, 25 sequences, unspent) with at most 1 + floor((n − 1)/12) calls per sequence. Training on the 15 train1 sequences outside the dev set (their GT may label training data); dev and val never used for training. K = 2, M = 3, 10 GPU-hours, to 2026-11-12. Carried over: LK carrier, detector and cache, dev sequences, duplicate runs with ≤ 4 workers, sequential single-change attempts within N.
+- Why: Owner: "розгялнути модель побудови динамічного виклику трекеру", confirmed ("так") as a model that decides when to call the detector; then chose "1/12 проти кроку 8, CI > −1 (Recommended)" and "K = 2, 10 GPU-год до 2026-11-12 (Recommended)".
+- Cost if wrong: Training on 15 sequences may be too little for a model to generalise; the first direction's dev proxy shows it.
+- Evidence: research/goal-05-learned-call-policy.md
+- Source: conversation 2026-11-06.
+
+## 2026-11-06 · Goal-opened · Learned call policy at 1 in 12 calls vs fixed stride 8 on DanceTrack
+- Decision: Open Goal 05 with K = 2, M = 3, 10 GPU-hours, to 2026-11-12.
+- Why: Owner request after Goals 01–04 closed.
+- Cost if wrong: As in the Ruling above.
+- Evidence: research/goal-05-learned-call-policy.md
+- Source: conversation 2026-11-06.
