@@ -110,3 +110,18 @@ Training: 15 non-dev train1 sequences. Dev: dancetrack0006, 0008, 0012, 0032, 00
   keeps windows from running dry.
 - Config: configs/d6_attempt05.json, sha256 10414f1932e613eb4770152f322b1bfe5998ccf167b1f6d2f937e2102a01905e.
 - Run: scripts/d6_attempt.sh 05.
+- Outcome (exploratory dev): proxy NOT met. Code @ f5862b9; exit 0, A 11:49:17,
+  B 11:50:28; A == B; validity ok. proxy_s8_diff = an exploratory
+  −0.5203421883070973 (bar ≥ 0). Mean an exploratory 25.82; dancetrack0008 an
+  exploratory 25.56 (03: an exploratory 27.54, 04: an exploratory 29.66).
+- Diagnosis (d6_attempt05_diag_dev.txt; exploratory dev): rule 21–40 calls per
+  sequence, catch-up 19–49, max gap 16, no gaps ≥ 24.
+
+## Attempt 06
+- Change (from 03, named base): max_gap 16 → 20 (my call, OC-065).
+- Reason: with B = 0 the model's only freedom is to defer a due call; a
+  maximum gap of 16 caps deferral at 4 frames past stride-12 pace. 20 lets it
+  wait longer through calm stretches, with catch-up spacing still spending the
+  window's allowance.
+- Config: configs/d6_attempt06.json, sha256 15c1743dc24a3384d9fda2f6b2c73c1903a68da1c5fa850262f8ac4dba50909c.
+- Run: scripts/d6_attempt.sh 06.
