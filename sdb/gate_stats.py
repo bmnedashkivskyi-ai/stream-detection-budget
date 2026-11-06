@@ -1,16 +1,21 @@
 """Gate statistics from the raw schedule CSV (sdb.run_schedules output).
 
-Implements the metric texts of research/gates/G-0001..G-0003.toml.
+Implements the metric texts of research/gates/G-0001..G-0003.toml and G-0013.toml.
 
 Usage: python -m sdb.gate_stats MODE CSV [CSV ...]
        python -m sdb.gate_stats validity CSV [CSV ...] --sha HEX [--expect-seqs NAME ...]
-MODE is G-0001, G-0002, G-0003 (exactly one CSV) or proxy (dev; several CSVs,
+MODE is G-0001, G-0002, G-0003, G-0013 (exactly one CSV), proxy (dev; several CSVs,
 concatenated). validity checks the concatenated rows (frames constant per
 sequence, trigger calls <= 1 + (frames-1)//16, config sha, expected sequence
 set, no duplicate rows) and prints "validity ok" (exit 0) or the violations
 (exit 1). The value is printed last, via repr(). Gate modes need exactly
 25 sequences, each with 1 every row, 16 stride16 rows (phases 0..15) and 1
-trigger row; otherwise the value is -1000000000.0. proxy needs >= 1 sequence
+trigger row; otherwise the value is -1000000000.0. G-0013 (D5): 25 sequences,
+each with 8 stride8 rows (phases 0..7) and 1 trigger row with calls <=
+1 + (frames-1)//12 (every and stride12 rows ignored; stride16 rows are
+rejected), seed 20261106. proxy-s8 is the same per-sequence completeness for
+>= 1 sequence and prints "proxy_s8_diff <mean T - mean S8>". validity takes
+--budget {12,16} (default 16). The old modes accept stride16 rows only. proxy needs >= 1 sequence
 with the same per-sequence completeness, and prints two lines.
 """
 from __future__ import annotations
@@ -26,10 +31,20 @@ import numpy as np
 BAD = -1000000000.0
 N_SEQ = 25
 SEED = 20261105
+SEED_D5 = 20261106
+CAP_BUDGET_D5 = 12
+OLD_STRIDES = {"stride16": (16,)}
+S8_STRIDES = {"stride8": 8, "stride12": 12}
 
 
-def _load(paths):
-    """Return {seq: {'every': [..], 'trigger': [..], 'stride': {phase: [..]}}} or None."""
+def _load(paths, strides=None):
+    """Return {seq: {'every': [..], 'trigger': [..], 'stride': {K: {phase: [..]}}}}
+    or None. strides maps accepted schedule names to K: the old modes accept
+    stride16 only, the D5 modes stride8 and stride12 only; any other schedule,
+    or a phase outside 0..K-1, gives None. Each seq also gets 'trig_rows', a
+    list of (calls, frames) per trigger row (None entries if the columns are
+    absent)."""
+    strides = {"stride16": 16} if strides is None else strides
     by_seq: dict = {}
     try:
         for p in paths:
@@ -41,14 +56,19 @@ def _load(paths):
                     h = float(r["HOTA"])
                     if not math.isfinite(h):
                         return None
-                    d = by_seq.setdefault(r["seq"], {"every": [], "trigger": [], "stride": {}})
+                    d = by_seq.setdefault(r["seq"], {"every": [], "trigger": [], "stride": {},
+                                                     "trig_rows": []})
                     s, ph = r["schedule"], int(r["phase"])
                     if s == "every" and ph == -1:
                         d["every"].append(h)
                     elif s == "trigger" and ph == -1:
                         d["trigger"].append(h)
-                    elif s == "stride16" and 0 <= ph <= 15:
-                        d["stride"].setdefault(ph, []).append(h)
+                        try:
+                            d["trig_rows"].append((int(r["calls"]), int(r["frames"])))
+                        except (KeyError, ValueError, TypeError):
+                            d["trig_rows"].append(None)
+                    elif s in strides and 0 <= ph < strides[s]:
+                        d["stride"].setdefault(strides[s], {}).setdefault(ph, []).append(h)
                     else:
                         return None
     except (OSError, ValueError, TypeError, csv.Error):
@@ -66,16 +86,50 @@ def _per_seq(by_seq):
         d = by_seq[s]
         if len(d["every"]) != 1 or len(d["trigger"]) != 1:
             return None
-        if sorted(d["stride"]) != list(range(16)) or any(len(v) != 1 for v in d["stride"].values()):
+        st = d["stride"].get(16, {})
+        if sorted(st) != list(range(16)) or any(len(v) != 1 for v in st.values()):
             return None
         E.append(d["every"][0])
         T.append(d["trigger"][0])
-        S.append(float(np.mean([d["stride"][p][0] for p in range(16)])))
+        S.append(float(np.mean([st[p][0] for p in range(16)])))
     return seqs, np.array(E), np.array(S), np.array(T)
+
+
+def _per_seq_s8(by_seq):
+    """Sorted seq names and arrays S8, T (D5); None if any sequence lacks exactly
+    8 stride8 rows (phases 0..7) or exactly 1 trigger row, or a trigger row
+    exceeds 1 + (frames - 1) // 12 calls. every and stride12 rows are ignored."""
+    if not by_seq:
+        return None
+    seqs = sorted(by_seq)
+    S8, T = [], []
+    for s in seqs:
+        d = by_seq[s]
+        if len(d["trigger"]) != 1:
+            return None
+        row = d["trig_rows"][0]
+        if row is None or row[0] > 1 + (row[1] - 1) // CAP_BUDGET_D5:
+            return None
+        st = d["stride"].get(8, {})
+        if sorted(st) != list(range(8)) or any(len(v) != 1 for v in st.values()):
+            return None
+        T.append(d["trigger"][0])
+        S8.append(float(np.mean([st[p][0] for p in range(8)])))
+    return seqs, np.array(S8), np.array(T)
 
 
 def compute(mode: str, paths) -> list[float]:
     """Values for MODE: one float for gates, two (every margin, rel gain) for proxy."""
+    if mode in ("G-0013", "proxy-s8"):
+        data = _per_seq_s8(_load(paths, S8_STRIDES))
+        if data is None or (mode == "G-0013" and len(data[0]) != N_SEQ):
+            return [BAD]
+        seqs, S8, T = data
+        if mode == "proxy-s8":
+            return [float(np.mean(T) - np.mean(S8))]
+        d = T - S8
+        idx = np.random.default_rng(SEED_D5).integers(0, N_SEQ, size=(10000, N_SEQ))
+        return [float(np.percentile(d[idx].mean(axis=1), 2.5))]
     n_out = 2 if mode == "proxy" else 1
     data = _per_seq(_load(paths))
     if data is None or (mode != "proxy" and len(data[0]) != N_SEQ):
@@ -96,7 +150,7 @@ def compute(mode: str, paths) -> list[float]:
     raise ValueError(mode)
 
 
-def validity_violations(paths, sha, expect_seqs=None) -> list[str]:
+def validity_violations(paths, sha, expect_seqs=None, budget: int = 16) -> list[str]:
     """List of violation messages over the concatenated rows; [] if valid."""
     out: list[str] = []
     rows = []
@@ -124,7 +178,7 @@ def validity_violations(paths, sha, expect_seqs=None) -> list[str]:
         key = (sch, ph, seq)
         seen[key] = seen.get(key, 0) + 1
         if sch == "trigger":
-            cap = 1 + (fr - 1) // 16
+            cap = 1 + (fr - 1) // budget
             if calls > cap:
                 out.append(f"cap: trigger {seq} calls {calls} > {cap} (frames {fr})")
             trig_shas.add(r["config_sha256"])
@@ -146,10 +200,13 @@ def validity_violations(paths, sha, expect_seqs=None) -> list[str]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "proxy", "validity"])
+    ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "proxy", "proxy-s8",
+                                    "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
     ap.add_argument("--sha", help="validity: expected trigger config sha256")
+    ap.add_argument("--budget", type=int, choices=[12, 16], default=16,
+                    help="validity: trigger cap 1 + (frames - 1) // budget")
     ap.add_argument("--expect-seqs", nargs="+", help="validity: exact sequence set")
     a = ap.parse_args(argv)
     if a.mode.startswith("G-") and len(a.csv) != 1:
@@ -157,16 +214,18 @@ def main(argv=None) -> int:
     if a.mode == "validity":
         if a.sha is None:
             ap.error("validity requires --sha")
-        v = validity_violations(a.csv, a.sha, a.expect_seqs)
+        v = validity_violations(a.csv, a.sha, a.expect_seqs, a.budget)
         if v:
             print("\n".join(v))
             return 1
         print("validity ok")
         return 0
-    if a.sha is not None or a.expect_seqs is not None:
-        ap.error("--sha/--expect-seqs are only for validity")
+    if a.sha is not None or a.expect_seqs is not None or a.budget != 16:
+        ap.error("--sha/--expect-seqs/--budget are only for validity")
     v = compute(a.mode, a.csv)
-    if a.mode == "proxy":
+    if a.mode == "proxy-s8":
+        print(f"proxy_s8_diff {v[0]!r}")
+    elif a.mode == "proxy":
         print(f"proxy_every_margin {v[0]!r}")
         print(f"proxy_rel_gain {v[1]!r}")
     else:

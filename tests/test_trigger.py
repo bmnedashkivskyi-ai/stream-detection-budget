@@ -6,7 +6,10 @@ import numpy as np
 import pytest
 
 from sdb.track import FrameState
+from pathlib import Path
+
 from sdb.trigger import (BudgetedTrigger, config_sha256, load_trigger, parse_trigger_config,
+                         parse_trigger_config_rule,
                          split_trigger_params)
 
 
@@ -389,3 +392,60 @@ def test_windowed_instance_reuse_resets(confs):
             since += 1
     assert first == fresh == calls
     assert t.calls == len(calls) - 1
+
+
+# ---- D5: budget 12 ----
+D5 = {**D4, "tau": 0.811842942237854, "budget": 12, "W": 96, "A": 8, "B": 2,
+      "min_gap": 6, "max_gap": 16}
+
+
+def test_parse_windowed_budget12(tmp_path):
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps(D5))
+    params, _, rule = parse_trigger_config_rule(p)
+    assert rule == "windowed_app" and params["budget"] == 12 and params["W"] == 96
+    assert split_trigger_params(params)[0]["A"] == 8
+    for bad in ({**D5, "budget": 8}, {**D5, "W": 100}, {**D5, "A": 9},
+                {**D5, "W": 128, "A": 8}, {**D5, "budget": 12, "W": 96, "A": 6}):
+        p.write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            parse_trigger_config(p)
+    d4 = json.loads(Path("configs/d4_attempt01.json").read_text())
+    p.write_text(json.dumps(d4))
+    assert parse_trigger_config(p)[0]["budget"] == 16
+    p.write_text(json.dumps({**D4, "W": 96, "A": 6}))  # 96 = 6 * 16 still fine for 16
+    assert parse_trigger_config(p)[0]["A"] == 6
+
+
+def test_attempt01_config_parses():
+    params, _, rule = parse_trigger_config_rule(Path("configs/d5_attempt01.json"))
+    assert rule == "windowed_app"
+    assert (params["budget"], params["W"], params["A"], params["B"], params["min_gap"],
+            params["max_gap"], params["phi"], params["tau"], params["embed_device"]) == (
+        12, 96, 8, 2, 6, 16, 0.25, 0.811842942237854, "cuda")
+
+
+@pytest.mark.parametrize("n", [2, 13, 97, 98, 109, 193, 1203])
+@pytest.mark.parametrize("confs", [[1.0, 1.0], []], ids=["never", "always"])
+def test_windowed_budget12_total_is_cap(n, confs):
+    calls = sim(n, confs, W=96, A=8, budget=12, min_gap=6, max_gap=16)
+    assert len(calls) == 1 + (n - 1) // 12
+    if n >= 97:
+        assert min(np.diff(calls)) >= 2
+
+
+@pytest.mark.parametrize("n", [2, 13, 97, 1203])
+def test_stride12_calls(n):
+    from sdb.track import stride_schedule
+    for p in range(12):
+        sch = stride_schedule(12, p)
+        calls = [1] + [t for t in range(2, n + 1)
+                       if sch(FrameState(frame=t, frames_since_call=1, track_confs=[]))]
+        cap = 1 + (n - 1) // 12
+        assert calls[0] == 1
+        if p == 0:
+            assert len(calls) <= cap
+        else:
+            # frame 1 is forced by run_sequence on top of frame 1 + p: one extra
+            # call exactly when p <= (n - 1) % 12 (same as stride16 since D1)
+            assert len(calls) <= cap + (1 if p <= (n - 1) % 12 else 0)

@@ -1,5 +1,5 @@
-"""Run detector-call schedules (every frame, stride 16 x 16 phases, budgeted
-trigger) over a set of sequences and write the raw CSV that gates are judged on.
+"""Run detector-call schedules (every frame, strideK x K phases for K in 8, 12, 16,
+budgeted trigger) over a set of sequences and write the raw CSV that gates are judged on.
 
 Columns: schedule,phase,seq,calls,frames,HOTA,DetA,AssA,MOTA,IDF1,IDSW,config_sha256
 (phase = -1 for every/trigger; config_sha256 only on trigger rows).
@@ -29,6 +29,19 @@ from sdb.track import run_sequence, stride_schedule, write_mot
 FIELDS = ["schedule", "phase", "seq", "calls", "frames", "HOTA", "DetA", "AssA",
           "MOTA", "IDF1", "IDSW", "config_sha256"]
 BUDGET = 16
+STRIDES = {"stride8": 8, "stride12": 12, "stride16": 16}
+
+
+def phases_of(schedule: str) -> list[int]:
+    """Phases a schedule is run at: 0..K-1 for strideK, else [-1]."""
+    return list(range(STRIDES[schedule])) if schedule in STRIDES else [-1]
+
+
+def cap_violations(info: dict, budget: int) -> list[tuple]:
+    """Trigger jobs whose call count exceeds 1 + (frames - 1) // budget.
+    info: {(schedule, phase, seq): (calls, frames)}; returns [(seq, calls, frames)]."""
+    return [(q, c, n) for (s, p, q), (c, n) in info.items()
+            if s == "trigger" and c > 1 + (n - 1) // budget]
 
 
 def run_dir(runs: Path, schedule: str, phase: int) -> Path:
@@ -88,8 +101,8 @@ def _job(job):
         raise RuntimeError(f"{seq}: cached {dets['n_frames']} frames, found {len(files)}")
     if schedule == "every":
         sch = stride_schedule(1)
-    elif schedule == "stride16":
-        sch = stride_schedule(BUDGET, phase)
+    elif schedule in STRIDES:
+        sch = stride_schedule(STRIDES[schedule], phase)
     else:
         # parsed once in the parent; D4 params carry W
         sch = (WindowedTrigger if "W" in trig_params else BudgetedTrigger)(**trig_params)
@@ -154,7 +167,7 @@ def main(argv=None) -> int:
     ap.add_argument("--dets", type=Path, required=True)
     ap.add_argument("--seqs", nargs="+", required=True)
     ap.add_argument("--schedules", nargs="+", default=["every", "stride16", "trigger"],
-                    choices=["every", "stride16", "trigger"])
+                    choices=["every", "stride8", "stride12", "stride16", "trigger"])
     ap.add_argument("--trigger-config", type=Path)
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV")
@@ -184,8 +197,7 @@ def main(argv=None) -> int:
 
     jobs = []
     for sch in a.schedules:
-        phases = range(16) if sch == "stride16" else [-1]
-        for ph in phases:
+        for ph in phases_of(sch):
             for seq in a.seqs:
                 jobs.append((sch, ph, seq, str(a.data), str(a.dets), str(a.runs),
                              trig_params, a.tracker, embed_cfg))
@@ -197,17 +209,17 @@ def main(argv=None) -> int:
     info = {(s, p, q): (c, n) for s, p, q, c, n, _ in done}
 
     # Hard cap on trigger calls, checked before anything is written to --out.
-    bad = [(q, c, n) for (s, p, q), (c, n) in info.items()
-           if s == "trigger" and c > 1 + (n - 1) // BUDGET]
+    cap_budget = trig_params["budget"] if trig_params is not None else BUDGET
+    bad = cap_violations(info, cap_budget)
     if bad:
         for q, c, n in bad:
-            print(f"CAP VIOLATION {q}: {c} calls > {1 + (n - 1) // BUDGET} (n={n})",
+            print(f"CAP VIOLATION {q}: {c} calls > {1 + (n - 1) // cap_budget} (n={n})",
                   file=sys.stderr)
         return 2
 
     rows_out = []
     for sch in a.schedules:
-        for ph in (range(16) if sch == "stride16" else [-1]):
+        for ph in phases_of(sch):
             frames = {q: info[(sch, ph, q)][1] for q in a.seqs}
             res = evaluate(a.data, run_dir(a.runs, sch, ph), frames)
             for q in a.seqs:
