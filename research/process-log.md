@@ -35,6 +35,8 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-06 | claim auditor (sonnet) ×2 | D5 outcome note: whole, then scoped re-audit | blocking (1 TOO BROAD: my noise comparison, also in the owner's option text), then clear |
 | 2026-11-06 | claim auditor (sonnet) | Summary of Goals 01–04 | clear (2 advisory wording notes) |
 | 2026-11-06 | builder check (sonnet) | D6 Design Note | 5 questions; 1 spec defect (unconditional θ would fire at the first allowed frame), fixed before code; all settled OC-055..OC-058 |
+| 2026-11-06 | implementer T1 (sonnet) + reviewer (opus) + fix round | D6 track_ids, features, label, logger | Approved, 5 Minor (3 fixed in 389a807) |
+| 2026-11-06 | implementer T2 (sonnet) + reviewer/final (opus) + 2 fix rounds | D6 training, PolicyTrigger, windowed_policy, G-0014, script | implementer found my θ spec defect (empty row set; OC-059); review: 1 Important (no code guard against dev sequences in training) fixed in f35f084 |
 
 ## Review rounds
 
