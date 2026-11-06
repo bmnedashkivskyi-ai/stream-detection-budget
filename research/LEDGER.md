@@ -586,3 +586,9 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 05's first direction spent on one label and model family.
 - Evidence: research/designs/2026-11-06-learned-call-policy.md; research/decisions-log.md OC-049..OC-058
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Gate-committed · G-0014 D6: paired bootstrap 95% CI lower bound of 1-in-12 learned policy - 8-phase stride 8 HOTA > -1 on val
+- Decision: Commit G-0014 before any D6 run: the metric of G-0013 on results/d6_val_gate.csv (the trigger row is the pinned windowed_policy config), seed 20261106, bar > −1.
+- Why: Owner Ruling 2026-11-06 "Goal 05: learned call policy, operating point, bar and budget"; Design Note research/designs/2026-11-06-learned-call-policy.md.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0014.toml @ 152c4e261dcc sha256:f8d73585ae18caa126247dc42d036be5443e21de65a2a501bfaa4bbc6a85f593
