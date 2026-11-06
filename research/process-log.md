@@ -37,6 +37,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-06 | builder check (sonnet) | D6 Design Note | 5 questions; 1 spec defect (unconditional θ would fire at the first allowed frame), fixed before code; all settled OC-055..OC-058 |
 | 2026-11-06 | implementer T1 (sonnet) + reviewer (opus) + fix round | D6 track_ids, features, label, logger | Approved, 5 Minor (3 fixed in 389a807) |
 | 2026-11-06 | implementer T2 (sonnet) + reviewer/final (opus) + 2 fix rounds | D6 training, PolicyTrigger, windowed_policy, G-0014, script | implementer found my θ spec defect (empty row set; OC-059); review: 1 Important (no code guard against dev sequences in training) fixed in f35f084 |
+| 2026-11-06 | claim auditor (sonnet) ×3 | D6 outcome note: whole, then 2 scoped re-audits | blocking (1 ORPHAN: unlabelled exploratory gap count), blocking (TOO BROAD: unmeasured window mechanism in the rewritten sentence), then clear |
 
 ## Review rounds
 
@@ -94,3 +95,5 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-06: own slip: commit 22ec562 recorded only the Ledger entry although its message named the Goal 04 / D5 text fixes (the path-limited git add ran while the Task 1 implementer was working in the same tree); fixes committed later with the clear verdict.
 - 2026-11-06: own slip: the D5 outcome note was committed (5874933) before its claim audit; the audit verdict and any fixes follow in later commits.
 - 2026-11-06: D5 closed by the owner after 3 of 10 dev attempts (best of 3: an exploratory −1.23 against stride 8; none met the proxy; val unspent). Dev base about 21 min wall for A and B (4 workers); each attempt about 2 min 20 s plus a ~1.5 min diagnosis. GPU use small (embedding only).
+- 2026-11-06: D6 closed after 7 of 10 dev attempts (best of 7: attempt 03, an exploratory −0.13 against stride 8; none met the proxy; val unspent). Compute: detection cache for 15 training sequences twice (~2 × 13 min GPU), training rows twice (~10 min each), on-policy rows twice (~12 min), each attempt ~2 min 20 s plus ~2 min diagnosis. The code changes for attempts 02 (running-quantile θ) and 07 (on-policy logging, multi-rows training) were written by the orchestrator inline, tests first, without a subagent task review; no gate depends on them.
+- 2026-11-06: own slip: in the first D6 outcome draft I wrote "20" gaps of ≥ 24 frames for attempt 01 (a shell sum that added the threshold, not the counts); caught by my own recount before the audit (true value 11).

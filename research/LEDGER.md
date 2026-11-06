@@ -606,3 +606,31 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: One of Goal 05's two directions closed without a val test.
 - Evidence: research/designs/2026-11-06-learned-call-policy.iterations.md; results/d6_dev_attempt0[1-7].csv
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Ruling · claim-audit: research/designs/2026-11-06-learned-call-policy.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, first audit, working tree). Findings: ORPHAN "11 and 7 gaps of 24 frames or more over the five sequences" (exploratory dev diagnostics without an in-clause label). Fixed: "an exploratory 11 and 7 gaps". No other finding.
+- Why: Auditor: "they come from exploratory dev runs and carry no \"exploratory\" label in their own clause. The section heading does not count as a label."
+- Cost if wrong: An unlabelled exploratory count in the D6 record.
+- Evidence: research/designs/2026-11-06-learned-call-policy.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · claim-audit: research/designs/2026-11-06-learned-call-policy.outcome.md — blocking (re-audit 1)
+- Decision: Verdict line: "Verdict: blocking" (scoped re-audit of the changed line). Previous finding (ORPHAN "11 and 7 gaps") resolved. New finding in the changed sentence: TOO BROAD "Attempts 01 and 02 let the rule run ahead of stride-12 pace; windows ran out of calls early and then waited" (the diagnostic counts gaps, not window allowances). Fixed with the auditor's narrower wording; the mechanism is marked as an untested explanation.
+- Why: Auditor: "The diagnostic does not record windows running out of calls early or the policy waiting. Those are explanations the data suggest but do not measure."
+- Cost if wrong: An untested mechanism stated as a finding in the D6 record.
+- Evidence: research/designs/2026-11-06-learned-call-policy.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · claim-audit: research/designs/2026-11-06-learned-call-policy.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit 2). Previous findings (ORPHAN "11 and 7 gaps"; TOO BROAD window mechanism) resolved. Findings: none.
+- Why: Auditor: "The sentence explicitly labels the mechanism as untested."
+- Cost if wrong: An overstated D6 sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
+- Evidence: research/designs/2026-11-06-learned-call-policy.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · D6 feature and training-row details decided during implementation
+- Decision: (1) The feature extractor infers a detector call from frames_since_call == 0, so features() runs on every consulted frame in both the logger and PolicyTrigger; features 3 and 13 are measured from the first post-call frame. (2) Per-point LK forward-backward error is clipped at 10 px for features 8–9. (3) Training rows include call frames as pre-call views (`is_call` column); θ is the median prediction on stride-12 rows with gap 12 (decisions-log OC-059). (4) early_stopping=False (OC-060). (5) Code guards reject any non-training sequence in policy_log and policy_train.
+- Why: (1)–(2) implementer choices accepted by the controller and the task reviewer; (3) the specified θ row set was empty (spec defect found by the implementer); (5) final review Important finding.
+- Cost if wrong: Slightly noisier features 3, 8, 9, 13; θ shifted by the pre-call view; none for the guard.
+- Evidence: sdb/policy.py, sdb/policy_log.py, sdb/policy_train.py @ f35f084; research/decisions-log.md OC-059, OC-060
+- Source: plan docs/superpowers/plans/2026-11-06-d6-learned-policy.md, SDD ledger lines: "Ruling: call inferred from frames_since_call==0; features 3/13 measured from the first post-call frame; FB error clipped at 10 px — all accepted (online, finite, consistent between training and policy as long as PolicyTrigger calls features() every consulted frame) — cost if wrong: slightly noisier features 3/8/9/13." / "Ruling: spec defect — θ set (stride 12, gap 12) is empty because call frames were not logged; policy_log now logs call frames too (pre-call view, is_call column), training uses all logged rows, θ = median predicted e_t at stride-12 gap-12 rows — cost if wrong: training rows include stride call frames (pre-call views), slightly shifting the fit toward gaps 12/16. Ruling: early_stopping=False so max_iter 200 is used exactly — cost if wrong: mild overfit vs early-stopped fit."
