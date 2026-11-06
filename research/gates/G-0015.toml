@@ -1,6 +1,6 @@
 id = "G-0015"
 title = "D7: paired bootstrap 95% CI lower bound of 1-in-12 learned call-gain policy - 8-phase stride 8 HOTA > -1 on val"
-status = "committed"
+status = "failed"
 plan = "docs/superpowers/plans/2026-11-06-d7-call-gain.md"
 design_note = "research/designs/2026-11-06-call-gain-policy.md"
 
@@ -16,3 +16,13 @@ Owner Ruling 2026-11-06 "Goal 05: learned call policy, operating point, bar and 
 """
 on_pass = "results-critique, claim audit, then report D7 (Goal 05 direction 2) positive within its scope"
 on_fail = "close D7 (Goal 05 direction 2); document as negative result"
+
+[result]
+value = -1.862405259168091
+recomputed_from = "results/d7_val_gate.csv"
+recompute_cmd = ".venv/bin/python -m sdb.gate_stats G-0015 results/d7_val_gate.csv"
+verdict = "failed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0015_blind.py"
+blind_value = -1.862405259168091
+date = 2026-11-06

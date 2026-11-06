@@ -654,3 +654,9 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Val is spent on a dev result that may be selection on 5 noisy sequences (best of 2 attempts in D7, after D6's 7); G-0015's CI on 25 sequences is the guard.
 - Evidence: research/designs/2026-11-06-call-gain-policy.iterations.md @ 23b0c79; results/d7_dev_attempt02.csv; results/d7_train_report_01.json
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Gate-evaluated · G-0015 D7: paired bootstrap 95% CI lower bound of 1-in-12 learned call-gain policy - 8-phase stride 8 HOTA > -1 on val — failed
+- Decision: G-0015 value −1.862405259168091 against the bar > −1: failed. Recomputed from results/d7_val_gate.csv (committed e63111f, after the gate) with `.venv/bin/python -m sdb.gate_stats G-0015 results/d7_val_gate.csv`; blind recompute by a fresh subagent gave −1.862405259168091 with its own script (research/gates/cmds/G-0015_blind.py).
+- Why: on_fail applies: "close D7 (Goal 05 direction 2); document as negative result". Blind brief, quoted: "You are computing one number from a raw file. You did not produce the file. … Raw file (repo-relative): results/d7_val_gate.csv … Metric definition (follow it exactly): <G-0015 metric text> … Return exactly two lines: cmd: … value: …"
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv @ e63111f; research/gates/cmds/G-0015_recompute.txt; research/gates/cmds/G-0015_blind.py
