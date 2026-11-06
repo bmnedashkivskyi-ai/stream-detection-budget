@@ -44,11 +44,11 @@ class WindowedTrigger:
     the call made by run_sequence). Needs st.n_frames to size the last window.
 
     Windows cover frames 2..W+1, W+2..2W+1, ...; a window of r frames allows
-    min(r, W) // 16 calls (A for a full window). At frame t, with e = frames of
+    min(r, W) // budget calls (A for a full window). At frame t, with e = frames of
     the window elapsed including t, used = calls made in it, left = allowance -
     used, frames_left = frames remaining including t, since = frames_since_call
     (excluding t), call iff left > 0 and any of
-      (i)   since + 1 >= min_gap, used < e // 16 + B, and the appearance rule
+      (i)   since + 1 >= min_gap, used < e // budget + B, and the appearance rule
             (no reported tracks, or fraction of confs < tau is >= phi);
       (ii)  since + 1 >= max_gap;
       (iii) frames_left <= left * min_gap and since + 1 >= max(1, frames_left // left)

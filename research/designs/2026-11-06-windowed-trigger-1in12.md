@@ -50,7 +50,8 @@ bound above −1 HOTA point.
 
 ## Comparisons and dev base — my call, OC-042
 `sdb/run_schedules.py` gains schedules `stride8` (8 phases) and `stride12`
-(12 phases) next to `stride16`, and `--budget` (12 or 16) for the trigger.
+(12 phases) next to `stride16`; the trigger's cap comes from its config's
+budget (12 or 16) (final review: corrected from a `--budget` option).
 Dev base `results/d5_dev_base.csv`: every, stride8 (8 phases), stride12
 (12 phases), LK tracker, 5 dev train sequences, duplicate runs. stride12
 is context only (the trigger against a fixed stride of equal call count),
@@ -82,7 +83,8 @@ than to stride 8.
 
 ## Statistics code — my call, OC-046 (builder check)
 `sdb/gate_stats.py` keeps its G-0001..G-0003 and `proxy` modes unchanged
-and gains: a loader that keeps rows of any `strideK` schedule by K (phases
+and gains (final review: the D5 modes accept stride8 and stride12 only,
+reject stride16): a loader that keeps rows of a `strideK` schedule by K (phases
 0..K−1); mode `G-0013` (the gate text below); mode `proxy-s8` printing
 mean T − mean S8 in HOTA points last; `validity --budget {12,16}` (default
 16) for the cap. stride12 rows never enter S8.

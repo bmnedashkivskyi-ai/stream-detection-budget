@@ -502,3 +502,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in the blocking entry.
 - Evidence: research/goal-04-call-savings-at-stride8-quality.md; research/designs/2026-11-06-windowed-trigger-1in12.md
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · G-0013 code reads non-finite HOTA in any row as an invalid file
+- Decision: `sdb/gate_stats.py` mode G-0013 returns −1000000000.0 if any row of the file, including every and stride12 rows that the gate text excludes from the value, has a non-finite or unparseable HOTA. Kept as is and named here before any val data exists; G-0013's text is not changed.
+- Why: Final code review of D5 (opus), Minor 3: "a NaN in a stride12 row would make the value BAD where the text implies it should still be computed. This is unlikely with TrackEval output." The stricter reading can only block a value, never pass one.
+- Cost if wrong: a G-0013 value of −1000000000.0 caused by a context row; it would be seen at evaluation and resolved under research-gate, not by editing the bar.
+- Evidence: sdb/gate_stats.py @ 7cabf37; research/gates/G-0013.toml
+- Source: plan docs/superpowers/plans/2026-11-06-d5-trigger-1in12.md, SDD ledger line: "minor 3: G-0013 code returns BAD on a non-finite HOTA in any row, incl. every/stride12 which the gate text excludes — stricter reading, can only block, recorded in Ledger before evaluation — cost if wrong: a gate value BAD for a NaN in a context row".

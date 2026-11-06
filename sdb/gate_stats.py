@@ -35,7 +35,6 @@ N_SEQ = 25
 SEED = 20261105
 SEED_D5 = 20261106
 CAP_BUDGET_D5 = 12
-OLD_STRIDES = {"stride16": (16,)}
 S8_STRIDES = {"stride8": 8, "stride12": 12}
 
 

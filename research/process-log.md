@@ -28,6 +28,10 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | builder check (sonnet, practice 1) | D3 Design Note | nothing important left |
 | 2026-11-05 | implementer T1 (sonnet) + reviewer (sonnet) | D3 LK signal hook, AppSignal, rule, attempt script | clean (3 minors deferred) |
 | 2026-11-05 | final reviewer (opus) + fix (sonnet) + re-review (sonnet) | D3 code branch | With fixes: 1 Important (embedder attached to every/stride16 jobs with a D3 config, ~17× val work), 4 minors; one fix wave, all addressed |
+| 2026-11-06 | builder check (sonnet) | D5 Design Note | 3 questions, settled as OC-044..OC-046 |
+| 2026-11-06 | claim auditor (sonnet) ×2 | Goal 04 note: whole, then scoped re-audit | blocking (1 ORPHAN: my "25%"), then clear |
+| 2026-11-06 | implementer T1 (sonnet) + reviewer (opus) + fix round (same implementer) | D5 budget-12 trigger, stride8/12, G-0013, proxy-s8, scripts | Approved, 7 Minor (5 fixed in 7cabf37); TDD order slip again (code before tests, RED by stash) |
+| 2026-11-06 | final reviewer (opus) | D5 code branch | Ready; 5 Minor (docstring, dead constant fixed; G-0013 stricter reading in Ledger; design-note wording fixed; 1 parked) |
 
 ## Review rounds
 
