@@ -48,6 +48,15 @@ def test_call_detected_by_frames_since_call_zero():
     assert x[2] == 1 and x[12] == 0
 
 
+def test_consecutive_calls_use_second_snapshot():
+    f = FeatureState()
+    features(fs(2, 0, [[0, 0, 10, 100], [200, 0, 210, 100]], ids=[1, 2]), f)
+    features(fs(3, 0, [[50, 0, 60, 100]], ids=[1]), f)          # second call: only track 1, moved
+    x = features(fs(4, 1, [[55, 0, 65, 100], [200, 0, 210, 100]], ids=[1, 2]), f)
+    assert x[2] == 1                                             # n at second call was 1, not 2
+    assert x[12] == pytest.approx(5 / 100)                       # only track 1, vs frame-3 centre
+
+
 def test_feature_values():
     boxes = [[0, 0, 10, 20], [5, 0, 15, 20], [100, 0, 110, 40]]
     fb = [np.array([1.0, 3.0, 5.0], np.float32), np.array([2.0], np.float32),
@@ -103,7 +112,7 @@ def test_features_run_without_gt(make_dataset, tmp_path):
     files = sorted((tmp_path / name / "img1").glob("*.jpg"))
     dets = dict(np.load(tmp_path / f"{name}.npz"))
     f, base, out = FeatureState(), stride_schedule(12), []
-    run_sequence(files, dets, lambda st: out.append(features(st, f)) is None or base(st))
+    run_sequence(files, dets, lambda st: (out.append(features(st, f)), base(st))[1])
     assert len(out) == 29 and np.isfinite(np.array(out)).all()
 
 

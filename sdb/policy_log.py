@@ -80,8 +80,8 @@ def main(argv=None) -> int:
     ap.add_argument("--no-signal", action="store_true",
                     help="tests only: use point-survival confidences instead of AppSignal")
     a = ap.parse_args(argv)
-    if a.workers > 2:
-        ap.error("--workers > 2 is not allowed on this host")
+    if a.workers > 4:
+        ap.error("--workers > 4 is not allowed on this host")
     from sdb.run_schedules import build_meta
     raw_argv = list(sys.argv if argv is None else ["policy_log", *argv])
     jobs = [(q, k, str(a.data), str(a.dets), a.min_gap, a.max_gap, not a.no_signal,
