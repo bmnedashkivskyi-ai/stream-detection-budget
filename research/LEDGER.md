@@ -447,3 +447,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing at 1 in 16 may spend Goal 03's last direction where the operating point, not the scheme, limits the result; revising spends set-up time; refuting closes the question within the tested scope.
 - Evidence: research/designs/2026-11-05-windowed-appearance-trigger.outcome.md; research/designs/2026-11-05-windowed-appearance-trigger.iterations.md; research/diagnostics/d4_attempt01_diag_dev.txt; results/baseline_curve_train_dev.csv; results/baseline_curve_train_dev_sparse.csv
 - Source: conversation 2026-11-06, owner: "concept review зараз".
+
+## 2026-11-06 · Goal-closed · Goal 03 revised
+- Decision: Close Goal 03 as revised; a Goal 04 is to be opened at a different operating point (budget and bars set by the owner's Ruling before it opens). DanceTrack val remains unspent; G-0010..G-0012 stay committed without a [result]; the train dev sequences, the detection cache, the LK carrier, AppSignal and the D3/D4 code carry over.
+- Why: Concept review 2026-11-06 of Goal 03; owner chose "Ревізія: робоча точка (Recommended)".
+- Cost if wrong: Goal 03's question (windowed budget at 1 in 16) is left with one negative direction of K = 2.
+- Evidence: research/goal-03-windowed-budget-appearance-trigger.md; Concept-review 2026-11-06 · Goal 03 after D4
+- Source: conversation 2026-11-06.

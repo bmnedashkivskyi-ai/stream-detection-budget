@@ -1,6 +1,6 @@
 # Goal Note: Appearance-consistency trigger under a windowed call budget vs fixed stride on DanceTrack
 
-Date: 2026-11-05 · Status: open
+Date: 2026-11-05 · Status: closed revised 2026-11-06 (Ledger Goal-closed 2026-11-06 · Goal 03 revised)
 
 Commit this note and record a `Goal-opened` Ledger entry before the
 first direction under it (spec §4.6, ADR-0006). The numbers below are
