@@ -9,3 +9,14 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d5_de
   τ 0.811842942237854, φ 0.25, ResNet-18 ImageNet on CUDA.
 - Config: configs/d5_attempt01.json, sha256 de47cd859817abdbb022d3437365608162426cc43631d733fc8c1cae0570a759.
 - Run: scripts/d5_attempt.sh 01, after the dev base (Task 2) is committed.
+
+## Dev base (Task 2)
+- scripts/d5_base.sh: exit 0; 105 rows; CSV and tracker files A == B (sha256
+  cf47ffd62e3b77448deb9628c3ccc8f8b3732c08f1df18a4a4716c254f0a28e1); A 08:18, B 08:28.
+- Code: started at 7cabf37; meta records HEAD ee8d398 (this log's commit, made
+  during the run; no code change between them) and git_dirty true (the run's own
+  untracked output files in results/ at meta write time).
+- Means over the 5 sequences of per-sequence HOTA (exploratory dev): every an
+  exploratory 30.835, stride8 (8-phase mean) an exploratory 26.340, stride12
+  (12-phase mean) an exploratory 25.496. So the proxy asks the trigger at 1 in
+  12 for an exploratory +0.84 over the equal-call stride 12.
