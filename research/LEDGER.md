@@ -579,3 +579,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in the Ruling above.
 - Evidence: research/goal-05-learned-call-policy.md
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Direction-opened · D6 (Goal 05, direction 1 of K = 2): learned box-error predictor as the call rule at 1 in 12
+- Decision: Open D6 as written in its Design Note: HistGradientBoostingRegressor predicting e_t (1 − mean best IoU of GT boxes with reported boxes) from 13 online features, trained on the 15 non-dev train1 sequences (rows at gaps 9..16 under phase-0 strides 12, 16, 24); pre-registered stop before attempt 1 if grouped-CV Spearman is not 0.05 above frames-since-call alone; WindowedTrigger at budget 12 (W 96, A 8, B 2, min_gap 9, max_gap 16) with rule predicted e_t ≥ θ (median at stride-12 call frames); dev base results/d5_dev_base.csv; N = 10; proxy mean T − mean S8 ≥ 0; gate G-0014 committed with the plan before attempt 1.
+- Why: Goal 05 (opened 2026-11-06); design calls OC-049..OC-058 under delegation after one builder-check round.
+- Cost if wrong: Goal 05's first direction spent on one label and model family.
+- Evidence: research/designs/2026-11-06-learned-call-policy.md; research/decisions-log.md OC-049..OC-058
+- Source: conversation 2026-11-06.

@@ -34,6 +34,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-06 | final reviewer (opus) | D5 code branch | Ready; 5 Minor (docstring, dead constant fixed; G-0013 stricter reading in Ledger; design-note wording fixed; 1 parked) |
 | 2026-11-06 | claim auditor (sonnet) ×2 | D5 outcome note: whole, then scoped re-audit | blocking (1 TOO BROAD: my noise comparison, also in the owner's option text), then clear |
 | 2026-11-06 | claim auditor (sonnet) | Summary of Goals 01–04 | clear (2 advisory wording notes) |
+| 2026-11-06 | builder check (sonnet) | D6 Design Note | 5 questions; 1 spec defect (unconditional θ would fire at the first allowed frame), fixed before code; all settled OC-055..OC-058 |
 
 ## Review rounds
 
