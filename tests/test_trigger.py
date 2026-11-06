@@ -444,3 +444,44 @@ def test_stride12_calls(n):
         assert calls[0] == 1
         # frame 1 is forced by run_sequence on top of frames 1 + p, 13 + p, ...
         assert len(calls) == len(range(1 + p, n + 1, 12)) + (1 if p else 0)
+
+
+# ---- D6: windowed_policy ----
+def _policy_cfg(tmp_path, **over):
+    import joblib
+    m = tmp_path / "m.joblib"
+    joblib.dump({"x": 1}, m)
+    cfg = {"rule": "windowed_policy", "budget": 12, "W": 96, "A": 8, "B": 2, "min_gap": 9,
+           "max_gap": 16, "theta": 0.3, "model_path": str(m),
+           "model_sha256": hashlib.sha256(m.read_bytes()).hexdigest(),
+           "embed_model": "resnet18_imagenet1k_v1", "embed_device": "cuda"}
+    cfg.update(over)
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps(cfg))
+    return p
+
+
+def test_parse_windowed_policy(tmp_path):
+    params, sha, rule = parse_trigger_config_rule(_policy_cfg(tmp_path))
+    assert rule == "windowed_policy" and params["theta"] == 0.3 and params["W"] == 96
+    kw, emb = split_trigger_params(params)
+    assert emb == {"embed_model": "resnet18_imagenet1k_v1", "embed_device": "cuda"}
+    assert set(kw) == {"W", "A", "B", "min_gap", "max_gap", "budget", "theta", "model_path",
+                       "model_sha256"}
+
+
+@pytest.mark.parametrize("over", [{"budget": 16, "W": 96, "A": 6}, {"A": 7}, {"extra": 1},
+                                  {"theta": None}, {"theta": "x"}, {"model_sha256": "0" * 64},
+                                  {"model_path": "/nonexistent/m.joblib"}])
+def test_parse_windowed_policy_rejects(tmp_path, over):
+    with pytest.raises(ValueError):
+        parse_trigger_config_rule(_policy_cfg(tmp_path, **over))
+
+
+def test_parse_windowed_policy_missing_key(tmp_path):
+    p = _policy_cfg(tmp_path)
+    cfg = json.loads(p.read_text())
+    del cfg["model_sha256"]
+    p.write_text(json.dumps(cfg))
+    with pytest.raises(ValueError, match="missing"):
+        parse_trigger_config_rule(p)

@@ -321,3 +321,11 @@ def test_cli_g0013_and_proxy_s8(tmp_path, capsys):
     with pytest.raises(SystemExit) as e:
         main(["G-0013", str(p), str(p)])
     assert e.value.code == 2
+
+
+def test_g0014_equals_g0013(tmp_path):
+    d = np.random.default_rng(3).normal(-0.2, 1.5, size=25)
+    p = write(tmp_path / "a.csv", s8_rows(d=d))
+    assert compute("G-0014", [p]) == compute("G-0013", [p])
+    assert compute("G-0014", [p])[0] != BAD
+    assert compute("G-0014", [write(tmp_path / "b.csv", s8_rows(n_seq=3))])[0] == BAD

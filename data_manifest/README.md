@@ -17,3 +17,10 @@ Derived, not in git: cached detections `runs/dets/<split>/<seq>.npz`
   `random.Random(20261105).sample(sorted(train1), 5)`. Spent for
   development from 2026-11-05.
 - Gate: DanceTrack val (25 sequences). Not downloaded, not scored.
+
+## Python packages added for D6
+
+| Package | Version | Licence | Use |
+|---|---|---|---|
+| scikit-learn | 1.9.1 | BSD-3-Clause | HistGradientBoostingRegressor, GroupKFold (sdb/policy_train.py) |
+| joblib | 1.6.0 (installed with scikit-learn) | BSD-3-Clause | model files under runs/policy/ |

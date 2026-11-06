@@ -16,12 +16,14 @@ every frame the schedule is consulted (frames >= 2), including call frames.
 """
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 
 from sdb.track import FrameState, iou_matrix
+from sdb.trigger import WindowedTrigger
 
 APP_THR = 0.811842942237854   # fraction-below threshold of feature 7
 PAIR_IOU = 0.3
@@ -90,3 +92,47 @@ def load_gt(seq_dir: Path) -> dict[int, np.ndarray]:
     g = np.loadtxt(Path(seq_dir) / "gt" / "gt.txt", delimiter=",", ndmin=2)
     return {int(f): np.c_[x[:, 2], x[:, 3], x[:, 2] + x[:, 4], x[:, 3] + x[:, 5]].astype(np.float32)
             for f in np.unique(g[:, 0]) for x in [g[g[:, 0] == f]]}
+
+
+def check_model_sha(path, sha: str) -> None:
+    p = Path(path)
+    if not p.is_file():
+        raise ValueError(f"model_path not found: {path!r}")
+    got = hashlib.sha256(p.read_bytes()).hexdigest()
+    if got != sha:
+        raise ValueError(f"model sha256 mismatch for {path}: file {got}, config {sha!r}")
+
+
+def load_model(path, sha: str):
+    """joblib-load a model after checking its sha256 (mismatch = ValueError)."""
+    import joblib
+    check_model_sha(path, sha)
+    return joblib.load(path)
+
+
+class PolicyTrigger(WindowedTrigger):
+    """WindowedTrigger whose rule (i) is model.predict(features)[0] >= theta.
+    All window / pace / max-gap / catch-up logic is inherited unchanged.
+    features() is evaluated on every consulted frame (frames >= 2), including
+    frames where rule (i) is not reached, so the FeatureState sees every call."""
+
+    def __init__(self, model, theta: float, W: int = 96, A: int = 8, B: int = 2,
+                 min_gap: int = 9, max_gap: int = 16, budget: int = 12):
+        super().__init__(0.0, 0.0, W, A, B, min_gap, max_gap, budget)   # tau, phi unused
+        self.model, self.theta = model, theta
+        self._fstate, self._x = FeatureState(), None
+
+    @classmethod
+    def from_params(cls, p: dict) -> "PolicyTrigger":
+        kw = {k: p[k] for k in ("W", "A", "B", "min_gap", "max_gap", "budget", "theta")}
+        return cls(load_model(p["model_path"], p["model_sha256"]), **kw)
+
+    def _rule(self, st: FrameState) -> bool:
+        return float(self.model.predict(self._x.reshape(1, -1))[0]) >= self.theta
+
+    def __call__(self, st: FrameState) -> bool:
+        if st.frame == 2:
+            self._fstate = FeatureState()
+        if st.frame >= 2:
+            self._x = features(st, self._fstate)
+        return super().__call__(st)

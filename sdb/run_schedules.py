@@ -105,7 +105,11 @@ def _job(job):
         sch = stride_schedule(STRIDES[schedule], phase)
     else:
         # parsed once in the parent; D4 params carry W
-        sch = (WindowedTrigger if "W" in trig_params else BudgetedTrigger)(**trig_params)
+        if "theta" in trig_params:   # D6: loads the model in the worker, sha checked again
+            from sdb.policy import PolicyTrigger
+            sch = PolicyTrigger.from_params(trig_params)
+        else:
+            sch = (WindowedTrigger if "W" in trig_params else BudgetedTrigger)(**trig_params)
     timing = None
     if tracker == "kalman":
         from sdb.kalman import run_sequence_kf
@@ -115,7 +119,7 @@ def _job(job):
             from sdb.appearance import AppUncSignal
             signal = AppUncSignal(_embedder(embed_cfg["embed_device"]), timing=timing)
         rows, n_calls = run_sequence_kf(files, dets, sch, signal=signal, timing=timing)
-    elif embed_cfg is not None and schedule == "trigger":  # D3, D4: LK, signal for the trigger job only
+    elif embed_cfg is not None and schedule == "trigger":  # D3, D4, D6: LK, signal for the trigger job only
         from sdb.appearance import AppSignal
         timing = {}
         signal = AppSignal(_embedder(embed_cfg["embed_device"]), timing=timing)
@@ -187,7 +191,7 @@ def main(argv=None) -> int:
         # Parsed once, here; workers get the parameters, never the file. The
         # sha is of the bytes that were parsed. Fails early on null tau etc.
         trig_params, sha, rule = parse_trigger_config_rule(a.trigger_config)
-        want = "kalman" if rule == D2_RULE else "lk"  # D1, D3 and D4 rules run on LK
+        want = "kalman" if rule == D2_RULE else "lk"  # D1, D3, D4 and D6 rules run on LK
         if a.tracker != want:
             ap.error(f"rule {rule} needs --tracker {want}, got {a.tracker}")
         trig_params, embed_cfg = split_trigger_params(trig_params)

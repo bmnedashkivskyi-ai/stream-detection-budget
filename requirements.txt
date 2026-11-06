@@ -7,3 +7,5 @@ opencv-python-headless==4.10.0.84
 pillow==11.0.0
 nvidia-ml-py==12.560.30
 pytest==8.3.3
+scikit-learn==1.9.1
+joblib==1.6.0

@@ -147,3 +147,123 @@ def test_cli_writes_npz_and_meta(make_dataset, tmp_path):
     assert set(z["seq"]) == {name} and set(z["stride"]) == {12}
     meta = json.loads((tmp_path / "rows.npz.meta.json").read_text())
     assert {"argv", "git_commit", "dets_sha256"} <= set(meta)
+
+
+# ---- Task 2: PolicyTrigger and training ----
+class _Stub:
+    def __init__(self, v):
+        self.v, self.seen = v, []
+
+    def predict(self, X):
+        self.seen.append(np.array(X, copy=True))
+        return np.full(len(X), self.v)
+
+
+def _drive(trig, n, confs=(0.9,), boxes=((0, 0, 10, 20),)):
+    calls, since = [], 0   # since = frames_since_call as run_sequence reports it
+    for t in range(2, n + 1):
+        st = FrameState(frame=t, n_frames=n, frames_since_call=since,
+                        track_confs=list(confs), track_boxes=np.array(boxes, np.float32),
+                        track_ids=np.arange(len(confs)), track_fb=[np.zeros(3)] * len(confs),
+                        image_size=(100, 100))
+        if trig(st):
+            calls.append(t)
+            since = 0
+        else:
+            since += 1
+    return calls
+
+
+@pytest.mark.parametrize("n", [40, 97, 300])
+def test_policy_trigger_always_high_respects_cap_and_min_gap(n):
+    from sdb.policy import PolicyTrigger
+    stub = _Stub(1.0)
+    trig = PolicyTrigger(stub, theta=0.5, W=96, A=8, B=2, min_gap=9, max_gap=16, budget=12)
+    calls = _drive(trig, n)
+    assert len(calls) <= 1 + (n - 1) // 12
+    full = [1] + calls
+    gaps = np.diff(full)
+    assert (gaps[:-1] >= 9).all() or len(gaps) <= 1
+    assert len(stub.seen) > 0
+
+
+def test_policy_trigger_never_calls_model_below_min_gap_but_syncs_features():
+    from sdb.policy import PolicyTrigger
+    stub = _Stub(0.0)   # never above theta: only max_gap / catch-up calls
+    trig = PolicyTrigger(stub, theta=0.5, W=96, A=8, B=2, min_gap=9, max_gap=16, budget=12)
+    calls = _drive(trig, 100)
+    assert calls and all(b - a <= 16 for a, b in zip([1] + calls, calls))
+    # feature state saw the call: after a call the next frame has x[0] == 1 (gap 1)
+    assert all(x[0, 0] >= 9 for x in stub.seen)
+
+
+def test_policy_trigger_compares_prediction_to_theta():
+    from sdb.policy import PolicyTrigger
+    hi = _drive(PolicyTrigger(_Stub(0.6), 0.5, 96, 8, 2, 9, 16, 12), 60)
+    lo = _drive(PolicyTrigger(_Stub(0.4), 0.5, 96, 8, 2, 9, 16, 12), 60)
+    assert hi[0] == 10 and lo[0] > 10   # frame 10: gap 9
+
+
+def test_load_model_checks_sha(tmp_path):
+    import joblib
+    from sdb.policy import load_model
+    p = tmp_path / "m.joblib"
+    joblib.dump({"a": 1}, p)
+    import hashlib
+    sha = hashlib.sha256(p.read_bytes()).hexdigest()
+    assert load_model(p, sha) == {"a": 1}
+    with pytest.raises(ValueError, match="sha256"):
+        load_model(p, "0" * 64)
+
+
+def _synthetic(n_seq=6, per=80, seed=0):
+    rng = np.random.default_rng(seed)
+    X = rng.normal(size=(n_seq * per, 13))
+    X[:, 0] = rng.integers(9, 17, size=len(X))
+    y = np.clip(0.05 * X[:, 0] + 0.2 * X[:, 3] + 0.05 * rng.normal(size=len(X)), 0, 1)
+    seq = np.repeat([f"s{i}" for i in range(n_seq)], per)
+    stride = np.tile([12, 16], len(X) // 2)
+    gap = np.where(stride == 12, 12, X[:, 0].astype(int))
+    return dict(X=X, y=y, seq=seq, stride=stride, gap=gap)
+
+
+def test_train_is_deterministic_and_reports(tmp_path):
+    from sdb.policy_train import train
+    rows = _synthetic()
+    m1, r1 = train(**rows)
+    m2, r2 = train(**rows)
+    np.testing.assert_array_equal(m1.predict(rows["X"]), m2.predict(rows["X"]))
+    assert r1["theta"] == r2["theta"] and r1["cv_spearman_model"] == r2["cv_spearman_model"]
+    sel = (rows["stride"] == 12) & (rows["gap"] == 12)
+    assert r1["theta"] == float(np.median(m1.predict(rows["X"][sel])))
+    assert r1["stop"] == (r1["cv_spearman_model"] < r1["cv_spearman_feature1"] + 0.05)
+    assert r1["cv_folds"] == 5 and r1["n_rows"] == len(rows["y"])
+
+
+def test_train_fails_clearly_with_fewer_than_5_sequences():
+    from sdb.policy_train import train
+    with pytest.raises(ValueError, match="at least 5"):
+        train(**_synthetic(n_seq=3))
+
+
+def test_train_cli_no_cv_writes_model_and_report(tmp_path):
+    from sdb import policy_train
+    rows = _synthetic(n_seq=1)
+    np.savez(tmp_path / "r.npz", **rows)
+    rc = policy_train.main(["--rows", str(tmp_path / "r.npz"), "--out-model", str(tmp_path / "m.joblib"),
+                            "--report", str(tmp_path / "rep.json"), "--no-cv"])
+    assert rc == 0
+    rep = json.loads((tmp_path / "rep.json").read_text())
+    import hashlib
+    assert rep["model_sha256"] == hashlib.sha256((tmp_path / "m.joblib").read_bytes()).hexdigest()
+    assert rep["cv_skipped"] is True and "theta" in rep and "theta_basis" in rep
+
+
+def test_train_theta_gap_empty_is_a_clear_error_and_option_works():
+    from sdb.policy_train import train
+    rows = _synthetic()
+    rows["gap"] = np.minimum(rows["gap"], 11)   # real rows are non-call frames: gap <= 11 at stride 12
+    with pytest.raises(ValueError, match="gap 12"):
+        train(**rows, cv=False)
+    _, rep = train(**rows, cv=False, theta_gap=11)
+    assert rep["theta_gap"] == 11
