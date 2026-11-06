@@ -21,3 +21,19 @@ Training: 15 non-dev train1 sequences. Dev: dancetrack0006, 0008, 0012, 0032, 00
   model.
 - Config: configs/d7_attempt01.json, sha256 19623927d5583c68f6a2486d4a39fa0e71cad6dd914ad43ae58678b18d21b940.
 - Run: scripts/d7_attempt.sh 01.
+- Outcome (exploratory dev): proxy NOT met, very close. Code @ d8c357b; exit 0,
+  A 17:50:32, B 17:51:46; A == B; validity ok. proxy_s8_diff = an exploratory
+  −0.012183320062266745 (bar ≥ 0). Mean an exploratory 26.33 (stride 8 an
+  exploratory 26.34, stride 12 an exploratory 25.50); above stride 8 on
+  dancetrack0032 and 0051, below on 0006, 0008, 0012.
+- Diagnosis (d7_attempt01_diag_dev.txt; exploratory dev): rule 17–29 calls per
+  sequence, catch-up 22–52, max gap 16, no gaps ≥ 24.
+
+## Attempt 02
+- Change (from 01): B 0 → 1 (my call, OC-072).
+- Reason: the label is the gain of calling now rather than later, which is
+  what an early call needs; with B 0 the rule is consulted only when a call is
+  due, so the model can only defer. B 1 lets it call one call ahead of pace;
+  in D6 the same change from attempt 03 kept windows free of long gaps.
+- Config: configs/d7_attempt02.json, sha256 886445badc383a711a11e86e011c817d444b2eb9f66095e6f091f8422a28b587.
+- Run: scripts/d7_attempt.sh 02.
