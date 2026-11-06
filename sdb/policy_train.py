@@ -18,8 +18,14 @@ from pathlib import Path
 
 import numpy as np
 
+TRAIN_SEQS = frozenset(f"dancetrack{i:04d}" for i in (
+    1, 2, 15, 16, 20, 23, 24, 27, 29, 33, 37, 39, 44, 45, 49))
 MARGIN = 0.05
 FOLDS = 5
+
+
+def sibling_report_path(model_path: Path) -> Path:
+    return model_path.with_name(model_path.name + ".report.json")
 
 
 def make_model():
@@ -37,6 +43,9 @@ def _rho(a, b) -> float:
 def train(X, y, seq, stride, gap, cv: bool = True, folds: int = FOLDS, theta_gap: int = 12):
     """Returns (fitted model, report dict)."""
     X, y, seq = np.asarray(X, np.float64), np.asarray(y, np.float64), np.asarray(seq)
+    bad = sorted(set(seq.tolist()) - TRAIN_SEQS)
+    if bad:
+        raise ValueError(f"not training sequences (dev/val are never read by training): {bad}")
     n_seq = len(set(seq.tolist()))
     rep = {"model_params": {"loss": "squared_error", "max_iter": 200, "learning_rate": 0.1,
                            "max_leaf_nodes": 15, "random_state": 0, "early_stopping": False},
@@ -86,7 +95,9 @@ def main(argv=None) -> int:
     rep["rows_sha256"] = hashlib.sha256(a.rows.read_bytes()).hexdigest()
     rep["sklearn_version"], rep["joblib_version"] = sklearn.__version__, joblib.__version__
     a.report.parent.mkdir(parents=True, exist_ok=True)
-    a.report.write_text(json.dumps(rep, indent=2) + "\n")
+    text = json.dumps(rep, indent=2) + "\n"
+    a.report.write_text(text)
+    sibling_report_path(a.out_model).write_text(text)   # read by scripts/d6_attempt.sh
     if not a.no_cv:
         print(f"cv_spearman_model {rep['cv_spearman_model']!r}")
         print(f"cv_spearman_feature1 {rep['cv_spearman_feature1']!r}")

@@ -15,6 +15,9 @@ $PY -c 'import json,sys; c=json.load(open(sys.argv[1])); sys.exit(0 if c.get("ru
   || { echo "$CFG rule is not windowed_policy" >&2; exit 5; }
 $PY -c 'import json,sys; c=json.load(open(sys.argv[1])); sys.exit(0 if c.get("budget")==12 else 1)' $CFG \
   || { echo "$CFG budget is not 12" >&2; exit 7; }
+MODEL=$($PY -c 'import json,sys; print(json.load(open(sys.argv[1]))["model_path"])' $CFG)
+$PY -c 'import json,sys; r=json.load(open(sys.argv[1])); sys.exit(0 if r.get("cv_skipped") is False and r.get("stop") is False else 1)' "$MODEL.report.json" \
+  || { echo "$MODEL.report.json missing, CV skipped, or stop check failed" >&2; exit 8; }
 run() { # $1 runs dir, $2 out csv
   rm -rf "$1"
   $PY -m sdb.run_schedules --data data/dancetrack/train1 --dets runs/dets/train1 --seqs $SEQS \

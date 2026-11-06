@@ -53,6 +53,8 @@ def _job(job):
     seq, stride, data, dets_dir, min_gap, max_gap, use_signal, device = job
     import cv2
     cv2.setNumThreads(1)
+    from threadpoolctl import threadpool_limits
+    threadpool_limits(1)
     t0 = time.time()
     signal = None
     if use_signal:
@@ -78,9 +80,16 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--embed-device", default="cuda")
+    ap.add_argument("--allow-any-seq", action="store_true",
+                    help="tests only: skip the training-sequence guard")
     ap.add_argument("--no-signal", action="store_true",
                     help="tests only: use point-survival confidences instead of AppSignal")
     a = ap.parse_args(argv)
+    if not a.allow_any_seq:
+        from sdb.policy_train import TRAIN_SEQS
+        bad = sorted(set(a.seqs) - TRAIN_SEQS)
+        if bad:
+            raise ValueError(f"not training sequences (dev/val are never read by training): {bad}")
     if a.workers > 4:
         ap.error("--workers > 4 is not allowed on this host")
     from sdb.run_schedules import build_meta

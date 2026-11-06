@@ -140,7 +140,7 @@ def test_cli_writes_npz_and_meta(make_dataset, tmp_path):
     out = tmp_path / "rows.npz"
     rc = policy_log.main(["--data", str(data), "--dets", str(data), "--seqs", name,
                           "--strides", "12", "--out", str(out), "--workers", "1",
-                          "--no-signal"])
+                          "--no-signal", "--allow-any-seq"])
     assert rc == 0
     z = np.load(out)
     assert set(z.files) == {"X", "y", "seq", "stride", "gap", "is_call"}
@@ -160,9 +160,11 @@ class _Stub:
         return np.full(len(X), self.v)
 
 
-def _drive(trig, n, confs=(0.9,), boxes=((0, 0, 10, 20),)):
+def _drive(trig, n, confs=(0.9,), boxes=((0, 0, 10, 20),), ntr=None):
     calls, since = [], 0   # since = frames_since_call as run_sequence reports it
     for t in range(2, n + 1):
+        if ntr is not None:
+            confs, boxes = (0.9,) * ntr(t), tuple((20 * k, 0, 20 * k + 10, 20) for k in range(ntr(t)))
         st = FrameState(frame=t, n_frames=n, frames_since_call=since,
                         track_confs=list(confs), track_boxes=np.array(boxes, np.float32),
                         track_ids=np.arange(len(confs)), track_fb=[np.zeros(3)] * len(confs),
@@ -184,7 +186,16 @@ def test_policy_trigger_always_high_respects_cap_and_min_gap(n):
     assert len(calls) <= 1 + (n - 1) // 12
     full = [1] + calls
     gaps = np.diff(full)
-    assert (gaps[:-1] >= 9).all() or len(gaps) <= 1
+    # a gap < 9 is only allowed where the catch-up condition holds (frames_left <= left * min_gap)
+    prev = 1
+    for c in calls:
+        if c - prev < 9:
+            w = (c - 2) // 96
+            start, r = 2 + w * 96, min(96, n - 1 - w * 96)
+            allowance = 8 if r >= 96 else r // 12
+            used = sum(1 for x in calls if start <= x < c)
+            assert start + r - c <= (allowance - used) * 9, (c, prev)
+        prev = c
     assert len(stub.seen) > 0
 
 
@@ -194,8 +205,29 @@ def test_policy_trigger_never_calls_model_below_min_gap_but_syncs_features():
     trig = PolicyTrigger(stub, theta=0.5, W=96, A=8, B=2, min_gap=9, max_gap=16, budget=12)
     calls = _drive(trig, 100)
     assert calls and all(b - a <= 16 for a, b in zip([1] + calls, calls))
-    # feature state saw the call: after a call the next frame has x[0] == 1 (gap 1)
     assert all(x[0, 0] >= 9 for x in stub.seen)
+
+
+def test_policy_trigger_features_every_frame_and_snapshot_after_forced_call(monkeypatch):
+    from sdb import policy
+    from sdb.policy import PolicyTrigger
+    spy = []
+    real = policy.features
+    stub = _Stub(0.0)   # model never fires: first call is the max_gap call at frame 17
+    trig = PolicyTrigger(stub, theta=0.5, W=96, A=8, B=2, min_gap=9, max_gap=16, budget=12)
+    xs = {}
+    orig = real
+
+    def rec(st, fs):
+        x = orig(st, fs)
+        xs[st.frame] = x
+        return x
+    monkeypatch.setattr(policy, "features", lambda st, fs: (spy.append(st.frame), rec(st, fs))[1])
+    calls = _drive(trig, 200, ntr=lambda t: 1 if t <= 10 else 3)
+    assert spy == list(range(2, 201))                 # every consulted frame, in order
+    assert calls[0] == 17
+    assert xs[16][2] == 2                            # 3 tracks now, snapshot at frame 2 had 1
+    assert xs[19][2] == 0 and xs[19][0] == 2         # snapshot refreshed at frame 18 (3 tracks)
 
 
 def test_policy_trigger_compares_prediction_to_theta():
@@ -217,12 +249,16 @@ def test_load_model_checks_sha(tmp_path):
         load_model(p, "0" * 64)
 
 
+TRAIN_SEQS = ["dancetrack0001", "dancetrack0002", "dancetrack0015", "dancetrack0016",
+              "dancetrack0020", "dancetrack0023"]
+
+
 def _synthetic(n_seq=6, per=80, seed=0):
     rng = np.random.default_rng(seed)
     X = rng.normal(size=(n_seq * per, 13))
     X[:, 0] = rng.integers(9, 17, size=len(X))
     y = np.clip(0.05 * X[:, 0] + 0.2 * X[:, 3] + 0.05 * rng.normal(size=len(X)), 0, 1)
-    seq = np.repeat([f"s{i}" for i in range(n_seq)], per)
+    seq = np.repeat(TRAIN_SEQS[:n_seq], per)
     stride = np.tile([12, 16], len(X) // 2)
     gap = np.where(stride == 12, 12, X[:, 0].astype(int))
     return dict(X=X, y=y, seq=seq, stride=stride, gap=gap)
@@ -279,3 +315,18 @@ def test_stride12_gap12_rows_exist_and_are_calls(make_dataset, tmp_path):
     assert sel.sum() == 3 and (ic[sel] == 1).all() and (ic[~sel] == 0).all()
     from sdb.policy_train import make_model
     assert make_model().get_params()["early_stopping"] is False
+
+
+def test_train_rejects_dev_sequences():
+    from sdb.policy_train import train
+    rows = _synthetic()
+    rows["seq"] = np.where(rows["seq"] == "dancetrack0001", "dancetrack0012", rows["seq"])
+    with pytest.raises(ValueError, match="training sequences"):
+        train(**rows, cv=False)
+
+
+def test_policy_log_rejects_dev_sequences(tmp_path):
+    from sdb import policy_log
+    with pytest.raises(ValueError, match="training sequences"):
+        policy_log.main(["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs",
+                         "dancetrack0012", "--out", str(tmp_path / "r.npz")])

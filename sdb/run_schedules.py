@@ -93,6 +93,8 @@ def _job(job):
     schedule, phase, seq, data, dets_dir, runs, trig_params, tracker, embed_cfg = job
     import cv2
     cv2.setNumThreads(1)  # one CPU thread per worker; no oversubscription
+    from threadpoolctl import threadpool_limits
+    threadpool_limits(1)  # sklearn / OpenMP too (D6 model predict)
     from sdb.trigger import BudgetedTrigger, WindowedTrigger  # imported in worker; state never shared
     t0 = time.time()
     files = sorted((Path(data) / seq / "img1").glob("*.jpg"))
