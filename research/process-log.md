@@ -48,6 +48,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | D4 Design Note | builder check | 1 | catch-up would burst on consecutive frames (spec defect, fixed before code); 5 more questions settled as orchestrator calls |
 | 2026-11-05 | D4 code branch | task review (sonnet), final review (opus) | 1 + 1 fix wave | 1 Important: W not a multiple of 16 accepted (would under-spend vs stride 16); fixed before attempt 01 |
 | 2026-11-05 | D4 outcome note | claim audit | 1 (whole) | none |
+| 2026-11-06 | D5 Design Note | builder check (sonnet) | 1 | val download/cost, attempt base, gate_stats wiring; all settled as orchestrator calls OC-044..OC-046 |
 
 ## Lost compute
 

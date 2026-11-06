@@ -468,3 +468,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in the Ruling above.
 - Evidence: research/goal-04-call-savings-at-stride8-quality.md
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Direction-opened · D5 (Goal 04, direction 1 of K = 2): windowed appearance trigger at 1 in 12 against stride 8
+- Decision: Open D5 as written in its Design Note: LK tracker unchanged, AppSignal, WindowedTrigger at budget 12 (W = 96, A = 8, floor(r/12) for a last partial window, frame 1 always called; B 2, min_gap 6, max_gap 16, τ from D3 attempt 01, φ 0.25), dev base every + 8-phase stride 8 + 12-phase stride 12, N = 10 attempts on the 5 dev sequences, dev proxy mean T − mean S8 ≥ 0, gate G-0013 committed with the plan before attempt 1.
+- Why: Goal 04 (opened 2026-11-06); design calls OC-040..OC-046 under delegation after one builder-check round.
+- Cost if wrong: Goal 04's first direction spent on the D4 mechanism at a new operating point.
+- Evidence: research/designs/2026-11-06-windowed-trigger-1in12.md; research/decisions-log.md OC-040..OC-046
+- Source: conversation 2026-11-06, owner "так" to starting the first direction's design.
