@@ -667,3 +667,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the verdict; the results critique decides what may be claimed from it.
 - Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv
 - Source: research-gate on_fail.
+
+## 2026-11-06 · Ruling · results-critique: G-0015 — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)". Findings: (1) [noise] gate value reproduced; 95% CI of mean(T − S8) [−1.86, −0.51] includes −1: "non-inferiority within 1 point not shown; worse than stride 8" is supported, "inferior by more than the margin" is not; dancetrack0025 alone −6.13, without it lower bound −1.51 — verified by running (critic's script). (2) [best-of-n] the pinned config is best of 2 D7 dev attempts after 7 in D6; any claim quoting the dev proxy must say so; selection on 5 sequences is the most likely reason dev and val disagree — verified by running / read only. (3) [disjointness] dev ∩ val = train ∩ val = train ∩ dev = 0 — verified by running. (4) [confound] trigger at the call cap (2,140), stride 8 ~1.5× more calls, stride 12 slightly more than the trigger; loss mostly DetA; against stride 12 the trigger is +0.15 with CI [−0.40, +0.63] (18/25 above): no evidence it beats stride 12 at an equal budget; no seed variance — verified by running. (5) [scope] one configuration, one model; no claim about learned call policies in general, other label horizons, schedules, detectors or trackers — read only. None covered by an earlier Ruling. on_fail (D7 closed) proceeds; claims wait for the owner's decision.
+- Why: Critic: "They do NOT show it is worse by more than 1 HOTA point." / "there is no evidence that the learned policy beats stride 12 at an equal budget."
+- Cost if wrong: A claim about D7 or Goal 05 wider than the val evidence.
+- Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv @ e63111f
+- Source: fresh critic (opus), brief from skills/results-critique/critic-brief.md, 2026-11-06.

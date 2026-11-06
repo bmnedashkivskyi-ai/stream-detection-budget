@@ -40,6 +40,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-06 | claim auditor (sonnet) ×3 | D6 outcome note: whole, then 2 scoped re-audits | blocking (1 ORPHAN: unlabelled exploratory gap count), blocking (TOO BROAD: unmeasured window mechanism in the rewritten sentence), then clear |
 | 2026-11-06 | builder check (sonnet) | D7 Design Note | 6 questions; 1 spec defect (label's second term constant within a segment), fixed before code with a frame-matched counterfactual; settled OC-067..OC-071 |
 | 2026-11-06 | implementer T1 (sonnet) + reviewer/final (opus) + fix round | D7 gain logger, --theta-all, G-0015, scripts | label and row selection confirmed; 2 Important (D6 report key order changed; training script could skip A/B after a crash) fixed in 90c785a |
+| 2026-11-06 | blind recompute (sonnet) + results critic (opus) | G-0015 | blind value equal to full precision; critique blocking (claims): non-inferiority not shown but inferiority beyond the margin not shown either; best of 2 after 7; no evidence over stride 12 |
 
 ## Review rounds
 
