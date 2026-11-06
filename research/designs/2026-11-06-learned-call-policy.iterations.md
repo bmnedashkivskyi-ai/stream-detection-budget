@@ -159,3 +159,10 @@ was computed. The predictor ranks within-sequence error well in every attempt
   what it sees at decision time.
 - Run: after training, scripts/d6_attempt.sh 07. If the proxy is not met, D6
   closes (owner Ruling).
+- Training (code @ f6bb98e): on-policy rows A == B (sha256
+  0b41971921dc216160a2fbd4e93babe6fd37592db943769bbe565656d855d9d8), 24,792 rows
+  in total with the stride rows. results/d6_train_report_02.json: grouped CV
+  Spearman an exploratory 0.650 against an exploratory 0.108 for frames since
+  the last call; stop not triggered; θ 0.37721229543612106; model_02 sha256
+  2fceb89a6b3b94cc8bd152bc4f4bcf43b3983dc074f57666bbe2130e57d010f1.
+- Config: configs/d6_attempt07.json, sha256 6bc4f6a969d523001e50945ea6e08ff6406eadd3fd2f06756c4a7c84bbc6d59f.
