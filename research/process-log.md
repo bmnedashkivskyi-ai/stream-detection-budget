@@ -49,6 +49,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | D4 code branch | task review (sonnet), final review (opus) | 1 + 1 fix wave | 1 Important: W not a multiple of 16 accepted (would under-spend vs stride 16); fixed before attempt 01 |
 | 2026-11-05 | D4 outcome note | claim audit | 1 (whole) | none |
 | 2026-11-06 | D5 Design Note | builder check (sonnet) | 1 | val download/cost, attempt base, gate_stats wiring; all settled as orchestrator calls OC-044..OC-046 |
+| 2026-11-06 | Goal 04 note | claim audit (sonnet) | 1 (whole) + scoped re-audit | 1 ORPHAN: my "25% fewer" (1/12 vs 1/8 is a third fewer); the wrong figure had been in the owner's option text, owner re-confirmed 1/12; 1 minor TOO BROAD |
 
 ## Lost compute
 
