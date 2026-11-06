@@ -119,12 +119,13 @@ def test_features_run_without_gt(make_dataset, tmp_path):
 def test_log_rows_gaps_labels_and_no_calls(make_dataset, tmp_path):
     from sdb.policy_log import log_sequence
     name = make_dataset(tmp_path, n_seq=1, n_frames=40)[0]
-    X, y, gap = log_sequence(tmp_path / name, dict(np.load(tmp_path / f"{name}.npz")), 12, 9, 16,
+    X, y, gap, ic = log_sequence(tmp_path / name, dict(np.load(tmp_path / f"{name}.npz")), 12, 9, 16,
                              signal=None)
-    # calls at 1, 13, 25, 37; non-call frames t with since+1 = gap
+    # calls at 1, 13, 25, 37; every consulted frame t with since+1 = gap, call frames included
     assert X.shape == (len(y), 13) and len(gap) == len(y)
-    assert gap.min() >= 9 and gap.max() <= 12                    # stride 12: since+1 <= 11
-    expect = [t - c for c in (1, 13, 25) for t in range(c + 1, c + 12) if t - c >= 9]
+    assert gap.min() >= 9 and gap.max() <= 12
+    assert sorted(gap[ic == 1].tolist()) == [12, 12, 12]          # calls at 13, 25, 37
+    expect = [t - c for c in (1, 13, 25) for t in range(c + 1, c + 13) if t - c >= 9]
     assert sorted(gap.tolist()) == sorted(expect)
     assert np.isfinite(X).all() and np.isfinite(y).all()
     assert ((y >= 0) & (y <= 1)).all()
@@ -142,7 +143,7 @@ def test_cli_writes_npz_and_meta(make_dataset, tmp_path):
                           "--no-signal"])
     assert rc == 0
     z = np.load(out)
-    assert set(z.files) == {"X", "y", "seq", "stride", "gap"}
+    assert set(z.files) == {"X", "y", "seq", "stride", "gap", "is_call"}
     assert z["X"].shape[1] == 13 and len(z["y"]) == len(z["seq"]) == len(z["stride"]) == len(z["gap"])
     assert set(z["seq"]) == {name} and set(z["stride"]) == {12}
     meta = json.loads((tmp_path / "rows.npz.meta.json").read_text())
@@ -262,8 +263,19 @@ def test_train_cli_no_cv_writes_model_and_report(tmp_path):
 def test_train_theta_gap_empty_is_a_clear_error_and_option_works():
     from sdb.policy_train import train
     rows = _synthetic()
-    rows["gap"] = np.minimum(rows["gap"], 11)   # real rows are non-call frames: gap <= 11 at stride 12
+    rows["gap"] = np.minimum(rows["gap"], 11)
     with pytest.raises(ValueError, match="gap 12"):
         train(**rows, cv=False)
     _, rep = train(**rows, cv=False, theta_gap=11)
     assert rep["theta_gap"] == 11
+    assert rep["model_params"]["early_stopping"] is False
+
+
+def test_stride12_gap12_rows_exist_and_are_calls(make_dataset, tmp_path):
+    from sdb.policy_log import log_sequence
+    name = make_dataset(tmp_path, n_seq=1, n_frames=40)[0]
+    X, y, gap, ic = log_sequence(tmp_path / name, dict(np.load(tmp_path / f"{name}.npz")), 12, 9, 16)
+    sel = gap == 12
+    assert sel.sum() == 3 and (ic[sel] == 1).all() and (ic[~sel] == 0).all()
+    from sdb.policy_train import make_model
+    assert make_model().get_params()["early_stopping"] is False

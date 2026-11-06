@@ -25,7 +25,8 @@ FOLDS = 5
 def make_model():
     from sklearn.ensemble import HistGradientBoostingRegressor
     return HistGradientBoostingRegressor(loss="squared_error", max_iter=200, learning_rate=0.1,
-                                         max_leaf_nodes=15, random_state=0)
+                                         max_leaf_nodes=15, random_state=0,
+                                         early_stopping=False)
 
 
 def _rho(a, b) -> float:
@@ -37,7 +38,9 @@ def train(X, y, seq, stride, gap, cv: bool = True, folds: int = FOLDS, theta_gap
     """Returns (fitted model, report dict)."""
     X, y, seq = np.asarray(X, np.float64), np.asarray(y, np.float64), np.asarray(seq)
     n_seq = len(set(seq.tolist()))
-    rep = {"n_rows": int(len(y)), "n_sequences": n_seq, "sequences": sorted(set(seq.tolist())),
+    rep = {"model_params": {"loss": "squared_error", "max_iter": 200, "learning_rate": 0.1,
+                           "max_leaf_nodes": 15, "random_state": 0, "early_stopping": False},
+           "n_rows": int(len(y)), "n_sequences": n_seq, "sequences": sorted(set(seq.tolist())),
            "cv_folds": folds, "margin": MARGIN, "cv_skipped": not cv}
     if cv:
         if n_seq < folds:
@@ -53,8 +56,7 @@ def train(X, y, seq, stride, gap, cv: bool = True, folds: int = FOLDS, theta_gap
     sel = (np.asarray(stride) == 12) & (np.asarray(gap) == theta_gap)
     if not sel.any():
         raise ValueError(
-            f"no training rows with stride 12 and gap {theta_gap} for theta (rows are non-call "
-            f"frames only, so stride-12 rows have gap <= 11; see --theta-gap)")
+            f"no training rows with stride 12 and gap {theta_gap} for theta")
     rep["theta"] = float(np.median(model.predict(X[sel])))
     rep["theta_gap"] = theta_gap
     rep["theta_basis"] = ("median of predicted e_t by the final model (fitted on all rows) over "

@@ -1,11 +1,11 @@
 """Training-row logger for the learned call policy (D6).
 
 For each (sequence, stride) job: run phase-0 strideK with AppSignal, call
-policy.features on every consulted frame, and log a row for each non-call
-frame with frames_since_call + 1 in [min_gap, max_gap]. The label is
+policy.features on every consulted frame, and log a row for each
+frame (call frames included: the pre-call view) with frames_since_call + 1 in [min_gap, max_gap]. The label is
 box_error(GT at t, reported boxes the schedule saw at t, before any call at t).
 
-Output: --out npz with X (n,13), y, seq, stride, gap; --out + ".meta.json"
+Output: --out npz with X (n,13), y, seq, stride, gap, is_call; --out + ".meta.json"
 (argv, git commit, dets sha256).
 """
 from __future__ import annotations
@@ -24,25 +24,26 @@ from sdb.track import run_sequence, stride_schedule
 
 
 def log_sequence(seq_dir: Path, dets, stride: int, min_gap: int, max_gap: int, signal=None):
-    """Returns X (n,13), y (n,), gap (n,) for one sequence at phase-0 stride."""
+    """Returns X (n,13), y (n,), gap (n,), is_call (n,) for one sequence at phase-0 stride."""
     files = sorted((Path(seq_dir) / "img1").glob("*.jpg"))
     gt = load_gt(seq_dir)
     base, fstate = stride_schedule(stride, 0), FeatureState()
-    X, y, gap = [], [], []
+    X, y, gap, is_call = [], [], [], []
 
     def sched(st):
         x = features(st, fstate)
         call = base(st)
         g = st.frames_since_call + 1
-        if not call and min_gap <= g <= max_gap:
+        if min_gap <= g <= max_gap:
             X.append(x)
             y.append(box_error(gt.get(st.frame, np.zeros((0, 4), np.float32)), st.track_boxes))
             gap.append(g)
+            is_call.append(int(bool(call)))
         return call
 
     run_sequence(files, dets, sched, signal=signal)
     return (np.array(X, np.float64).reshape(-1, 13), np.array(y, np.float64),
-            np.array(gap, np.int64))
+            np.array(gap, np.int64), np.array(is_call, np.int64))
 
 
 _EMB: dict = {}
@@ -60,9 +61,9 @@ def _job(job):
             _EMB[device] = Embedder(device=device)
         signal = AppSignal(_EMB[device])
     dets = dict(np.load(Path(dets_dir) / f"{seq}.npz"))
-    X, y, gap = log_sequence(Path(data) / seq, dets, stride, min_gap, max_gap, signal)
+    X, y, gap, ic = log_sequence(Path(data) / seq, dets, stride, min_gap, max_gap, signal)
     print(f"{seq} stride{stride}: {len(y)} rows, {time.time() - t0:.0f}s", flush=True)
-    return seq, stride, X, y, gap
+    return seq, stride, X, y, gap, ic
 
 
 def main(argv=None) -> int:
@@ -92,7 +93,8 @@ def main(argv=None) -> int:
     out = {"X": X, "y": np.concatenate([d[3] for d in done]),
            "seq": np.concatenate([[d[0]] * len(d[3]) for d in done]).astype(str),
            "stride": np.concatenate([[d[1]] * len(d[3]) for d in done]).astype(np.int64),
-           "gap": np.concatenate([d[4] for d in done])}
+           "gap": np.concatenate([d[4] for d in done]),
+           "is_call": np.concatenate([d[5] for d in done])}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     np.savez(a.out, **out)
     meta = build_meta(raw_argv, a.dets, a.seqs, "")
