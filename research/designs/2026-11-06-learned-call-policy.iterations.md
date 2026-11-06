@@ -125,3 +125,21 @@ Training: 15 non-dev train1 sequences. Dev: dancetrack0006, 0008, 0012, 0032, 00
   window's allowance.
 - Config: configs/d6_attempt06.json, sha256 15c1743dc24a3384d9fda2f6b2c73c1903a68da1c5fa850262f8ac4dba50909c.
 - Run: scripts/d6_attempt.sh 06.
+- Outcome (exploratory dev): proxy NOT met. Code @ e2035f7; exit 0, A 11:55:37,
+  B 11:56:49; A == B; validity ok. proxy_s8_diff = an exploratory
+  −0.4878848901300614 (bar ≥ 0). Mean an exploratory 25.85.
+- Diagnosis (d6_attempt06_diag_dev.txt; exploratory dev): median gap fell to
+  9–11 with max 20: catch-up placed 27–56 calls per sequence, packing them
+  after long deferrals.
+
+## Reading after 6 of 10 (exploratory dev)
+Proxy values: 01 an exploratory −1.16, 02 −0.86, 03 −0.13, 04 −0.21, 05 −0.52,
+06 −0.49. The change that mattered was stopping windows from running dry
+(02 → 03, B = 0); attempts 03–06 have 5-sequence means of an exploratory
+25.82–26.21, each above the 12-phase stride 12 mean (an exploratory 25.50) and
+below the 8-phase stride 8 mean (an exploratory 26.34). Per-sequence values
+move by up to about 2–4 points between these attempts (dancetrack0008 an
+exploratory 25.56–29.66), so differences between 03–06 are not separable from
+schedule-to-schedule variation on 5 sequences; no noise estimate for the mean
+was computed. The predictor ranks within-sequence error well in every attempt
+(exploratory Spearman 0.38–0.82 at consulted frames).
