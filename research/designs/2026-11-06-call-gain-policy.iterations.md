@@ -37,3 +37,12 @@ Training: 15 non-dev train1 sequences. Dev: dancetrack0006, 0008, 0012, 0032, 00
   in D6 the same change from attempt 03 kept windows free of long gaps.
 - Config: configs/d7_attempt02.json, sha256 886445badc383a711a11e86e011c817d444b2eb9f66095e6f091f8422a28b587.
 - Run: scripts/d7_attempt.sh 02.
+- Outcome (exploratory dev): proxy MET. Code @ 835a2d1; exit 0, A 17:56:58,
+  B 17:58:10; CSV and tracker files A == B; validity ok (budget 12).
+  proxy_s8_diff = an exploratory 0.5783660262002002 (bar ≥ 0). Mean an
+  exploratory 26.92 (stride 8 an exploratory 26.34); above stride 8 on
+  dancetrack0006, 0008, 0032 and 0051, below on 0012.
+- Diagnosis (d7_attempt02_diag_dev.txt; exploratory dev): the rule placed 43–73
+  calls per sequence (catch-up 1–15), max gap 16, no gaps ≥ 24.
+- Per the Design Note and plan, attempt 02 is the first attempt meeting the
+  proxy and goes to val unchanged, after a pin Ruling naming G-0015.

@@ -1,0 +1,6 @@
+# .venv/bin/python research/diagnostics/d6_attempt_diag.py configs/d7_attempt02.json dancetrack0006 dancetrack0008 dancetrack0012 dancetrack0032 dancetrack0051  (code @ 835a2d1; exploratory dev; dev GT for diagnosis only; spearman_pred is the predicted gain g against the true current error e)
+dancetrack0006 calls=101 rule=73 max=17 catch=10 gap min/median/max=9/12/16 gaps>=24=0 consulted=270 spearman_pred=0.638 spearman_gap=-0.157
+dancetrack0008 calls=74 rule=49 max=16 catch=8 gap min/median/max=9/12/16 gaps>=24=0 consulted=216 spearman_pred=0.726 spearman_gap=-0.131
+dancetrack0012 calls=101 rule=71 max=14 catch=15 gap min/median/max=9/12/16 gaps>=24=0 consulted=270 spearman_pred=0.394 spearman_gap=0.004
+dancetrack0032 calls=51 rule=43 max=6 catch=1 gap min/median/max=9/12/16 gaps>=24=0 consulted=129 spearman_pred=0.171 spearman_gap=-0.022
+dancetrack0051 calls=101 rule=73 max=19 catch=8 gap min/median/max=9/12/16 gaps>=24=0 consulted=299 spearman_pred=0.655 spearman_gap=-0.151
