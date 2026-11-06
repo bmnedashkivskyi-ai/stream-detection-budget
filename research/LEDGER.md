@@ -647,3 +647,10 @@ Goal-opened · Concept-review · Goal-closed
 - Why: Owner Ruling 2026-11-06 "Goal 05: learned call policy, operating point, bar and budget"; Design Note research/designs/2026-11-06-call-gain-policy.md.
 - Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
 - Evidence: research/gates/G-0015.toml @ 544265b36770 sha256:b8ffc5a13a52b7cc5fe4ed0425d904c5cfcd2d24e197f7780894de3e17d9cf38
+
+## 2026-11-06 · Ruling · D7 attempt 02 pinned for G-0015 on DanceTrack val
+- Decision: Pin configs/d7_attempt02.json (sha256 886445badc383a711a11e86e011c817d444b2eb9f66095e6f091f8422a28b587; rule windowed_policy, budget 12, W 96, A 8, B 1, min_gap 9, max_gap 16, theta_quantile 0.7, theta_warmup 20, θ 0.12890556950403997, model runs/policy/model_d7_01.joblib sha256 b4bb1b623f426bde0ef2670ab9ebe6d0728e16a52d70b42b864a7a23d9f07923) as the D7 policy for G-0015. Dev attempts stop. Val (25 sequences) is downloaded, cached twice and run once (A/B duplicate) with every, stride8, stride12 and this config; G-0015 is evaluated once with a blind recompute.
+- Why: Attempt 02 is the first D7 attempt meeting the dev proxy (an exploratory 0.578 against the bar ≥ 0; iteration log); the owner chose "Так, закріпити і йти на val (Recommended)".
+- Cost if wrong: Val is spent on a dev result that may be selection on 5 noisy sequences (best of 2 attempts in D7, after D6's 7); G-0015's CI on 25 sequences is the guard.
+- Evidence: research/designs/2026-11-06-call-gain-policy.iterations.md @ 23b0c79; results/d7_dev_attempt02.csv; results/d7_train_report_01.json
+- Source: conversation 2026-11-06.
