@@ -112,7 +112,8 @@ WINDOW_KEYS = ("tau", "phi", "W", "A", "B", "min_gap", "max_gap", "budget")
 ALLOWED_KEYS_D4 = {"rule", *WINDOW_KEYS, "embed_model", "embed_device"}
 POLICY_WINDOW_KEYS = ("W", "A", "B", "min_gap", "max_gap", "budget")
 POLICY_KEYS = (*POLICY_WINDOW_KEYS, "theta", "model_path", "model_sha256")
-ALLOWED_KEYS_D6 = {"rule", *POLICY_KEYS, "embed_model", "embed_device"}
+POLICY_OPTIONAL_KEYS = ("theta_quantile", "theta_warmup")  # D6 attempt 02+: running-quantile theta
+ALLOWED_KEYS_D6 = {"rule", *POLICY_KEYS, *POLICY_OPTIONAL_KEYS, "embed_model", "embed_device"}
 TRIGGER_KEYS = ("tau", "phi", "c_max", "budget", "min_gap")
 EMBED_KEYS = ("embed_model", "embed_device")
 EMBED_MODELS = ("resnet18_imagenet1k_v1",)
@@ -226,9 +227,18 @@ def _parse_policy(cfg: dict) -> dict:
         raise ValueError(f"embed_model must be one of {EMBED_MODELS}, got {cfg['embed_model']!r}")
     if cfg["embed_device"] not in EMBED_DEVICES:
         raise ValueError(f"embed_device must be one of {EMBED_DEVICES}, got {cfg['embed_device']!r}")
+    opt = [k for k in POLICY_OPTIONAL_KEYS if k in cfg]
+    if opt and len(opt) != len(POLICY_OPTIONAL_KEYS):
+        raise ValueError(f"theta_quantile and theta_warmup go together, got only {opt}")
+    if opt:
+        q, w = cfg["theta_quantile"], cfg["theta_warmup"]
+        if type(q) is not float or not 0.0 < q < 1.0:
+            raise ValueError(f"theta_quantile must be a float in (0, 1), got {q!r}")
+        if type(w) is not int or w < 1:
+            raise ValueError(f"theta_warmup must be an integer >= 1, got {w!r}")
     from sdb.policy import check_model_sha
     check_model_sha(cfg["model_path"], cfg["model_sha256"])
-    return {k: cfg[k] for k in (*POLICY_KEYS, *EMBED_KEYS)}
+    return {k: cfg[k] for k in (*POLICY_KEYS, *opt, *EMBED_KEYS)}
 
 
 def split_trigger_params(params: dict) -> tuple[dict, dict | None]:
@@ -236,6 +246,8 @@ def split_trigger_params(params: dict) -> tuple[dict, dict | None]:
     WindowedTrigger's for the D4 rule (recognised by the key W), else BudgetedTrigger's."""
     keys = POLICY_KEYS if "theta" in params else WINDOW_KEYS if "W" in params else TRIGGER_KEYS
     kw = {k: params[k] for k in keys}
+    if keys is POLICY_KEYS:
+        kw.update({k: params[k] for k in POLICY_OPTIONAL_KEYS if k in params})
     emb = {k: params[k] for k in EMBED_KEYS} if EMBED_KEYS[0] in params else None
     return kw, emb
 

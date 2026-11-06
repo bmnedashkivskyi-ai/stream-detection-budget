@@ -330,3 +330,40 @@ def test_policy_log_rejects_dev_sequences(tmp_path):
     with pytest.raises(ValueError, match="training sequences"):
         policy_log.main(["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs",
                          "dancetrack0012", "--out", str(tmp_path / "r.npz")])
+
+
+class _Seq:
+    """Stub model returning the given values in turn (one per predict call)."""
+    def __init__(self, vals):
+        self.vals, self.i = list(vals), 0
+
+    def predict(self, X):
+        v = self.vals[min(self.i, len(self.vals) - 1)]
+        self.i += 1
+        return np.full(len(X), v)
+
+
+def test_policy_trigger_running_quantile_threshold():
+    from sdb.policy import PolicyTrigger
+    # warm-up 3: first 3 consulted predictions are judged against fixed theta 0.5;
+    # from the 4th, against the 0.5-quantile of all predictions so far (incl. current).
+    t = PolicyTrigger(_Seq([0.9, 0.9, 0.9, 0.95]), 0.5, 96, 8, 2, 9, 16, 12,
+                      theta_quantile=0.5, theta_warmup=3)
+    st = FrameState(frame=10, n_frames=100, frames_since_call=8, image_size=(100, 100))
+    t._x = np.zeros(13)
+    assert [t._rule(st) for _ in range(3)] == [True, True, True]   # 0.9 >= 0.5
+    assert t._rule(st) is True                                    # 0.95 >= median(.9,.9,.9,.95)
+    t2 = PolicyTrigger(_Seq([0.9, 0.9, 0.9, 0.6]), 0.5, 96, 8, 2, 9, 16, 12,
+                       theta_quantile=0.5, theta_warmup=3)
+    t2._x = np.zeros(13)
+    assert [t2._rule(st) for _ in range(4)] == [True, True, True, False]  # 0.6 < 0.9
+
+
+def test_policy_trigger_quantile_history_resets_per_sequence():
+    from sdb.policy import PolicyTrigger
+    t = PolicyTrigger(_Stub(0.9), 0.5, 96, 8, 2, 9, 16, 12, theta_quantile=0.5, theta_warmup=3)
+    _drive(t, 60)
+    n1 = len(t._preds)
+    assert n1 > 0
+    _drive(t, 12)        # a new sequence starts at frame 2: history cleared
+    assert len(t._preds) < n1

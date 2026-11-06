@@ -485,3 +485,19 @@ def test_parse_windowed_policy_missing_key(tmp_path):
     p.write_text(json.dumps(cfg))
     with pytest.raises(ValueError, match="missing"):
         parse_trigger_config_rule(p)
+
+
+def test_parse_windowed_policy_theta_quantile(tmp_path):
+    params, _, _ = parse_trigger_config_rule(_policy_cfg(tmp_path, theta_quantile=0.7, theta_warmup=20))
+    kw, _ = split_trigger_params(params)
+    assert kw["theta_quantile"] == 0.7 and kw["theta_warmup"] == 20
+
+
+@pytest.mark.parametrize("over", [{"theta_quantile": 0.7}, {"theta_warmup": 20},
+                                  {"theta_quantile": 1.0, "theta_warmup": 20},
+                                  {"theta_quantile": 0.0, "theta_warmup": 20},
+                                  {"theta_quantile": 0.7, "theta_warmup": 0},
+                                  {"theta_quantile": 0.7, "theta_warmup": 2.5}])
+def test_parse_windowed_policy_theta_quantile_rejects(tmp_path, over):
+    with pytest.raises(ValueError):
+        parse_trigger_config_rule(_policy_cfg(tmp_path, **over))

@@ -40,3 +40,20 @@ Training: 15 non-dev train1 sequences. Dev: dancetrack0006, 0008, 0012, 0032, 00
   frame (rule 48 of 50 and 82 of 100 calls), so calls come at the minimum gap
   until the window's allowance is gone and the window then waits (5 and 4 gaps
   of ≥ 24 frames).
+
+## Attempt 02
+- Change (from 01): θ becomes relative to the sequence (my call, OC-061): new
+  optional config keys theta_quantile 0.7 and theta_warmup 20. For the first 20
+  frames where the rule is consulted the fixed θ of attempt 01 is used; after
+  that the rule fires when the prediction is at least the 0.7-quantile of all
+  predictions made at consulted frames of this sequence so far (current one
+  included). Code: PolicyTrigger and the windowed_policy parser (tests first,
+  TDD; 266 passed).
+- Reason: attempt 01's predictor ranks error well within each sequence
+  (exploratory Spearman 0.49–0.80) but its fixed level θ fires at almost every
+  consulted frame on hard sequences, spending each window early; a quantile of
+  the sequence's own predictions keeps the rule selective on every sequence.
+  0.7 so that the rule fires on about 3 in 10 consulted frames, leaving the
+  rest of each window's allowance to max gap and catch-up spacing.
+- Config: configs/d6_attempt02.json, sha256 e15ca3c4e7ba4210825de47818241a1d0bde44e1f0c96db0b499edd1def5e378.
+- Run: scripts/d6_attempt.sh 02.

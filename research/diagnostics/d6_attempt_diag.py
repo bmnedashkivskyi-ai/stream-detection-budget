@@ -39,6 +39,14 @@ def main(cfg_path: str, *seqs: str) -> int:
         gt = load_gt(sdir)
         trig = PolicyTrigger.from_params(kw)
         log, pred, true, gapc = [], [], [], []
+        last = {}
+        orig_rule = trig._rule
+
+        def spy_rule(st, _orig=orig_rule):   # records what rule (i) returned at this frame
+            r = _orig(st)
+            last[st.frame] = r
+            return r
+        trig._rule = spy_rule
 
         def sched(st):
             gap = st.frames_since_call + 1
@@ -47,10 +55,9 @@ def main(cfg_path: str, *seqs: str) -> int:
             e = st.frame - start + 1
             fire = trig(st)   # computes trig._x first
             consulted = gap >= trig.min_gap and used_before < e // trig.budget + trig.B
-            rule = False
+            rule = last.get(st.frame, False)
             if consulted:
                 p = float(trig.model.predict(trig._x.reshape(1, -1))[0])
-                rule = p >= trig.theta
                 pred.append(p)
                 true.append(box_error(gt.get(st.frame, np.zeros((0, 4))), st.track_boxes))
                 gapc.append(gap)

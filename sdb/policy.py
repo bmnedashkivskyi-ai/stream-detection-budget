@@ -117,22 +117,34 @@ class PolicyTrigger(WindowedTrigger):
     frames where rule (i) is not reached, so the FeatureState sees every call."""
 
     def __init__(self, model, theta: float, W: int = 96, A: int = 8, B: int = 2,
-                 min_gap: int = 9, max_gap: int = 16, budget: int = 12):
+                 min_gap: int = 9, max_gap: int = 16, budget: int = 12,
+                 theta_quantile: float | None = None, theta_warmup: int = 0):
         super().__init__(0.0, 0.0, W, A, B, min_gap, max_gap, budget)   # tau, phi unused
         self.model, self.theta = model, theta
-        self._fstate, self._x = FeatureState(), None
+        # D6 attempt 02+: with theta_quantile set, after theta_warmup consulted frames the
+        # rule compares the prediction with the theta_quantile-quantile of all predictions
+        # made at consulted frames of this sequence so far (current one included).
+        self.theta_quantile, self.theta_warmup = theta_quantile, theta_warmup
+        self._fstate, self._x, self._preds = FeatureState(), None, []
 
     @classmethod
     def from_params(cls, p: dict) -> "PolicyTrigger":
         kw = {k: p[k] for k in ("W", "A", "B", "min_gap", "max_gap", "budget", "theta")}
+        kw.update({k: p[k] for k in ("theta_quantile", "theta_warmup") if k in p})
         return cls(load_model(p["model_path"], p["model_sha256"]), **kw)
 
     def _rule(self, st: FrameState) -> bool:
-        return float(self.model.predict(self._x.reshape(1, -1))[0]) >= self.theta
+        p = float(self.model.predict(self._x.reshape(1, -1))[0])
+        if self.theta_quantile is None:
+            return p >= self.theta
+        self._preds.append(p)
+        if len(self._preds) <= self.theta_warmup:
+            return p >= self.theta
+        return p >= float(np.quantile(self._preds, self.theta_quantile))
 
     def __call__(self, st: FrameState) -> bool:
         if st.frame == 2:
-            self._fstate = FeatureState()
+            self._fstate, self._preds = FeatureState(), []
         if st.frame >= 2:
             self._x = features(st, self._fstate)
         return super().__call__(st)
