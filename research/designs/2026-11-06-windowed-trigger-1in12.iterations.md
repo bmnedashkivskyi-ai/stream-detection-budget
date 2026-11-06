@@ -76,3 +76,12 @@ their spread is within what a single fixed-stride phase varies by on these
 sequences, and all three sit below the equal-call 12-phase stride 12 mean. Each
 change moved where calls come from (rule vs max gap vs catch-up) without
 moving the mean beyond that spread.
+
+## Correction (2026-11-06, after the outcome note's claim audit)
+The reading above compares the spread of three 5-sequence mean proxy values
+with the per-sequence phase standard deviation of a fixed stride; these are
+different quantities, and no noise estimate for a 5-sequence mean was
+computed. "Within what a single fixed-stride phase varies by" is withdrawn;
+the three values differ by an exploratory 0.43 and whether that is beyond
+noise is not shown. The same comparison was in the question put to the owner
+before the closing Ruling.

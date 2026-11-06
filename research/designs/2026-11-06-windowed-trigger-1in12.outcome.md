@@ -45,10 +45,11 @@ exploratory 25.50; each of the three attempts had a lower mean than the
 - Attempts 02 and 03 reduced those gaps (8, then 3, all 3 on dancetrack0032)
   without bringing the mean to stride 8 (`d5_attempt02_diag_dev.txt`,
   `d5_attempt03_diag_dev.txt`).
-- Fixed strides alone vary by phase with a standard deviation of an
-  exploratory 0.66–2.87 HOTA per sequence on these five sequences
-  (`d5_attempt03_diag_dev.txt`); the spread of the three attempts' proxy
-  values (an exploratory 0.43) is smaller than that.
+- The three proxy values differ by an exploratory 0.43. Fixed strides vary
+  by phase alone with a per-sequence population standard deviation of an
+  exploratory 0.66–2.87 HOTA on these five sequences
+  (`d5_attempt03_diag_dev.txt`); no noise estimate for a 5-sequence mean was
+  computed, so whether the three attempts differ beyond noise is not shown.
 
 ## Compute of the signal (exploratory dev, attempt 01, mean ms per frame)
 From `results/d5_dev_attempt01.csv.timing.json`: crop + embedding an

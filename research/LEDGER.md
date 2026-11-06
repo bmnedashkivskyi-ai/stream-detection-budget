@@ -523,3 +523,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: One of Goal 04's two directions closed without a val test.
 - Evidence: research/designs/2026-11-06-windowed-trigger-1in12.iterations.md; results/d5_dev_attempt0[1-3].csv @ 3f16faa
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Ruling · claim-audit: research/designs/2026-11-06-windowed-trigger-1in12.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, first audit). Findings: TOO BROAD "the spread of the three attempts' proxy values (an exploratory 0.43) is smaller than that" (a range of 5-sequence means against a per-sequence phase sd). No ORPHAN. Fixed in the working tree with the auditor's narrower wording; the same comparison in the iteration log's reading after 3 of 10 is withdrawn by an appended correction there. It was also in the option text shown to the owner before "Owner closes D5 after attempt 3 of 10"; the owner is told.
+- Why: Auditor: "these are different quantities. A 5-sequence mean has a smaller sd than one sequence's phase sd, so the comparison does not show the attempts are within noise."
+- Cost if wrong: The closing decision partly rested on an overstated noise argument; the proxy values themselves (all below 0) are unaffected.
+- Evidence: research/designs/2026-11-06-windowed-trigger-1in12.outcome.md; research/designs/2026-11-06-windowed-trigger-1in12.iterations.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
