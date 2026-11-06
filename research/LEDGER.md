@@ -530,3 +530,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The closing decision partly rested on an overstated noise argument; the proxy values themselves (all below 0) are unaffected.
 - Evidence: research/designs/2026-11-06-windowed-trigger-1in12.outcome.md; research/designs/2026-11-06-windowed-trigger-1in12.iterations.md
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · claim-audit: research/designs/2026-11-06-windowed-trigger-1in12.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit). Previous finding TOO BROAD (spread of means against per-sequence phase sd) resolved. Findings: none.
+- Why: Auditor: "The comparison is removed. The two figures now sit in separate statements with different units, and the text says explicitly that no noise estimate for the mean exists."
+- Cost if wrong: An overstated D5 sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
+- Evidence: research/designs/2026-11-06-windowed-trigger-1in12.outcome.md @ 3fddad2
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
+
+## 2026-11-06 · Ruling · Fixed-stride phases p ≥ 1 make one call more than the phase-0 count
+- Decision: `stride_schedule(k, p)` stays unchanged for stride8 and stride12: run_sequence always calls frame 1, so a phase p ≥ 1 also calls frames 1 + p, 1 + p + k, … and makes one call more than 1 + floor((n − 1)/k) when p ≤ (n − 1) mod k, as stride16 has since D1. The D5 plan's Review Focus line saying stride phases never exceed the cap was a plan error; tests assert the true counts.
+- Why: Changing it would change D1–D4 baselines; the extra call can only favour the fixed-stride baseline against the trigger.
+- Cost if wrong: The 8-phase stride 8 baseline in results/d5_dev_base.csv and in G-0013 has slightly more calls than 1 in 8 on some phases.
+- Evidence: tests/test_trigger.py @ 7cabf37 (test_stride12_calls); results/d5_dev_base.csv
+- Source: plan docs/superpowers/plans/2026-11-06-d5-trigger-1in12.md, SDD ledger line: "Ruling: Review Focus line \"stride12 phase p never calls more than 1+(n-1)//12\" was a plan error: run_sequence always calls frame 1, so phase p>=1 gets one extra call when p <= (n-1)%k, same as stride16 in D1-D4; keep stride_schedule unchanged, test asserts true counts — cost if wrong: baseline stride8 has slightly more calls than 1+(n-1)//8 on some phases, which only favours the baseline against the trigger."

@@ -32,6 +32,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-06 | claim auditor (sonnet) ×2 | Goal 04 note: whole, then scoped re-audit | blocking (1 ORPHAN: my "25%"), then clear |
 | 2026-11-06 | implementer T1 (sonnet) + reviewer (opus) + fix round (same implementer) | D5 budget-12 trigger, stride8/12, G-0013, proxy-s8, scripts | Approved, 7 Minor (5 fixed in 7cabf37); TDD order slip again (code before tests, RED by stash) |
 | 2026-11-06 | final reviewer (opus) | D5 code branch | Ready; 5 Minor (docstring, dead constant fixed; G-0013 stricter reading in Ledger; design-note wording fixed; 1 parked) |
+| 2026-11-06 | claim auditor (sonnet) ×2 | D5 outcome note: whole, then scoped re-audit | blocking (1 TOO BROAD: my noise comparison, also in the owner's option text), then clear |
 
 ## Review rounds
 
@@ -88,3 +89,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-05: D4 closed by the owner after 6 of 10 dev attempts (best of 6: attempt 01, close to both bars; every single change around it scored lower). A pre-plan simulation of the windowed rule (counts only, no data) confirmed the per-sequence cap before any code; the D4 implementer drafted code before tests (TDD order deviation, RED shown afterwards by stashing).
 - 2026-11-06: own slip: commit 22ec562 recorded only the Ledger entry although its message named the Goal 04 / D5 text fixes (the path-limited git add ran while the Task 1 implementer was working in the same tree); fixes committed later with the clear verdict.
 - 2026-11-06: own slip: the D5 outcome note was committed (5874933) before its claim audit; the audit verdict and any fixes follow in later commits.
+- 2026-11-06: D5 closed by the owner after 3 of 10 dev attempts (best of 3: an exploratory −1.23 against stride 8; none met the proxy; val unspent). Dev base about 21 min wall for A and B (4 workers); each attempt about 2 min 20 s plus a ~1.5 min diagnosis. GPU use small (embedding only).
