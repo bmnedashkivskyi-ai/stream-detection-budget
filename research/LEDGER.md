@@ -481,3 +481,10 @@ Goal-opened · Concept-review · Goal-closed
 - Why: Owner Ruling 2026-11-06 "Goal 04 operating point, bar and budget"; Design Note research/designs/2026-11-06-windowed-trigger-1in12.md.
 - Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
 - Evidence: research/gates/G-0013.toml @ f375ce4f86ae sha256:e18df49cf538b41f30276eb963b5a5ecbd58bf9eae18c3832d272671bb9c3371
+
+## 2026-11-06 · Ruling · claim-audit: research/goal-04-call-savings-at-stride8-quality.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, first audit). Findings: ORPHAN "25% fewer detector calls than a fixed stride of 8" (1 in 12 against 1 in 8 is 1 − 8/12, a third fewer); TOO BROAD (minor) "appearance similarity correlated with box IoU to GT more strongly than elapsed time on all five dev sequences" (narrower: Spearman, under phase-0 stride 16, frames since the last call). Both fixed in the working tree; the same "25%" in research/designs/2026-11-06-windowed-trigger-1in12.md fixed too; scoped re-audit next.
+- Why: Auditor: "1 in 12 against 1 in 8 is 1 − 8/12 = 33.3% fewer calls, not 25%. Verified by running `python3 -c "print(1-8/12)"` → 0.3333."
+- Cost if wrong: The owner chose the Goal 04 operating point from an option text that said "на 25 % менше викликів, ніж крок 8" with "бюджетом 1/12"; the Ruling "Goal 04 operating point, bar and budget" fixes 1 + floor((n − 1)/12), which is a third fewer. The owner is told and decides whether 1 in 12 stands.
+- Evidence: research/goal-04-call-savings-at-stride8-quality.md; .superpowers/sdd/2026-11-06-d5-trigger-1in12/goal04-reaudit1.diff (workspace)
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.
