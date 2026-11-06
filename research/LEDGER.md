@@ -495,3 +495,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: none beyond the original Ruling's.
 - Evidence: research/goal-04-call-savings-at-stride8-quality.md @ 22ec562; research/gates/G-0013.toml
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Ruling · claim-audit: research/goal-04-call-savings-at-stride8-quality.md — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit of the "25%" and Spearman fixes). Previous findings: ORPHAN "25% fewer …" resolved; TOO BROAD (minor) correlation sentence resolved. Findings: none. Correction to "2026-11-06 · Ruling · claim-audit: research/goal-04-call-savings-at-stride8-quality.md — blocking": its fixes were not in commit 22ec562 (that commit holds only the Ledger entry, though its message names the fixes); they are committed with this entry. The re-audit read them in the working tree and took its scope from `git diff 22ec562` because the workspace diff file was empty.
+- Why: Auditor: "No ORPHANs."; "no \"25%\" remains in the file".
+- Cost if wrong: As in the blocking entry.
+- Evidence: research/goal-04-call-savings-at-stride8-quality.md; research/designs/2026-11-06-windowed-trigger-1in12.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.

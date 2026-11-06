@@ -8,7 +8,7 @@ On DanceTrack val, with the torchvision Faster R-CNN R50-FPN v2 detector
 (COCO person), the LK tracker of `sdb/track.py` and the appearance signal
 `AppSignal` of `sdb/appearance.py`, the windowed schedule `WindowedTrigger`
 run at 1 in 12 (a 96-frame window with 8 calls, at most 1 + floor((n − 1)/12)
-calls per sequence, 25% fewer than stride 8) gives per-sequence HOTA whose
+calls per sequence, a third fewer than stride 8) gives per-sequence HOTA whose
 paired difference to the 8-phase-mean stride 8 has a 95% bootstrap CI lower
 bound above −1 HOTA point.
 
@@ -58,7 +58,7 @@ not a bar. On val: every, stride8, stride12 and trigger in one invocation
 from one detector cache; only stride8 and trigger enter the gate.
 
 ## Named risk
-At 25% fewer calls the fixed-stride loss between stride 8 and stride 12 may
+At a third fewer calls the fixed-stride loss between stride 8 and stride 12 may
 be larger than what the signal recovers; D4's recovery at 1 in 16 was
 about 1 HOTA point (exploratory). We would see it on dev as trigger below
 stride 8 by more than the proxy allows, with trigger closer to stride 12

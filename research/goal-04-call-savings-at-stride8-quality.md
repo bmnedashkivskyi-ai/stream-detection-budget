@@ -10,7 +10,7 @@ fixed at commit time; changing them is a human Ruling in the Ledger.
 On DanceTrack, with the LK tracker carrying boxes between detector calls
 and each track's appearance consistency (ImageNet ResNet-18 embedding of
 its current box against its last matched detection) as the trigger signal,
-can a schedule using 25% fewer detector calls than a fixed stride of 8
+can a schedule using a third fewer detector calls than a fixed stride of 8
 (at most 1 + floor((n − 1)/12) calls on an n-frame sequence) keep HOTA
 not worse than the 8-phase-mean stride 8, within a non-inferiority margin
 of 1 HOTA point?
@@ -33,8 +33,9 @@ of 1 HOTA point?
   sequences; not the bars of −5 and 0.05.
 - Goal 02, D3 (research/designs/2026-11-05-lk-appearance-trigger.outcome.md,
   claim audit clear): at 1 in 16 with per-frame credit, best of 7 an
-  exploratory +0.0305 relative to stride 16; appearance similarity
-  correlated with box IoU to GT more strongly than elapsed time on all five
+  exploratory +0.0305 relative to stride 16; under phase-0 stride 16, the
+  Spearman correlation of appearance similarity with IoU to GT was larger
+  in absolute value than that of frames since the last call on all five
   dev sequences (exploratory dev).
 - Fixed-stride curve on the 5 dev train sequences, phase 0, earlier code
   (results/baseline_curve_train_dev.csv, results/baseline_curve_train_dev_sparse.csv,
