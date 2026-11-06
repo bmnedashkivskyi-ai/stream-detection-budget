@@ -166,3 +166,12 @@ was computed. The predictor ranks within-sequence error well in every attempt
   the last call; stop not triggered; θ 0.37721229543612106; model_02 sha256
   2fceb89a6b3b94cc8bd152bc4f4bcf43b3983dc074f57666bbe2130e57d010f1.
 - Config: configs/d6_attempt07.json, sha256 6bc4f6a969d523001e50945ea6e08ff6406eadd3fd2f06756c4a7c84bbc6d59f.
+- Outcome (exploratory dev): proxy NOT met. Code @ cf1d1ab; exit 0, A 12:31:52,
+  B 12:33:02; A == B; validity ok. proxy_s8_diff = an exploratory
+  −0.21079027916163184 (bar ≥ 0). Mean an exploratory 26.13.
+- Diagnosis (d6_attempt07_diag_dev.txt; exploratory dev): call sources and gaps
+  as in attempt 03 (rule 20–31, catch-up 20–53, max gap 16, no gaps ≥ 24);
+  Spearman of predicted vs true e_t at consulted frames an exploratory
+  0.43–0.78.
+- Per the owner Ruling "D6: one more substantive attempt, then decide", D6
+  closes after attempt 7 of 10.

@@ -599,3 +599,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Attempts 8–10 are not used.
 - Evidence: research/designs/2026-11-06-learned-call-policy.iterations.md @ f214792
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Direction-closed · D6 (Goal 05, direction 1): negative on the dev proxy
+- Decision: Close D6 negative: 7 of 10 attempts, none met the dev proxy (proxy lines per attempt in the iteration log, exploratory dev; best of 7: attempt 03, an exploratory −0.13 against the 8-phase stride 8); no gate evaluated; val unspent. Goal 05 has one direction left (K = 2).
+- Why: Ruling "D6: one more substantive attempt, then decide": attempt 07 (on-policy retraining) gave an exploratory −0.21, short of ≥ 0.
+- Cost if wrong: One of Goal 05's two directions closed without a val test.
+- Evidence: research/designs/2026-11-06-learned-call-policy.iterations.md; results/d6_dev_attempt0[1-7].csv
+- Source: conversation 2026-11-06.
