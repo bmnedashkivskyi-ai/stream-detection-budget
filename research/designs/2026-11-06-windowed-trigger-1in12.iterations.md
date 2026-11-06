@@ -26,3 +26,18 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d5_de
   (budget 12). proxy_s8_diff = an exploratory −1.6618042428441626 (bar ≥ 0).
   Per-sequence (exploratory): trigger below the 12-phase stride 12 on 4 of 5
   sequences (above only on dancetrack0012), i.e. below the equal-call stride.
+- Diagnosis (research/diagnostics/d4_attempt_diag.py → d5_attempt01_diag_dev.txt;
+  exploratory dev, no HOTA): of the trigger calls after frame 1, 320 fired by the
+  rule, 91 by the max gap, 12 by catch-up; median gap 11–12, max 25 on every
+  sequence, 19 gaps of ≥ 24 frames (stride 12 never waits more than 12). The
+  rule spends the window's allowance early at min_gap 6 (up to B = 2 ahead of
+  pace); when a window's allowance is gone, max_gap cannot fire and the wait
+  runs to the next window.
+
+## Attempt 02
+- Change (from 01): min_gap 6 → 9 (my call, OC-047).
+- Reason: attempt 01's long waits came from calls spent at the minimum spacing
+  early in a window; a larger minimum spacing caps how fast the rule can borrow,
+  so fewer windows run dry before their end.
+- Config: configs/d5_attempt02.json, sha256 6b00bed32e10131b3c008771ea6b8320150eb63e0a8b9dca925d4adc13e774a2.
+- Run: scripts/d5_attempt.sh 02.
