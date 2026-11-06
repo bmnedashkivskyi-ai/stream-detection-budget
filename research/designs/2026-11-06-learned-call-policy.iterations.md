@@ -143,3 +143,19 @@ exploratory 25.56–29.66), so differences between 03–06 are not separable fro
 schedule-to-schedule variation on 5 sequences; no noise estimate for the mean
 was computed. The predictor ranks within-sequence error well in every attempt
 (exploratory Spearman 0.38–0.82 at consulted frames).
+
+## Attempt 07 (owner Ruling "D6: one more substantive attempt, then decide")
+- Change (from 03, named base): the model is retrained on the stride rows plus
+  rows logged under the attempt-03 policy itself on the same 15 training
+  sequences (on-policy retraining; my call on the form, OC-066). Code:
+  `policy_log --policy-config` (rows under a windowed_policy config, stride
+  column 0) and `policy_train --rows` with several files (tests first; 269
+  passed). Script: scripts/d6_train_onpolicy.sh configs/d6_attempt03.json 02
+  → runs/policy/model_02.joblib, results/d6_train_report_02.json; the
+  attempt-07 config is attempt 03's with model_02's path, sha256 and θ (θ is
+  used only for the 20 warm-up consulted frames).
+- Reason: the model was trained only on fixed-stride tracker states, while the
+  policy runs on its own call pattern; rows from the policy's own states match
+  what it sees at decision time.
+- Run: after training, scripts/d6_attempt.sh 07. If the proxy is not met, D6
+  closes (owner Ruling).

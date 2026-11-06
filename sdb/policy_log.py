@@ -23,11 +23,14 @@ from sdb.policy import FeatureState, box_error, features, load_gt
 from sdb.track import run_sequence, stride_schedule
 
 
-def log_sequence(seq_dir: Path, dets, stride: int, min_gap: int, max_gap: int, signal=None):
-    """Returns X (n,13), y (n,), gap (n,), is_call (n,) for one sequence at phase-0 stride."""
+def log_sequence(seq_dir: Path, dets, stride: int, min_gap: int, max_gap: int, signal=None,
+                 schedule=None):
+    """Returns X (n,13), y (n,), gap (n,), is_call (n,) for one sequence at phase-0 stride,
+    or under `schedule` when given (D6 attempt 07: on-policy rows; stride is then ignored)."""
     files = sorted((Path(seq_dir) / "img1").glob("*.jpg"))
     gt = load_gt(seq_dir)
-    base, fstate = stride_schedule(stride, 0), FeatureState()
+    base = schedule if schedule is not None else stride_schedule(stride, 0)
+    fstate = FeatureState()
     X, y, gap, is_call = [], [], [], []
 
     def sched(st):
@@ -49,8 +52,16 @@ def log_sequence(seq_dir: Path, dets, stride: int, min_gap: int, max_gap: int, s
 _EMB: dict = {}
 
 
+def _policy_schedule(path):
+    """A fresh PolicyTrigger from a windowed_policy config (model sha checked)."""
+    from sdb.policy import PolicyTrigger
+    from sdb.trigger import parse_trigger_config, split_trigger_params
+    params, _ = parse_trigger_config(Path(path))
+    return PolicyTrigger.from_params(split_trigger_params(params)[0])
+
+
 def _job(job):
-    seq, stride, data, dets_dir, min_gap, max_gap, use_signal, device = job
+    seq, stride, data, dets_dir, min_gap, max_gap, use_signal, device, policy_cfg = job
     import cv2
     cv2.setNumThreads(1)
     from threadpoolctl import threadpool_limits
@@ -63,7 +74,8 @@ def _job(job):
             _EMB[device] = Embedder(device=device)
         signal = AppSignal(_EMB[device])
     dets = dict(np.load(Path(dets_dir) / f"{seq}.npz"))
-    X, y, gap, ic = log_sequence(Path(data) / seq, dets, stride, min_gap, max_gap, signal)
+    sched = _policy_schedule(policy_cfg) if policy_cfg else None
+    X, y, gap, ic = log_sequence(Path(data) / seq, dets, stride, min_gap, max_gap, signal, sched)
     print(f"{seq} stride{stride}: {len(y)} rows, {time.time() - t0:.0f}s", flush=True)
     return seq, stride, X, y, gap, ic
 
@@ -82,6 +94,9 @@ def main(argv=None) -> int:
     ap.add_argument("--embed-device", default="cuda")
     ap.add_argument("--allow-any-seq", action="store_true",
                     help="tests only: skip the training-sequence guard")
+    ap.add_argument("--policy-config", type=Path, default=None,
+                    help="log under this windowed_policy config instead of --strides (stride column 0)")
+    ap.add_argument("--inline", action="store_true", help="tests only: run jobs in this process")
     ap.add_argument("--no-signal", action="store_true",
                     help="tests only: use point-survival confidences instead of AppSignal")
     a = ap.parse_args(argv)
@@ -94,10 +109,15 @@ def main(argv=None) -> int:
         ap.error("--workers > 4 is not allowed on this host")
     from sdb.run_schedules import build_meta
     raw_argv = list(sys.argv if argv is None else ["policy_log", *argv])
+    pcfg = str(a.policy_config) if a.policy_config else None
+    strides = [0] if pcfg else a.strides
     jobs = [(q, k, str(a.data), str(a.dets), a.min_gap, a.max_gap, not a.no_signal,
-             a.embed_device) for q in a.seqs for k in a.strides]
-    with mp.get_context("spawn").Pool(a.workers) as pool:
-        done = pool.map(_job, jobs, chunksize=1)
+             a.embed_device, pcfg) for q in a.seqs for k in strides]
+    if a.inline:
+        done = [_job(j) for j in jobs]
+    else:
+        with mp.get_context("spawn").Pool(a.workers) as pool:
+            done = pool.map(_job, jobs, chunksize=1)
     X = np.concatenate([d[2] for d in done])
     out = {"X": X, "y": np.concatenate([d[3] for d in done]),
            "seq": np.concatenate([[d[0]] * len(d[3]) for d in done]).astype(str),

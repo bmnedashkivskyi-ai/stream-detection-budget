@@ -367,3 +367,54 @@ def test_policy_trigger_quantile_history_resets_per_sequence():
     assert n1 > 0
     _drive(t, 12)        # a new sequence starts at frame 2: history cleared
     assert len(t._preds) < n1
+
+
+def test_log_sequence_under_a_given_schedule(make_dataset, tmp_path):
+    from sdb.policy_log import log_sequence
+    from sdb.track import stride_schedule
+    name = make_dataset(tmp_path, n_seq=1, n_frames=40)[0]
+    dets = dict(np.load(tmp_path / f"{name}.npz"))
+    a = log_sequence(tmp_path / name, dets, 12, 9, 16, signal=None)
+    b = log_sequence(tmp_path / name, dets, 0, 9, 16, signal=None, schedule=stride_schedule(12, 0))
+    for u, v in zip(a, b):
+        np.testing.assert_array_equal(u, v)
+
+
+def test_cli_policy_config_logs_stride_zero(make_dataset, tmp_path, monkeypatch):
+    from sdb import policy_log
+    from sdb.track import stride_schedule
+    data = tmp_path / "data"
+    data.mkdir()
+    name = make_dataset(data, n_seq=1, n_frames=40)[0]
+    cfg = tmp_path / "p.json"
+    cfg.write_text("{}")
+    # the worker builds the schedule from the config; stub that builder (no model file needed)
+    monkeypatch.setattr(policy_log, "_policy_schedule", lambda path: stride_schedule(12, 0))
+    out = tmp_path / "rows.npz"
+    rc = policy_log.main(["--data", str(data), "--dets", str(data), "--seqs", name,
+                          "--policy-config", str(cfg), "--out", str(out), "--workers", "1",
+                          "--no-signal", "--allow-any-seq", "--inline"])
+    assert rc == 0
+    z = np.load(out)
+    assert set(z["stride"]) == {0} and len(z["y"]) > 0
+
+
+def test_train_cli_accepts_several_rows_files(tmp_path):
+    from sdb import policy_train
+    rng = np.random.default_rng(0)
+    paths = []
+    for k in range(2):
+        n = 300
+        seq = np.array(sorted(policy_train.TRAIN_SEQS))[rng.integers(0, 15, n)]
+        X = rng.random((n, 13))
+        X[:, 0] = rng.integers(9, 17, n)
+        p = tmp_path / f"r{k}.npz"
+        np.savez(p, X=X, y=X[:, 1], seq=seq.astype(str), stride=np.full(n, 12 if k == 0 else 0),
+                 gap=X[:, 0].astype(np.int64), is_call=np.zeros(n, np.int64))
+        paths.append(str(p))
+    rep = tmp_path / "rep.json"
+    rc = policy_train.main(["--rows", *paths, "--out-model", str(tmp_path / "m.joblib"),
+                            "--report", str(rep)])
+    assert rc == 0
+    r = json.loads(rep.read_text())
+    assert r["n_rows"] == 600 and len(r["rows_sha256"]) == 2

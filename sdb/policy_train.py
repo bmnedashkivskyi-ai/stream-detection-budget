@@ -77,7 +77,8 @@ def train(X, y, seq, stride, gap, cv: bool = True, folds: int = FOLDS, theta_gap
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--rows", type=Path, required=True)
+    ap.add_argument("--rows", type=Path, nargs="+", required=True,
+                    help="one or more rows.npz (sdb.policy_log), concatenated in this order")
     ap.add_argument("--out-model", type=Path, required=True)
     ap.add_argument("--report", type=Path, required=True)
     ap.add_argument("--no-cv", action="store_true", help="smoke only: skip grouped CV and the stop check")
@@ -86,13 +87,16 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     import joblib
     import sklearn
-    z = np.load(a.rows)
-    model, rep = train(z["X"], z["y"], z["seq"], z["stride"], z["gap"], cv=not a.no_cv, theta_gap=a.theta_gap)
+    zs = [np.load(r) for r in a.rows]
+    cat = {k: np.concatenate([z[k] for z in zs]) for k in ("X", "y", "seq", "stride", "gap")}
+    model, rep = train(cat["X"], cat["y"], cat["seq"], cat["stride"], cat["gap"], cv=not a.no_cv,
+                       theta_gap=a.theta_gap)
     a.out_model.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, a.out_model)
     rep["model_path"] = str(a.out_model)
     rep["model_sha256"] = hashlib.sha256(a.out_model.read_bytes()).hexdigest()
-    rep["rows_sha256"] = hashlib.sha256(a.rows.read_bytes()).hexdigest()
+    shas = [hashlib.sha256(r.read_bytes()).hexdigest() for r in a.rows]
+    rep["rows_sha256"] = shas[0] if len(shas) == 1 else shas
     rep["sklearn_version"], rep["joblib_version"] = sklearn.__version__, joblib.__version__
     a.report.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(rep, indent=2) + "\n"
