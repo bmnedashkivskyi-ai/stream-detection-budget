@@ -454,3 +454,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 03's question (windowed budget at 1 in 16) is left with one negative direction of K = 2.
 - Evidence: research/goal-03-windowed-budget-appearance-trigger.md; Concept-review 2026-11-06 · Goal 03 after D4
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Ruling · Goal 04 operating point, bar and budget
+- Decision: Goal 04 asks whether a trigger using at most 1 + floor((n − 1)/12) detector calls per n-frame sequence keeps HOTA not worse than the 8-phase-mean fixed stride 8: gate bar, lower bound of the 95% paired bootstrap CI of per-sequence (trigger − stride 8) HOTA > −1 on DanceTrack val (25 sequences, unspent). K = 2, M = 3, 10 GPU-hours, calendar time to 2026-11-12. Carried over: LK carrier, AppSignal (ImageNet ResNet-18), detector and detection cache, dev train sequences, duplicate runs with ≤ 4 workers, sequential single-change attempts within N.
+- Why: Concept review 2026-11-06 of Goal 03: at 1 in 16 the "within 5 points of every frame" bar asked the trigger to match roughly a fixed stride of 8 (exploratory phase-0 curve); a call-savings question at equal quality is the revised operating point.
+- Cost if wrong: The margin of 1 HOTA point may be too loose to call the trigger useful or too tight for 25 sequences; the first direction's dev runs show which.
+- Evidence: research/goal-04-call-savings-at-stride8-quality.md
+- Source: conversation 2026-11-06, owner chose "Економія викликів (Recommended)" and "K = 2, 10 GPU-год до 2026-11-12 (Recommended)".
+
+## 2026-11-06 · Goal-opened · Appearance trigger at 1 in 12 calls vs fixed stride 8 on DanceTrack (call savings at equal HOTA)
+- Decision: Open Goal 04 with K = 2, M = 3, 10 GPU-hours, to 2026-11-12.
+- Why: Revision of Goal 03 after its concept review.
+- Cost if wrong: As in the Ruling above.
+- Evidence: research/goal-04-call-savings-at-stride8-quality.md
+- Source: conversation 2026-11-06.
