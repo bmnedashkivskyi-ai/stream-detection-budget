@@ -660,3 +660,10 @@ Goal-opened · Concept-review · Goal-closed
 - Why: on_fail applies: "close D7 (Goal 05 direction 2); document as negative result". Blind brief, quoted: "You are computing one number from a raw file. You did not produce the file. … Raw file (repo-relative): results/d7_val_gate.csv … Metric definition (follow it exactly): <G-0015 metric text> … Return exactly two lines: cmd: … value: …"
 - Cost if wrong: None for the verdict: own and blind values agree to full precision.
 - Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv @ e63111f; research/gates/cmds/G-0015_recompute.txt; research/gates/cmds/G-0015_blind.py
+
+## 2026-11-06 · Direction-closed · D7 (Goal 05, direction 2): negative, G-0015 failed on DanceTrack val
+- Decision: Close D7 negative per G-0015's on_fail: "close D7 (Goal 05 direction 2); document as negative result". Dev attempts used: 2 of 10 (attempt 02 met the dev proxy and was pinned). Goal 05 has reached K = 2; a Concept-review is due before anything else opens or runs.
+- Why: Gate-evaluated 2026-11-06 · G-0015 — failed (value −1.862405259168091, bar > −1).
+- Cost if wrong: None for the verdict; the results critique decides what may be claimed from it.
+- Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv
+- Source: research-gate on_fail.
