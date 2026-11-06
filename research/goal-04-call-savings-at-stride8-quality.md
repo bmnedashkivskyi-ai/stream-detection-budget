@@ -57,4 +57,4 @@ this Goal, open a new one), or refuted (close this Goal as negative
 within the tested scope).
 
 ## Directions
-- 2026-11-06 · research/designs/2026-11-06-windowed-trigger-1in12.md · open (D5)
+- 2026-11-06 · research/designs/2026-11-06-windowed-trigger-1in12.md · closed negative on the dev proxy (D5)

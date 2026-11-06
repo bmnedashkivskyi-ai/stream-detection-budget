@@ -509,3 +509,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: a G-0013 value of −1000000000.0 caused by a context row; it would be seen at evaluation and resolved under research-gate, not by editing the bar.
 - Evidence: sdb/gate_stats.py @ 7cabf37; research/gates/G-0013.toml
 - Source: plan docs/superpowers/plans/2026-11-06-d5-trigger-1in12.md, SDD ledger line: "minor 3: G-0013 code returns BAD on a non-finite HOTA in any row, incl. every/stride12 which the gate text excludes — stricter reading, can only block, recorded in Ledger before evaluation — cost if wrong: a gate value BAD for a NaN in a context row".
+
+## 2026-11-06 · Ruling · Owner closes D5 after attempt 3 of 10
+- Decision: D5 is closed after 3 of its 10 dev attempts; attempts 4–10 are not run; val is not downloaded; G-0013 stays committed without a [result].
+- Why: Owner chose "Закрити D5 зараз (Recommended)" when shown that no attempt met the dev proxy and the iteration log's reading after attempt 3 (research/designs/2026-11-06-windowed-trigger-1in12.iterations.md).
+- Cost if wrong: Seven unused attempts might have met the proxy.
+- Evidence: research/designs/2026-11-06-windowed-trigger-1in12.iterations.md @ 3f16faa
+- Source: conversation 2026-11-06, owner answer "Закрити D5 зараз (Recommended)".
+
+## 2026-11-06 · Direction-closed · D5 (Goal 04, direction 1): negative on the dev proxy
+- Decision: Close D5 negative: 3 of 10 attempts, none met the dev proxy (proxy lines per attempt in the iteration log, exploratory dev); no gate evaluated; val unspent. Goal 04 has one direction left (K = 2).
+- Why: Ruling "Owner closes D5 after attempt 3 of 10".
+- Cost if wrong: One of Goal 04's two directions closed without a val test.
+- Evidence: research/designs/2026-11-06-windowed-trigger-1in12.iterations.md; results/d5_dev_attempt0[1-3].csv @ 3f16faa
+- Source: conversation 2026-11-06.
