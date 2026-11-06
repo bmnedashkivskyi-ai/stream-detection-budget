@@ -93,3 +93,20 @@ Training: 15 non-dev train1 sequences. Dev: dancetrack0006, 0008, 0012, 0032, 00
   once per window while bounding how dry a window can run.
 - Config: configs/d6_attempt04.json, sha256 7c972d5d340bf82f4663f49b12fd37ff7d03fbaf4541a1b383b6c0cb10a26b16.
 - Run: scripts/d6_attempt.sh 04.
+- Outcome (exploratory dev): proxy NOT met, close. Code @ 099b69c; exit 0,
+  A 11:42:51, B 11:44:04; A == B; validity ok. proxy_s8_diff = an exploratory
+  −0.2099652185336076 (bar ≥ 0). Mean trigger HOTA an exploratory 26.13 (03:
+  an exploratory 26.21); per sequence the two attempts differ by up to an
+  exploratory 2.3 points (dancetrack0032 down, 0008 up).
+- Diagnosis (d6_attempt04_diag_dev.txt; exploratory dev): no gaps of ≥ 24, max
+  gap 16, median 11–12; the rule now placed 38–78 calls per sequence (catch-up
+  2–18).
+
+## Attempt 05
+- Change (from 03, named base): theta_quantile 0.7 → 0.5 (my call, OC-064).
+- Reason: in 03 (B = 0) most calls came from catch-up (21–54 per sequence) and
+  the rule placed 18–30; a lower quantile lets the model take the call when it
+  is due more often instead of deferring it to catch-up, while B = 0 still
+  keeps windows from running dry.
+- Config: configs/d6_attempt05.json, sha256 10414f1932e613eb4770152f322b1bfe5998ccf167b1f6d2f937e2102a01905e.
+- Run: scripts/d6_attempt.sh 05.
