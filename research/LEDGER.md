@@ -551,3 +551,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing spends Goal 04's last direction where the signal-driven placement of calls, not the settings, limits the result; refuting closes the question within the tested scope; revising spends set-up time on a new question.
 - Evidence: research/designs/2026-11-06-windowed-trigger-1in12.outcome.md; research/designs/2026-11-06-windowed-trigger-1in12.iterations.md; results/d5_dev_base.csv
 - Source: conversation 2026-11-06, owner: "concept review зараз".
+
+## 2026-11-06 · Goal-closed · Goal 04 refuted within the tested scope
+- Decision: Close Goal 04 as negative (refuted) within its scope: torchvision Faster R-CNN R50-FPN v2 (COCO person), the LK tracker of `sdb/track.py`, ImageNet ResNet-18 appearance consistency, the 96-frame windowed schedule at 1 in 12 against the 8-phase stride 8, on the 5 DanceTrack train dev sequences (D5, 3 of 10 attempts, dev proxy not met). DanceTrack val remains unspent; G-0013 stays committed without a [result]. No new Goal is opened.
+- Why: Concept review 2026-11-06 of Goal 04; owner chose "Спростовано в межах (Recommended)".
+- Cost if wrong: The call-savings question is closed after one of two directions and on dev evidence only.
+- Evidence: research/goal-04-call-savings-at-stride8-quality.md; Concept-review 2026-11-06 · Goal 04 after D5; research/designs/2026-11-06-windowed-trigger-1in12.outcome.md
+- Source: conversation 2026-11-06.

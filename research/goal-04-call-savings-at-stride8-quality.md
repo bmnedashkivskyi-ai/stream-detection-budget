@@ -1,6 +1,6 @@
 # Goal Note: Appearance trigger at 1 in 12 calls vs fixed stride 8 on DanceTrack (call savings at equal HOTA)
 
-Date: 2026-11-06 · Status: open
+Date: 2026-11-06 · Status: closed negative (refuted within the tested scope) 2026-11-06 (Ledger Goal-closed 2026-11-06 · Goal 04 refuted within the tested scope)
 
 Commit this note and record a `Goal-opened` Ledger entry before the
 first direction under it (spec §4.6, ADR-0006). The numbers below are
