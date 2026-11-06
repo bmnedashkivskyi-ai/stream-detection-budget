@@ -59,3 +59,20 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d5_de
   catch-up spacing.
 - Config: configs/d5_attempt03.json, sha256 db5b6bb4c0796612c9bdeeb8b9a78127836f0cf9de856d180a19d15d3693eb60.
 - Run: scripts/d5_attempt.sh 03.
+- Outcome (exploratory dev): proxy NOT met. Code @ 87f73ac; exit 0, A 08:45:31,
+  B 08:46:41; A == B; validity ok. proxy_s8_diff = an exploratory
+  −1.2272273517318837 (bar ≥ 0). dancetrack0032 an exploratory 23.55 against an
+  exploratory 27.23 for stride 8, as in attempts 01 and 02.
+- Diagnosis (d5_attempt03_diag_dev.txt; exploratory dev, no HOTA): the rule now
+  fires 17–54 of the calls per sequence, the rest come from max gap and spaced
+  catch-up; gaps ≥ 24 only on dancetrack0032 (3). Fixed strides vary by phase
+  alone with a standard deviation of an exploratory 0.66–2.87 HOTA per sequence
+  (largest on dancetrack0032 at stride 12), while a trigger run is one schedule,
+  not a phase mean.
+
+## Reading after 3 of 10 (exploratory dev)
+Three attempts gave an exploratory −1.66, −1.29 and −1.23 against stride 8;
+their spread is within what a single fixed-stride phase varies by on these
+sequences, and all three sit below the equal-call 12-phase stride 12 mean. Each
+change moved where calls come from (rule vs max gap vs catch-up) without
+moving the mean beyond that spread.
