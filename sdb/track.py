@@ -119,6 +119,7 @@ class FrameState:
     track_fb: list[np.ndarray] = field(default_factory=list)  # per-point FB error, last flow step
     image_size: tuple[int, int] = (0, 0)  # (width, height) of the full-resolution frame
     n_frames: int = 0                # frames in the sequence; 0 = not supplied (hand-built state)
+    track_ids: list[int] = field(default_factory=list)  # ids of the reported tracks, same order
 
 
 Schedule = Callable[[FrameState], bool]
@@ -185,7 +186,8 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                         track_confs=confs,
                         track_boxes=np.array([tr.box for tr in rep], np.float32).reshape(-1, 4),
                         track_fb=[tr.fb for tr in rep], image_size=size,
-                        n_frames=len(frame_files))
+                        n_frames=len(frame_files),
+                        track_ids=[tr.tid for tr in rep])
         pairs_sig: list = []
         if t == 1 or schedule(st):
             n_calls += 1
