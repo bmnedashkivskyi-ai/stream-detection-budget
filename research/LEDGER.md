@@ -440,3 +440,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: An overstated D4 sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
 - Evidence: research/designs/2026-11-05-windowed-appearance-trigger.outcome.md
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-05.
+
+## 2026-11-06 · Concept-review · Goal 03 after D4 (owner-requested, 1 of K = 2 directions spent)
+- Decision: Concept review of Goal 03 requested by the owner after one negative direction (K = 2 not reached). Nothing opens or runs until the owner chooses continue, revise or refuted.
+- Why: D4 closed negative on the dev proxy after 6 of 10 attempts (outcome note research/designs/2026-11-05-windowed-appearance-trigger.outcome.md, claim audit clear): best of 6 an exploratory −5.33 against every frame and an exploratory +0.0467 relative to stride 16, against bars −5 and 0.05; each single change from attempt 01 scored lower on both proxy numbers. Across Goals 01–03, four directions (D1–D4) with two signals, two carriers and two budget schemes at 1 in 16 have not met the dev proxy; val remains unspent and no gate has a result. Grounding, exploratory, phase 0, from results/baseline_curve_train_dev*.csv (earlier code, 5 dev sequences, COMBINED_SEQ row): fixed stride 8 an exploratory 26.21 HOTA, stride 16 an exploratory 22.88.
+- Cost if wrong: Continuing at 1 in 16 may spend Goal 03's last direction where the operating point, not the scheme, limits the result; revising spends set-up time; refuting closes the question within the tested scope.
+- Evidence: research/designs/2026-11-05-windowed-appearance-trigger.outcome.md; research/designs/2026-11-05-windowed-appearance-trigger.iterations.md; research/diagnostics/d4_attempt01_diag_dev.txt; results/baseline_curve_train_dev.csv; results/baseline_curve_train_dev_sparse.csv
+- Source: conversation 2026-11-06, owner: "concept review зараз".
