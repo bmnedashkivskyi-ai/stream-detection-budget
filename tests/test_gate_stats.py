@@ -317,7 +317,7 @@ def test_cli_g0013_and_proxy_s8(tmp_path, capsys):
     assert main(["proxy-s8", str(p)]) == 0
     last = capsys.readouterr().out.strip().splitlines()[-1]
     assert last.startswith("proxy_s8_diff ") and float(last.split()[1]) == pytest.approx(0.5)
-    assert main(["validity", str(p), "--sha", ""]) in (0, 1)
+    assert main(["validity", str(p), "--sha", ""]) == 0
     with pytest.raises(SystemExit) as e:
         main(["G-0013", str(p), str(p)])
     assert e.value.code == 2

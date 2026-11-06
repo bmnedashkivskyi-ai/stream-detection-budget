@@ -1,16 +1,16 @@
 import hashlib
 import json
 from math import floor
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from sdb.track import FrameState
-from pathlib import Path
-
 from sdb.trigger import (BudgetedTrigger, config_sha256, load_trigger, parse_trigger_config,
-                         parse_trigger_config_rule,
-                         split_trigger_params)
+                         parse_trigger_config_rule, split_trigger_params)
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def run(trig, n, confs):
@@ -410,7 +410,7 @@ def test_parse_windowed_budget12(tmp_path):
         p.write_text(json.dumps(bad))
         with pytest.raises(ValueError):
             parse_trigger_config(p)
-    d4 = json.loads(Path("configs/d4_attempt01.json").read_text())
+    d4 = json.loads((ROOT / "configs/d4_attempt01.json").read_text())
     p.write_text(json.dumps(d4))
     assert parse_trigger_config(p)[0]["budget"] == 16
     p.write_text(json.dumps({**D4, "W": 96, "A": 6}))  # 96 = 6 * 16 still fine for 16
@@ -418,7 +418,7 @@ def test_parse_windowed_budget12(tmp_path):
 
 
 def test_attempt01_config_parses():
-    params, _, rule = parse_trigger_config_rule(Path("configs/d5_attempt01.json"))
+    params, _, rule = parse_trigger_config_rule(ROOT / "configs/d5_attempt01.json")
     assert rule == "windowed_app"
     assert (params["budget"], params["W"], params["A"], params["B"], params["min_gap"],
             params["max_gap"], params["phi"], params["tau"], params["embed_device"]) == (
@@ -441,11 +441,6 @@ def test_stride12_calls(n):
         sch = stride_schedule(12, p)
         calls = [1] + [t for t in range(2, n + 1)
                        if sch(FrameState(frame=t, frames_since_call=1, track_confs=[]))]
-        cap = 1 + (n - 1) // 12
         assert calls[0] == 1
-        if p == 0:
-            assert len(calls) <= cap
-        else:
-            # frame 1 is forced by run_sequence on top of frame 1 + p: one extra
-            # call exactly when p <= (n - 1) % 12 (same as stride16 since D1)
-            assert len(calls) <= cap + (1 if p <= (n - 1) % 12 else 0)
+        # frame 1 is forced by run_sequence on top of frames 1 + p, 13 + p, ...
+        assert len(calls) == len(range(1 + p, n + 1, 12)) + (1 if p else 0)

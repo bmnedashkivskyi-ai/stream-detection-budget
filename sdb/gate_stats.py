@@ -4,19 +4,21 @@ Implements the metric texts of research/gates/G-0001..G-0003.toml and G-0013.tom
 
 Usage: python -m sdb.gate_stats MODE CSV [CSV ...]
        python -m sdb.gate_stats validity CSV [CSV ...] --sha HEX [--expect-seqs NAME ...]
-MODE is G-0001, G-0002, G-0003, G-0013 (exactly one CSV), proxy (dev; several CSVs,
-concatenated). validity checks the concatenated rows (frames constant per
-sequence, trigger calls <= 1 + (frames-1)//16, config sha, expected sequence
-set, no duplicate rows) and prints "validity ok" (exit 0) or the violations
-(exit 1). The value is printed last, via repr(). Gate modes need exactly
-25 sequences, each with 1 every row, 16 stride16 rows (phases 0..15) and 1
-trigger row; otherwise the value is -1000000000.0. G-0013 (D5): 25 sequences,
-each with 8 stride8 rows (phases 0..7) and 1 trigger row with calls <=
-1 + (frames-1)//12 (every and stride12 rows ignored; stride16 rows are
-rejected), seed 20261106. proxy-s8 is the same per-sequence completeness for
->= 1 sequence and prints "proxy_s8_diff <mean T - mean S8>". validity takes
---budget {12,16} (default 16). The old modes accept stride16 rows only. proxy needs >= 1 sequence
-with the same per-sequence completeness, and prints two lines.
+MODE is G-0001, G-0002, G-0003, G-0013 (exactly one CSV) or proxy, proxy-s8
+(dev; one or more CSVs, concatenated). validity checks the concatenated rows
+(frames constant per sequence, trigger calls <= 1 + (frames-1)//budget with
+--budget {12,16}, default 16, config sha, expected sequence set, no duplicate
+rows) and prints "validity ok" (exit 0) or the violations (exit 1). The value
+is printed last, via repr(). Gate modes G-0001..G-0003 need exactly 25
+sequences, each with 1 every row, 16 stride16 rows (phases 0..15) and 1
+trigger row; otherwise the value is -1000000000.0. proxy needs >= 1 sequence
+with the same per-sequence completeness, and prints two lines. The old modes
+accept stride16 rows only.
+G-0013 (D5, seed 20261106) needs exactly 25 sequences, each with 8 stride8 rows
+(phases 0..7) and 1 trigger row with calls <= 1 + (frames-1)//12; every and
+stride12 rows are ignored and stride16 rows are rejected.
+proxy-s8 has the same per-sequence completeness for >= 1 sequence and prints
+"proxy_s8_diff <mean T - mean S8>".
 """
 from __future__ import annotations
 
