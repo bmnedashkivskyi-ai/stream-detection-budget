@@ -442,3 +442,14 @@ def test_train_cli_theta_all(tmp_path):
     assert rc == 0
     rep = json.loads((tmp_path / "rep.json").read_text())
     assert rep["n_theta_rows"] == len(rows["y"]) and "all rows" in rep["theta_basis"]
+
+
+def test_report_key_order_default_path():
+    from sdb.policy_train import train
+    _, rep = train(**_synthetic(), cv=False)
+    keys = list(rep)
+    i = keys.index("theta")
+    assert keys[i:i + 4] == ["theta", "theta_gap", "theta_basis", "n_theta_rows"]
+    _, rep = train(**_synthetic(), cv=False, theta_all=True)
+    keys = list(rep)
+    assert keys[keys.index("theta"):][:4] == ["theta", "theta_gap", "theta_basis", "n_theta_rows"]

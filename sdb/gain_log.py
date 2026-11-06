@@ -113,6 +113,8 @@ def main(argv=None) -> int:
         bad = sorted(set(a.seqs) - TRAIN_SEQS)
         if bad:
             raise ValueError(f"not training sequences (dev/val are never read by training): {bad}")
+    if a.workers < 1:
+        ap.error("--workers must be >= 1")
     if a.workers > 4:
         ap.error("--workers > 4 is not allowed on this host")
     from sdb.run_schedules import build_meta
@@ -127,6 +129,8 @@ def main(argv=None) -> int:
     parts = {k: [] for k in ("X", "y", "seq", "gap", "phase")}
     for q in a.seqs:
         series = {p: r for s, p, r in done if s == q}
+        assert sorted(series) == list(range(K)), (q, sorted(series))
+        assert len({len(r[0]) for r in series.values()}) == 1, (q, "unequal phase lengths")
         n = len(series[0][0]) + 1
         X, y, gap, phase = build_rows(series, n)
         parts["X"].append(X); parts["y"].append(y); parts["gap"].append(gap)
@@ -137,7 +141,9 @@ def main(argv=None) -> int:
            "stride": np.full(len(y), K, np.int64), "gap": np.concatenate(parts["gap"]),
            "is_call": np.zeros(len(y), np.int64), "phase": np.concatenate(parts["phase"])}
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(a.out, **out)
+    tmp = a.out.with_name(a.out.name + ".tmp.npz")
+    np.savez(tmp, **out)
+    tmp.replace(a.out)   # atomic: a partial file never carries the final name
     meta = build_meta(raw_argv, a.dets, a.seqs, "")
     meta.update(n_rows=int(len(y)), nan_count=int(np.isnan(X).sum() + np.isnan(y).sum()))
     a.out.with_name(a.out.name + ".meta.json").write_text(json.dumps(meta, indent=2) + "\n")

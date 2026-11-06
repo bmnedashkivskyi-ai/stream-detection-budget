@@ -57,18 +57,23 @@ def test_exact_row_set_60_frames():
 
 def test_e_series_matches_policy_log_label(make_dataset, tmp_path):
     from sdb.policy_log import log_sequence
+    from sdb.track import stride_schedule
     name = make_dataset(tmp_path, n_seq=1, n_frames=40)[0]
     dets = dict(np.load(tmp_path / f"{name}.npz"))
     for p in (0, 5):
         e, call, g, X = gain_log.log_phase(tmp_path / name, dets, p, signal=None)
-        Xp, yp, gp, icp = log_sequence(tmp_path / name, dets, 16, 1, 16, signal=None) if p == 0 else (None,) * 4
-        if p == 0:
-            np.testing.assert_array_equal(e, yp)
-            np.testing.assert_array_equal(g, gp)
-            np.testing.assert_array_equal(X, Xp)
-            np.testing.assert_array_equal(call, icp)
-        assert len(e) == 39 and X.shape == (39, 13)
-        assert call.tolist() == [int((t - 1) % 16 == p) for t in range(2, 41)]
+        Xp, yp, gp, icp = log_sequence(tmp_path / name, dets, 0, 1, 16, signal=None,
+                                       schedule=stride_schedule(16, p))
+        np.testing.assert_array_equal(e, yp)
+        np.testing.assert_array_equal(g, gp)
+        np.testing.assert_array_equal(X, Xp)
+        np.testing.assert_array_equal(call, icp)
+
+
+def test_workers_below_one_rejected(tmp_path):
+    with pytest.raises(SystemExit):
+        gain_log.main(["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs",
+                       "dancetrack0001", "--out", str(tmp_path / "g.npz"), "--workers", "0"])
 
 
 def test_rejects_dev_sequence_before_any_job(tmp_path, monkeypatch):

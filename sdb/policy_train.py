@@ -65,18 +65,20 @@ def train(X, y, seq, stride, gap, cv: bool = True, folds: int = FOLDS, theta_gap
     model = make_model().fit(X, y)
     if theta_all:   # D7: theta over every row
         sel = np.ones(len(y), bool)
-        rep["theta_gap"] = None
-        rep["theta_basis"] = ("median of the final model's (fitted on all rows) predictions over "
-                              f"all rows ({int(sel.sum())})")
+        basis = ("median of the final model's (fitted on all rows) predictions over "
+                 f"all rows ({int(sel.sum())})")
+        used_gap = None
     else:
         sel = (np.asarray(stride) == 12) & (np.asarray(gap) == theta_gap)
         if not sel.any():
             raise ValueError(
                 f"no training rows with stride 12 and gap {theta_gap} for theta")
-        rep["theta_gap"] = theta_gap
-        rep["theta_basis"] = ("median of predicted e_t by the final model (fitted on all rows) over "
-                              f"the {int(sel.sum())} training rows with stride == 12 and gap == {theta_gap}")
+        basis = ("median of predicted e_t by the final model (fitted on all rows) over "
+                 f"the {int(sel.sum())} training rows with stride == 12 and gap == {theta_gap}")
+        used_gap = theta_gap
     rep["theta"] = float(np.median(model.predict(X[sel])))
+    rep["theta_gap"] = used_gap
+    rep["theta_basis"] = basis
     rep["n_theta_rows"] = int(sel.sum())
     return model, rep
 
