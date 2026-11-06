@@ -39,6 +39,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-06 | implementer T2 (sonnet) + reviewer/final (opus) + 2 fix rounds | D6 training, PolicyTrigger, windowed_policy, G-0014, script | implementer found my θ spec defect (empty row set; OC-059); review: 1 Important (no code guard against dev sequences in training) fixed in f35f084 |
 | 2026-11-06 | claim auditor (sonnet) ×3 | D6 outcome note: whole, then 2 scoped re-audits | blocking (1 ORPHAN: unlabelled exploratory gap count), blocking (TOO BROAD: unmeasured window mechanism in the rewritten sentence), then clear |
 | 2026-11-06 | builder check (sonnet) | D7 Design Note | 6 questions; 1 spec defect (label's second term constant within a segment), fixed before code with a frame-matched counterfactual; settled OC-067..OC-071 |
+| 2026-11-06 | implementer T1 (sonnet) + reviewer/final (opus) + fix round | D7 gain logger, --theta-all, G-0015, scripts | label and row selection confirmed; 2 Important (D6 report key order changed; training script could skip A/B after a crash) fixed in 90c785a |
 
 ## Review rounds
 
