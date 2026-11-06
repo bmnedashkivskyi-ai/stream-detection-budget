@@ -641,3 +641,9 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 05's last direction spent on one label definition.
 - Evidence: research/designs/2026-11-06-call-gain-policy.md; research/decisions-log.md OC-067..OC-071
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Gate-committed · G-0015 D7: paired bootstrap 95% CI lower bound of 1-in-12 learned call-gain policy - 8-phase stride 8 HOTA > -1 on val
+- Decision: Commit G-0015 before any D7 run: the metric of G-0013/G-0014 on results/d7_val_gate.csv (the trigger row is the pinned D7 windowed_policy config), seed 20261106, bar > −1.
+- Why: Owner Ruling 2026-11-06 "Goal 05: learned call policy, operating point, bar and budget"; Design Note research/designs/2026-11-06-call-gain-policy.md.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0015.toml @ 544265b36770 sha256:b8ffc5a13a52b7cc5fe4ed0425d904c5cfcd2d24e197f7780894de3e17d9cf38
