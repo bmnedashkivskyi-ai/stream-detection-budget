@@ -544,3 +544,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The 8-phase stride 8 baseline in results/d5_dev_base.csv and in G-0013 has slightly more calls than 1 in 8 on some phases.
 - Evidence: tests/test_trigger.py @ 7cabf37 (test_stride12_calls); results/d5_dev_base.csv
 - Source: plan docs/superpowers/plans/2026-11-06-d5-trigger-1in12.md, SDD ledger line: "Ruling: Review Focus line \"stride12 phase p never calls more than 1+(n-1)//12\" was a plan error: run_sequence always calls frame 1, so phase p>=1 gets one extra call when p <= (n-1)%k, same as stride16 in D1-D4; keep stride_schedule unchanged, test asserts true counts — cost if wrong: baseline stride8 has slightly more calls than 1+(n-1)//8 on some phases, which only favours the baseline against the trigger."
+
+## 2026-11-06 · Concept-review · Goal 04 after D5 (owner-requested, 1 of K = 2 directions spent)
+- Decision: Concept review of Goal 04 requested by the owner after one negative direction (K = 2 not reached). Nothing opens or runs until the owner chooses continue, revise or refuted.
+- Why: D5 closed negative on the dev proxy after 3 of 10 attempts (outcome note research/designs/2026-11-06-windowed-trigger-1in12.outcome.md, claim audit clear): best of 3 an exploratory −1.23 HOTA against the 8-phase stride 8, bar ≥ 0; each attempt's mean was below the 12-phase stride 12 mean, which uses the same call count (an exploratory 25.50). Across Goals 01–04, five directions (D1–D5) with two signals, two carriers, two budget schemes and two operating points have not met their dev proxies; val remains unspent and no gate has a result.
+- Cost if wrong: Continuing spends Goal 04's last direction where the signal-driven placement of calls, not the settings, limits the result; refuting closes the question within the tested scope; revising spends set-up time on a new question.
+- Evidence: research/designs/2026-11-06-windowed-trigger-1in12.outcome.md; research/designs/2026-11-06-windowed-trigger-1in12.iterations.md; results/d5_dev_base.csv
+- Source: conversation 2026-11-06, owner: "concept review зараз".
