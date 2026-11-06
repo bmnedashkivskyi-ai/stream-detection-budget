@@ -20,3 +20,9 @@ Dev data: train1 dancetrack0006, 0008, 0012, 0032, 0051. Dev base: results/d5_de
   exploratory 30.835, stride8 (8-phase mean) an exploratory 26.340, stride12
   (12-phase mean) an exploratory 25.496. So the proxy asks the trigger at 1 in
   12 for an exploratory +0.84 over the equal-call stride 12.
+- Outcome (exploratory dev): proxy NOT met. Code @ 76f343e; exit 0, A 08:30:57,
+  B 08:32:07; CSV and tracker files A == B (sha256
+  0821a7615e7cf5ed17507a1c1f0626274292b9f0230c625261bbe4e8126535b2); validity ok
+  (budget 12). proxy_s8_diff = an exploratory −1.6618042428441626 (bar ≥ 0).
+  Per-sequence (exploratory): trigger below the 12-phase stride 12 on 4 of 5
+  sequences (above only on dancetrack0012), i.e. below the equal-call stride.
