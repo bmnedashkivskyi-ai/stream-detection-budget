@@ -24,3 +24,19 @@ Training: 15 non-dev train1 sequences. Dev: dancetrack0006, 0008, 0012, 0032, 00
   θ 0.3798116575277932, model_01.
 - Config: configs/d6_attempt01.json, sha256 3c70db321fa849002cfaeaef48c5712b37afe6aafb3fb2eca62c84b7466da517.
 - Run: scripts/d6_attempt.sh 01.
+- Outcome (exploratory dev): proxy NOT met. Code @ 49c28eb; exit 0, A 11:20:38,
+  B 11:21:56; CSV and tracker files A == B (sha256
+  480cd2dcd472c33a437481dfdebf706120c1bd34ab7d783301baf7fa3660dd73); validity ok
+  (budget 12). proxy_s8_diff = an exploratory −1.1557244910276374 (bar ≥ 0).
+  Mean trigger HOTA an exploratory 25.18, below the 12-phase stride 12 (an
+  exploratory 25.50); dancetrack0032 an exploratory 23.16 against an
+  exploratory 26.75 for stride 12.
+- Diagnosis (research/diagnostics/d6_attempt_diag.py → d6_attempt01_diag_dev.txt;
+  exploratory dev, dev GT for diagnosis only): over the frames where the rule
+  was consulted, the Spearman of predicted vs true e_t was an exploratory
+  0.494–0.802 per sequence, against an exploratory −0.097–0.187 for frames
+  since the last call. The predictor ranks error well, but θ is a level: on
+  dancetrack0032 and 0051 predicted error is above θ at almost every consulted
+  frame (rule 48 of 50 and 82 of 100 calls), so calls come at the minimum gap
+  until the window's allowance is gone and the window then waits (5 and 4 gaps
+  of ≥ 24 frames).
