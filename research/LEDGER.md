@@ -558,3 +558,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The call-savings question is closed after one of two directions and on dev evidence only.
 - Evidence: research/goal-04-call-savings-at-stride8-quality.md; Concept-review 2026-11-06 · Goal 04 after D5; research/designs/2026-11-06-windowed-trigger-1in12.outcome.md
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Ruling · claim-audit: research/summary-2026-11-06-goals-01-04.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, first audit). Findings: none. Advisory, not findings: "\"near stride pace\" is a gloss on the outcome note's wording; minor wording, not blocking"; "D1 and D2 did not use the ResNet-18 signal alone, but table rows state each carrier and signal; minor, not blocking". Text kept as audited.
+- Why: Auditor: "No ORPHANs found."
+- Cost if wrong: An overstated summary sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
+- Evidence: research/summary-2026-11-06-goals-01-04.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-06.

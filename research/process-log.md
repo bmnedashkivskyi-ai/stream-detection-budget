@@ -33,6 +33,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-06 | implementer T1 (sonnet) + reviewer (opus) + fix round (same implementer) | D5 budget-12 trigger, stride8/12, G-0013, proxy-s8, scripts | Approved, 7 Minor (5 fixed in 7cabf37); TDD order slip again (code before tests, RED by stash) |
 | 2026-11-06 | final reviewer (opus) | D5 code branch | Ready; 5 Minor (docstring, dead constant fixed; G-0013 stricter reading in Ledger; design-note wording fixed; 1 parked) |
 | 2026-11-06 | claim auditor (sonnet) ×2 | D5 outcome note: whole, then scoped re-audit | blocking (1 TOO BROAD: my noise comparison, also in the owner's option text), then clear |
+| 2026-11-06 | claim auditor (sonnet) | Summary of Goals 01–04 | clear (2 advisory wording notes) |
 
 ## Review rounds
 
