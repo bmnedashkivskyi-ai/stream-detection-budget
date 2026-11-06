@@ -75,3 +75,21 @@ Training: 15 non-dev train1 sequences. Dev: dancetrack0006, 0008, 0012, 0032, 00
   of spending calls early.
 - Config: configs/d6_attempt03.json, sha256 c868b9f1232b3aadad17b7ca93d7f7b5503f89617f2cb5a829b10add4e9994d2.
 - Run: scripts/d6_attempt.sh 03.
+- Outcome (exploratory dev): proxy NOT met, close. Code @ 74e5b74; exit 0,
+  A 11:36:16, B 11:37:28; A == B; validity ok. proxy_s8_diff = an exploratory
+  −0.12958705425468864 (bar ≥ 0). Mean trigger HOTA an exploratory 26.21,
+  above the 12-phase stride 12 (an exploratory 25.50); above stride 8 on
+  dancetrack0032 and 0051, below on 0006 (by an exploratory 0.03), 0008, 0012.
+- Diagnosis (d6_attempt03_diag_dev.txt; exploratory dev): no gaps of ≥ 24
+  frames, max gap 16 everywhere, median 11–12; the rule placed 18–30 calls per
+  sequence, max gap 11–26 and catch-up 21–54; the rule was consulted only 37–98
+  times per sequence (only when at or behind pace).
+
+## Attempt 04
+- Change (from 03): B 0 → 1 (my call, OC-063).
+- Reason: attempt 03 removed dry windows but leaves the model no way to call
+  early when error is high (the rule is consulted only at or behind pace, and
+  most calls come from catch-up); one call of borrowing lets it call early
+  once per window while bounding how dry a window can run.
+- Config: configs/d6_attempt04.json, sha256 7c972d5d340bf82f4663f49b12fd37ff7d03fbaf4541a1b383b6c0cb10a26b16.
+- Run: scripts/d6_attempt.sh 04.
