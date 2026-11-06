@@ -231,3 +231,17 @@ def test_stride8_stride12_phases_and_run_dirs(tmp_path, make_dataset):
         assert (tmp_path / "runs" / f"stride12_p{p}" / f"{seqs[0]}.txt").exists()
     calls = {(r["schedule"], int(r["phase"])): int(r["calls"]) for r in rows}
     assert calls[("stride8", 0)] == 1 + 39 // 8 and calls[("stride12", 0)] == 1 + 39 // 12
+
+
+def test_windowed_policy_sha_mismatch_rejected_before_any_job(tmp_path):
+    import joblib
+    m = tmp_path / "m.joblib"
+    joblib.dump({"x": 1}, m)
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps({
+        "rule": "windowed_policy", "budget": 12, "W": 96, "A": 8, "B": 2, "min_gap": 9,
+        "max_gap": 16, "theta": 0.3, "model_path": str(m), "model_sha256": "0" * 64,
+        "embed_model": "resnet18_imagenet1k_v1", "embed_device": "cpu"}))
+    with pytest.raises(ValueError, match="sha256"):
+        main(_args(tmp_path, ["a"], cfg))
+    assert not (tmp_path / "runs").exists() and not (tmp_path / "o.csv").exists()

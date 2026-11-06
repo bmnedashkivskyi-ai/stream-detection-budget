@@ -176,3 +176,15 @@ def test_framestate_n_frames():
     run_sequence(files, dets, lambda st: seen.append(st.n_frames) or False)
     assert seen == [12] * 11
     assert FrameState(frame=2, frames_since_call=0).n_frames == 0
+
+
+def test_track_ids_align_with_boxes(tmp_path):
+    files, dets = _synthetic(tmp_path)
+    seen = {}
+    run_sequence(files, dets, lambda st: seen.setdefault(st.frame, st) and st.frame == 5)
+    assert FrameState(frame=2, frames_since_call=0).track_ids == []
+    assert seen[2].track_ids == [1, 2]
+    assert seen[8].track_ids == [1, 3]               # B (misses=1) excluded, new track 3
+    for s in seen.values():
+        assert len(s.track_ids) == len(s.track_boxes) == len(s.track_confs)
+        assert all(isinstance(i, int) for i in s.track_ids)

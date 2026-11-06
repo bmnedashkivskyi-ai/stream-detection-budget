@@ -1,0 +1,70 @@
+{
+  "tracker": "lk",
+  "jobs": [
+    {
+      "schedule": "trigger",
+      "phase": -1,
+      "seq": "dancetrack0006",
+      "frames": 1202,
+      "embed_ms_mean": 14.837535222213228,
+      "embed_ms_median": 13.22336900193477,
+      "decode_ms_mean": 4.423817360373977,
+      "decode_ms_median": 4.325074994994793,
+      "frames_embedded": 1202,
+      "flow_ms_mean": 18.286821107293797,
+      "flow_ms_median": 18.04125349735841
+    },
+    {
+      "schedule": "trigger",
+      "phase": -1,
+      "seq": "dancetrack0008",
+      "frames": 883,
+      "embed_ms_mean": 14.095095386346966,
+      "embed_ms_median": 12.514269998064265,
+      "decode_ms_mean": 4.341711817840051,
+      "decode_ms_median": 4.186260004644282,
+      "frames_embedded": 883,
+      "flow_ms_mean": 16.733775834876877,
+      "flow_ms_median": 15.684901998611167
+    },
+    {
+      "schedule": "trigger",
+      "phase": -1,
+      "seq": "dancetrack0012",
+      "frames": 1203,
+      "embed_ms_mean": 17.679641289277086,
+      "embed_ms_median": 15.683339996030554,
+      "decode_ms_mean": 3.455636180486919,
+      "decode_ms_median": 3.393052000319585,
+      "frames_embedded": 1203,
+      "flow_ms_mean": 24.271678659219738,
+      "flow_ms_median": 23.772512999130413
+    },
+    {
+      "schedule": "trigger",
+      "phase": -1,
+      "seq": "dancetrack0032",
+      "frames": 604,
+      "embed_ms_mean": 10.531782619224357,
+      "embed_ms_median": 9.102253505261615,
+      "decode_ms_mean": 3.3749197119438716,
+      "decode_ms_median": 3.2249119904008694,
+      "frames_embedded": 604,
+      "flow_ms_mean": 12.216785445444891,
+      "flow_ms_median": 11.47870349814184
+    },
+    {
+      "schedule": "trigger",
+      "phase": -1,
+      "seq": "dancetrack0051",
+      "frames": 1203,
+      "embed_ms_mean": 14.147544611037917,
+      "embed_ms_median": 12.636233994271606,
+      "decode_ms_mean": 3.833485034931953,
+      "decode_ms_median": 3.7615689943777397,
+      "frames_embedded": 1203,
+      "flow_ms_mean": 19.489363838067117,
+      "flow_ms_median": 18.580987001769245
+    }
+  ]
+}

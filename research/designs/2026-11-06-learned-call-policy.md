@@ -66,7 +66,7 @@ golden test).
   sequence the LK tracker runs with the AppSignal under phase-0 strides 12,
   16 and 24, logging (features, e_t) for every frame whose frames since the
   last call + 1 lies in [min_gap, max_gap] = [9, 16], the range where the
-  policy's rule is consulted; frames outside it are not logged (builder
+  policy's rule is consulted (call frames included as pre-call views, OC-059); frames outside it are not logged (builder
   check: stride 8 rows never fall in it and short gaps would dominate the
   fit; my call, OC-055). All rows pooled. No on-policy relabelling in
   attempt 1; a retrain on rows logged under the policy itself is an allowed

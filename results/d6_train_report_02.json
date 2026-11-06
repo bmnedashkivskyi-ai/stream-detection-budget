@@ -1,0 +1,47 @@
+{
+  "model_params": {
+    "loss": "squared_error",
+    "max_iter": 200,
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 15,
+    "random_state": 0,
+    "early_stopping": false
+  },
+  "n_rows": 24792,
+  "n_sequences": 15,
+  "sequences": [
+    "dancetrack0001",
+    "dancetrack0002",
+    "dancetrack0015",
+    "dancetrack0016",
+    "dancetrack0020",
+    "dancetrack0023",
+    "dancetrack0024",
+    "dancetrack0027",
+    "dancetrack0029",
+    "dancetrack0033",
+    "dancetrack0037",
+    "dancetrack0039",
+    "dancetrack0044",
+    "dancetrack0045",
+    "dancetrack0049"
+  ],
+  "cv_folds": 5,
+  "margin": 0.05,
+  "cv_skipped": false,
+  "cv_spearman_model": 0.6500084524550487,
+  "cv_spearman_feature1": 0.10775760265895884,
+  "stop": false,
+  "theta": 0.37721229543612106,
+  "theta_gap": 12,
+  "theta_basis": "median of predicted e_t by the final model (fitted on all rows) over the 1379 training rows with stride == 12 and gap == 12",
+  "n_theta_rows": 1379,
+  "model_path": "runs/policy/model_02.joblib",
+  "model_sha256": "2fceb89a6b3b94cc8bd152bc4f4bcf43b3983dc074f57666bbe2130e57d010f1",
+  "rows_sha256": [
+    "b4f1c3a54064a33285ce1db5ed64a31fa3f3ec34264b422844f6883ef886128a",
+    "0b41971921dc216160a2fbd4e93babe6fd37592db943769bbe565656d855d9d8"
+  ],
+  "sklearn_version": "1.9.1",
+  "joblib_version": "1.6.0"
+}

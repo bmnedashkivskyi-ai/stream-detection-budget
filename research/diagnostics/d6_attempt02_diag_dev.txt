@@ -1,0 +1,6 @@
+# .venv/bin/python research/diagnostics/d6_attempt_diag.py configs/d6_attempt02.json dancetrack0006 dancetrack0008 dancetrack0012 dancetrack0032 dancetrack0051  (code @ 8614035; exploratory dev; dev GT for diagnosis only)
+dancetrack0006 calls=101 rule=80 max=16 catch=4 gap min/median/max=9/10/25 gaps>=24=2 consulted=363 spearman_pred=0.808 spearman_gap=0.172
+dancetrack0008 calls=74 rule=62 max=10 catch=1 gap min/median/max=9/10/25 gaps>=24=2 consulted=272 spearman_pred=0.691 spearman_gap=0.054
+dancetrack0012 calls=101 rule=70 max=19 catch=11 gap min/median/max=9/10/25 gaps>=24=2 consulted=380 spearman_pred=0.538 spearman_gap=0.112
+dancetrack0032 calls=51 rule=37 max=10 catch=3 gap min/median/max=9/10/22 gaps>=24=0 consulted=187 spearman_pred=0.618 spearman_gap=-0.002
+dancetrack0051 calls=101 rule=75 max=20 catch=5 gap min/median/max=9/10/25 gaps>=24=1 consulted=381 spearman_pred=0.732 spearman_gap=0.066
