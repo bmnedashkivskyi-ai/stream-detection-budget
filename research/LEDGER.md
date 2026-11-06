@@ -475,3 +475,9 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 04's first direction spent on the D4 mechanism at a new operating point.
 - Evidence: research/designs/2026-11-06-windowed-trigger-1in12.md; research/decisions-log.md OC-040..OC-046
 - Source: conversation 2026-11-06, owner "так" to starting the first direction's design.
+
+## 2026-11-06 · Gate-committed · G-0013 D5: paired bootstrap 95% CI lower bound of 1-in-12 trigger - 8-phase stride 8 HOTA > -1 on val
+- Decision: Commit G-0013 before any D5 run: lower bound of the 95% paired bootstrap CI (seed 20261106) of per-sequence trigger − 8-phase-mean stride 8 HOTA on 25 DanceTrack val sequences > −1; −1000000000.0 if any trigger row exceeds 1 + (frames − 1) // 12 calls or the file is incomplete.
+- Why: Owner Ruling 2026-11-06 "Goal 04 operating point, bar and budget"; Design Note research/designs/2026-11-06-windowed-trigger-1in12.md.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0013.toml @ f375ce4f86ae sha256:e18df49cf538b41f30276eb963b5a5ecbd58bf9eae18c3832d272671bb9c3371
