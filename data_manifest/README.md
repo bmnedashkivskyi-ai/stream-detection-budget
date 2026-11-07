@@ -75,3 +75,10 @@ Derived, not in git: cached detections `runs/dets/<split>/<seq>.npz`
   - dancetrack0090 871919c531923cb74a8ac7b91e2dc5fda5d4a11d34eed1d990cc9bf4865e9a28
   - dancetrack0094 af029198abece72808631331e87f1b45294edb260a828e7349546183e170be18
   - dancetrack0097 eb4ceb2308c64d24161ff88e4982455fde315b9272d310120e82fa47d6348521
+
+## RAFT-small flow carrier (D8)
+
+- Code: torchvision `torchvision.models.optical_flow.raft_small` (BSD-3-Clause). Weights: `Raft_Small_Weights.DEFAULT` = `raft_small_C_T_V2-01064c6d.pth` (torchvision-released; trained on FlyingChairs + FlyingThings3D; weights distributed by torchvision, see its model documentation for the licence terms of the training data), downloaded by torchvision to `~/.cache/torch/hub/checkpoints/`.
+- sha256 of the weights file: `01064c6dba73b0fc9fc8edf772248560a00a3acfd62ac6677e9eeebad9680e27`.
+- Flow caches: `runs/flow/<split>/s<scale>_u<updates>/<seq>.npy` (float16, gitignored) with `<seq>.timing.json`; repeat computation in `runs/flow_check/` (`sdb.flow compare`, tolerance 0.01 px). Cache checksums are recorded here once computed.
+- Smoke (2026-11-07, 40-frame clip of dancetrack0001, scale 0.5, 12 updates, not a gate input): A == B, max abs diff 0.0; median 26.8 ms/pair; peak GPU memory 216 MiB.

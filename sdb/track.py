@@ -17,6 +17,8 @@ detections on those frames are visible to the tracker.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -25,6 +27,7 @@ from typing import Callable
 import cv2
 import numpy as np
 from scipy.optimize import linear_sum_assignment
+from scipy.stats import trim_mean
 
 # Fixed before any measurement (Design Note of direction 1 records them).
 DET_SCORE = 0.5
@@ -99,6 +102,86 @@ def flow_box(prev: np.ndarray, cur: np.ndarray, box: np.ndarray, s: float = FLOW
     return nb, conf, fb
 
 
+CARRIER_KEYS = ("carrier", "flow_scale", "num_flow_updates", "inner", "scale_est", "agg")
+
+
+def parse_carrier_config(path: Path) -> tuple[dict, str]:
+    """Parse and validate a D8 carrier config JSON; returns (cfg, sha256 of the bytes).
+
+    Keys (all required, unknown keys rejected): carrier "raft", flow_scale 0.5 or 1.0,
+    num_flow_updates int >= 1, inner 0 < x <= 1, scale_est bool, agg "median" | "trimmed"."""
+    raw = Path(path).read_bytes()
+    cfg = json.loads(raw)
+    if not isinstance(cfg, dict) or set(cfg) != set(CARRIER_KEYS):
+        raise ValueError(f"{path}: keys must be exactly {list(CARRIER_KEYS)}, got "
+                         f"{sorted(cfg) if isinstance(cfg, dict) else type(cfg).__name__}")
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    if cfg["carrier"] != "raft":
+        raise ValueError(f"{path}: carrier must be 'raft'")
+    if not num(cfg["flow_scale"]) or cfg["flow_scale"] not in (0.5, 1.0):
+        raise ValueError(f"{path}: flow_scale must be 0.5 or 1.0")
+    u = cfg["num_flow_updates"]
+    if not isinstance(u, int) or isinstance(u, bool) or u < 1:
+        raise ValueError(f"{path}: num_flow_updates must be an int >= 1")
+    if not num(cfg["inner"]) or not 0 < cfg["inner"] <= 1:
+        raise ValueError(f"{path}: inner must satisfy 0 < inner <= 1")
+    if not isinstance(cfg["scale_est"], bool):
+        raise ValueError(f"{path}: scale_est must be a bool")
+    if cfg["agg"] not in ("median", "trimmed"):
+        raise ValueError(f"{path}: agg must be 'median' or 'trimmed'")
+    return cfg, hashlib.sha256(raw).hexdigest()
+
+
+def _sample_flow(flow: np.ndarray, pts: np.ndarray) -> np.ndarray:
+    """Bilinear samples of flow (2, H, W) at pts (N, 2) as (x, y) pixel-index coordinates,
+    coordinates clamped to the map (border clamp). Returns (N, 2)."""
+    _, H, W = flow.shape
+    x = np.clip(pts[:, 0], 0, W - 1)
+    y = np.clip(pts[:, 1], 0, H - 1)
+    x0 = np.minimum(np.floor(x).astype(int), W - 2) if W > 1 else np.zeros(len(x), int)
+    y0 = np.minimum(np.floor(y).astype(int), H - 2) if H > 1 else np.zeros(len(y), int)
+    x1, y1 = np.minimum(x0 + 1, W - 1), np.minimum(y0 + 1, H - 1)
+    ax, ay = (x - x0)[:, None], (y - y0)[:, None]
+    f = lambda yy, xx: flow[:, yy, xx].T.astype(np.float64)  # noqa: E731
+    return ((1 - ay) * ((1 - ax) * f(y0, x0) + ax * f(y0, x1))
+            + ay * ((1 - ax) * f(y1, x0) + ax * f(y1, x1)))
+
+
+def flow_box_dense(flow_t: np.ndarray, box: np.ndarray, s: float, inner: float,
+                   scale_est: bool, agg: str) -> tuple[np.ndarray, float, np.ndarray]:
+    """Move one box (full-res coords) by a dense flow map flow_t (2, H, W) at scale s.
+
+    GRID x GRID points on the inner `inner` fraction of the box (at scale s); the flow is
+    sampled bilinearly (border clamp); displacement = median ("median") or 20%-trimmed
+    mean ("trimmed") of the samples; scale = median pairwise-distance ratio clipped to
+    [0.8, 1.25] if scale_est else 1.0. Boxes under 2 px at scale s stay put.
+    Returns (box, 1.0, empty array)."""
+    x1, y1, x2, y2 = (box * s).astype(np.float64)
+    w, h = x2 - x1, y2 - y1
+    empty = np.zeros(0, np.float32)
+    if w < 2 or h < 2:
+        return box.copy(), 1.0, empty
+    m = (1 - inner) / 2
+    gx = np.linspace(x1 + m * w, x2 - m * w, GRID)
+    gy = np.linspace(y1 + m * h, y2 - m * h, GRID)
+    a = np.stack(np.meshgrid(gx, gy), -1).reshape(-1, 2)
+    d_all = _sample_flow(flow_t, a)
+    d = np.median(d_all, axis=0) if agg == "median" else trim_mean(d_all, 0.2, axis=0)
+    scale = 1.0
+    if scale_est:
+        b = a + d_all
+        i, j = np.triu_indices(len(a), 1)
+        da = np.linalg.norm(a[i] - a[j], axis=1)
+        db = np.linalg.norm(b[i] - b[j], axis=1)
+        valid = da > 1e-3
+        if valid.any():
+            scale = float(np.clip(np.median(db[valid] / da[valid]), 0.8, 1.25))
+    cx, cy = (x1 + x2) / 2 + d[0], (y1 + y2) / 2 + d[1]
+    nb = np.array([cx - w * scale / 2, cy - h * scale / 2,
+                   cx + w * scale / 2, cy + h * scale / 2]) / s
+    return nb.astype(np.float32), 1.0, empty
+
+
 @dataclass
 class Track:
     tid: int
@@ -144,7 +227,8 @@ def load_gray(path: Path, s: float = FLOW_SCALE) -> np.ndarray:
 
 
 def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
-                 signal=None, timing: dict | None = None):
+                 signal=None, timing: dict | None = None, carrier: str = "lk",
+                 flow=None, carrier_cfg: dict | None = None):
     """Track one sequence. dets: npz-like with boxes, scores, frame.
 
     Returns (rows, n_calls) where rows are MOT rows
@@ -157,7 +241,27 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     (track, detection box) for each matched and each new track (skipped when
     there are none). With signal=None the output is that of the signal-free
     tracker. timing["flow_ms"] gets the flow step time of each frame (about 0 on
-    frame 1); it never enters rows."""
+    frame 1); it never enters rows.
+
+    carrier "lk" (default): the LK step above. carrier "raft": no LK; flow is a cached
+    array (n_frames - 1, 2, H, W) (index t - 2 = flow into frame t) at carrier_cfg's
+    flow_scale, boxes move by flow_box_dense with carrier_cfg's inner/scale_est/agg and
+    track confidence stays 1.0. A cache of the wrong length raises ValueError before
+    any frame is processed."""
+    dense = carrier == "raft"
+    if carrier not in ("lk", "raft"):
+        raise ValueError(f"unknown carrier {carrier!r}")
+    if dense:
+        if flow is None or carrier_cfg is None:
+            raise ValueError("carrier raft needs flow and carrier_cfg")
+        if flow.ndim != 4 or flow.shape[0] != len(frame_files) - 1 or flow.shape[1] != 2:
+            raise ValueError(f"flow cache shape {tuple(flow.shape)} does not match "
+                             f"{len(frame_files)} frames (want ({len(frame_files) - 1}, 2, H, W))")
+        img0 = cv2.imread(str(frame_files[0]), cv2.IMREAD_GRAYSCALE)
+        if img0 is None:
+            raise IOError(frame_files[0])
+        size = (img0.shape[1], img0.shape[0])
+        fs = carrier_cfg["flow_scale"]
     by_frame: dict[int, np.ndarray] = {}
     keep = dets["scores"] >= DET_SCORE
     for f in np.unique(dets["frame"][keep]):
@@ -170,9 +274,19 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     prev = None
     flow_ms = timing.setdefault("flow_ms", []) if timing is not None else None
     for t, path in enumerate(frame_files, start=1):
-        cur, size = load_gray_sized(path)
+        if dense:
+            cur = None
+        else:
+            cur, size = load_gray_sized(path)
         t0 = time.perf_counter()
-        if prev is not None:
+        if dense:
+            if t >= 2 and tracks:
+                ft = np.asarray(flow[t - 2], np.float32)
+                for tr in tracks:
+                    tr.box, tr.conf, tr.fb = flow_box_dense(
+                        ft, tr.box, fs, carrier_cfg["inner"], carrier_cfg["scale_est"],
+                        carrier_cfg["agg"])
+        elif prev is not None:
             for tr in tracks:
                 tr.box, tr.conf, tr.fb = flow_box(prev, cur, tr.box)
         if flow_ms is not None:
