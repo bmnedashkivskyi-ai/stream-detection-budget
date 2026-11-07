@@ -17,7 +17,7 @@ accept stride16 rows only.
 G-0013 (D5, seed 20261106) needs exactly 25 sequences, each with 8 stride8 rows
 (phases 0..7) and 1 trigger row with calls <= 1 + (frames-1)//12; every and
 stride12 rows are ignored and stride16 rows are rejected. G-0014 (D6, research/gates/
-G-0014.toml) is the same computation, same seed.
+G-0014.toml) and G-0015 (D7) are the same computation, same seed.
 proxy-s8 has the same per-sequence completeness for >= 1 sequence and prints
 "proxy_s8_diff <mean T - mean S8>".
 """
@@ -122,7 +122,7 @@ def _per_seq_s8(by_seq):
 
 def compute(mode: str, paths) -> list[float]:
     """Values for MODE: one float for gates, two (every margin, rel gain) for proxy."""
-    if mode in ("G-0013", "G-0014", "proxy-s8"):
+    if mode in ("G-0013", "G-0014", "G-0015", "proxy-s8"):
         data = _per_seq_s8(_load(paths, S8_STRIDES))
         if data is None or (mode != "proxy-s8" and len(data[0]) != N_SEQ):
             return [BAD]
@@ -202,7 +202,7 @@ def validity_violations(paths, sha, expect_seqs=None, budget: int = 16) -> list[
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "G-0014", "proxy", "proxy-s8",
+    ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "G-0014", "G-0015", "proxy", "proxy-s8",
                                     "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")

@@ -1,0 +1,16 @@
+{
+  "rule": "windowed_policy",
+  "budget": 12,
+  "W": 96,
+  "A": 8,
+  "B": 1,
+  "min_gap": 9,
+  "max_gap": 16,
+  "theta": 0.12890556950403997,
+  "model_path": "runs/policy/model_d7_01.joblib",
+  "model_sha256": "b4bb1b623f426bde0ef2670ab9ebe6d0728e16a52d70b42b864a7a23d9f07923",
+  "embed_model": "resnet18_imagenet1k_v1",
+  "embed_device": "cuda",
+  "theta_quantile": 0.7,
+  "theta_warmup": 20
+}

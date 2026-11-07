@@ -40,7 +40,8 @@ def _rho(a, b) -> float:
     return float(spearmanr(a, b).statistic)
 
 
-def train(X, y, seq, stride, gap, cv: bool = True, folds: int = FOLDS, theta_gap: int = 12):
+def train(X, y, seq, stride, gap, cv: bool = True, folds: int = FOLDS, theta_gap: int = 12,
+          theta_all: bool = False):
     """Returns (fitted model, report dict)."""
     X, y, seq = np.asarray(X, np.float64), np.asarray(y, np.float64), np.asarray(seq)
     bad = sorted(set(seq.tolist()) - TRAIN_SEQS)
@@ -62,14 +63,22 @@ def train(X, y, seq, stride, gap, cv: bool = True, folds: int = FOLDS, theta_gap
         rep["cv_spearman_feature1"] = _rho(X[:, 0], y)
         rep["stop"] = bool(rep["cv_spearman_model"] < rep["cv_spearman_feature1"] + MARGIN)
     model = make_model().fit(X, y)
-    sel = (np.asarray(stride) == 12) & (np.asarray(gap) == theta_gap)
-    if not sel.any():
-        raise ValueError(
-            f"no training rows with stride 12 and gap {theta_gap} for theta")
+    if theta_all:   # D7: theta over every row
+        sel = np.ones(len(y), bool)
+        basis = ("median of the final model's (fitted on all rows) predictions over "
+                 f"all rows ({int(sel.sum())})")
+        used_gap = None
+    else:
+        sel = (np.asarray(stride) == 12) & (np.asarray(gap) == theta_gap)
+        if not sel.any():
+            raise ValueError(
+                f"no training rows with stride 12 and gap {theta_gap} for theta")
+        basis = ("median of predicted e_t by the final model (fitted on all rows) over "
+                 f"the {int(sel.sum())} training rows with stride == 12 and gap == {theta_gap}")
+        used_gap = theta_gap
     rep["theta"] = float(np.median(model.predict(X[sel])))
-    rep["theta_gap"] = theta_gap
-    rep["theta_basis"] = ("median of predicted e_t by the final model (fitted on all rows) over "
-                          f"the {int(sel.sum())} training rows with stride == 12 and gap == {theta_gap}")
+    rep["theta_gap"] = used_gap
+    rep["theta_basis"] = basis
     rep["n_theta_rows"] = int(sel.sum())
     return model, rep
 
@@ -84,13 +93,15 @@ def main(argv=None) -> int:
     ap.add_argument("--no-cv", action="store_true", help="smoke only: skip grouped CV and the stop check")
     ap.add_argument("--theta-gap", type=int, default=12,
                     help="gap of the stride-12 rows used for theta (spec: 12)")
+    ap.add_argument("--theta-all", action="store_true",
+                    help="D7: theta = median of the final model's predictions over all rows")
     a = ap.parse_args(argv)
     import joblib
     import sklearn
     zs = [np.load(r) for r in a.rows]
     cat = {k: np.concatenate([z[k] for z in zs]) for k in ("X", "y", "seq", "stride", "gap")}
     model, rep = train(cat["X"], cat["y"], cat["seq"], cat["stride"], cat["gap"], cv=not a.no_cv,
-                       theta_gap=a.theta_gap)
+                       theta_gap=a.theta_gap, theta_all=a.theta_all)
     a.out_model.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, a.out_model)
     rep["model_path"] = str(a.out_model)

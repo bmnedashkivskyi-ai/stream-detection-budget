@@ -79,3 +79,4 @@ how it would show up if wrong.
 | OC-069 | 2026-11-06 | D7 cost | 240 runs with embedding per pass, twice (~2–3 h wall). | Subset of phases; no duplicate. | All phases needed for the counterfactual; duplicate-run Ruling stands. | Calendar. |
 | OC-070 | 2026-11-06 | D7 stop | Same pre-registered CV stop as D6; if it fires, stop and go to the owner. | Fallback attempt. | The label's learnability is the direction's premise. | — |
 | OC-071 | 2026-11-06 | D7 θ, control | Warm-up θ = median predicted g over all labelled rows (--theta-all); no D6 control re-run; call-source diagnostics per attempt. | Re-run D6 attempt 03 as control. | Keeps the proxy rule identical to D6; a control re-run of a deterministic run would reproduce it exactly (A == B). | — |
+| OC-072 | 2026-11-06 | D7 attempt 02 | From 01: B 0 → 1. | q 0.7 → 0.8; max_gap 16 → 14. | A gain label is about calling early; B 0 allows only deferral. | Early calls on wrong frames; HOTA lower. |

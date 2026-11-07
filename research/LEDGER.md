@@ -641,3 +641,64 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 05's last direction spent on one label definition.
 - Evidence: research/designs/2026-11-06-call-gain-policy.md; research/decisions-log.md OC-067..OC-071
 - Source: conversation 2026-11-06.
+
+## 2026-11-06 · Gate-committed · G-0015 D7: paired bootstrap 95% CI lower bound of 1-in-12 learned call-gain policy - 8-phase stride 8 HOTA > -1 on val
+- Decision: Commit G-0015 before any D7 run: the metric of G-0013/G-0014 on results/d7_val_gate.csv (the trigger row is the pinned D7 windowed_policy config), seed 20261106, bar > −1.
+- Why: Owner Ruling 2026-11-06 "Goal 05: learned call policy, operating point, bar and budget"; Design Note research/designs/2026-11-06-call-gain-policy.md.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0015.toml @ 544265b36770 sha256:b8ffc5a13a52b7cc5fe4ed0425d904c5cfcd2d24e197f7780894de3e17d9cf38
+
+## 2026-11-06 · Ruling · D7 attempt 02 pinned for G-0015 on DanceTrack val
+- Decision: Pin configs/d7_attempt02.json (sha256 886445badc383a711a11e86e011c817d444b2eb9f66095e6f091f8422a28b587; rule windowed_policy, budget 12, W 96, A 8, B 1, min_gap 9, max_gap 16, theta_quantile 0.7, theta_warmup 20, θ 0.12890556950403997, model runs/policy/model_d7_01.joblib sha256 b4bb1b623f426bde0ef2670ab9ebe6d0728e16a52d70b42b864a7a23d9f07923) as the D7 policy for G-0015. Dev attempts stop. Val (25 sequences) is downloaded, cached twice and run once (A/B duplicate) with every, stride8, stride12 and this config; G-0015 is evaluated once with a blind recompute.
+- Why: Attempt 02 is the first D7 attempt meeting the dev proxy (an exploratory 0.578 against the bar ≥ 0; iteration log); the owner chose "Так, закріпити і йти на val (Recommended)".
+- Cost if wrong: Val is spent on a dev result that may be selection on 5 noisy sequences (best of 2 attempts in D7, after D6's 7); G-0015's CI on 25 sequences is the guard.
+- Evidence: research/designs/2026-11-06-call-gain-policy.iterations.md @ 23b0c79; results/d7_dev_attempt02.csv; results/d7_train_report_01.json
+- Source: conversation 2026-11-06.
+
+## 2026-11-06 · Gate-evaluated · G-0015 D7: paired bootstrap 95% CI lower bound of 1-in-12 learned call-gain policy - 8-phase stride 8 HOTA > -1 on val — failed
+- Decision: G-0015 value −1.862405259168091 against the bar > −1: failed. Recomputed from results/d7_val_gate.csv (committed e63111f, after the gate) with `.venv/bin/python -m sdb.gate_stats G-0015 results/d7_val_gate.csv`; blind recompute by a fresh subagent gave −1.862405259168091 with its own script (research/gates/cmds/G-0015_blind.py).
+- Why: on_fail applies: "close D7 (Goal 05 direction 2); document as negative result". Blind brief, quoted: "You are computing one number from a raw file. You did not produce the file. … Raw file (repo-relative): results/d7_val_gate.csv … Metric definition (follow it exactly): <G-0015 metric text> … Return exactly two lines: cmd: … value: …"
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv @ e63111f; research/gates/cmds/G-0015_recompute.txt; research/gates/cmds/G-0015_blind.py
+
+## 2026-11-06 · Direction-closed · D7 (Goal 05, direction 2): negative, G-0015 failed on DanceTrack val
+- Decision: Close D7 negative per G-0015's on_fail: "close D7 (Goal 05 direction 2); document as negative result". Dev attempts used: 2 of 10 (attempt 02 met the dev proxy and was pinned). Goal 05 has reached K = 2; a Concept-review is due before anything else opens or runs.
+- Why: Gate-evaluated 2026-11-06 · G-0015 — failed (value −1.862405259168091, bar > −1).
+- Cost if wrong: None for the verdict; the results critique decides what may be claimed from it.
+- Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv
+- Source: research-gate on_fail.
+
+## 2026-11-06 · Ruling · results-critique: G-0015 — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)". Findings: (1) [noise] gate value reproduced; 95% CI of mean(T − S8) [−1.86, −0.51] includes −1: "non-inferiority within 1 point not shown; worse than stride 8" is supported, "inferior by more than the margin" is not; dancetrack0025 alone −6.13, without it lower bound −1.51 — verified by running (critic's script). (2) [best-of-n] the pinned config is best of 2 D7 dev attempts after 7 in D6; any claim quoting the dev proxy must say so; selection on 5 sequences is the most likely reason dev and val disagree — verified by running / read only. (3) [disjointness] dev ∩ val = train ∩ val = train ∩ dev = 0 — verified by running. (4) [confound] trigger at the call cap (2,140), stride 8 ~1.5× more calls, stride 12 slightly more than the trigger; loss mostly DetA; against stride 12 the trigger is +0.15 with CI [−0.40, +0.63] (18/25 above): no evidence it beats stride 12 at an equal budget; no seed variance — verified by running. (5) [scope] one configuration, one model; no claim about learned call policies in general, other label horizons, schedules, detectors or trackers — read only. None covered by an earlier Ruling. on_fail (D7 closed) proceeds; claims wait for the owner's decision.
+- Why: Critic: "They do NOT show it is worse by more than 1 HOTA point." / "there is no evidence that the learned policy beats stride 12 at an equal budget."
+- Cost if wrong: A claim about D7 or Goal 05 wider than the val evidence.
+- Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv @ e63111f
+- Source: fresh critic (opus), brief from skills/results-critique/critic-brief.md, 2026-11-06.
+
+## 2026-11-07 · Ruling · Owner accepts the critic's wording for G-0015
+- Decision: Claims from G-0015 use the critic's wording: on val, non-inferiority within 1 HOTA point is not shown; the policy is worse than the 8-phase stride 8 (95% CI of the mean difference [−1.86, −0.51]) but being worse by more than 1 point is not shown; an advantage over the 12-phase stride 12 at about the same call count is not shown (+0.15, CI [−0.40, +0.63]); the dev result (+0.578) is best of 2 D7 attempts after 7 in D6, and selection on 5 sequences is the most likely reason dev and val disagree, not separable from a dev/val difference. Covers the findings of "2026-11-06 · Ruling · results-critique: G-0015 — blocking (claims)".
+- Why: Owner chose "Прийняти формулювання критика (Recommended)".
+- Cost if wrong: none beyond the critique's.
+- Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv
+- Source: conversation 2026-11-07.
+
+## 2026-11-07 · Ruling · claim-audit: research/designs/2026-11-06-call-gain-policy.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, first audit). Findings: TOO BROAD "detections cached twice (identical)" (no record found by the auditor). No ORPHAN. Fixed by citing the record: data_manifest/README.md "Val detections (G-0015)" (all 25 MATCH, max_dbox 0.0, max_dscore 0.0).
+- Why: Auditor: "No Ledger entry, process-log entry or tracked file records the val cache comparison."
+- Cost if wrong: An unsourced identity claim for the val detection cache.
+- Evidence: research/designs/2026-11-06-call-gain-policy.outcome.md; data_manifest/README.md @ 6d34b52
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-07.
+
+## 2026-11-07 · Ruling · claim-audit: research/designs/2026-11-06-call-gain-policy.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit). Previous finding (TOO BROAD "cached twice (identical)") resolved: the record is cited and the auditor reproduced it. Findings: none.
+- Why: Auditor: "It now has a stated command and a recorded README location, and I reproduced the figures."
+- Cost if wrong: An overstated D7 sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
+- Evidence: research/designs/2026-11-06-call-gain-policy.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-07.
+
+## 2026-11-07 · Concept-review · Goal 05 after D6 and D7 (K = 2 reached)
+- Decision: Concept review of Goal 05 at K = 2. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: D6 closed negative on the dev proxy after 7 of 10 attempts (outcome note research/designs/2026-11-06-learned-call-policy.outcome.md, claim audit clear). D7 closed negative: G-0015 failed on DanceTrack val (value −1.862405259168091, bar > −1; blind recompute equal), with the reading accepted by the owner (Ruling 2026-11-07 "Owner accepts the critic's wording for G-0015"; outcome note research/designs/2026-11-06-call-gain-policy.outcome.md, claim audit clear). DanceTrack val has now been used once (G-0015).
+- Cost if wrong: Continuing needs new gate data or a reuse decision for val; revising spends set-up time; refuting closes the question within the tested scope.
+- Evidence: research/gates/G-0015.toml; the two outcome notes above
+- Source: research-cycle step 8.

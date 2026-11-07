@@ -418,3 +418,38 @@ def test_train_cli_accepts_several_rows_files(tmp_path):
     assert rc == 0
     r = json.loads(rep.read_text())
     assert r["n_rows"] == 600 and len(r["rows_sha256"]) == 2
+
+
+def test_train_theta_all_uses_every_row():
+    from sdb.policy_train import train
+    rows = _synthetic()
+    rows["stride"] = np.full(len(rows["y"]), 16)       # no stride-12 rows at all
+    rows["gap"] = np.minimum(rows["gap"], 11)
+    with pytest.raises(ValueError):
+        train(**rows, cv=False)
+    m, rep = train(**rows, cv=False, theta_all=True)
+    assert rep["theta"] == float(np.median(m.predict(rows["X"])))
+    assert rep["n_theta_rows"] == len(rows["y"]) and "all rows" in rep["theta_basis"]
+
+
+def test_train_cli_theta_all(tmp_path):
+    from sdb import policy_train
+    rows = _synthetic(n_seq=1)
+    rows["stride"] = np.full(len(rows["y"]), 16)
+    np.savez(tmp_path / "r.npz", **rows)
+    rc = policy_train.main(["--rows", str(tmp_path / "r.npz"), "--out-model", str(tmp_path / "m.joblib"),
+                            "--report", str(tmp_path / "rep.json"), "--no-cv", "--theta-all"])
+    assert rc == 0
+    rep = json.loads((tmp_path / "rep.json").read_text())
+    assert rep["n_theta_rows"] == len(rows["y"]) and "all rows" in rep["theta_basis"]
+
+
+def test_report_key_order_default_path():
+    from sdb.policy_train import train
+    _, rep = train(**_synthetic(), cv=False)
+    keys = list(rep)
+    i = keys.index("theta")
+    assert keys[i:i + 4] == ["theta", "theta_gap", "theta_basis", "n_theta_rows"]
+    _, rep = train(**_synthetic(), cv=False, theta_all=True)
+    keys = list(rep)
+    assert keys[keys.index("theta"):][:4] == ["theta", "theta_gap", "theta_basis", "n_theta_rows"]

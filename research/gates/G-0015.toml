@@ -1,0 +1,28 @@
+id = "G-0015"
+title = "D7: paired bootstrap 95% CI lower bound of 1-in-12 learned call-gain policy - 8-phase stride 8 HOTA > -1 on val"
+status = "failed"
+plan = "docs/superpowers/plans/2026-11-06-d7-call-gain.md"
+design_note = "research/designs/2026-11-06-call-gain-policy.md"
+
+stage = "dev iteration (5 train sequences, proxy met) -> DanceTrack val (25 sequences, unspent)"
+metric = """
+Raw file: results/d7_val_gate.csv, one row per (schedule, phase, seq) with columns schedule (every | stride8 | stride12 | trigger), phase (0..7 for stride8, 0..11 for stride12, -1 otherwise), seq, calls, frames, HOTA (percent, TrackEval, as written by sdb.run_schedules with the LK tracker of sdb/track.py and the learned-policy config (rule windowed_policy) pinned for D7), over the 25 DanceTrack val sequences. Per sequence: S8 = mean of HOTA over the 8 stride8 rows (phases 0..7); T = HOTA of schedule trigger. Rows of schedules every and stride12 do not enter the value. If the file does not have exactly 25 sequences with exactly 8 stride8 rows (phases 0..7) and 1 trigger row each, or if any trigger row has calls > 1 + (frames - 1) // 12 (integer division), the value is -1000000000.0.
+Order sequences by seq name ascending; d = array of (T - S8) per sequence in that order (length 25). idx = numpy.random.default_rng(20261106).integers(0, 25, size=(10000, 25)); m = d[idx].mean(axis=1); Value = numpy.percentile(m, 2.5) (numpy default linear interpolation), in HOTA points.
+"""
+comparison = ">"
+threshold = -1.0
+threshold_derivation = """
+Owner Ruling 2026-11-06 "Goal 05: learned call policy, operating point, bar and budget" (same bar as G-0013 and G-0014): non-inferiority of a trigger with at most 1 + floor((n - 1)/12) calls against the 8-phase-mean stride 8, margin 1 HOTA point, as the lower bound of a 95% paired bootstrap CI (10,000 resamples, two-sided percentile interval, lower bound = 2.5th percentile). Seed 20261106 from the Design Note.
+"""
+on_pass = "results-critique, claim audit, then report D7 (Goal 05 direction 2) positive within its scope"
+on_fail = "close D7 (Goal 05 direction 2); document as negative result"
+
+[result]
+value = -1.862405259168091
+recomputed_from = "results/d7_val_gate.csv"
+recompute_cmd = ".venv/bin/python -m sdb.gate_stats G-0015 results/d7_val_gate.csv"
+verdict = "failed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0015_blind.py"
+blind_value = -1.862405259168091
+date = 2026-11-06
