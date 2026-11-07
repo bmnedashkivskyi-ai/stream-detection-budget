@@ -42,6 +42,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-06 | implementer T1 (sonnet) + reviewer/final (opus) + fix round | D7 gain logger, --theta-all, G-0015, scripts | label and row selection confirmed; 2 Important (D6 report key order changed; training script could skip A/B after a crash) fixed in 90c785a |
 | 2026-11-06 | blind recompute (sonnet) + results critic (opus) | G-0015 | blind value equal to full precision; critique blocking (claims): non-inferiority not shown but inferiority beyond the margin not shown either; best of 2 after 7; no evidence over stride 12 |
 | 2026-11-07 | claim auditor (sonnet) ×2 | D7 outcome note: whole, then scoped re-audit | blocking (TOO BROAD: val cache identity without a cited record), then clear |
+| 2026-11-07 | claim auditor (sonnet) | Summary of Goal 05 | clear (1 advisory citation note) |
 
 ## Review rounds
 

@@ -709,3 +709,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The learned-policy question is closed after two directions and one val evaluation.
 - Evidence: research/goal-05-learned-call-policy.md; Concept-review 2026-11-07 · Goal 05 after D6 and D7; research/gates/G-0015.toml
 - Source: conversation 2026-11-07.
+
+## 2026-11-07 · Ruling · claim-audit: research/summary-2026-11-07-goal-05.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, first audit). Findings: none. Advisory, not a finding: "noise never estimated" is cited to the results-critique finding 2, while the D6 outcome note is the source ("a citation mismatch, not an unsupported claim, and it does not block"). Text kept as audited.
+- Why: Auditor: "ORPHANs: none."
+- Cost if wrong: An overstated summary sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
+- Evidence: research/summary-2026-11-07-goal-05.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-07.
