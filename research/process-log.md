@@ -43,6 +43,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-06 | blind recompute (sonnet) + results critic (opus) | G-0015 | blind value equal to full precision; critique blocking (claims): non-inferiority not shown but inferiority beyond the margin not shown either; best of 2 after 7; no evidence over stride 12 |
 | 2026-11-07 | claim auditor (sonnet) ×2 | D7 outcome note: whole, then scoped re-audit | blocking (TOO BROAD: val cache identity without a cited record), then clear |
 | 2026-11-07 | claim auditor (sonnet) | Summary of Goal 05 | clear (1 advisory citation note) |
+| 2026-11-07 | builder check (sonnet) | D8 Design Note | 5 questions (flow cache determinism, pin order, RAFT stride-8 rows, dev set, scale-1.0 cost); settled OC-077..OC-080 |
 
 ## Review rounds
 

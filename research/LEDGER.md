@@ -744,3 +744,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in the Rulings above.
 - Evidence: research/goal-06-stronger-carrier.md
 - Source: conversation 2026-11-07.
+
+## 2026-11-07 · Direction-opened · D8 (Goal 06, direction 1 of K = 2): RAFT-small dense-flow box carrier at stride 12
+- Decision: Open D8 as written in its Design Note: RAFT-small flow at scale 0.5 cached per sequence (two passes ≤ 0.01 px), boxes moved by the median of the flow on LK's 8×8 inner grid with LK's scale rule, everything else of the LK tracker unchanged; dev all 20 train1 sequences, base LK stride 8 and 12; N = 10; proxy = lower bound of the 95% paired bootstrap CI (RAFT stride 12 − LK stride 8) > −1 on the 20 dev sequences; gate G-0016 committed with the plan before attempt 1.
+- Why: Goal 06 (opened 2026-11-07); owner "так" to a RAFT-small first direction; design calls OC-073..OC-080 under delegation after one builder-check round.
+- Cost if wrong: Goal 06's first direction spent on one flow model.
+- Evidence: research/designs/2026-11-07-raft-carrier.md; research/decisions-log.md OC-073..OC-080
+- Source: conversation 2026-11-07.
