@@ -44,6 +44,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-07 | claim auditor (sonnet) ×2 | D7 outcome note: whole, then scoped re-audit | blocking (TOO BROAD: val cache identity without a cited record), then clear |
 | 2026-11-07 | claim auditor (sonnet) | Summary of Goal 05 | clear (1 advisory citation note) |
 | 2026-11-07 | builder check (sonnet) | D8 Design Note | 5 questions (flow cache determinism, pin order, RAFT stride-8 rows, dev set, scale-1.0 cost); settled OC-077..OC-080 |
+| 2026-11-07 | implementer T1 (sonnet) + reviewer/final (opus) + fix round | D8 flow cache, dense box step, runner, G-0016, scripts | Approved / Ready with fixes; 7 Minor fixed in e99eac2 (incl. a cache-wiping rm -rf in d8_flow.sh and a test passing for the wrong reason) |
 
 ## Review rounds
 
