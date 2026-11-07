@@ -716,3 +716,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: An overstated summary sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
 - Evidence: research/summary-2026-11-07-goal-05.md
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-07.
+
+## 2026-11-07 · Ruling · claim-audit: summary page (artifact https://claude.ai/artifact/5uZqYmMNxjS35YN3i5N76Q) — clear
+- Decision: First audit "Verdict: blocking": TOO BROAD lede "шість не пройшли dev-перевірку, а один не пройшов гейт на val" (D2 was stopped before attempts) and TOO BROAD "мітку, сталу між викликами, у D7" (only a term of the label was constant within a segment). Both fixed with the auditor's wording; scoped re-audit "Verdict: clear", previous findings resolved. Published only after the clear verdict, as a private artifact.
+- Why: Auditor (re-audit): "The split 5+1+1 matches the Ledger." / "The 'term of the label' wording is now narrow and matches."
+- Cost if wrong: An overstated public-facing summary sentence.
+- Evidence: research/summary-2026-11-06-goals-01-04.md; research/summary-2026-11-07-goal-05.md (the page restates them in Ukrainian)
+- Source: fresh auditors (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-07, owner request "опублікуй підсумок як сторінку".
