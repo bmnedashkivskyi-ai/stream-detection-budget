@@ -681,3 +681,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: none beyond the critique's.
 - Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv
 - Source: conversation 2026-11-07.
+
+## 2026-11-07 · Ruling · claim-audit: research/designs/2026-11-06-call-gain-policy.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, first audit). Findings: TOO BROAD "detections cached twice (identical)" (no record found by the auditor). No ORPHAN. Fixed by citing the record: data_manifest/README.md "Val detections (G-0015)" (all 25 MATCH, max_dbox 0.0, max_dscore 0.0).
+- Why: Auditor: "No Ledger entry, process-log entry or tracked file records the val cache comparison."
+- Cost if wrong: An unsourced identity claim for the val detection cache.
+- Evidence: research/designs/2026-11-06-call-gain-policy.outcome.md; data_manifest/README.md @ 6d34b52
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-07.
+
+## 2026-11-07 · Ruling · claim-audit: research/designs/2026-11-06-call-gain-policy.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit). Previous finding (TOO BROAD "cached twice (identical)") resolved: the record is cited and the auditor reproduced it. Findings: none.
+- Why: Auditor: "It now has a stated command and a recorded README location, and I reproduced the figures."
+- Cost if wrong: An overstated D7 sentence would travel into the dogfood write-up; noticed at the next whole-artifact audit.
+- Evidence: research/designs/2026-11-06-call-gain-policy.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-07.
+
+## 2026-11-07 · Concept-review · Goal 05 after D6 and D7 (K = 2 reached)
+- Decision: Concept review of Goal 05 at K = 2. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: D6 closed negative on the dev proxy after 7 of 10 attempts (outcome note research/designs/2026-11-06-learned-call-policy.outcome.md, claim audit clear). D7 closed negative: G-0015 failed on DanceTrack val (value −1.862405259168091, bar > −1; blind recompute equal), with the reading accepted by the owner (Ruling 2026-11-07 "Owner accepts the critic's wording for G-0015"; outcome note research/designs/2026-11-06-call-gain-policy.outcome.md, claim audit clear). DanceTrack val has now been used once (G-0015).
+- Cost if wrong: Continuing needs new gate data or a reuse decision for val; revising spends set-up time; refuting closes the question within the tested scope.
+- Evidence: research/gates/G-0015.toml; the two outcome notes above
+- Source: research-cycle step 8.
