@@ -1,6 +1,6 @@
 # Goal Note: Learned call policy at 1 in 12 calls vs fixed stride 8 on DanceTrack
 
-Date: 2026-11-06 · Status: open
+Date: 2026-11-06 · Status: closed negative (refuted within the tested scope) 2026-11-07 (Ledger Goal-closed 2026-11-07 · Goal 05 refuted within the tested scope)
 
 Commit this note and record a `Goal-opened` Ledger entry before the
 first direction under it (spec §4.6, ADR-0006). The numbers below are

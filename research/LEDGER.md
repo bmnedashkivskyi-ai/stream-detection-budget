@@ -702,3 +702,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing needs new gate data or a reuse decision for val; revising spends set-up time; refuting closes the question within the tested scope.
 - Evidence: research/gates/G-0015.toml; the two outcome notes above
 - Source: research-cycle step 8.
+
+## 2026-11-07 · Goal-closed · Goal 05 refuted within the tested scope
+- Decision: Close Goal 05 as negative (refuted) within its scope: torchvision Faster R-CNN R50-FPN v2 (COCO person), the LK tracker of `sdb/track.py`, the 13 features and the HistGradientBoosting model family, trained on 15 DanceTrack train1 sequences, two labels (current box error, D6; 4-frame call gain, D7), the 96-frame windowed schedule at 1 in 12 against the 8-phase stride 8. G-0015 failed on DanceTrack val; G-0014 stays committed without a [result]. No new Goal is opened.
+- Why: Concept review 2026-11-07 of Goal 05; owner chose "Спростовано в межах (Recommended)".
+- Cost if wrong: The learned-policy question is closed after two directions and one val evaluation.
+- Evidence: research/goal-05-learned-call-policy.md; Concept-review 2026-11-07 · Goal 05 after D6 and D7; research/gates/G-0015.toml
+- Source: conversation 2026-11-07.
