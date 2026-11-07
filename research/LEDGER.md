@@ -674,3 +674,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A claim about D7 or Goal 05 wider than the val evidence.
 - Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv @ e63111f
 - Source: fresh critic (opus), brief from skills/results-critique/critic-brief.md, 2026-11-06.
+
+## 2026-11-07 · Ruling · Owner accepts the critic's wording for G-0015
+- Decision: Claims from G-0015 use the critic's wording: on val, non-inferiority within 1 HOTA point is not shown; the policy is worse than the 8-phase stride 8 (95% CI of the mean difference [−1.86, −0.51]) but being worse by more than 1 point is not shown; an advantage over the 12-phase stride 12 at about the same call count is not shown (+0.15, CI [−0.40, +0.63]); the dev result (+0.578) is best of 2 D7 attempts after 7 in D6, and selection on 5 sequences is the most likely reason dev and val disagree, not separable from a dev/val difference. Covers the findings of "2026-11-06 · Ruling · results-critique: G-0015 — blocking (claims)".
+- Why: Owner chose "Прийняти формулювання критика (Recommended)".
+- Cost if wrong: none beyond the critique's.
+- Evidence: research/gates/G-0015.toml; results/d7_val_gate.csv
+- Source: conversation 2026-11-07.
