@@ -27,8 +27,8 @@ $PY -c 'import json,sys; m=json.load(open(sys.argv[1]+".meta.json")); sys.exit(0
 $PY -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]+".meta.json"))["dets_sha256"]==json.load(open(sys.argv[2]+".meta.json"))["dets_sha256"] else 1)' $BASE results/d8_dev_attempt$NN.csv \
   || { echo "dets_sha256 differs between $BASE and attempt $NN A meta" >&2; exit 7; }
 run runs/d8_dev/attempt${NN}_B $C/d8_dev_attempt${NN}_B.csv
-$PY -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]+".meta.json")).get("carrier_config_sha256")==sys.argv[2] else 1)' $C/d8_dev_attempt${NN}_B.csv $SHA \
-  || { echo "attempt $NN B meta carrier_config_sha256 != sha256 of $CFG" >&2; exit 6; }
+$PY -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]+".meta.json")).get("carrier_config_sha256")==sys.argv[2] and json.load(open(sys.argv[1]+".meta.json")).get("tracker")=="raft" else 1)' $C/d8_dev_attempt${NN}_B.csv $SHA \
+  || { echo "attempt $NN B meta tracker != raft or carrier_config_sha256 != sha256 of $CFG" >&2; exit 6; }
 scripts/ab_check.sh results/d8_dev_attempt$NN.csv $C/d8_dev_attempt${NN}_B.csv \
   runs/d8_dev/attempt${NN}_A runs/d8_dev/attempt${NN}_B
 echo "attempt $NN: A == B (CSV and tracker files)"

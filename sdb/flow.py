@@ -1,7 +1,7 @@
 """RAFT-small optical-flow cache for the D8 carrier, and the A/B compare.
 
 compute: for each sequence, flow from frame t-1 to frame t (t = 2..n) with torchvision
-raft_small (Raft_Small_Weights.DEFAULT, its own transforms), RGB frames resized by
+raft_small (Raft_Small_Weights.C_T_V2, its own transforms), RGB frames resized by
 --scale (cv2 INTER_AREA), `--updates` refinement iterations, CUDA fp32, torch.no_grad,
 deterministic algorithms (CUBLAS_WORKSPACE_CONFIG=:4096:8, cudnn deterministic, no
 benchmark). torchvision's RAFT needs height and width divisible by 8: the frame pair is
@@ -14,7 +14,9 @@ GPU-synchronised ms per frame pair (pad + normalise + RAFT forward; JPEG decode 
 resize excluded) and peak GPU memory.
 
 compare: max |A - B| over all values per sequence must be <= --tol (default 0.01 px);
-exit 1 on any mismatch, missing file or shape difference.
+exit 1 on any mismatch, missing file or shape difference. Note: float16 steps are 0.0156 px
+at |flow| in [16, 32), so the 0.01 tolerance is below one float16 step there and only
+bit-identical values pass at large flows (the check is effectively exact for those).
 
 Usage: python -m sdb.flow compute --data DIR --seqs S... --out DIR [--scale 0.5]
                                   [--updates 12] [--limit N]
@@ -59,7 +61,7 @@ def _setup_determinism() -> None:
 def load_model(device: str):
     import torch  # noqa: F401
     from torchvision.models.optical_flow import Raft_Small_Weights, raft_small
-    weights = Raft_Small_Weights.DEFAULT
+    weights = Raft_Small_Weights.C_T_V2
     model = raft_small(weights=weights).eval().to(device)
     return model, weights.transforms()
 

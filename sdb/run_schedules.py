@@ -234,6 +234,15 @@ def main(argv=None) -> int:
             fp = a.flow_cache / f"{q}.npy"
             if not fp.is_file():
                 raise RuntimeError(f"flow cache missing: {fp}")
+            tp = a.flow_cache / f"{q}.timing.json"
+            if not tp.is_file():
+                raise RuntimeError(f"flow cache timing file missing: {tp}")
+            ti = json.loads(tp.read_text())
+            if (ti.get("scale") != carrier_cfg["flow_scale"]
+                    or ti.get("updates") != carrier_cfg["num_flow_updates"] or ti.get("limit")):
+                raise RuntimeError(f"flow cache {tp}: scale/updates/limit {ti.get('scale')}/"
+                                   f"{ti.get('updates')}/{ti.get('limit')} do not match the carrier "
+                                   f"config or the cache is a partial (--limit) cache")
             shp = np.load(fp, mmap_mode="r").shape
             if len(shp) != 4 or shp[0] != n - 1 or shp[1] != 2:
                 raise RuntimeError(f"flow cache {fp} has shape {shp}, want ({n - 1}, 2, H, W)")

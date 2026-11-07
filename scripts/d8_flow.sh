@@ -16,9 +16,11 @@ NAME=$($PY -c 'import sys; from sdb.flow import cache_dir_name; print(cache_dir_
 A=runs/flow/$SPLIT/$NAME; B=runs/flow_check/$SPLIT/$NAME
 mkdir -p runs/flow/$SPLIT runs/flow_check/$SPLIT
 for D in "$A" "$B"; do
-  rm -rf "$D"
+  mkdir -p "$D"
+  for Q in "$@"; do rm -f "$D/$Q.npy" "$D/$Q.timing.json"; done  # only the named sequences
   $PY -m sdb.flow compute --data data/dancetrack/$SPLIT --seqs "$@" --out "$D" --scale "$S" --updates "$U" \
-    > "$D.log" 2>&1
+ > "$D.log" 2>&1
 done
 $PY -m sdb.flow compare "$A" "$B" --seqs "$@"
+(cd "$A" && sha256sum $(for Q in "$@"; do echo "$Q.npy"; done))
 echo "flow cache $SPLIT $NAME: A == B within 0.01 px"

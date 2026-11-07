@@ -261,6 +261,8 @@ def _raft_setup(tmp_path, make_dataset, n_cache=None, scale=0.5, updates=12):
         fl = np.zeros((n, 2, 32, 48), np.float16)
         fl[:, 0] = 0.5
         np.save(cache / f"{q}.npy", fl)
+        (cache / f"{q}.timing.json").write_text(json.dumps(
+            {"seq": q, "scale": scale, "updates": updates, "limit": None}))
     return seqs, cfg, cache
 
 
@@ -290,21 +292,40 @@ def test_raft_runner_wrong_cache_length_before_any_job(tmp_path, make_dataset):
     assert not (tmp_path / "runs").exists()      # no job ran
 
 
-def test_raft_runner_argument_errors(tmp_path, make_dataset):
+def test_raft_runner_argument_errors(tmp_path, make_dataset, capsys):
     seqs, cfg, cache = _raft_setup(tmp_path, make_dataset)
     base = _raft_args(tmp_path, seqs, cfg, cache)
     for drop in ("--flow-cache", "--carrier-config"):
         i = base.index(drop)
         with pytest.raises(SystemExit):
             main(base[:i] + base[i + 2:])
+    dummy = tmp_path / "trig.json"
+    dummy.write_text("{}")
     with pytest.raises(SystemExit):              # trigger not supported with raft
-        main(_raft_args(tmp_path, seqs, cfg, cache, schedules=("every",))[:0] + base[:-2] + ["--schedules", "trigger"])
+        main(_raft_args(tmp_path, seqs, cfg, cache, schedules=("trigger",))
+             + ["--trigger-config", str(dummy)])
+    assert "supports every/stride8/stride12/stride16 only" in capsys.readouterr().err
     wrong = tmp_path / "flow" / "s1.0_u12"       # directory does not match the config
     wrong.mkdir()
     with pytest.raises(SystemExit):
         main(_raft_args(tmp_path, seqs, cfg, wrong))
     with pytest.raises(SystemExit):              # lk with raft-only options
         main(base + ["--tracker", "lk"])
+
+
+@pytest.mark.parametrize("edit", [dict(scale=1.0), dict(updates=6), dict(limit=40), "missing"])
+def test_raft_runner_timing_json_must_match_config(tmp_path, make_dataset, edit):
+    seqs, cfg, cache = _raft_setup(tmp_path, make_dataset)
+    tj = cache / f"{seqs[1]}.timing.json"
+    if edit == "missing":
+        tj.unlink()
+    else:
+        d = json.loads(tj.read_text())
+        d.update(edit)
+        tj.write_text(json.dumps(d))
+    with pytest.raises(Exception, match="timing"):
+        main(_raft_args(tmp_path, seqs, cfg, cache))
+    assert not (tmp_path / "runs").exists()
 
 
 def test_build_meta_carrier_sha_only_when_given(tmp_path):
