@@ -92,8 +92,10 @@ Per val sequence: T = mean HOTA of the 12 RAFT stride12 rows, S8 = mean HOTA
 of the 8 LK stride8 rows; d = T − S8 ordered by sequence name; 10,000
 paired bootstrap resamples with `numpy.random.default_rng(20261107)`;
 value = 2.5th percentile of the resampled means; pass if > −1; value
-−1000000000.0 if either file lacks exactly 25 sequences with the required
-rows.
+−1000000000.0 unless results/d8_val_gate.csv has exactly 25 sequences with
+exactly 12 stride12 rows (phases 0..11) each and results/d7_val_gate.csv has
+the same 25 sequences with exactly 8 stride8 rows (phases 0..7) each; other
+rows in either file do not enter the value (builder check; OC-079).
 
 ## Scope of claim
 A pass licenses: "on DanceTrack val (used a second time), with this
