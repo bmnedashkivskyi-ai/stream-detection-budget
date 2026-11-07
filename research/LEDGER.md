@@ -751,3 +751,9 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 06's first direction spent on one flow model.
 - Evidence: research/designs/2026-11-07-raft-carrier.md; research/decisions-log.md OC-073..OC-080
 - Source: conversation 2026-11-07.
+
+## 2026-11-07 · Gate-committed · G-0016 D8: paired bootstrap 95% CI lower bound of RAFT-carrier stride 12 - LK stride 8 HOTA > -1 on val
+- Decision: Commit G-0016 before any D8 run: per val sequence, mean HOTA of the 12 RAFT stride12 rows (results/d8_val_gate.csv) minus mean HOTA of the 8 LK stride8 rows (results/d7_val_gate.csv); lower bound of the 95% paired bootstrap CI (seed 20261107) > −1.
+- Why: Owner Rulings 2026-11-07 "Goal 06: stronger carrier at stride 12 vs LK at stride 8, bar and budget" and "Goal 06 reuses DanceTrack val"; Design Note research/designs/2026-11-07-raft-carrier.md.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0016.toml @ 7c06b280b316 sha256:3c5ee0c8c86bb7843ab7828cf88a8e0645fa741d083af15f5672678d41defbec
