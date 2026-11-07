@@ -723,3 +723,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: An overstated public-facing summary sentence.
 - Evidence: research/summary-2026-11-06-goals-01-04.md; research/summary-2026-11-07-goal-05.md (the page restates them in Ukrainian)
 - Source: fresh auditors (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-07, owner request "опублікуй підсумок як сторінку".
+
+## 2026-11-07 · Ruling · Goal 06: stronger carrier at stride 12 vs LK at stride 8, bar and budget
+- Decision: Goal 06 asks whether a box carrier stronger than the LK tracker, with the detector on a fixed stride of 12 (12-phase mean), keeps HOTA not worse than the LK tracker on a fixed stride of 8 (8-phase mean) within 1 HOTA point: gate, lower bound of the 95% paired bootstrap CI of per-sequence HOTA difference > −1 on DanceTrack val; the carrier's compute per frame is reported. K = 2, M = 3, 10 GPU-hours, calendar time to 2026-11-14.
+- Why: Owner chose "Сильніший трекер (Recommended)" and "K = 2, 10 GPU-год до 2026-11-14 (Recommended)" after Goals 01–05 found at most a weak gain from scheduling with the LK carrier.
+- Cost if wrong: The bar ignores the carrier's extra compute, which is reported but not gated.
+- Evidence: research/goal-06-stronger-carrier.md
+- Source: conversation 2026-11-07, owner "формуй нову ціль".
+
+## 2026-11-07 · Ruling · Goal 06 reuses DanceTrack val
+- Decision: DanceTrack val (25 sequences) is the gate data of Goal 06, a second use after G-0015. The LK every-frame, stride-8 and stride-12 results on val are already known from results/d7_val_gate.csv; Goal 06 gates a different carrier, and every Goal 06 claim names the reuse.
+- Why: Owner chose "Дозволити друге використання val (Recommended)"; DanceTrack test labels are not public.
+- Cost if wrong: Design choices of Goal 06 could be shaped by knowledge of the LK baselines on val; the gate stays pre-committed and the carrier is not tuned on val.
+- Evidence: research/goal-06-stronger-carrier.md; research/gates/G-0015.toml
+- Source: conversation 2026-11-07.
+
+## 2026-11-07 · Goal-opened · Stronger box carrier at fixed stride 12 vs the LK tracker at stride 8 on DanceTrack
+- Decision: Open Goal 06 with K = 2, M = 3, 10 GPU-hours, to 2026-11-14.
+- Why: Owner request "формуй нову ціль" after Goal 05 closed.
+- Cost if wrong: As in the Rulings above.
+- Evidence: research/goal-06-stronger-carrier.md
+- Source: conversation 2026-11-07.
