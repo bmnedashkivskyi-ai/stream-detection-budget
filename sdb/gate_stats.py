@@ -22,7 +22,8 @@ G-0016 (D8, seed 20261107) takes two CSVs, D8CSV then D7CSV: per sequence T = me
 of the 12 stride12 rows (phases 0..11) of the first, S8 = mean HOTA of the 8 stride8 rows
 (phases 0..7) of the second; other schedules are ignored; exactly 25 sequences in each
 (the same set) and exactly one row per phase, else -1000000000.0. Value = 2.5th percentile
-of 10000 bootstrap means of T - S8. proxy-d8 BASE ATTEMPT is the same statistic on dev
+of 10000 bootstrap means of T - S8. G-0017 (D9, same seed and statistic; the first CSV is the light-carrier
+stride12 file) is computed exactly like G-0016. proxy-d8 BASE ATTEMPT is the same statistic on dev
 (BASE stride8 rows vs ATTEMPT stride12 rows, any sequence count >= 1) and prints
 "proxy_d8_mean_diff" then "proxy_d8_ci_lower" (the value, last).
 proxy-s8 has the same per-sequence completeness for >= 1 sequence and prints
@@ -171,15 +172,15 @@ def _ci_lower(d: np.ndarray) -> float:
 
 def compute(mode: str, paths) -> list[float]:
     """Values for MODE: one float for gates, two (every margin, rel gain) for proxy."""
-    if mode in ("G-0016", "proxy-d8"):
+    if mode in ("G-0016", "G-0017", "proxy-d8"):
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
-        att, base = (paths[0], paths[1]) if mode == "G-0016" else (paths[1], paths[0])
+        att, base = (paths[0], paths[1]) if mode != "proxy-d8" else (paths[1], paths[0])
         got = _d8_diffs(att, base)
-        if got is None or (mode == "G-0016" and len(got[0]) != N_SEQ):
-            return [BAD] * (1 if mode == "G-0016" else 2)
+        if got is None or (mode != "proxy-d8" and len(got[0]) != N_SEQ):
+            return [BAD] * (2 if mode == "proxy-d8" else 1)
         d = got[1]
-        return [_ci_lower(d)] if mode == "G-0016" else [float(np.mean(d)), _ci_lower(d)]
+        return [_ci_lower(d)] if mode != "proxy-d8" else [float(np.mean(d)), _ci_lower(d)]
     if mode in ("G-0013", "G-0014", "G-0015", "proxy-s8"):
         data = _per_seq_s8(_load(paths, S8_STRIDES))
         if data is None or (mode != "proxy-s8" and len(data[0]) != N_SEQ):
@@ -260,7 +261,7 @@ def validity_violations(paths, sha, expect_seqs=None, budget: int = 16) -> list[
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "G-0014", "G-0015", "G-0016",
+    ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "G-0014", "G-0015", "G-0016", "G-0017",
                                     "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
@@ -269,7 +270,7 @@ def main(argv=None) -> int:
                     help="validity: trigger cap 1 + (frames - 1) // budget")
     ap.add_argument("--expect-seqs", nargs="+", help="validity: exact sequence set")
     a = ap.parse_args(argv)
-    if a.mode in ("G-0016", "proxy-d8"):
+    if a.mode in ("G-0016", "G-0017", "proxy-d8"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
     elif a.mode.startswith("G-") and len(a.csv) != 1:

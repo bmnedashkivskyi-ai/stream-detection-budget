@@ -410,3 +410,24 @@ def test_cli_d8_modes(tmp_path, capsys):
     assert capsys.readouterr().out.strip().splitlines()[-1].startswith("proxy_d8_ci_lower ")
     with pytest.raises(SystemExit):
         main(["G-0016", str(a)])
+
+
+# ---- D9: G-0017 (same statistic as G-0016, light carrier file first) ----
+def test_g0017_equals_formula_and_g0016(tmp_path):
+    r12, r8 = _d8_rows()
+    a, b = write(tmp_path / "a.csv", r12), write(tmp_path / "b.csv", r8)
+    assert compute("G-0017", [a, b]) == [_expected_ci(r12, r8)] == compute("G-0016", [a, b])
+
+
+def test_g0017_bad_when_phase_or_sequence_missing_and_cli(tmp_path, capsys):
+    r12, r8 = _d8_rows()
+    miss_phase = [r for r in r12 if not (r["schedule"] == "stride12" and r["phase"] == 11
+                                         and r["seq"] == "dancetrack0003")]
+    assert compute("G-0017", [write(tmp_path / "a.csv", miss_phase), write(tmp_path / "b.csv", r8)]) == [BAD]
+    miss_seq = [r for r in r8 if r["seq"] != "dancetrack0007"]
+    assert compute("G-0017", [write(tmp_path / "c.csv", r12), write(tmp_path / "d.csv", miss_seq)]) == [BAD]
+    a, b = write(tmp_path / "e.csv", r12), write(tmp_path / "f.csv", r8)
+    assert main(["G-0017", str(a), str(b)]) == 0
+    assert capsys.readouterr().out.strip().splitlines()[-1] == repr(_expected_ci(r12, r8))
+    with pytest.raises(SystemExit):
+        main(["G-0017", str(a)])

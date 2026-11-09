@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from sdb.track import parse_carrier_config, run_sequence, stride_schedule, write_mot
+from sdb.track import parse_carrier_config, parse_light_config, run_sequence, stride_schedule, write_mot
 
 FIELDS = ["schedule", "phase", "seq", "calls", "frames", "HOTA", "DetA", "AssA",
           "MOTA", "IDF1", "IDSW", "config_sha256"]
@@ -90,7 +90,7 @@ def summarize_timing(tm: dict, frames: int) -> dict:
 
 
 def _job(job):
-    schedule, phase, seq, data, dets_dir, runs, trig_params, tracker, embed_cfg, raft = job
+    schedule, phase, seq, data, dets_dir, runs, trig_params, tracker, embed_cfg, raft, light = job
     import cv2
     cv2.setNumThreads(1)  # one CPU thread per worker; no oversubscription
     from threadpoolctl import threadpool_limits
@@ -117,6 +117,11 @@ def _job(job):
         flow_dir, carrier_cfg = raft
         flow = np.load(Path(flow_dir) / f"{seq}.npy", mmap_mode="r")
         rows, n_calls = run_sequence(files, dets, sch, carrier="raft", flow=flow,
+                                     carrier_cfg=carrier_cfg)
+    elif tracker == "light":  # D9: LK plus the light detector's cached boxes between calls
+        light_dir, carrier_cfg = light
+        light_dets = dict(np.load(Path(light_dir) / f"{seq}.npz"))
+        rows, n_calls = run_sequence(files, dets, sch, carrier="light", light_dets=light_dets,
                                      carrier_cfg=carrier_cfg)
     elif tracker == "kalman":
         from sdb.kalman import run_sequence_kf
@@ -186,10 +191,12 @@ def main(argv=None) -> int:
     ap.add_argument("--trigger-config", type=Path)
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV")
-    ap.add_argument("--tracker", choices=["lk", "kalman", "raft"], default="lk")
+    ap.add_argument("--tracker", choices=["lk", "kalman", "raft", "light"], default="lk")
     ap.add_argument("--flow-cache", type=Path,
                     help="raft: directory <flow>/<split>/s<scale>_u<updates> of <seq>.npy caches")
-    ap.add_argument("--carrier-config", type=Path, help="raft: D8 carrier config JSON")
+    ap.add_argument("--carrier-config", type=Path, help="raft: D8 carrier config JSON; light: D9 config JSON")
+    ap.add_argument("--light-dets", type=Path,
+                    help="light: directory of <seq>.npz light-detector caches (sdb.detect --model ...)")
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args(argv)
     if len(set(a.seqs)) != len(a.seqs):
@@ -197,7 +204,7 @@ def main(argv=None) -> int:
     if "trigger" in a.schedules and a.trigger_config is None:
         ap.error("--trigger-config is required with --schedules trigger")
 
-    raft, carrier_sha = None, None
+    raft, light, carrier_sha = None, None, None
     if a.tracker == "raft":
         if a.flow_cache is None or a.carrier_config is None:
             ap.error("--tracker raft needs --flow-cache and --carrier-config")
@@ -213,8 +220,22 @@ def main(argv=None) -> int:
             ap.error(f"--flow-cache directory {a.flow_cache.name!r} does not match the carrier "
                      f"config (want {want!r})")
         raft = (str(a.flow_cache), carrier_cfg)
+    elif a.tracker == "light":
+        if a.light_dets is None or a.carrier_config is None:
+            ap.error("--tracker light needs --light-dets and --carrier-config")
+        if "trigger" in a.schedules:
+            ap.error("--tracker light supports every/stride8/stride12/stride16 only")
+        if a.flow_cache is not None:
+            ap.error("--flow-cache is only for --tracker raft")
+        try:
+            carrier_cfg, carrier_sha = parse_light_config(a.carrier_config)
+        except (ValueError, OSError) as e:
+            ap.error(str(e))
+        light = (str(a.light_dets), carrier_cfg)
     elif a.flow_cache is not None or a.carrier_config is not None:
-        ap.error("--flow-cache/--carrier-config are only for --tracker raft")
+        ap.error("--flow-cache/--carrier-config are only for --tracker raft or light")
+    if a.light_dets is not None and a.tracker != "light":
+        ap.error("--light-dets is only for --tracker light")
 
     from sdb.evaluate import evaluate
     from sdb.trigger import D2_RULE, parse_trigger_config_rule, split_trigger_params
@@ -246,6 +267,20 @@ def main(argv=None) -> int:
             shp = np.load(fp, mmap_mode="r").shape
             if len(shp) != 4 or shp[0] != n - 1 or shp[1] != 2:
                 raise RuntimeError(f"flow cache {fp} has shape {shp}, want ({n - 1}, 2, H, W)")
+    if light is not None:  # every light cache must match its sequence and the config's model
+        for q in a.seqs:
+            n = len(list((a.data / q / "img1").glob("*.jpg")))
+            fp = a.light_dets / f"{q}.npz"
+            if not fp.is_file():
+                raise RuntimeError(f"light cache missing: {fp}")
+            z = np.load(fp)
+            if int(z["n_frames"]) != n:
+                raise RuntimeError(f"light cache {fp}: n_frames {int(z['n_frames'])}, "
+                                   f"sequence has {n} frames")
+            got = str(z["model"]) if "model" in z.files else None
+            if got != carrier_cfg["light_model"]:
+                raise RuntimeError(f"light cache {fp}: model {got!r} != config light_model "
+                                   f"{carrier_cfg['light_model']!r}")
     for stale in (a.out, meta_path(a.out), timing_path(a.out)):  # only after validation
         stale.unlink(missing_ok=True)
     raw_argv = list(sys.argv if argv is None else ["run_schedules", *argv])
@@ -255,7 +290,7 @@ def main(argv=None) -> int:
         for ph in phases_of(sch):
             for seq in a.seqs:
                 jobs.append((sch, ph, seq, str(a.data), str(a.dets), str(a.runs),
-                             trig_params, a.tracker, embed_cfg, raft))
+                             trig_params, a.tracker, embed_cfg, raft, light))
     ctx = mp.get_context("spawn")
     with ctx.Pool(a.workers) as pool:
         done = pool.map(_job, jobs, chunksize=1)

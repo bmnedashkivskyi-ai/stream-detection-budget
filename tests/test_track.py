@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -321,3 +322,183 @@ def test_raft_does_not_read_gray_frames(make_dataset, tmp_path, monkeypatch):
     monkeypatch.setattr(tr, "flow_box", lambda *a, **k: (_ for _ in ()).throw(AssertionError("LK path")))
     run_sequence(files, dets, stride_schedule(3), carrier="raft",
                  flow=np.zeros((5, 2, 32, 48), np.float16), carrier_cfg=_cfg())
+
+
+# ---- D9: light carrier ----
+from sdb.track import LIGHT_KEYS, parse_light_config, snap_boxes  # noqa: E402
+
+
+def _lcfg(**kw):
+    c = dict(carrier="light", light_model="mobilenet_v3_large_fpn", light_score=0.5,
+             snap_iou=0.5, snap="replace")
+    c.update(kw)
+    return c
+
+
+def _write_lcfg(tmp_path, **kw):
+    p = tmp_path / "l.json"
+    p.write_text(json.dumps(_lcfg(**kw)))
+    return p
+
+
+def test_light_config_parses(tmp_path):
+    cfg, sha = parse_light_config(_write_lcfg(tmp_path))
+    assert cfg == _lcfg() and set(cfg) == set(LIGHT_KEYS)
+    assert sha == hashlib.sha256((tmp_path / "l.json").read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize("bad", [dict(carrier="raft"), dict(light_score=1.5), dict(light_score=-0.1),
+                                 dict(snap_iou=0.0), dict(snap_iou=1.1), dict(snap="mean"),
+                                 dict(light_model=3), dict(light_score=True), dict(extra=1)])
+def test_light_config_rejects(tmp_path, bad):
+    with pytest.raises(ValueError):
+        parse_light_config(_write_lcfg(tmp_path, **bad))
+
+
+def test_light_config_missing_key_rejected(tmp_path):
+    p = tmp_path / "l.json"
+    c = _lcfg()
+    del c["snap"]
+    p.write_text(json.dumps(c))
+    with pytest.raises(ValueError):
+        parse_light_config(p)
+
+
+def _bx(*rows):
+    return np.array(rows, np.float32).reshape(-1, 4)
+
+
+def test_snap_no_light_boxes_unchanged():
+    t = _bx([0, 0, 10, 20], [30, 0, 40, 20])
+    for mode in ("replace", "blend"):
+        assert np.array_equal(snap_boxes(t, _bx(), 0.5, mode), t)
+    assert snap_boxes(_bx(), _bx([0, 0, 1, 1]), 0.5, "replace").shape == (0, 4)
+
+
+def test_snap_below_iou_unchanged():
+    t = _bx([0, 0, 10, 20])
+    l = _bx([6, 0, 16, 20])                 # IoU 0.25
+    assert np.array_equal(snap_boxes(t, l, 0.5, "replace"), t)
+
+
+def test_snap_replace_and_blend():
+    t = _bx([0, 0, 10, 20], [100, 0, 110, 20])
+    l = _bx([1, 0, 11, 20])                 # IoU 9/11 with track 0 only
+    r = snap_boxes(t, l, 0.5, "replace")
+    assert np.array_equal(r[0], l[0]) and np.array_equal(r[1], t[1])
+    b = snap_boxes(t, l, 0.5, "blend")
+    assert np.allclose(b[0], [0.5, 0, 10.5, 20]) and np.array_equal(b[1], t[1])
+    assert np.array_equal(t, _bx([0, 0, 10, 20], [100, 0, 110, 20]))   # input not modified
+
+
+def test_snap_light_box_overlapping_two_tracks_goes_to_one_only():
+    t = _bx([0, 0, 10, 20], [4, 0, 14, 20])
+    l = _bx([2, 0, 12, 20])                 # IoU 2/3 with both
+    r = snap_boxes(t, l, 0.5, "replace")
+    snapped = [bool(np.array_equal(r[i], l[0])) for i in range(2)]
+    assert sum(snapped) == 1
+    assert np.array_equal(r[snapped.index(False)], t[snapped.index(False)])
+
+
+def _light_setup(make_dataset, tmp_path, n_frames=12):
+    names = make_dataset(tmp_path, n_seq=1, n_frames=n_frames)
+    files = sorted((tmp_path / names[0] / "img1").glob("*.jpg"))
+    dets = dict(np.load(tmp_path / f"{names[0]}.npz"))
+    return files, dets
+
+
+def _light_dets(dets, shift=0.0, n_frames=12, extra=None):
+    """A light cache: the expensive boxes shifted by `shift` px, plus optional (frame, box, score)."""
+    b, s, f = dets["boxes"].copy(), dets["scores"].copy(), dets["frame"].copy()
+    b[:, [0, 2]] += shift
+    if extra:
+        b = np.concatenate([b, np.array([e[1] for e in extra], np.float32)])
+        s = np.concatenate([s, np.array([e[2] for e in extra], np.float32)])
+        f = np.concatenate([f, np.array([e[0] for e in extra], np.int32)])
+    return dict(boxes=b, scores=s, frame=f, n_frames=np.int32(n_frames))
+
+
+def test_light_wrong_frame_count_raises_before_tracking(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    calls = []
+    sched = lambda st: calls.append(st.frame) or False  # noqa: E731
+    with pytest.raises(ValueError, match="light"):
+        run_sequence(files, dets, sched, carrier="light", light_dets=_light_dets(dets, n_frames=11),
+                     carrier_cfg=_lcfg())
+    assert calls == []
+    for kw in (dict(light_dets=None, carrier_cfg=_lcfg()), dict(light_dets=_light_dets(dets), carrier_cfg=None)):
+        with pytest.raises(ValueError):
+            run_sequence(files, dets, sched, carrier="light", **kw)
+
+
+def test_light_no_effect_at_call_frames(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    # light boxes exist only on call frames 1, 5, 9 (stride 4), shifted far from the call's boxes
+    only_calls = {k: v for k, v in _light_dets(dets, shift=3.0).items()}
+    m = np.isin(only_calls["frame"], [1, 5, 9])
+    only_calls.update(boxes=only_calls["boxes"][m], scores=only_calls["scores"][m],
+                      frame=only_calls["frame"][m])
+    none = _light_dets(dets)
+    none.update(boxes=none["boxes"][:0], scores=none["scores"][:0], frame=none["frame"][:0])
+    a = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=only_calls, carrier_cfg=_lcfg())
+    b = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=none, carrier_cfg=_lcfg())
+    c = run_sequence(files, dets, stride_schedule(4))
+    assert a == b == c
+
+
+def test_light_snaps_between_calls_and_not_at_frame_one(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    ld = _light_dets(dets, shift=2.0)
+    rows, _ = run_sequence(files, dets, stride_schedule(100), carrier="light", light_dets=ld, carrier_cfg=_lcfg())
+    lk, _ = run_sequence(files, dets, stride_schedule(100))
+    r = {(t, i): (x, y, w, h) for t, i, x, y, w, h, c in rows}
+    k = {(t, i): (x, y, w, h) for t, i, x, y, w, h, c in lk}
+    ids = sorted({i for _, i in r})
+    assert r[(1, ids[0])] == k[(1, ids[0])]            # frame 1: no light step
+    # frame 3: replaced by the light box (x1 shifted by 2 from the expensive box of frame 3)
+    sel = (ld["frame"] == 3)
+    lx = sorted(ld["boxes"][sel][:, 0])
+    got = sorted(r[(3, i)][0] for i in ids)
+    assert np.allclose(got, lx, atol=0.01)
+
+
+def test_light_boxes_never_create_tracks_or_low_score_snaps(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    base = run_sequence(files, dets, stride_schedule(100))[0]
+    # (a) only far-away light boxes, score 0.99: no track is near them, so nothing changes
+    far = [(t, [80, 40, 90, 60], 0.99) for t in range(2, 13)]
+    ld = _light_dets(dets, extra=far)
+    empty = np.zeros(len(ld["frame"]), bool)
+    empty[-len(far):] = True
+    ld = dict(boxes=ld["boxes"][empty], scores=ld["scores"][empty], frame=ld["frame"][empty],
+              n_frames=ld["n_frames"])
+    rows, _ = run_sequence(files, dets, stride_schedule(100), carrier="light", light_dets=ld,
+                           carrier_cfg=_lcfg())
+    assert rows == base                      # no extra row, no changed box
+    # (b) light boxes on the tracks but below light_score: nothing changes
+    low = _light_dets(dets, shift=2.0)
+    low["scores"] = np.full_like(low["scores"], 0.4)
+    rows, _ = run_sequence(files, dets, stride_schedule(100), carrier="light", light_dets=low,
+                           carrier_cfg=_lcfg())
+    assert rows == base
+
+
+def test_light_snaps_unconfirmed_tracks_too(make_dataset, tmp_path):
+    # a track with misses > 0 is matched like any other; reporting is unchanged (not reported)
+    files, dets = _light_setup(make_dataset, tmp_path, n_frames=12)
+    m = dets["frame"] != 5                       # at call 5 the detector sees nothing: all tracks miss
+    d2 = dict(dets, boxes=dets["boxes"][m], scores=dets["scores"][m], frame=dets["frame"][m])
+    ld = _light_dets(dets, shift=1.0)
+    rows, _ = run_sequence(files, d2, stride_schedule(4), carrier="light", light_dets=ld, carrier_cfg=_lcfg())
+    base, _ = run_sequence(files, d2, stride_schedule(4))
+    assert not [r for r in rows if r[0] in (5, 6, 7, 8)]    # unconfirmed: not reported until a call matches
+    assert {(t, i) for t, i, *_ in rows} == {(t, i) for t, i, *_ in base}
+
+
+def test_lk_golden_unchanged_by_light_carrier(make_dataset, tmp_path):
+    # hash taken from the code before the light carrier was added (D9 Task 1)
+    files, dets = _light_setup(make_dataset, tmp_path)
+    rows, n_calls = run_sequence(files, dets, stride_schedule(4))
+    assert n_calls == 3 and len(rows) == 36
+    assert hashlib.sha256(repr(rows).encode()).hexdigest() == \
+        "f6756e84cdad214ea0e1473a292f947bc1317704bf41a3a0a96cfcb9ce8a3b3a"
