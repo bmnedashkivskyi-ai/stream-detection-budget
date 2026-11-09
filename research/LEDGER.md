@@ -806,3 +806,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A pass would answer a broader question than "a stronger tracker"; claims name the second detector.
 - Evidence: research/designs/2026-11-09-goal06-direction2-selection.md; research/goal-06-stronger-carrier.md
 - Source: conversation 2026-11-09.
+
+## 2026-11-09 · Direction-opened · D9 (Goal 06, direction 2 of K = 2): light-detector re-anchoring carrier at stride 12
+- Decision: Open D9 as written in its Design Note: a light detector (torchvision Faster R-CNN MobileNetV3-Large-FPN, person, cached on every frame and computed twice) moves existing tracks between the expensive detector's calls at fixed stride 12 by IoU snapping (light_score 0.5, snap_iou 0.5, replace in attempt 01); LK otherwise; births, removal and association at calls unchanged; dev all 20 train1 sequences, base results/d8_dev_base.csv; N = 10; proxy = lower bound of the 95% paired bootstrap CI (light stride 12 − LK stride 8) > −1 on the 20 dev sequences; gate G-0017 committed with the plan before attempt 1. Designed around D8's negative: point-motion carriers do not follow box size or shape.
+- Why: Goal 06 (opened 2026-11-07); owner "формуй напрямок 2", selection analysis and choice OC-083, owner Ruling 2026-11-09 "Goal 06: a cheap detector that only moves existing tracks counts as a carrier"; design calls OC-084..OC-088 after one builder-check round.
+- Cost if wrong: Goal 06's last direction (K = 2) spent on one light detector.
+- Evidence: research/designs/2026-11-09-light-detector-carrier.md; research/designs/2026-11-09-goal06-direction2-selection.md; research/decisions-log.md OC-083..OC-088
+- Source: conversation 2026-11-09.
