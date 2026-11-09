@@ -47,6 +47,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-07 | implementer T1 (sonnet) + reviewer/final (opus) + fix round | D8 flow cache, dense box step, runner, G-0016, scripts | Approved / Ready with fixes; 7 Minor fixed in e99eac2 (incl. a cache-wiping rm -rf in d8_flow.sh and a test passing for the wrong reason) |
 | 2026-11-09 | claim auditors ×2 (sonnet, practice 10) | D8 outcome note: whole, then scoped re-audit | blocking (2 findings), then clear |
 | 2026-11-09 | builder check (sonnet) | D9 Design Note | 6 questions (phases vs light cache, cache determinism, proxy base, unconfirmed tracks, compute report, other light models); settled OC-084..OC-088, 2 answered by design/code |
+| 2026-11-09 | implementer T1 (sonnet) + reviewer/final (opus) + fix round + re-review (sonnet) | D9 light cache option, snap step, runner, G-0017 mode, scripts | Approved; 4 Minor fixed in 7f4a8a9 (light cache sha in meta, effective test for snapping unconfirmed tracks, --deterministic for OC-084, file close) |
 
 ## Review rounds
 
