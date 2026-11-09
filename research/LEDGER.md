@@ -799,3 +799,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The cheapest carrier left untried.
 - Evidence: research/designs/2026-11-09-goal06-direction2-selection.md; results/goal06_ceiling_dev.csv
 - Source: conversation 2026-11-09, owner request as above.
+
+## 2026-11-09 · Ruling · Goal 06: a cheap detector that only moves existing tracks counts as a carrier
+- Decision: Under Goal 06, a carrier may use a second, cheap detector between the expensive detector's calls, provided it only moves existing tracks (no track births or removals) and its compute per frame is measured and reported next to the gate. Direction 2 of Goal 06 is light-detector re-anchoring (OC-083); the two other candidates stay parked as reserves.
+- Why: Owner answered "так" to: "Я трактую легкий детектор, який лише пересуває наявні треки й не створює нових, як перевізника, а його обчислення показую поруч із результатом гейту. Чи погоджуєтесь із таким трактуванням?"
+- Cost if wrong: A pass would answer a broader question than "a stronger tracker"; claims name the second detector.
+- Evidence: research/designs/2026-11-09-goal06-direction2-selection.md; research/goal-06-stronger-carrier.md
+- Source: conversation 2026-11-09.
