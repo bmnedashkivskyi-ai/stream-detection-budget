@@ -813,3 +813,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 06's last direction (K = 2) spent on one light detector.
 - Evidence: research/designs/2026-11-09-light-detector-carrier.md; research/designs/2026-11-09-goal06-direction2-selection.md; research/decisions-log.md OC-083..OC-088
 - Source: conversation 2026-11-09.
+
+## 2026-11-09 · Gate-committed · G-0017 D9: paired bootstrap 95% CI lower bound of light-detector-carrier stride 12 - LK stride 8 HOTA > -1 on val
+- Decision: Commit G-0017 before any D9 run: per val sequence, mean HOTA of the 12 light-carrier stride12 rows (results/d9_val_gate.csv) minus mean HOTA of the 8 LK stride8 rows (results/d7_val_gate.csv); lower bound of the 95% paired bootstrap CI (seed 20261107) > −1.
+- Why: Owner Rulings 2026-11-07 "Goal 06: stronger carrier at stride 12 vs LK at stride 8, bar and budget" and "Goal 06 reuses DanceTrack val"; Design Note research/designs/2026-11-09-light-detector-carrier.md (Proposed Gate).
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0017.toml @ 261edef31391 sha256:36a5066f40103fc4abd4a6155ee0149eedab195e2db9215d02925c80915b8f21
+- Source: research-gate §2, 2026-11-09.
