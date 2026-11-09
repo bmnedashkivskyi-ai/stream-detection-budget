@@ -1,0 +1,6 @@
+LK s8              {'HOTA': 27.5, 'DetA': 51.89, 'AssA': 15.74, 'IDSW': 166.98} diff vs LK s8 0.00 CI lower 0.00
+LK s12             {'HOTA': 26.15, 'DetA': 49.09, 'AssA': 14.99, 'IDSW': 158.93} diff vs LK s8 -1.35 CI lower -1.86
+RAFT02 s12         {'HOTA': 25.66, 'DetA': 48.82, 'AssA': 14.51, 'IDSW': 163.48} diff vs LK s8 -1.84 CI lower -2.62
+oracle trans s12   {'HOTA': 31.16, 'DetA': 51.41, 'AssA': 20.12, 'IDSW': 114.83} diff vs LK s8 3.66 CI lower 2.56
+oracle full s12    {'HOTA': 40.15, 'DetA': 58.97, 'AssA': 29.0, 'IDSW': 77.72} diff vs LK s8 12.65 CI lower 10.43
+LK every           {'HOTA': 32.05, 'DetA': 59.79, 'AssA': 18.55, 'IDSW': 287.45} diff vs LK s8 4.55 CI lower 2.95

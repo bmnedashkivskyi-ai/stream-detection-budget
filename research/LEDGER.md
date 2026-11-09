@@ -785,3 +785,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: An overstated sentence in the D8 outcome note.
 - Evidence: research/designs/2026-11-07-raft-carrier.outcome.md
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-09.
+
+## 2026-11-09 · Parked-finding · Goal 06 reserve: learned single-object tracker per track as the carrier
+- Decision: Park, as reserve 1 for Goal 06: OpenCV VitTrack or NanoTrack per track (ONNX models from opencv_zoo), template reset at each detector call, as the box carrier at stride 12.
+- Why: Selection analysis 2026-11-09 chose light-detector re-anchoring (OC-083); this reserve also regresses box size, but DanceTrack dancers look alike (distractor risk) and its cost grows with the number of tracks.
+- Cost if wrong: A stronger carrier left untried if direction 2 is the last under K = 2.
+- Evidence: research/designs/2026-11-09-goal06-direction2-selection.md
+- Source: conversation 2026-11-09, owner "проведи додатковий відбірковий аналіз і вибери перспективне рішення інші познач як резервні".
+
+## 2026-11-09 · Parked-finding · Goal 06 reserve: LK carrier with motion correction
+- Decision: Park, as reserve 2 for Goal 06: LK with a velocity term from the last two detector boxes blended in, to correct LK's under-following of translation.
+- Why: Selection analysis 2026-11-09: the oracle that follows only the GT centre at stride 12 gives an exploratory +3.66 HOTA over LK stride 8 on dev (CI lower an exploratory +2.56), so translation alone could clear the bar, but it cannot follow size or shape, and D2's Kalman carrier was weak on DanceTrack.
+- Cost if wrong: The cheapest carrier left untried.
+- Evidence: research/designs/2026-11-09-goal06-direction2-selection.md; results/goal06_ceiling_dev.csv
+- Source: conversation 2026-11-09, owner request as above.
