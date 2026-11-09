@@ -104,3 +104,28 @@ Derived, not in git: cached detections `runs/dets/<split>/<seq>.npz`
   - dancetrack0049 cfeee2503d626a1e34f4581e2fa56090ad35072153c61888f28fece99ac5d3a9
   - dancetrack0051 1171c3b9de3831d858b8b552a5e28247671cd4de34c703538ccb70e74466f937
 - 2026-11-09: both train1 flow caches (`runs/flow/`, `runs/flow_check/`, 76 GB) deleted at the owner's request after D8 closed; recompute with `scripts/d8_flow.sh train1 <20 seqs>` and check against the checksums above.
+
+## Light detector carrier (D9)
+
+- Code: torchvision `fasterrcnn_mobilenet_v3_large_fpn` (BSD-3-Clause), weights `FasterRCNN_MobileNet_V3_Large_FPN_Weights.COCO_V1` = `fasterrcnn_mobilenet_v3_large_fpn-fb6a3cc7.pth` (COCO-trained, distributed by torchvision), sha256 `fb6a3cc702b1df54c18a44b26708cd083614211062d0c36d2ca7bf9270df3533`.
+- train1 cache `runs/dets_light/train1/` (20 dev sequences, gitignored; repeat in `runs/dets_light/train1_check/`), 2026-11-09, code @ 6cebd4a: A == B, max_dbox 0.0 and max_dscore 0.0 on every sequence; wall 10 min 38 s for both passes. Mean ms per frame excluding frame 1 (batch 1, RTX 4070 Ti): light 11.67, R50 cache (runs/dets/train1) 45.59; exploratory timing. sha256 of the A files:
+  - dancetrack0001 2a145e09a8943776dafe9c8bb76717f9c3fd6a8c16eb8dd665dbeb590290f4dc
+  - dancetrack0002 cb79ab94a05d0e12cef45167ef889fd08d82d22b08fe16e5170fdb7958f4137a
+  - dancetrack0006 139a95fd7da5b21fa45f9a730609c8119888c794474afe361ad7505278484580
+  - dancetrack0008 bfe7d75b954b65978a3190ddd53261a417e4a4ab03e91d0ca8781cc61526d088
+  - dancetrack0012 fd5e455409061039e51497e6f9ba5bce8c55947a6798685751803366e3c42bc7
+  - dancetrack0015 c550814c3c00bf01900e4b695846b62e132ebe047e808f5e08bd3111cfdaabac
+  - dancetrack0016 3e1e0a19c6b701ba109e62852112face45c48f6597f252913c819f66cf650bd2
+  - dancetrack0020 1c48dd5cb47d6a9c30d5e63bd6e16610bd1c6041942033a236093a6fe91bb020
+  - dancetrack0023 01fa9541aa3ba59620da092adc7961948c036e081dbcff3a994aaeb8cb2d12dc
+  - dancetrack0024 5ee6a10f837289855e773b8e97435bae2a7644c89495fa7957f14703fc192665
+  - dancetrack0027 1a4454b7e0dca75f58cd552b7c7abe7bd5037e54fac49e5e4d95de554775119f
+  - dancetrack0029 c7cd8189beb60276f2c0cd73f8cf37a21d41838ed7c4bfc4d599f1655458bcee
+  - dancetrack0032 5e4d32d3326238be392df22149f2baa89a72e502df3a647d5f52880d3950688a
+  - dancetrack0033 0f52d3b2a782f835802b78e20b2c7896cbdbbd1623c7c96eb95abc43ab5b3175
+  - dancetrack0037 0d978a07a28bc9ac98274950e1fda777ae94cdf05b289c94b5dec3653cd9ee44
+  - dancetrack0039 0192f045928b3d82affbfc8d92b9fdb98fbfad8bf7769562e7ac31dd6ca4e40e
+  - dancetrack0044 cf9870542b970b636d44f31d154a48181eae1005a478f1b5be0ae35d8249d137
+  - dancetrack0045 153e26f0c5a2e8c9b00f5d7023eb6d185dafeb154591ad8e85c921a0de6cd1e1
+  - dancetrack0049 c1a3175156cd3e5ad7d88efc3f943a0db4709ef41b146d119ca42c7f924bb4a8
+  - dancetrack0051 5f86cd21be3490c05bb33ccdb2af1acfac40389f84d3ddd808c7ccc1d7bc82b8
