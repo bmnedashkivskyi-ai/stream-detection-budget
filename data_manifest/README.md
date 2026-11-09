@@ -82,3 +82,24 @@ Derived, not in git: cached detections `runs/dets/<split>/<seq>.npz`
 - sha256 of the weights file: `01064c6dba73b0fc9fc8edf772248560a00a3acfd62ac6677e9eeebad9680e27`.
 - Flow caches: `runs/flow/<split>/s<scale>_u<updates>/<seq>.npy` (float16, gitignored) with `<seq>.timing.json`; repeat computation in `runs/flow_check/` (`sdb.flow compare`, tolerance 0.01 px). Cache checksums are recorded here once computed.
 - Smoke (2026-11-07, 40-frame clip of dancetrack0001, scale 0.5, 12 updates, not a gate input): A == B, max abs diff 0.0; median 26.8 ms/pair; peak GPU memory 216 MiB.
+- train1 cache `runs/flow/train1/s0.5_u12/` (20 dev sequences, 21,699 frame pairs, 2026-11-09, code @ 48f4553): passes A and B identical (max abs diff 0.0 on every sequence); wall 38 min 42 s for both passes; mean 39.0 ms per pair (A; B 38.7), first pair of each sequence includes warm-up. sha256 of the A files:
+  - dancetrack0001 8449eea6ad65b9620bbc708eadc0a82b606b1186e09b59df0ba758a33d957160
+  - dancetrack0002 97ff930893bdd0ca5c8f727e62b8358d223e563123c0cbcbdda9fc8c8faa210c
+  - dancetrack0006 f52b6ba14433acdf905aa0c1c0a6b4994357f78b2ab163bc04bcd496c8cf0eac
+  - dancetrack0008 7cf20e3f1cc7fd9a1602fdf40f0ca4ca72ef5c7d2ff28dd2e177f48388500180
+  - dancetrack0012 778634e9553e18507d02bb42f03021f0e0baca8a891e5c497ebdd29f87439bf4
+  - dancetrack0015 40226b71d16cfaa7c77c6b1e1d977c8824d07a7c55f1476440e14698e5b41cba
+  - dancetrack0016 4d26c39798f5982bcb71c694f68537da5787abf93973edba1c9e4f0fcbe7df9c
+  - dancetrack0020 9eccfea7b97d329925109d50307a53cfa3e3d71cc1518693be3c48f0d323b36b
+  - dancetrack0023 b1b90eccfa5342991d12b6ef0ace040ab0feb0e2c7bce0fd35c730a35fea6a6a
+  - dancetrack0024 cec3cf9500cf36ab60a9415d6d030b3f282e11c1a7e74a9f0471fd9c16a01615
+  - dancetrack0027 cc25c7d611321e92b6f363857598098524d03f7dc36e3b4c0a8515243812d206
+  - dancetrack0029 3ed06787df185e34a95708684a72b820a882a0f4664b21c615c79c5a892d8ea1
+  - dancetrack0032 61ed256a1226423b4f3e0f43c0f79e723cdde246af5ea6df0043d6479392a558
+  - dancetrack0033 a16418eaf98571727dbbc03818d25f9325a7eca16b238ab751a106e9e02e0001
+  - dancetrack0037 37af38d457ecb168700ed81efce441635f1362b3de48aecc4559d92b69ef443f
+  - dancetrack0039 0c91ab8bc4ba4c6f1e1326248f6aacfca5c5e8bb0124e952fb9bbe920cddfb73
+  - dancetrack0044 f882a092febc9444c99325daebbdc44aba5788770c049ca894158d0f282f2894
+  - dancetrack0045 12ee6490c9ad75aed60c6925d161275165941b7dcad7917cea92fd1f66786def
+  - dancetrack0049 cfeee2503d626a1e34f4581e2fa56090ad35072153c61888f28fece99ac5d3a9
+  - dancetrack0051 1171c3b9de3831d858b8b552a5e28247671cd4de34c703538ccb70e74466f937
