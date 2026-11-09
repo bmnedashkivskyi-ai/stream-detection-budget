@@ -757,3 +757,17 @@ Goal-opened · Concept-review · Goal-closed
 - Why: Owner Rulings 2026-11-07 "Goal 06: stronger carrier at stride 12 vs LK at stride 8, bar and budget" and "Goal 06 reuses DanceTrack val"; Design Note research/designs/2026-11-07-raft-carrier.md.
 - Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
 - Evidence: research/gates/G-0016.toml @ 7c06b280b316 sha256:3c5ee0c8c86bb7843ab7828cf88a8e0645fa741d083af15f5672678d41defbec
+
+## 2026-11-09 · Ruling · Owner closes D8 after attempt 3 of 10
+- Decision: D8 is closed after 3 of its 10 dev attempts; attempts 4–10 are not run; no val flow is computed; G-0016 stays committed without a [result].
+- Why: Owner chose "Закрити D8 (Recommended)" when shown that no attempt met the dev proxy (best: attempt 02, CI lower an exploratory −2.62, bar > −1), that the best attempt is an exploratory 0.49 HOTA below LK stride 12 on dev while LK stride 12 itself gives an exploratory −1.86 on the same statistic, and that the carrier-only diagnosis puts RAFT level with LK in box carrying after attempt 02 (research/designs/2026-11-07-raft-carrier.iterations.md).
+- Cost if wrong: Seven unused attempts (agg trimmed, other inner values, flow_scale 1.0 under OC-080) might have met the proxy.
+- Evidence: research/designs/2026-11-07-raft-carrier.iterations.md @ 5e3f134; research/diagnostics/d8_attempt0[12]_carrier_diag_dev.txt
+- Source: conversation 2026-11-09, owner answer "Закрити D8 (Recommended)".
+
+## 2026-11-09 · Direction-closed · D8 (Goal 06, direction 1): negative on the dev proxy
+- Decision: Close D8 negative: 3 of 10 attempts, none met the dev proxy (proxy lines per attempt in the iteration log, exploratory dev); no gate evaluated; val unspent by D8. Goal 06 has one direction left (K = 2).
+- Why: Ruling "Owner closes D8 after attempt 3 of 10".
+- Cost if wrong: One of Goal 06's two directions closed without a val test.
+- Evidence: research/designs/2026-11-07-raft-carrier.iterations.md; results/d8_dev_attempt0[1-3].csv @ 5e3f134
+- Source: conversation 2026-11-09.
