@@ -1,6 +1,6 @@
 id = "G-0017"
 title = "D9: paired bootstrap 95% CI lower bound of light-detector-carrier stride 12 - LK stride 8 HOTA > -1 on val"
-status = "committed"
+status = "passed"
 plan = "docs/superpowers/plans/2026-11-09-d9-light-carrier.md"
 design_note = "research/designs/2026-11-09-light-detector-carrier.md"
 
@@ -16,3 +16,13 @@ Owner Ruling 2026-11-07 "Goal 06: stronger carrier at stride 12 vs LK at stride 
 """
 on_pass = "results-critique, claim audit, then report D9 (Goal 06 direction 2) positive within its scope, naming the second use of val"
 on_fail = "close D9 (Goal 06 direction 2); document as negative result"
+
+[result]
+value = -0.9691300907283805
+recomputed_from = "results/d9_val_gate.csv"
+recompute_cmd = ".venv/bin/python -m sdb.gate_stats G-0017 results/d9_val_gate.csv results/d7_val_gate.csv"
+verdict = "passed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0017_blind.py"
+blind_value = -0.9691300907283805
+date = 2026-11-09

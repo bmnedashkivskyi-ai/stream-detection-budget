@@ -827,3 +827,9 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Val spent on a single dev attempt (best of 1, no selection among attempts); G-0017's CI on 25 sequences is the guard.
 - Evidence: research/designs/2026-11-09-light-detector-carrier.iterations.md @ 3e52780; results/d9_dev_attempt01.csv
 - Source: conversation 2026-11-09.
+
+## 2026-11-09 · Gate-evaluated · G-0017 D9: paired bootstrap 95% CI lower bound of light-detector-carrier stride 12 - LK stride 8 HOTA > -1 on val — passed
+- Decision: G-0017 value −0.9691300907283805 against the bar > −1: passed. Recomputed from results/d9_val_gate.csv (committed 82abc60, after the gate) with `.venv/bin/python -m sdb.gate_stats G-0017 results/d9_val_gate.csv results/d7_val_gate.csv`; blind recompute by a fresh subagent gave −0.9691300907283805 with its own script (research/gates/cmds/G-0017_blind.py).
+- Why: on_pass applies: "results-critique, claim audit, then report D9 (Goal 06 direction 2) positive within its scope, naming the second use of val". Blind brief, quoted: "Compute one number from raw files, independently. … Do not use or read any code under sdb/ or scripts/ or any existing file under research/gates/cmds/; write your own script. Raw files: - results/d9_val_gate.csv - results/d7_val_gate.csv Metric definition (verbatim): <G-0017 metric text> … Report back: the exact command you ran and the value it printed (full precision), nothing else."
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0017.toml; results/d9_val_gate.csv @ 82abc60; research/gates/cmds/G-0017_recompute.txt; research/gates/cmds/G-0017_blind.py
