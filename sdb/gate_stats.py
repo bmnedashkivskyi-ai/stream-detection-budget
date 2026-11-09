@@ -1,6 +1,6 @@
 """Gate statistics from the raw schedule CSV (sdb.run_schedules output).
 
-Implements the metric texts of research/gates/G-0001..G-0003.toml and G-0013.toml.
+Implements the metric texts of research/gates/G-0001..G-0003.toml, G-0013.toml and G-0016.toml.
 
 Usage: python -m sdb.gate_stats MODE CSV [CSV ...]
        python -m sdb.gate_stats validity CSV [CSV ...] --sha HEX [--expect-seqs NAME ...]
@@ -18,6 +18,13 @@ G-0013 (D5, seed 20261106) needs exactly 25 sequences, each with 8 stride8 rows
 (phases 0..7) and 1 trigger row with calls <= 1 + (frames-1)//12; every and
 stride12 rows are ignored and stride16 rows are rejected. G-0014 (D6, research/gates/
 G-0014.toml) and G-0015 (D7) are the same computation, same seed.
+G-0016 (D8, seed 20261107) takes two CSVs, D8CSV then D7CSV: per sequence T = mean HOTA
+of the 12 stride12 rows (phases 0..11) of the first, S8 = mean HOTA of the 8 stride8 rows
+(phases 0..7) of the second; other schedules are ignored; exactly 25 sequences in each
+(the same set) and exactly one row per phase, else -1000000000.0. Value = 2.5th percentile
+of 10000 bootstrap means of T - S8. proxy-d8 BASE ATTEMPT is the same statistic on dev
+(BASE stride8 rows vs ATTEMPT stride12 rows, any sequence count >= 1) and prints
+"proxy_d8_mean_diff" then "proxy_d8_ci_lower" (the value, last).
 proxy-s8 has the same per-sequence completeness for >= 1 sequence and prints
 "proxy_s8_diff <mean T - mean S8>".
 """
@@ -35,6 +42,7 @@ BAD = -1000000000.0
 N_SEQ = 25
 SEED = 20261105
 SEED_D5 = 20261106
+SEED_D8 = 20261107
 CAP_BUDGET_D5 = 12
 S8_STRIDES = {"stride8": 8, "stride12": 12}
 
@@ -120,8 +128,58 @@ def _per_seq_s8(by_seq):
     return seqs, np.array(S8), np.array(T)
 
 
+def _hota_by_phase(path, schedule: str, k: int):
+    """{seq: [HOTA of phases 0..k-1]} for the rows of `schedule` in one CSV; other schedules
+    are ignored. None if unreadable, non-finite, a phase is outside 0..k-1, duplicated or
+    missing, or there are no such rows."""
+    acc: dict = {}
+    try:
+        with open(path, newline="") as fh:
+            rd = csv.DictReader(fh)
+            if not {"schedule", "phase", "seq", "HOTA"} <= set(rd.fieldnames or []):
+                return None
+            for r in rd:
+                if r["schedule"] != schedule:
+                    continue
+                h, ph = float(r["HOTA"]), int(r["phase"])
+                if not math.isfinite(h) or not 0 <= ph < k or ph in acc.setdefault(r["seq"], {}):
+                    return None
+                acc[r["seq"]][ph] = h
+    except (OSError, ValueError, TypeError, csv.Error):
+        return None
+    if not acc or any(sorted(v) != list(range(k)) for v in acc.values()):
+        return None
+    return {q: [v[p] for p in range(k)] for q, v in acc.items()}
+
+
+def _d8_diffs(att_path, base_path):
+    """Sorted seqs and array d = mean stride12 HOTA (att) - mean stride8 HOTA (base); None if invalid
+    or the two files do not have the same sequences."""
+    t = _hota_by_phase(att_path, "stride12", 12)
+    b = _hota_by_phase(base_path, "stride8", 8)
+    if t is None or b is None or set(t) != set(b):
+        return None
+    seqs = sorted(t)
+    return seqs, np.array([np.mean(t[q]) - np.mean(b[q]) for q in seqs])
+
+
+def _ci_lower(d: np.ndarray) -> float:
+    n = len(d)
+    idx = np.random.default_rng(SEED_D8).integers(0, n, size=(10000, n))
+    return float(np.percentile(d[idx].mean(axis=1), 2.5))
+
+
 def compute(mode: str, paths) -> list[float]:
     """Values for MODE: one float for gates, two (every margin, rel gain) for proxy."""
+    if mode in ("G-0016", "proxy-d8"):
+        if len(paths) != 2:
+            raise ValueError(f"{mode} needs two CSVs")
+        att, base = (paths[0], paths[1]) if mode == "G-0016" else (paths[1], paths[0])
+        got = _d8_diffs(att, base)
+        if got is None or (mode == "G-0016" and len(got[0]) != N_SEQ):
+            return [BAD] * (1 if mode == "G-0016" else 2)
+        d = got[1]
+        return [_ci_lower(d)] if mode == "G-0016" else [float(np.mean(d)), _ci_lower(d)]
     if mode in ("G-0013", "G-0014", "G-0015", "proxy-s8"):
         data = _per_seq_s8(_load(paths, S8_STRIDES))
         if data is None or (mode != "proxy-s8" and len(data[0]) != N_SEQ):
@@ -202,8 +260,8 @@ def validity_violations(paths, sha, expect_seqs=None, budget: int = 16) -> list[
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "G-0014", "G-0015", "proxy", "proxy-s8",
-                                    "validity"])
+    ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "G-0014", "G-0015", "G-0016",
+                                    "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
     ap.add_argument("--sha", help="validity: expected trigger config sha256")
@@ -211,7 +269,10 @@ def main(argv=None) -> int:
                     help="validity: trigger cap 1 + (frames - 1) // budget")
     ap.add_argument("--expect-seqs", nargs="+", help="validity: exact sequence set")
     a = ap.parse_args(argv)
-    if a.mode.startswith("G-") and len(a.csv) != 1:
+    if a.mode in ("G-0016", "proxy-d8"):
+        if len(a.csv) != 2:
+            ap.error(f"{a.mode} takes exactly two CSVs")
+    elif a.mode.startswith("G-") and len(a.csv) != 1:
         ap.error(f"{a.mode} takes exactly one CSV")
     if a.mode == "validity":
         if a.sha is None:
@@ -227,6 +288,9 @@ def main(argv=None) -> int:
     v = compute(a.mode, a.csv)
     if a.mode == "proxy-s8":
         print(f"proxy_s8_diff {v[0]!r}")
+    elif a.mode == "proxy-d8":
+        print(f"proxy_d8_mean_diff {v[0]!r}")
+        print(f"proxy_d8_ci_lower {v[1]!r}")
     elif a.mode == "proxy":
         print(f"proxy_every_margin {v[0]!r}")
         print(f"proxy_rel_gain {v[1]!r}")

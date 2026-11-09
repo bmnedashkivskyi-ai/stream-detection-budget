@@ -1,0 +1,28 @@
+config configs/d8_attempt02.json; 20 sequences; starts every 24 frames; mean IoU with GT
+
+[clear]  k   n      LK    RAFT  RAFT-LK  LK<0.5  RAFT<0.5
+   1   2161  0.917  0.914  -0.003  0.000   0.000   centre/side LK 0.024 RAFT 0.024   log-area mean LK -0.004 RAFT -0.005  |.| LK 0.056 RAFT 0.060
+   2   2161  0.866  0.861  -0.005  0.005   0.006   centre/side LK 0.040 RAFT 0.040   log-area mean LK -0.013 RAFT -0.014  |.| LK 0.094 RAFT 0.100
+   4   2157  0.793  0.786  -0.007  0.030   0.044   centre/side LK 0.066 RAFT 0.067   log-area mean LK -0.031 RAFT -0.035  |.| LK 0.152 RAFT 0.164
+   6   2153  0.756  0.747  -0.009  0.068   0.078   centre/side LK 0.083 RAFT 0.084   log-area mean LK -0.039 RAFT -0.043  |.| LK 0.181 RAFT 0.195
+   8   2150  0.726  0.714  -0.012  0.106   0.120   centre/side LK 0.100 RAFT 0.102   log-area mean LK -0.037 RAFT -0.043  |.| LK 0.203 RAFT 0.221
+  10   2142  0.706  0.692  -0.013  0.134   0.150   centre/side LK 0.115 RAFT 0.117   log-area mean LK -0.036 RAFT -0.046  |.| LK 0.212 RAFT 0.238
+  12   2144  0.679  0.665  -0.014  0.174   0.192   centre/side LK 0.135 RAFT 0.137   log-area mean LK -0.033 RAFT -0.051  |.| LK 0.232 RAFT 0.257
+
+[overlap]  k   n      LK    RAFT  RAFT-LK  LK<0.5  RAFT<0.5
+   1   5714  0.908  0.906  -0.002  0.001   0.002   centre/side LK 0.028 RAFT 0.028   log-area mean LK +0.004 RAFT +0.003  |.| LK 0.061 RAFT 0.063
+   2   5674  0.851  0.848  -0.003  0.015   0.014   centre/side LK 0.047 RAFT 0.047   log-area mean LK +0.009 RAFT +0.007  |.| LK 0.102 RAFT 0.106
+   4   5620  0.772  0.768  -0.004  0.071   0.069   centre/side LK 0.079 RAFT 0.079   log-area mean LK +0.017 RAFT +0.009  |.| LK 0.161 RAFT 0.170
+   6   5603  0.725  0.722  -0.004  0.116   0.119   centre/side LK 0.105 RAFT 0.103   log-area mean LK +0.025 RAFT +0.013  |.| LK 0.193 RAFT 0.201
+   8   5572  0.689  0.684  -0.005  0.164   0.168   centre/side LK 0.131 RAFT 0.129   log-area mean LK +0.032 RAFT +0.015  |.| LK 0.214 RAFT 0.222
+  10   5547  0.661  0.654  -0.007  0.200   0.204   centre/side LK 0.153 RAFT 0.151   log-area mean LK +0.042 RAFT +0.020  |.| LK 0.232 RAFT 0.244
+  12   5535  0.635  0.627  -0.007  0.232   0.244   centre/side LK 0.175 RAFT 0.174   log-area mean LK +0.045 RAFT +0.021  |.| LK 0.249 RAFT 0.262
+
+[all]  k   n      LK    RAFT  RAFT-LK  LK<0.5  RAFT<0.5
+   1   7875  0.910  0.908  -0.002  0.001   0.002   centre/side LK 0.026 RAFT 0.027   log-area mean LK +0.002 RAFT +0.001  |.| LK 0.059 RAFT 0.062
+   2   7835  0.855  0.852  -0.003  0.012   0.011   centre/side LK 0.045 RAFT 0.045   log-area mean LK +0.003 RAFT +0.001  |.| LK 0.100 RAFT 0.104
+   4   7777  0.778  0.773  -0.005  0.060   0.062   centre/side LK 0.076 RAFT 0.075   log-area mean LK +0.004 RAFT -0.003  |.| LK 0.159 RAFT 0.168
+   6   7756  0.734  0.729  -0.005  0.103   0.108   centre/side LK 0.099 RAFT 0.098   log-area mean LK +0.007 RAFT -0.003  |.| LK 0.190 RAFT 0.199
+   8   7722  0.699  0.692  -0.007  0.148   0.154   centre/side LK 0.123 RAFT 0.121   log-area mean LK +0.013 RAFT -0.002  |.| LK 0.211 RAFT 0.222
+  10   7689  0.673  0.665  -0.009  0.181   0.189   centre/side LK 0.143 RAFT 0.142   log-area mean LK +0.020 RAFT +0.002  |.| LK 0.227 RAFT 0.242
+  12   7679  0.647  0.638  -0.009  0.216   0.229   centre/side LK 0.164 RAFT 0.163   log-area mean LK +0.024 RAFT +0.001  |.| LK 0.244 RAFT 0.260

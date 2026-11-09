@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from sdb.track import run_sequence, stride_schedule, write_mot
+from sdb.track import parse_carrier_config, run_sequence, stride_schedule, write_mot
 
 FIELDS = ["schedule", "phase", "seq", "calls", "frames", "HOTA", "DetA", "AssA",
           "MOTA", "IDF1", "IDSW", "config_sha256"]
@@ -90,7 +90,7 @@ def summarize_timing(tm: dict, frames: int) -> dict:
 
 
 def _job(job):
-    schedule, phase, seq, data, dets_dir, runs, trig_params, tracker, embed_cfg = job
+    schedule, phase, seq, data, dets_dir, runs, trig_params, tracker, embed_cfg, raft = job
     import cv2
     cv2.setNumThreads(1)  # one CPU thread per worker; no oversubscription
     from threadpoolctl import threadpool_limits
@@ -113,7 +113,12 @@ def _job(job):
         else:
             sch = (WindowedTrigger if "W" in trig_params else BudgetedTrigger)(**trig_params)
     timing = None
-    if tracker == "kalman":
+    if tracker == "raft":  # D8: cached RAFT flow, no LK; memory-mapped, read-only
+        flow_dir, carrier_cfg = raft
+        flow = np.load(Path(flow_dir) / f"{seq}.npy", mmap_mode="r")
+        rows, n_calls = run_sequence(files, dets, sch, carrier="raft", flow=flow,
+                                     carrier_cfg=carrier_cfg)
+    elif tracker == "kalman":
         from sdb.kalman import run_sequence_kf
         timing = {}
         signal = None
@@ -146,8 +151,9 @@ def _git(*args, cwd=None) -> str:
                           cwd=cwd).stdout
 
 
-def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk") -> dict:
-    return {
+def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk",
+               carrier_sha: str | None = None) -> dict:
+    meta = {
         "tracker": tracker,
         "git_commit": _git("rev-parse", "HEAD").strip(),
         "git_dirty": bool(_git("status", "--porcelain").strip()),
@@ -156,6 +162,9 @@ def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk") -> dict:
         "config_sha256": sha or None,
         "utc_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
+    if carrier_sha is not None:  # D8 only; LK/Kalman meta keeps its keys
+        meta["carrier_config_sha256"] = carrier_sha
+    return meta
 
 
 def meta_path(out: Path) -> Path:
@@ -177,13 +186,35 @@ def main(argv=None) -> int:
     ap.add_argument("--trigger-config", type=Path)
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV")
-    ap.add_argument("--tracker", choices=["lk", "kalman"], default="lk")
+    ap.add_argument("--tracker", choices=["lk", "kalman", "raft"], default="lk")
+    ap.add_argument("--flow-cache", type=Path,
+                    help="raft: directory <flow>/<split>/s<scale>_u<updates> of <seq>.npy caches")
+    ap.add_argument("--carrier-config", type=Path, help="raft: D8 carrier config JSON")
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args(argv)
     if len(set(a.seqs)) != len(a.seqs):
         ap.error("duplicate names in --seqs")
     if "trigger" in a.schedules and a.trigger_config is None:
         ap.error("--trigger-config is required with --schedules trigger")
+
+    raft, carrier_sha = None, None
+    if a.tracker == "raft":
+        if a.flow_cache is None or a.carrier_config is None:
+            ap.error("--tracker raft needs --flow-cache and --carrier-config")
+        if "trigger" in a.schedules:
+            ap.error("--tracker raft supports every/stride8/stride12/stride16 only")
+        try:
+            carrier_cfg, carrier_sha = parse_carrier_config(a.carrier_config)
+        except (ValueError, OSError) as e:
+            ap.error(str(e))
+        from sdb.flow import cache_dir_name
+        want = cache_dir_name(carrier_cfg["flow_scale"], carrier_cfg["num_flow_updates"])
+        if a.flow_cache.name != want:
+            ap.error(f"--flow-cache directory {a.flow_cache.name!r} does not match the carrier "
+                     f"config (want {want!r})")
+        raft = (str(a.flow_cache), carrier_cfg)
+    elif a.flow_cache is not None or a.carrier_config is not None:
+        ap.error("--flow-cache/--carrier-config are only for --tracker raft")
 
     from sdb.evaluate import evaluate
     from sdb.trigger import D2_RULE, parse_trigger_config_rule, split_trigger_params
@@ -197,6 +228,24 @@ def main(argv=None) -> int:
         if a.tracker != want:
             ap.error(f"rule {rule} needs --tracker {want}, got {a.tracker}")
         trig_params, embed_cfg = split_trigger_params(trig_params)
+    if raft is not None:  # every cache must match its sequence's frame count, before any job
+        for q in a.seqs:
+            n = len(list((a.data / q / "img1").glob("*.jpg")))
+            fp = a.flow_cache / f"{q}.npy"
+            if not fp.is_file():
+                raise RuntimeError(f"flow cache missing: {fp}")
+            tp = a.flow_cache / f"{q}.timing.json"
+            if not tp.is_file():
+                raise RuntimeError(f"flow cache timing file missing: {tp}")
+            ti = json.loads(tp.read_text())
+            if (ti.get("scale") != carrier_cfg["flow_scale"]
+                    or ti.get("updates") != carrier_cfg["num_flow_updates"] or ti.get("limit")):
+                raise RuntimeError(f"flow cache {tp}: scale/updates/limit {ti.get('scale')}/"
+                                   f"{ti.get('updates')}/{ti.get('limit')} do not match the carrier "
+                                   f"config or the cache is a partial (--limit) cache")
+            shp = np.load(fp, mmap_mode="r").shape
+            if len(shp) != 4 or shp[0] != n - 1 or shp[1] != 2:
+                raise RuntimeError(f"flow cache {fp} has shape {shp}, want ({n - 1}, 2, H, W)")
     for stale in (a.out, meta_path(a.out), timing_path(a.out)):  # only after validation
         stale.unlink(missing_ok=True)
     raw_argv = list(sys.argv if argv is None else ["run_schedules", *argv])
@@ -206,7 +255,7 @@ def main(argv=None) -> int:
         for ph in phases_of(sch):
             for seq in a.seqs:
                 jobs.append((sch, ph, seq, str(a.data), str(a.dets), str(a.runs),
-                             trig_params, a.tracker, embed_cfg))
+                             trig_params, a.tracker, embed_cfg, raft))
     ctx = mp.get_context("spawn")
     with ctx.Pool(a.workers) as pool:
         done = pool.map(_job, jobs, chunksize=1)
@@ -242,7 +291,7 @@ def main(argv=None) -> int:
         w.writeheader()
         w.writerows(rows_out)
     mtmp = meta_path(a.out).with_suffix(".tmp")
-    mtmp.write_text(json.dumps(build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker), indent=2) + "\n")
+    mtmp.write_text(json.dumps(build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker, carrier_sha), indent=2) + "\n")
     if any(d[5] is not None for d in done):  # timings never enter the CSV
         timing_path(a.out).write_text(json.dumps(
             {"tracker": a.tracker, "jobs": [d[5] for d in done if d[5] is not None]}, indent=2) + "\n")

@@ -245,3 +245,90 @@ def test_windowed_policy_sha_mismatch_rejected_before_any_job(tmp_path):
     with pytest.raises(ValueError, match="sha256"):
         main(_args(tmp_path, ["a"], cfg))
     assert not (tmp_path / "runs").exists() and not (tmp_path / "o.csv").exists()
+
+
+# ---- D8: --tracker raft ----
+def _raft_setup(tmp_path, make_dataset, n_cache=None, scale=0.5, updates=12):
+    import numpy as np
+    seqs = make_dataset(tmp_path, n_seq=2, n_frames=40)
+    cfg = tmp_path / "carrier.json"
+    cfg.write_text(json.dumps({"carrier": "raft", "flow_scale": scale, "num_flow_updates": updates,
+                               "inner": 0.8, "scale_est": True, "agg": "median"}))
+    cache = tmp_path / "flow" / f"s{scale}_u{updates}"
+    cache.mkdir(parents=True)
+    for i, q in enumerate(seqs):
+        n = 39 if (n_cache is None or i == 0) else n_cache
+        fl = np.zeros((n, 2, 32, 48), np.float16)
+        fl[:, 0] = 0.5
+        np.save(cache / f"{q}.npy", fl)
+        (cache / f"{q}.timing.json").write_text(json.dumps(
+            {"seq": q, "scale": scale, "updates": updates, "limit": None}))
+    return seqs, cfg, cache
+
+
+def _raft_args(tmp_path, seqs, cfg, cache, schedules=("stride12",)):
+    return ["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+            "--tracker", "raft", "--schedules", *schedules, "--flow-cache", str(cache),
+            "--carrier-config", str(cfg), "--runs", str(tmp_path / "runs"),
+            "--out", str(tmp_path / "o.csv"), "--workers", "2"]
+
+
+def test_raft_runner_smoke_rows_and_meta(tmp_path, make_dataset):
+    import csv
+    seqs, cfg, cache = _raft_setup(tmp_path, make_dataset)
+    assert main(_raft_args(tmp_path, seqs, cfg, cache)) == 0
+    with open(tmp_path / "o.csv", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 2 * 12
+    m = json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert m["tracker"] == "raft"
+    assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+
+
+def test_raft_runner_wrong_cache_length_before_any_job(tmp_path, make_dataset):
+    seqs, cfg, cache = _raft_setup(tmp_path, make_dataset, n_cache=30)
+    with pytest.raises(Exception, match="flow cache"):
+        main(_raft_args(tmp_path, seqs, cfg, cache))
+    assert not (tmp_path / "runs").exists()      # no job ran
+
+
+def test_raft_runner_argument_errors(tmp_path, make_dataset, capsys):
+    seqs, cfg, cache = _raft_setup(tmp_path, make_dataset)
+    base = _raft_args(tmp_path, seqs, cfg, cache)
+    for drop in ("--flow-cache", "--carrier-config"):
+        i = base.index(drop)
+        with pytest.raises(SystemExit):
+            main(base[:i] + base[i + 2:])
+    dummy = tmp_path / "trig.json"
+    dummy.write_text("{}")
+    with pytest.raises(SystemExit):              # trigger not supported with raft
+        main(_raft_args(tmp_path, seqs, cfg, cache, schedules=("trigger",))
+             + ["--trigger-config", str(dummy)])
+    assert "supports every/stride8/stride12/stride16 only" in capsys.readouterr().err
+    wrong = tmp_path / "flow" / "s1.0_u12"       # directory does not match the config
+    wrong.mkdir()
+    with pytest.raises(SystemExit):
+        main(_raft_args(tmp_path, seqs, cfg, wrong))
+    with pytest.raises(SystemExit):              # lk with raft-only options
+        main(base + ["--tracker", "lk"])
+
+
+@pytest.mark.parametrize("edit", [dict(scale=1.0), dict(updates=6), dict(limit=40), "missing"])
+def test_raft_runner_timing_json_must_match_config(tmp_path, make_dataset, edit):
+    seqs, cfg, cache = _raft_setup(tmp_path, make_dataset)
+    tj = cache / f"{seqs[1]}.timing.json"
+    if edit == "missing":
+        tj.unlink()
+    else:
+        d = json.loads(tj.read_text())
+        d.update(edit)
+        tj.write_text(json.dumps(d))
+    with pytest.raises(Exception, match="timing"):
+        main(_raft_args(tmp_path, seqs, cfg, cache))
+    assert not (tmp_path / "runs").exists()
+
+
+def test_build_meta_carrier_sha_only_when_given(tmp_path):
+    (tmp_path / "a.npz").write_bytes(b"abc")
+    assert "carrier_config_sha256" not in build_meta([], tmp_path, ["a"], "")
+    assert build_meta([], tmp_path, ["a"], "", "raft", "ab" * 32)["carrier_config_sha256"] == "ab" * 32

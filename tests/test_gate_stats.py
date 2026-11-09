@@ -336,3 +336,77 @@ def test_g0015_equals_g0013(tmp_path):
     p = write(tmp_path / "a.csv", s8_rows(d=rng.normal(-0.2, 1.5, size=25)))
     assert compute("G-0015", [p]) == compute("G-0013", [p]) != [BAD]
     assert compute("G-0015", [write(tmp_path / "b.csv", s8_rows(n_seq=24))]) == [BAD]
+
+
+# ---- D8: G-0016 and proxy-d8 ----
+def _d8_rows(n_seq=25, T=20.5, S8=20.0, extra=True, seq_fmt="dancetrack{:04d}"):
+    r12, r8 = [], []
+    for i in range(n_seq):
+        seq = seq_fmt.format(i)
+        def row(s, p, h):
+            return dict(schedule=s, phase=p, seq=seq, calls=1, frames=100, HOTA=h,
+                        DetA=0, AssA=0, MOTA=0, IDF1=0, IDSW=0, config_sha256="")
+        r12 += [row("stride12", p, T + 0.1 * i + (0.5 if p % 2 else -0.5)) for p in range(12)]
+        r8 += [row("stride8", p, S8 + 0.05 * i + (0.3 if p % 2 else -0.3)) for p in range(8)]
+        if extra:
+            r12 += [row("stride8", p, 1.0) for p in range(8)] + [row("every", -1, 99.0)]
+            r8 += [row("stride12", p, 1.0) for p in range(12)] + [row("every", -1, 99.0)]
+    return r12, r8
+
+
+def _expected_ci(r12, r8):
+    seqs = sorted({r["seq"] for r in r12})
+    T = [np.mean([r["HOTA"] for r in r12 if r["seq"] == s and r["schedule"] == "stride12"]) for s in seqs]
+    S = [np.mean([r["HOTA"] for r in r8 if r["seq"] == s and r["schedule"] == "stride8"]) for s in seqs]
+    d = np.array(T) - np.array(S)
+    n = len(seqs)
+    idx = np.random.default_rng(20261107).integers(0, n, size=(10000, n))
+    return float(np.percentile(d[idx].mean(axis=1), 2.5))
+
+
+def test_g0016_equals_formula_other_schedules_ignored(tmp_path):
+    r12, r8 = _d8_rows()
+    a, b = write(tmp_path / "a.csv", r12), write(tmp_path / "b.csv", r8)
+    v = compute("G-0016", [a, b])
+    assert v == [_expected_ci(r12, r8)]
+    r12n, r8n = _d8_rows(extra=False)
+    assert compute("G-0016", [write(tmp_path / "c.csv", r12n), write(tmp_path / "d.csv", r8n)]) == v
+
+
+def test_g0016_bad_when_phase_or_sequence_missing(tmp_path):
+    r12, r8 = _d8_rows()
+    miss_phase = [r for r in r12 if not (r["schedule"] == "stride12" and r["phase"] == 11
+                                         and r["seq"] == "dancetrack0003")]
+    assert compute("G-0016", [write(tmp_path / "a.csv", miss_phase), write(tmp_path / "b.csv", r8)]) == [BAD]
+    miss_seq = [r for r in r8 if r["seq"] != "dancetrack0007"]
+    assert compute("G-0016", [write(tmp_path / "c.csv", r12), write(tmp_path / "d.csv", miss_seq)]) == [BAD]
+    short8 = [r for r in r8 if not (r["schedule"] == "stride8" and r["phase"] == 7
+                                    and r["seq"] == "dancetrack0001")]
+    assert compute("G-0016", [write(tmp_path / "e.csv", r12), write(tmp_path / "f.csv", short8)]) == [BAD]
+    dup = r12 + [r12[0]]
+    assert compute("G-0016", [write(tmp_path / "g.csv", dup), write(tmp_path / "h.csv", r8)]) == [BAD]
+    r12f, r8f = _d8_rows(n_seq=24)
+    assert compute("G-0016", [write(tmp_path / "i.csv", r12f), write(tmp_path / "j.csv", r8f)]) == [BAD]
+
+
+def test_proxy_d8_any_seq_count(tmp_path):
+    r12, r8 = _d8_rows(n_seq=5)
+    a, b = write(tmp_path / "att.csv", r12), write(tmp_path / "base.csv", r8)
+    mean, lo = compute("proxy-d8", [b, a])      # BASE first, ATTEMPT second
+    assert lo == _expected_ci(r12, r8)
+    assert mean == pytest.approx(np.mean([r["HOTA"] for r in r12 if r["schedule"] == "stride12"])
+                                 - np.mean([r["HOTA"] for r in r8 if r["schedule"] == "stride8"]))
+    r12n, r8n = _d8_rows(n_seq=5, extra=False)
+    assert compute("proxy-d8", [write(tmp_path / "x.csv", r12n), write(tmp_path / "y.csv", r8n)]) == [BAD, BAD]
+    # (files given as ATTEMPT BASE: the "base" has no stride8 rows)
+
+
+def test_cli_d8_modes(tmp_path, capsys):
+    r12, r8 = _d8_rows()
+    a, b = write(tmp_path / "a.csv", r12), write(tmp_path / "b.csv", r8)
+    assert main(["G-0016", str(a), str(b)]) == 0
+    assert capsys.readouterr().out.strip().splitlines()[-1] == repr(_expected_ci(r12, r8))
+    assert main(["proxy-d8", str(b), str(a)]) == 0
+    assert capsys.readouterr().out.strip().splitlines()[-1].startswith("proxy_d8_ci_lower ")
+    with pytest.raises(SystemExit):
+        main(["G-0016", str(a)])

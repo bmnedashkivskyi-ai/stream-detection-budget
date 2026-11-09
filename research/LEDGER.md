@@ -751,3 +751,37 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 06's first direction spent on one flow model.
 - Evidence: research/designs/2026-11-07-raft-carrier.md; research/decisions-log.md OC-073..OC-080
 - Source: conversation 2026-11-07.
+
+## 2026-11-07 · Gate-committed · G-0016 D8: paired bootstrap 95% CI lower bound of RAFT-carrier stride 12 - LK stride 8 HOTA > -1 on val
+- Decision: Commit G-0016 before any D8 run: per val sequence, mean HOTA of the 12 RAFT stride12 rows (results/d8_val_gate.csv) minus mean HOTA of the 8 LK stride8 rows (results/d7_val_gate.csv); lower bound of the 95% paired bootstrap CI (seed 20261107) > −1.
+- Why: Owner Rulings 2026-11-07 "Goal 06: stronger carrier at stride 12 vs LK at stride 8, bar and budget" and "Goal 06 reuses DanceTrack val"; Design Note research/designs/2026-11-07-raft-carrier.md.
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0016.toml @ 7c06b280b316 sha256:3c5ee0c8c86bb7843ab7828cf88a8e0645fa741d083af15f5672678d41defbec
+
+## 2026-11-09 · Ruling · Owner closes D8 after attempt 3 of 10
+- Decision: D8 is closed after 3 of its 10 dev attempts; attempts 4–10 are not run; no val flow is computed; G-0016 stays committed without a [result].
+- Why: Owner chose "Закрити D8 (Recommended)" when shown that no attempt met the dev proxy (best: attempt 02, CI lower an exploratory −2.62, bar > −1), that the best attempt is an exploratory 0.49 HOTA below LK stride 12 on dev while LK stride 12 itself gives an exploratory −1.86 on the same statistic, and that the carrier-only diagnosis puts RAFT level with LK in box carrying after attempt 02 (research/designs/2026-11-07-raft-carrier.iterations.md).
+- Cost if wrong: Seven unused attempts (agg trimmed, other inner values, flow_scale 1.0 under OC-080) might have met the proxy.
+- Evidence: research/designs/2026-11-07-raft-carrier.iterations.md @ 5e3f134; research/diagnostics/d8_attempt0[12]_carrier_diag_dev.txt
+- Source: conversation 2026-11-09, owner answer "Закрити D8 (Recommended)".
+
+## 2026-11-09 · Direction-closed · D8 (Goal 06, direction 1): negative on the dev proxy
+- Decision: Close D8 negative: 3 of 10 attempts, none met the dev proxy (proxy lines per attempt in the iteration log, exploratory dev); no gate evaluated; val unspent by D8. Goal 06 has one direction left (K = 2).
+- Why: Ruling "Owner closes D8 after attempt 3 of 10".
+- Cost if wrong: One of Goal 06's two directions closed without a val test.
+- Evidence: research/designs/2026-11-07-raft-carrier.iterations.md; results/d8_dev_attempt0[1-3].csv @ 5e3f134
+- Source: conversation 2026-11-09.
+
+## 2026-11-09 · Ruling · claim-audit: research/designs/2026-11-07-raft-carrier.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking (one figure that does not reproduce; see the "within an exploratory 0.1" line)". Findings: ORPHAN "attempt 03's mean HOTA was within an exploratory 0.1 of attempt 02's" (25.661 − 25.558 = 0.103); wording issue (no label) on "roughly an exploratory 0.9 HOTA (mean)": a gap between CI lower bounds, not a mean difference. Both sentences rewritten; diff research/designs/2026-11-07-raft-carrier.outcome.reaudit1.diff goes to a scoped re-audit.
+- Why: Auditor: "25.661 − 25.558 = 0.103, so strictly NOT within 0.1" / "it is a gap between CI lower bounds, not a mean difference … the "(mean)" tag is misleading."
+- Cost if wrong: An imprecise comparison in the D8 outcome note.
+- Evidence: research/designs/2026-11-07-raft-carrier.outcome.md; results/d8_dev_base.csv; results/d8_dev_attempt0[1-3].csv
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-09.
+
+## 2026-11-09 · Ruling · claim-audit: research/designs/2026-11-07-raft-carrier.outcome.md — clear
+- Decision: Scoped re-audit of research/designs/2026-11-07-raft-carrier.outcome.reaudit1.diff: "Verdict: clear"; both previous findings resolved. Findings: none. Text kept as audited.
+- Why: Auditor: "The sentence now reads "an exploratory 0.10 below", which matches 0.1028." / "The sentence now separates the CI lower bound (−1.86) from the mean difference (−1.35) and states the 0.86 shortfall against the bar on the CI statistic."
+- Cost if wrong: An overstated sentence in the D8 outcome note.
+- Evidence: research/designs/2026-11-07-raft-carrier.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-09.

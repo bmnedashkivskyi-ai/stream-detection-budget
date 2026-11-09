@@ -1,0 +1,23 @@
+--- /tmp/claude-1000/-home-consul-prjs-stream-detection-budget/80d7c2d6-3677-4d0f-b025-8a56ad0932c9/scratchpad/outcome.before.md	2026-11-09 16:36:35.108811215 +0000
++++ research/designs/2026-11-07-raft-carrier.outcome.md	2026-11-09 16:36:42.222751110 +0000
+@@ -35,8 +35,9 @@
+ exploratory 26.15. Each attempt had a lower mean than LK stride 12, which uses
+ the same detector calls; the best attempt (02, best of 3) was an exploratory
+ 0.49 below it. The same statistic with LK stride 12 in place of an attempt is
+-an exploratory −1.86 (CI lower bound), so on these sequences the bar asks a
+-stride-12 carrier to beat LK at stride 12 by roughly an exploratory 0.9 HOTA (mean).
++an exploratory −1.86 (CI lower bound; mean difference an exploratory −1.35),
++so on these sequences LK at stride 12 itself is an exploratory 0.86 short of
++the bar on this statistic.
+ 
+ ## What the diagnosis showed (exploratory dev diagnostics, dev GT for diagnosis only)
+ `scripts/d8_carrier_diag.py` carries GT boxes 12 frames from a start every 24
+@@ -57,7 +58,7 @@
+   0.164 box sides); scale error larger (mean |log area ratio| an exploratory
+   0.260 vs an exploratory 0.244). A box that keeps its size has an exploratory
+   0.234 on the same GT boxes (same file, part 2), which led to
+-  attempt 03; attempt 03's mean HOTA was within an exploratory 0.1 of attempt 02's.
++  attempt 03; attempt 03's mean HOTA was an exploratory 0.10 below attempt 02's.
+ - After attempt 02 the two carriers moved GT boxes about equally well in this
+   diagnosis (mean IoU at 12 frames LK an exploratory 0.647, RAFT an
+   exploratory 0.638).
