@@ -86,3 +86,10 @@ Dev: all 20 train1 sequences. Dev base: results/d8_dev_base.csv. Budget N = 10. 
   exploratory −1.35 (mean) and −1.86 (CI lower) on these 20 sequences, so a
   carrier must beat LK at the same stride by roughly 0.9 HOTA (mean) to meet
   the proxy; the best attempt so far (02) is 0.49 below LK stride 12.
+
+## Note (2026-11-09, after closure)
+- The projection gain (attempt 01) and the frozen-size error (attempt 02
+  diagnosis), first computed with scripts not kept, were recomputed with the
+  tracked scripts/d8_carrier_gain.py: research/diagnostics/d8_attempt01_carrier_gain_dev.txt
+  gives the same values (RAFT median 0.300, LK 0.538; frozen size 0.234 at
+  k = 12; exploratory dev).

@@ -1,0 +1,7 @@
+config configs/d8_attempt01.json; 20 sequences; K 12; starts every 24 frames
+(1) boxes whose GT centre moved >= 0.15 side in 12 frames: n=3939
+    projection gain: LK median 0.538 mean 0.518; RAFT median 0.300 mean 0.363
+(2) k= 1 n=7875 frozen-size mean |log area ratio| 0.059
+(2) k= 4 n=7777 frozen-size mean |log area ratio| 0.160
+(2) k= 8 n=7722 frozen-size mean |log area ratio| 0.207
+(2) k=12 n=7679 frozen-size mean |log area ratio| 0.234
