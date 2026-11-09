@@ -778,3 +778,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: An imprecise comparison in the D8 outcome note.
 - Evidence: research/designs/2026-11-07-raft-carrier.outcome.md; results/d8_dev_base.csv; results/d8_dev_attempt0[1-3].csv
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-09.
+
+## 2026-11-09 · Ruling · claim-audit: research/designs/2026-11-07-raft-carrier.outcome.md — clear
+- Decision: Scoped re-audit of research/designs/2026-11-07-raft-carrier.outcome.reaudit1.diff: "Verdict: clear"; both previous findings resolved. Findings: none. Text kept as audited.
+- Why: Auditor: "The sentence now reads "an exploratory 0.10 below", which matches 0.1028." / "The sentence now separates the CI lower bound (−1.86) from the mean difference (−1.35) and states the 0.86 shortfall against the bar on the CI statistic."
+- Cost if wrong: An overstated sentence in the D8 outcome note.
+- Evidence: research/designs/2026-11-07-raft-carrier.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-09.

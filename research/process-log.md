@@ -45,6 +45,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-07 | claim auditor (sonnet) | Summary of Goal 05 | clear (1 advisory citation note) |
 | 2026-11-07 | builder check (sonnet) | D8 Design Note | 5 questions (flow cache determinism, pin order, RAFT stride-8 rows, dev set, scale-1.0 cost); settled OC-077..OC-080 |
 | 2026-11-07 | implementer T1 (sonnet) + reviewer/final (opus) + fix round | D8 flow cache, dense box step, runner, G-0016, scripts | Approved / Ready with fixes; 7 Minor fixed in e99eac2 (incl. a cache-wiping rm -rf in d8_flow.sh and a test passing for the wrong reason) |
+| 2026-11-09 | claim auditors ×2 (sonnet, practice 10) | D8 outcome note: whole, then scoped re-audit | blocking (2 findings), then clear |
 
 ## Review rounds
 
@@ -67,6 +68,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-05 | D4 outcome note | claim audit | 1 (whole) | none |
 | 2026-11-06 | D5 Design Note | builder check (sonnet) | 1 | val download/cost, attempt base, gate_stats wiring; all settled as orchestrator calls OC-044..OC-046 |
 | 2026-11-06 | Goal 04 note | claim audit (sonnet) | 1 (whole) + scoped re-audit | 1 ORPHAN: my "25% fewer" (1/12 vs 1/8 is a third fewer); the wrong figure had been in the owner's option text, owner re-confirmed 1/12; 1 minor TOO BROAD |
+| 2026-11-09 | D8 outcome note | claim audit | 1 (whole) + 2 (scoped) | 1 ORPHAN ("within 0.1" was 0.103), 1 wording (CI gap called a mean); re-audit clear |
 
 ## Lost compute
 
@@ -107,3 +109,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-06: own slip: in the first D6 outcome draft I wrote "20" gaps of ≥ 24 frames for attempt 01 (a shell sum that added the threshold, not the counts); caught by my own recount before the audit (true value 11).
 - 2026-11-07: D7 closed negative after G-0015 failed on val (first gate evaluated in the project; val used once). Compute: gain rows 2 × ~50 min (240 tracker runs with embedding per pass), 2 dev attempts, val download (4.2 GB), val detections twice (~2 × 15 min GPU), val schedules twice (~1 h 30 min each, 550 jobs per pass). GPU use for Goals 01–05 stays well under 10 GPU-hours.
 - 2026-11-09: D8 closed by the owner after 3 of 10 dev attempts (best: attempt 02, an exploratory −2.62 CI lower; none met the proxy; val unspent). Compute: train1 flow cache A + B 38 min 42 s GPU (after a lost partial pass on 2026-11-07), attempts 11 min 34 s, 11 min 23 s and 6 min 36 s wall (A and B), carrier diagnosis ~1.5 min per config. The carrier-only diagnosis (GT boxes carried without detector or association) located the attempt-01 loss in centre drift before any tuning; practice 6 (skipped) bounded the search again: after attempt 03 the remaining moves were untargeted config changes.
+- 2026-11-09: D8 outcome note: claim audit blocking on two sentences (a "within 0.1" that was 0.103; a CI-lower-bound gap called a mean), fixed, scoped re-audit clear. Own slip: two diagnostic figures were first computed with scratch scripts; moved to a tracked script before the audit so they could be reproduced.

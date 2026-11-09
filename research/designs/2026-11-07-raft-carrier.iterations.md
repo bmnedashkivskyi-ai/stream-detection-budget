@@ -93,3 +93,8 @@ Dev: all 20 train1 sequences. Dev base: results/d8_dev_base.csv. Budget N = 10. 
   tracked scripts/d8_carrier_gain.py: research/diagnostics/d8_attempt01_carrier_gain_dev.txt
   gives the same values (RAFT median 0.300, LK 0.538; frozen size 0.234 at
   k = 12; exploratory dev).
+- Correction to the attempt 03 reading: "a carrier must beat LK at the same
+  stride by roughly 0.9 HOTA (mean)" compared CI lower bounds, not means. On
+  this statistic LK stride 12 itself is an exploratory 0.86 short of the bar
+  (CI lower −1.86; mean difference −1.35); found by the claim audit of the
+  outcome note.
