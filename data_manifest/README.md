@@ -103,3 +103,4 @@ Derived, not in git: cached detections `runs/dets/<split>/<seq>.npz`
   - dancetrack0045 12ee6490c9ad75aed60c6925d161275165941b7dcad7917cea92fd1f66786def
   - dancetrack0049 cfeee2503d626a1e34f4581e2fa56090ad35072153c61888f28fece99ac5d3a9
   - dancetrack0051 1171c3b9de3831d858b8b552a5e28247671cd4de34c703538ccb70e74466f937
+- 2026-11-09: both train1 flow caches (`runs/flow/`, `runs/flow_check/`, 76 GB) deleted at the owner's request after D8 closed; recompute with `scripts/d8_flow.sh train1 <20 seqs>` and check against the checksums above.
