@@ -52,3 +52,25 @@ Dev: all 20 train1 sequences. Dev base: results/d8_dev_base.csv. Budget N = 10. 
   background. Within the Design Note's config keys; no code change.
 - Config: configs/d8_attempt02.json, sha256 c9550429dfb89e9881e888302054a3a83d8bb3f9b4e54e291c079529308db05c.
 - Run: scripts/d8_attempt.sh 02.
+- Outcome (exploratory dev): proxy NOT met. Code @ 6a916dd; exit 0; wall
+  11 min 23 s for A and B; 240 rows; A == B (sha256
+  5c5043a8b9c4fb615a2590889684d4f98e084feb0ea1931995f2647a8d6ed0b8).
+  proxy_d8_mean_diff an exploratory −1.84, proxy_d8_ci_lower an exploratory
+  −2.62 (bar > −1). Means: HOTA an exploratory 25.66 (DetA 48.82, AssA 14.51,
+  IDSW 163.5), above attempt 01 on 18 of 20 sequences, still below LK stride 12
+  (26.15; above it on 5 of 20).
+- Diagnosis (research/diagnostics/d8_attempt02_carrier_diag_dev.txt; exploratory
+  dev): centre drift at k = 12 now equals LK's (0.163 vs 0.164 box sides); scale
+  error is worse than LK's (mean |log area ratio| 0.260 vs 0.244). From GT alone
+  (inline script, not kept), a box that keeps its size between calls would have
+  0.234 at k = 12 (0.160 at k = 4): on these clips neither carrier's scale
+  estimate beats not estimating scale, and the smaller grid of attempt 02 makes
+  RAFT's estimate noisier.
+
+## Attempt 03
+- Change (from 02): scale_est true → false (my call, OC-082).
+- Reason: attempt 02's remaining carrier error is scale; keeping the box size
+  between calls is better than either estimate on dev GT (0.234 vs 0.260).
+  Within the Design Note's config keys; no code change.
+- Config: configs/d8_attempt03.json, sha256 ec805bf902d4e4667219d012e0f06b2a2975d1b400e8f2a1f04d65d7a72d0d81.
+- Run: scripts/d8_attempt.sh 03.
