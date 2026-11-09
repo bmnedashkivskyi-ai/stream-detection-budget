@@ -771,3 +771,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: One of Goal 06's two directions closed without a val test.
 - Evidence: research/designs/2026-11-07-raft-carrier.iterations.md; results/d8_dev_attempt0[1-3].csv @ 5e3f134
 - Source: conversation 2026-11-09.
+
+## 2026-11-09 · Ruling · claim-audit: research/designs/2026-11-07-raft-carrier.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking (one figure that does not reproduce; see the "within an exploratory 0.1" line)". Findings: ORPHAN "attempt 03's mean HOTA was within an exploratory 0.1 of attempt 02's" (25.661 − 25.558 = 0.103); wording issue (no label) on "roughly an exploratory 0.9 HOTA (mean)": a gap between CI lower bounds, not a mean difference. Both sentences rewritten; diff research/designs/2026-11-07-raft-carrier.outcome.reaudit1.diff goes to a scoped re-audit.
+- Why: Auditor: "25.661 − 25.558 = 0.103, so strictly NOT within 0.1" / "it is a gap between CI lower bounds, not a mean difference … the "(mean)" tag is misleading."
+- Cost if wrong: An imprecise comparison in the D8 outcome note.
+- Evidence: research/designs/2026-11-07-raft-carrier.outcome.md; results/d8_dev_base.csv; results/d8_dev_attempt0[1-3].csv
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-09.
