@@ -29,3 +29,14 @@ def test_saved_keys(tmp_path):
     keys = detect.saved_arrays([np.zeros((0, 4))], [np.zeros(0)], [np.zeros(0, np.int32)],
                                [1.0], 1, "mobilenet_v3_large_fpn")
     assert str(keys["model"]) == "mobilenet_v3_large_fpn"
+
+
+def test_deterministic_flag_parsed_and_default_off(monkeypatch):
+    import torch
+    calls = []
+    monkeypatch.setattr(detect, "enable_deterministic", lambda: calls.append(1))
+    monkeypatch.setattr(detect, "load_model", lambda *a, **k: (None, None))
+    monkeypatch.setattr(detect, "detect_sequence", lambda *a, **k: None)
+    base = ["--data", "d", "--seqs", "s", "--out", "o", "--device", "cpu"]
+    assert detect.main(base) == 0 and calls == []
+    assert detect.main(base + ["--deterministic"]) == 0 and calls == [1]

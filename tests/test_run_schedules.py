@@ -368,6 +368,15 @@ def test_light_runner_smoke_rows_and_meta(tmp_path, make_dataset):
     m = json.loads(meta_path(tmp_path / "o.csv").read_text())
     assert m["tracker"] == "light"
     assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+    assert m["light_dets_sha256"] == {q: hashlib.sha256((cache / f"{q}.npz").read_bytes()).hexdigest()
+                                      for q in seqs}
+
+
+def test_light_dets_sha_only_for_light(tmp_path):
+    (tmp_path / "a.npz").write_bytes(b"abc")
+    assert "light_dets_sha256" not in build_meta([], tmp_path, ["a"], "")
+    assert build_meta([], tmp_path, ["a"], "", "light", "ab" * 32, tmp_path)["light_dets_sha256"] == \
+        {"a": hashlib.sha256(b"abc").hexdigest()}
 
 
 def test_light_runner_stride8_supported(tmp_path, make_dataset):

@@ -171,7 +171,8 @@ def _ci_lower(d: np.ndarray) -> float:
 
 
 def compute(mode: str, paths) -> list[float]:
-    """Values for MODE: one float for gates, two (every margin, rel gain) for proxy."""
+    """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
+    and proxy-d8 (mean diff, CI lower bound)."""
     if mode in ("G-0016", "G-0017", "proxy-d8"):
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")

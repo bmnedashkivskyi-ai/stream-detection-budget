@@ -157,7 +157,7 @@ def _git(*args, cwd=None) -> str:
 
 
 def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk",
-               carrier_sha: str | None = None) -> dict:
+               carrier_sha: str | None = None, light_dir: Path | None = None) -> dict:
     meta = {
         "tracker": tracker,
         "git_commit": _git("rev-parse", "HEAD").strip(),
@@ -169,6 +169,8 @@ def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk",
     }
     if carrier_sha is not None:  # D8 only; LK/Kalman meta keeps its keys
         meta["carrier_config_sha256"] = carrier_sha
+    if light_dir is not None:  # D9 only: binds the CSV to the exact light caches read
+        meta["light_dets_sha256"] = {q: _sha_file(Path(light_dir) / f"{q}.npz") for q in seqs}
     return meta
 
 
@@ -273,11 +275,12 @@ def main(argv=None) -> int:
             fp = a.light_dets / f"{q}.npz"
             if not fp.is_file():
                 raise RuntimeError(f"light cache missing: {fp}")
-            z = np.load(fp)
-            if int(z["n_frames"]) != n:
-                raise RuntimeError(f"light cache {fp}: n_frames {int(z['n_frames'])}, "
+            with np.load(fp) as z:
+                nf = int(z["n_frames"])
+                got = str(z["model"]) if "model" in z.files else None
+            if nf != n:
+                raise RuntimeError(f"light cache {fp}: n_frames {nf}, "
                                    f"sequence has {n} frames")
-            got = str(z["model"]) if "model" in z.files else None
             if got != carrier_cfg["light_model"]:
                 raise RuntimeError(f"light cache {fp}: model {got!r} != config light_model "
                                    f"{carrier_cfg['light_model']!r}")
@@ -326,7 +329,8 @@ def main(argv=None) -> int:
         w.writeheader()
         w.writerows(rows_out)
     mtmp = meta_path(a.out).with_suffix(".tmp")
-    mtmp.write_text(json.dumps(build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker, carrier_sha), indent=2) + "\n")
+    mtmp.write_text(json.dumps(build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker, carrier_sha,
+                                                   a.light_dets if light is not None else None), indent=2) + "\n")
     if any(d[5] is not None for d in done):  # timings never enter the CSV
         timing_path(a.out).write_text(json.dumps(
             {"tracker": a.tracker, "jobs": [d[5] for d in done if d[5] is not None]}, indent=2) + "\n")

@@ -483,7 +483,13 @@ def test_light_boxes_never_create_tracks_or_low_score_snaps(make_dataset, tmp_pa
     assert rows == base
 
 
-def test_light_snaps_unconfirmed_tracks_too(make_dataset, tmp_path):
+def _spy(seen, real, t, l, i, m):
+    out = real(t, l, i, m)
+    seen.append((np.array(t), out))
+    return out
+
+
+def test_light_snaps_unconfirmed_tracks_too(make_dataset, tmp_path, monkeypatch):
     # a track with misses > 0 is matched like any other; reporting is unchanged (not reported)
     files, dets = _light_setup(make_dataset, tmp_path, n_frames=12)
     m = dets["frame"] != 5                       # at call 5 the detector sees nothing: all tracks miss
@@ -491,6 +497,17 @@ def test_light_snaps_unconfirmed_tracks_too(make_dataset, tmp_path):
     ld = _light_dets(dets, shift=1.0)
     rows, _ = run_sequence(files, d2, stride_schedule(4), carrier="light", light_dets=ld, carrier_cfg=_lcfg())
     base, _ = run_sequence(files, d2, stride_schedule(4))
+    # the snap step sees all 3 tracks at frames 6, 7, 8 although they have misses > 0, and
+    # replaces their boxes by the light boxes (spy on the real snap_boxes)
+    import sdb.track as tr
+    seen = []
+    real = tr.snap_boxes
+    monkeypatch.setattr(tr, "snap_boxes", lambda t, l, i, m: _spy(seen, real, t, l, i, m))
+    run_sequence(files, d2, stride_schedule(4), carrier="light", light_dets=ld, carrier_cfg=_lcfg())
+    assert [len(t) for t, _ in seen] == [3] * 9          # frames 2-4, 6-8, 10-12
+    for (t, out), f in zip(seen[3:], (6, 7, 8)):
+        lb = ld["boxes"][ld["frame"] == f]
+        assert np.array_equal(out[np.argsort(out[:, 0])], lb[np.argsort(lb[:, 0])])
     assert not [r for r in rows if r[0] in (5, 6, 7, 8)]    # unconfirmed: not reported until a call matches
     assert {(t, i) for t, i, *_ in rows} == {(t, i) for t, i, *_ in base}
 

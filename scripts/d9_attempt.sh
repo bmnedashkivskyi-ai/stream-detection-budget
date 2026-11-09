@@ -29,6 +29,8 @@ $PY -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]+".meta.json"))
 run runs/d9_dev/attempt${NN}_B $C/d9_dev_attempt${NN}_B.csv
 $PY -c 'import json,sys; m=json.load(open(sys.argv[1]+".meta.json")); sys.exit(0 if m.get("tracker")=="light" and m.get("carrier_config_sha256")==sys.argv[2] else 1)' $C/d9_dev_attempt${NN}_B.csv $SHA \
   || { echo "attempt $NN B meta tracker != light or carrier_config_sha256 != sha256 of $CFG" >&2; exit 6; }
+$PY -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]+".meta.json"))["light_dets_sha256"]==json.load(open(sys.argv[2]+".meta.json"))["light_dets_sha256"] else 1)' results/d9_dev_attempt$NN.csv $C/d9_dev_attempt${NN}_B.csv \
+  || { echo "light_dets_sha256 differs between attempt $NN A and B metas" >&2; exit 8; }
 scripts/ab_check.sh results/d9_dev_attempt$NN.csv $C/d9_dev_attempt${NN}_B.csv \
   runs/d9_dev/attempt${NN}_A runs/d9_dev/attempt${NN}_B
 echo "attempt $NN: A == B (CSV and tracker files)"

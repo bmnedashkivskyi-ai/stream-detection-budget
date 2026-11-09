@@ -66,6 +66,14 @@ def load_model(device: str, name: str = DEFAULT_MODEL):
     return model, weights.transforms()
 
 
+def enable_deterministic() -> None:
+    import os
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.use_deterministic_algorithms(True)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+
 def frame_paths(seq_dir: Path) -> list[Path]:
     paths = sorted((seq_dir / "img1").glob("*.jpg"))
     if not paths:
@@ -121,8 +129,13 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--limit", type=int, default=None, help="frames per sequence (smoke runs)")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--deterministic", action="store_true",
+                    help="torch.use_deterministic_algorithms(True) and cudnn deterministic "
+                         "(OC-084 fallback; default off)")
     ap.add_argument("--model", choices=sorted(MODELS), default=DEFAULT_MODEL)
     a = ap.parse_args(argv)
+    if a.deterministic:
+        enable_deterministic()
     model, transform = load_model(a.device, a.model)
     for seq in a.seqs:
         dst = a.out / f"{seq}.npz"
