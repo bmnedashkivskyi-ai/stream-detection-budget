@@ -820,3 +820,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
 - Evidence: research/gates/G-0017.toml @ 261edef31391 sha256:36a5066f40103fc4abd4a6155ee0149eedab195e2db9215d02925c80915b8f21
 - Source: research-gate §2, 2026-11-09.
+
+## 2026-11-09 · Ruling · D9 attempt 01 pinned for G-0017 on DanceTrack val
+- Decision: Pin configs/d9_attempt01.json (sha256 482916c06c16fbc5d0e8455aedaf8a486c6acb342ed9b8d0fbb7edf557e492d1; carrier light, light_model mobilenet_v3_large_fpn, light_score 0.5, snap_iou 0.5, snap replace) as the D9 carrier for G-0017. Dev attempts stop. Val (25 sequences) gets the light-detector cache (twice, compared), the light carrier at stride12 phases 0..11 is run twice (A == B) into results/d9_val_gate.csv, and G-0017 is evaluated once with a blind recompute. This is the second evaluation on DanceTrack val (after G-0015; G-0016 was never evaluated).
+- Why: Attempt 01 is the first D9 attempt and meets the dev proxy (an exploratory −0.0653 against the bar > −1; iteration log); owner chose "Pin and go to val (Recommended)". The question put to the owner called this the "third use" of val; it is the second evaluation on val.
+- Cost if wrong: Val spent on a single dev attempt (best of 1, no selection among attempts); G-0017's CI on 25 sequences is the guard.
+- Evidence: research/designs/2026-11-09-light-detector-carrier.iterations.md @ 3e52780; results/d9_dev_attempt01.csv
+- Source: conversation 2026-11-09.
