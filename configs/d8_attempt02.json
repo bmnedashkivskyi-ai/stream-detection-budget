@@ -1,0 +1,8 @@
+{
+  "carrier": "raft",
+  "flow_scale": 0.5,
+  "num_flow_updates": 12,
+  "inner": 0.5,
+  "scale_est": true,
+  "agg": "median"
+}
