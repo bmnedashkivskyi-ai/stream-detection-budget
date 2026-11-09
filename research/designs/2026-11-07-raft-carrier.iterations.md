@@ -74,3 +74,15 @@ Dev: all 20 train1 sequences. Dev base: results/d8_dev_base.csv. Budget N = 10. 
   Within the Design Note's config keys; no code change.
 - Config: configs/d8_attempt03.json, sha256 ec805bf902d4e4667219d012e0f06b2a2975d1b400e8f2a1f04d65d7a72d0d81.
 - Run: scripts/d8_attempt.sh 03.
+- Outcome (exploratory dev): proxy NOT met. Code @ d40714d; exit 0; wall
+  6 min 36 s for A and B; 240 rows; A == B (sha256
+  7ccab63c4250e76c735956ef437b0c2269193ef21d31e11e75cd039d4ffdb369).
+  proxy_d8_mean_diff an exploratory −1.94, proxy_d8_ci_lower an exploratory
+  −2.67 (bar > −1). Means: HOTA an exploratory 25.56 (DetA 48.67, AssA 14.52,
+  IDSW 164.2); within 0.1 of attempt 02 (above it on 8 of 20); below LK
+  stride 12 (26.15; above it on 8 of 20).
+- Reading: the scale estimate was not what held attempt 02 back. For scale:
+  the same proxy statistic with LK stride 12 in place of the attempt gives an
+  exploratory −1.35 (mean) and −1.86 (CI lower) on these 20 sequences, so a
+  carrier must beat LK at the same stride by roughly 0.9 HOTA (mean) to meet
+  the proxy; the best attempt so far (02) is 0.49 below LK stride 12.
