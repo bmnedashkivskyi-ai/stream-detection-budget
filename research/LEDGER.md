@@ -806,3 +806,65 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A pass would answer a broader question than "a stronger tracker"; claims name the second detector.
 - Evidence: research/designs/2026-11-09-goal06-direction2-selection.md; research/goal-06-stronger-carrier.md
 - Source: conversation 2026-11-09.
+
+## 2026-11-09 · Direction-opened · D9 (Goal 06, direction 2 of K = 2): light-detector re-anchoring carrier at stride 12
+- Decision: Open D9 as written in its Design Note: a light detector (torchvision Faster R-CNN MobileNetV3-Large-FPN, person, cached on every frame and computed twice) moves existing tracks between the expensive detector's calls at fixed stride 12 by IoU snapping (light_score 0.5, snap_iou 0.5, replace in attempt 01); LK otherwise; births, removal and association at calls unchanged; dev all 20 train1 sequences, base results/d8_dev_base.csv; N = 10; proxy = lower bound of the 95% paired bootstrap CI (light stride 12 − LK stride 8) > −1 on the 20 dev sequences; gate G-0017 committed with the plan before attempt 1. Designed around D8's negative: point-motion carriers do not follow box size or shape.
+- Why: Goal 06 (opened 2026-11-07); owner "формуй напрямок 2", selection analysis and choice OC-083, owner Ruling 2026-11-09 "Goal 06: a cheap detector that only moves existing tracks counts as a carrier"; design calls OC-084..OC-088 after one builder-check round.
+- Cost if wrong: Goal 06's last direction (K = 2) spent on one light detector.
+- Evidence: research/designs/2026-11-09-light-detector-carrier.md; research/designs/2026-11-09-goal06-direction2-selection.md; research/decisions-log.md OC-083..OC-088
+- Source: conversation 2026-11-09.
+
+## 2026-11-09 · Gate-committed · G-0017 D9: paired bootstrap 95% CI lower bound of light-detector-carrier stride 12 - LK stride 8 HOTA > -1 on val
+- Decision: Commit G-0017 before any D9 run: per val sequence, mean HOTA of the 12 light-carrier stride12 rows (results/d9_val_gate.csv) minus mean HOTA of the 8 LK stride8 rows (results/d7_val_gate.csv); lower bound of the 95% paired bootstrap CI (seed 20261107) > −1.
+- Why: Owner Rulings 2026-11-07 "Goal 06: stronger carrier at stride 12 vs LK at stride 8, bar and budget" and "Goal 06 reuses DanceTrack val"; Design Note research/designs/2026-11-09-light-detector-carrier.md (Proposed Gate).
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0017.toml @ 261edef31391 sha256:36a5066f40103fc4abd4a6155ee0149eedab195e2db9215d02925c80915b8f21
+- Source: research-gate §2, 2026-11-09.
+
+## 2026-11-09 · Ruling · D9 attempt 01 pinned for G-0017 on DanceTrack val
+- Decision: Pin configs/d9_attempt01.json (sha256 482916c06c16fbc5d0e8455aedaf8a486c6acb342ed9b8d0fbb7edf557e492d1; carrier light, light_model mobilenet_v3_large_fpn, light_score 0.5, snap_iou 0.5, snap replace) as the D9 carrier for G-0017. Dev attempts stop. Val (25 sequences) gets the light-detector cache (twice, compared), the light carrier at stride12 phases 0..11 is run twice (A == B) into results/d9_val_gate.csv, and G-0017 is evaluated once with a blind recompute. This is the second evaluation on DanceTrack val (after G-0015; G-0016 was never evaluated).
+- Why: Attempt 01 is the first D9 attempt and meets the dev proxy (an exploratory −0.0653 against the bar > −1; iteration log); owner chose "Pin and go to val (Recommended)". The question put to the owner called this the "third use" of val; it is the second evaluation on val.
+- Cost if wrong: Val spent on a single dev attempt (best of 1, no selection among attempts); G-0017's CI on 25 sequences is the guard.
+- Evidence: research/designs/2026-11-09-light-detector-carrier.iterations.md @ 3e52780; results/d9_dev_attempt01.csv
+- Source: conversation 2026-11-09.
+
+## 2026-11-09 · Gate-evaluated · G-0017 D9: paired bootstrap 95% CI lower bound of light-detector-carrier stride 12 - LK stride 8 HOTA > -1 on val — passed
+- Decision: G-0017 value −0.9691300907283805 against the bar > −1: passed. Recomputed from results/d9_val_gate.csv (committed 82abc60, after the gate) with `.venv/bin/python -m sdb.gate_stats G-0017 results/d9_val_gate.csv results/d7_val_gate.csv`; blind recompute by a fresh subagent gave −0.9691300907283805 with its own script (research/gates/cmds/G-0017_blind.py).
+- Why: on_pass applies: "results-critique, claim audit, then report D9 (Goal 06 direction 2) positive within its scope, naming the second use of val". Blind brief, quoted: "Compute one number from raw files, independently. … Do not use or read any code under sdb/ or scripts/ or any existing file under research/gates/cmds/; write your own script. Raw files: - results/d9_val_gate.csv - results/d7_val_gate.csv Metric definition (verbatim): <G-0017 metric text> … Report back: the exact command you ran and the value it printed (full precision), nothing else."
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0017.toml; results/d9_val_gate.csv @ 82abc60; research/gates/cmds/G-0017_recompute.txt; research/gates/cmds/G-0017_blind.py
+
+## 2026-11-09 · Ruling · results-critique: G-0017 — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)". Findings: 1 [noise] "the 0.031 margin above the bar is inside noise … t-based lower bound −1.011 (fails); dropping any one of 10/25 sequences fails it (worst: dancetrack0097 → −1.123) … the point estimate is ~equal (+0.08)" — verified by running (research/diagnostics/G-0017_critique.py, output research/diagnostics/G-0017_critique_output.txt). 2 [best-of-n] "best of 1 … second use of val … the LK val baselines (stride 8 and 12) were known before D9 was designed … Dev vs val gap is large: dev T−S8 mean +1.23 … val +0.075" — read only and verified by running. 3 [disjointness] "Dev ∩ gate ids = 0" — verified by running. 4 [confound] (a) "Gain is DetA, cost is identity … MOTA is worse by 2.43 (CI [−4.19, −0.80]) and IDSW higher by 13.7 per sequence (CI [+5.0, +23.9])"; (b) "Compute differs between the arms … 0.67× the expensive-detector calls … plus a light detector on every non-call frame. No net-compute claim is licensed. The measured light ms/frame … is not in any listed raw file or meta"; (c) "Runs differ in commit and tree state … R50 dets hashes match … single run per arm, no seed variance" — verified by running. 5 [scope] "claims must name the second detector and must not say 'stronger tracker' … a claim has to include the light-detector ms/frame" — read only. None covered by a Ruling. Gate status unchanged (passed).
+- Why: Critic: "The on_pass step (claim audit, then report D9 positive within scope) still applies, but the report's wording must carry findings 1, 2, 4a and 4b."
+- Cost if wrong: An overstated D9 claim (e.g. "as good as stride 8") would travel into the Goal 06 summary.
+- Evidence: research/gates/G-0017.toml; results/d9_val_gate.csv @ 82abc60; results/d7_val_gate.csv; research/diagnostics/G-0017_critique.py
+- Source: fresh critic (opus), brief from skills/results-critique/critic-brief.md, 2026-11-09.
+
+## 2026-11-10 · Ruling · Owner accepts the critic's wording for G-0017
+- Decision: D9 is reported positive within its scope in the critic's wording: non-inferiority within 1 HOTA point shown on DanceTrack val (second use) by 0.03 above the bar; the margin does not survive a t-interval or the removal of single sequences; the point estimate against LK stride 8 is about equal (+0.08); MOTA is worse and IDSW higher; best of 1 (single attempt; the dev effect shrank from +1.23 to +0.08 on val); the second detector and its ms per frame are named; no net-compute claim. Finding 2's remark that the Design Note quotes "LK-on-val figures such as IDSW 158.9 and 287.5" is a misreading (those are dev figures); that the LK val baselines were known before D9 was designed stands (Ruling 2026-11-07 "Goal 06 reuses DanceTrack val").
+- Why: Owner chose "Формулювання критика (Recommended)" for "Ruling 2026-11-09 · results-critique: G-0017 — blocking (claims)".
+- Cost if wrong: The report could still be read as a stronger result than the 0.03 margin supports; the claim audit checks the wording.
+- Evidence: research/gates/G-0017.toml; research/diagnostics/G-0017_critique_output.txt
+- Source: conversation 2026-11-10.
+
+## 2026-11-10 · Ruling · claim-audit: research/designs/2026-11-09-light-detector-carrier.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking". Findings: ORPHAN "(11.67 on train1)" and ORPHAN "(45.59 on train1)" (exploratory dev timings without the label); TOO BROAD (minor) "Most of that difference is DetA (+2.67)" (the DetA and HOTA gaps are not additive). Fixed with the auditor's wording; diff research/designs/2026-11-09-light-detector-carrier.outcome.reaudit1.diff goes to a scoped re-audit.
+- Why: Auditor: "the iterations log marks it 'an exploratory 11.67' … Here it has no exploratory label." / "The words 'most of' are loose: the DetA gap (2.67) is larger than the HOTA gap (1.38), and the two are not additive."
+- Cost if wrong: Unlabelled dev numbers and a loose decomposition in the D9 outcome note.
+- Evidence: research/designs/2026-11-09-light-detector-carrier.outcome.md; research/diagnostics/G-0017_critique_output.txt; research/diagnostics/d9_timing.txt
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-10.
+
+## 2026-11-10 · Ruling · claim-audit: research/designs/2026-11-09-light-detector-carrier.outcome.md — clear
+- Decision: Scoped re-audit of research/designs/2026-11-09-light-detector-carrier.outcome.reaudit1.diff: "Verdict: clear"; all three previous findings resolved. Text kept as audited.
+- Why: Auditor: "resolved: now 'an exploratory 11.67 on train1'" / "resolved: the sentence now only states the DetA and AssA differences, without a decomposition of the HOTA gap".
+- Cost if wrong: An overstated sentence in the D9 outcome note.
+- Evidence: research/designs/2026-11-09-light-detector-carrier.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-10.
+
+## 2026-11-10 · Direction-closed · D9 (Goal 06, direction 2): positive within its scope, G-0017 passed by a margin inside noise
+- Decision: Close D9 positive within the scope of its Design Note: G-0017 passed on DanceTrack val (value −0.9691300907283805, bar > −1; second evaluation on val) with configs/d9_attempt01.json (best of 1; 1 of 10 dev attempts used). Reported in the critic's wording (Ruling 2026-11-10 "Owner accepts the critic's wording for G-0017"): non-inferiority shown by 0.03 above the bar, not robust to a t-interval or single-sequence removal, point estimate about equal (+0.08), MOTA worse and IDSW higher, no net-compute claim.
+- Why: research-cycle step 7 (pass); G-0017 on_pass.
+- Cost if wrong: A fragile pass read as a firm one; the outcome note and the critique carry the limits.
+- Evidence: research/gates/G-0017.toml; research/designs/2026-11-09-light-detector-carrier.outcome.md; research/diagnostics/G-0017_critique_output.txt
+- Source: 2026-11-10.

@@ -1,0 +1,4 @@
+train1 light MobileNetV3-Large-FPN: 21699 frames, mean 11.67 ms per frame
+train1 R50-FPN v2: 21699 frames, mean 45.59 ms per frame
+val light MobileNetV3-Large-FPN: 25483 frames, mean 11.58 ms per frame
+val R50-FPN v2: 25483 frames, mean 40.19 ms per frame

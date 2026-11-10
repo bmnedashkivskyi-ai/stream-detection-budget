@@ -332,3 +332,95 @@ def test_build_meta_carrier_sha_only_when_given(tmp_path):
     (tmp_path / "a.npz").write_bytes(b"abc")
     assert "carrier_config_sha256" not in build_meta([], tmp_path, ["a"], "")
     assert build_meta([], tmp_path, ["a"], "", "raft", "ab" * 32)["carrier_config_sha256"] == "ab" * 32
+
+
+# ---- D9: --tracker light ----
+def _light_setup(tmp_path, make_dataset, n_cache=None, model="mobilenet_v3_large_fpn", cfg_model=None):
+    import numpy as np
+    seqs = make_dataset(tmp_path, n_seq=2, n_frames=40)
+    cfg = tmp_path / "light.json"
+    cfg.write_text(json.dumps({"carrier": "light", "light_model": cfg_model or model,
+                               "light_score": 0.5, "snap_iou": 0.5, "snap": "replace"}))
+    cache = tmp_path / "light"
+    cache.mkdir()
+    for i, q in enumerate(seqs):
+        d = dict(np.load(tmp_path / f"{q}.npz"))
+        if n_cache is not None and i == 1:
+            d["n_frames"] = np.int32(n_cache)
+        np.savez(cache / f"{q}.npz", **d, model=np.array(model))
+    return seqs, cfg, cache
+
+
+def _light_args(tmp_path, seqs, cfg, cache, schedules=("stride12",)):
+    return ["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+            "--tracker", "light", "--schedules", *schedules, "--light-dets", str(cache),
+            "--carrier-config", str(cfg), "--runs", str(tmp_path / "runs"),
+            "--out", str(tmp_path / "o.csv"), "--workers", "2"]
+
+
+def test_light_runner_smoke_rows_and_meta(tmp_path, make_dataset):
+    import csv
+    seqs, cfg, cache = _light_setup(tmp_path, make_dataset)
+    assert main(_light_args(tmp_path, seqs, cfg, cache)) == 0
+    with open(tmp_path / "o.csv", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 2 * 12
+    m = json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert m["tracker"] == "light"
+    assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+    assert m["light_dets_sha256"] == {q: hashlib.sha256((cache / f"{q}.npz").read_bytes()).hexdigest()
+                                      for q in seqs}
+
+
+def test_light_dets_sha_only_for_light(tmp_path):
+    (tmp_path / "a.npz").write_bytes(b"abc")
+    assert "light_dets_sha256" not in build_meta([], tmp_path, ["a"], "")
+    assert build_meta([], tmp_path, ["a"], "", "light", "ab" * 32, tmp_path)["light_dets_sha256"] == \
+        {"a": hashlib.sha256(b"abc").hexdigest()}
+
+
+def test_light_runner_stride8_supported(tmp_path, make_dataset):
+    seqs, cfg, cache = _light_setup(tmp_path, make_dataset)
+    assert main(_light_args(tmp_path, seqs, cfg, cache, schedules=("stride8",))) == 0
+
+
+def test_light_runner_wrong_cache_length_before_any_job(tmp_path, make_dataset):
+    seqs, cfg, cache = _light_setup(tmp_path, make_dataset, n_cache=30)
+    with pytest.raises(Exception, match="light cache"):
+        main(_light_args(tmp_path, seqs, cfg, cache))
+    assert not (tmp_path / "runs").exists()
+
+
+def test_light_runner_model_mismatch_or_missing_before_any_job(tmp_path, make_dataset):
+    seqs, cfg, cache = _light_setup(tmp_path, make_dataset, cfg_model="mobilenet_v3_large_320_fpn")
+    with pytest.raises(Exception, match="model"):
+        main(_light_args(tmp_path, seqs, cfg, cache))
+    assert not (tmp_path / "runs").exists()
+    import numpy as np
+    d = dict(np.load(cache / f"{seqs[0]}.npz"))
+    del d["model"]
+    np.savez(cache / f"{seqs[0]}.npz", **d)
+    cfg.write_text(json.dumps({"carrier": "light", "light_model": "mobilenet_v3_large_fpn",
+                               "light_score": 0.5, "snap_iou": 0.5, "snap": "replace"}))
+    with pytest.raises(Exception, match="model"):
+        main(_light_args(tmp_path, seqs, cfg, cache))
+
+
+def test_light_runner_argument_errors(tmp_path, make_dataset):
+    seqs, cfg, cache = _light_setup(tmp_path, make_dataset)
+    base = _light_args(tmp_path, seqs, cfg, cache)
+    for drop in ("--light-dets", "--carrier-config"):
+        i = base.index(drop)
+        with pytest.raises(SystemExit):
+            main(base[:i] + base[i + 2:])
+    dummy = tmp_path / "trig.json"
+    dummy.write_text("{}")
+    with pytest.raises(SystemExit):
+        main(_light_args(tmp_path, seqs, cfg, cache, schedules=("trigger",)) + ["--trigger-config", str(dummy)])
+    with pytest.raises(SystemExit):              # lk with light-only options
+        main(base + ["--tracker", "lk"])
+    with pytest.raises(SystemExit):              # raft config for the light tracker
+        raftcfg = tmp_path / "r.json"
+        raftcfg.write_text(json.dumps({"carrier": "raft", "flow_scale": 0.5, "num_flow_updates": 12,
+                                       "inner": 0.8, "scale_est": True, "agg": "median"}))
+        main(_light_args(tmp_path, seqs, raftcfg, cache))

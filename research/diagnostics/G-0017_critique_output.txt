@@ -1,0 +1,21 @@
+schedules d9val Counter({'stride12': 300})
+schedules d7val Counter({'stride12': 300, 'stride8': 200, 'every': 25, 'trigger': 25})
+config_sha d9val {''} d7 {'', '886445badc383a711a11e86e011c817d444b2eb9f66095e6f091f8422a28b587'}
+dev n 20 gate n 25 intersect 0 dev-base same seqs True
+val HOTA: T mean 30.798 S8 30.723 S12 29.423 | T-S8 mean 0.075 CI [-0.969,1.042] | T-S12 mean 1.375 CI [0.123,2.501]
+val DetA: T mean 54.176 S8 54.270 S12 51.503 | T-S8 mean -0.094 CI [-1.300,1.156] | T-S12 mean 2.674 CI [1.276,4.146]
+val AssA: T mean 18.607 S8 18.543 S12 18.012 | T-S8 mean 0.064 CI [-1.051,0.982] | T-S12 mean 0.594 CI [-0.764,1.664]
+val IDSW: T mean 151.993 S8 138.255 S12 128.983 | T-S8 mean 13.738 CI [5.031,23.883] | T-S12 mean 23.010 CI [11.593,35.744]
+val MOTA: T mean 54.221 S8 56.651 S12 51.346 | T-S8 mean -2.430 CI [-4.185,-0.796] | T-S12 mean 2.875 CI [0.877,5.143]
+val IDF1: T mean 31.528 S8 31.614 S12 30.866 | T-S8 mean -0.085 CI [-1.205,0.967] | T-S12 mean 0.662 CI [-0.633,1.883]
+per-seq d sorted [-6.76 -3.85 -2.93 -2.63 -1.79 -1.13 -1.13 -1.12 -0.63 -0.61 -0.48 -0.02
+  0.06  0.11  0.33  0.41  0.43  0.64  2.17  2.37  2.6   3.33  3.44  4.43
+  4.64]
+n neg 12 sd 2.629819185220629
+seed sens lo: min -0.990 max -0.917 frac<=-1 0.000
+t-ish lower -1.0108928598654146
+LOO lo min/max (-1.1227593276122643, 'dancetrack0097') (-0.5140717776009228, 'dancetrack0073') n LOO fail 10
+dev T-S8 (1.2255376365706954, -0.06528086531420216, 2.466719222979627) dev T-S12 (2.5712368274093613, 1.0192840339868388, 4.18124841782185)
+frames equal True
+mean calls per phase-set total: s12 2148.5833333333335 s8 3210.375 ratio 0.6692624174226791
+per-phase val T mean {0: 30.93, 1: 30.98, 2: 31.02, 3: 30.91, 4: 30.7, 5: 31.07, 6: 30.66, 7: 30.79, 8: 31.18, 9: 30.48, 10: 30.42, 11: 30.44}

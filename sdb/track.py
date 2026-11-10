@@ -132,6 +132,48 @@ def parse_carrier_config(path: Path) -> tuple[dict, str]:
     return cfg, hashlib.sha256(raw).hexdigest()
 
 
+LIGHT_KEYS = ("carrier", "light_model", "light_score", "snap_iou", "snap")
+
+
+def parse_light_config(path: Path) -> tuple[dict, str]:
+    """Parse and validate a D9 light-carrier config JSON; returns (cfg, sha256 of the bytes).
+
+    Keys (all required, unknown keys rejected): carrier "light", light_model str (the light
+    cache's model name), light_score 0 <= x <= 1, snap_iou 0 < x <= 1, snap "replace" | "blend"."""
+    raw = Path(path).read_bytes()
+    cfg = json.loads(raw)
+    if not isinstance(cfg, dict) or set(cfg) != set(LIGHT_KEYS):
+        raise ValueError(f"{path}: keys must be exactly {list(LIGHT_KEYS)}, got "
+                         f"{sorted(cfg) if isinstance(cfg, dict) else type(cfg).__name__}")
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    if cfg["carrier"] != "light":
+        raise ValueError(f"{path}: carrier must be 'light'")
+    if not isinstance(cfg["light_model"], str) or not cfg["light_model"]:
+        raise ValueError(f"{path}: light_model must be a non-empty string")
+    if not num(cfg["light_score"]) or not 0 <= cfg["light_score"] <= 1:
+        raise ValueError(f"{path}: light_score must satisfy 0 <= light_score <= 1")
+    if not num(cfg["snap_iou"]) or not 0 < cfg["snap_iou"] <= 1:
+        raise ValueError(f"{path}: snap_iou must satisfy 0 < snap_iou <= 1")
+    if cfg["snap"] not in ("replace", "blend"):
+        raise ValueError(f"{path}: snap must be 'replace' or 'blend'")
+    return cfg, hashlib.sha256(raw).hexdigest()
+
+
+def snap_boxes(track_boxes: np.ndarray, light_boxes: np.ndarray, snap_iou: float,
+               snap: str) -> np.ndarray:
+    """Snap tracks (N,4) onto light-detector boxes (M,4): Hungarian IoU matching, pairs with
+    IoU >= snap_iou. A matched track's box becomes the light box ("replace") or the mean of
+    the two ("blend"); unmatched tracks are unchanged. Each light box goes to at most one
+    track. Returns a new (N,4) float32 array."""
+    out = np.array(track_boxes, np.float32).reshape(-1, 4)
+    if len(out) == 0 or len(light_boxes) == 0:
+        return out
+    pairs, _, _ = match(out, np.asarray(light_boxes, np.float32), snap_iou)
+    for i, j in pairs:
+        out[i] = light_boxes[j] if snap == "replace" else (out[i] + light_boxes[j]) / 2
+    return out
+
+
 def _sample_flow(flow: np.ndarray, pts: np.ndarray) -> np.ndarray:
     """Bilinear samples of flow (2, H, W) at pts (N, 2) as (x, y) pixel-index coordinates,
     coordinates clamped to the map (border clamp). Returns (N, 2)."""
@@ -228,7 +270,7 @@ def load_gray(path: Path, s: float = FLOW_SCALE) -> np.ndarray:
 
 def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                  signal=None, timing: dict | None = None, carrier: str = "lk",
-                 flow=None, carrier_cfg: dict | None = None):
+                 flow=None, carrier_cfg: dict | None = None, light_dets: dict | None = None):
     """Track one sequence. dets: npz-like with boxes, scores, frame.
 
     Returns (rows, n_calls) where rows are MOT rows
@@ -247,10 +289,26 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     array (n_frames - 1, 2, H, W) (index t - 2 = flow into frame t) at carrier_cfg's
     flow_scale, boxes move by flow_box_dense with carrier_cfg's inner/scale_est/agg and
     track confidence stays 1.0. A cache of the wrong length raises ValueError before
-    any frame is processed."""
+    any frame is processed.
+
+    carrier "light": the LK step, then on frames t >= 2 that are not detector calls the boxes
+    of light_dets (cache dict like dets, frame count must equal len(frame_files)) with score >=
+    carrier_cfg["light_score"] are matched to all tracks (misses included) and snapped by
+    snap_boxes (carrier_cfg's snap_iou, snap). Light boxes never start, end or revive
+    tracks, and are not used at call frames."""
     dense = carrier == "raft"
-    if carrier not in ("lk", "raft"):
+    if carrier not in ("lk", "raft", "light"):
         raise ValueError(f"unknown carrier {carrier!r}")
+    light_by_frame: dict[int, np.ndarray] = {}
+    if carrier == "light":
+        if light_dets is None or carrier_cfg is None:
+            raise ValueError("carrier light needs light_dets and carrier_cfg")
+        if int(light_dets["n_frames"]) != len(frame_files):
+            raise ValueError(f"light cache has {int(light_dets['n_frames'])} frames, sequence has "
+                             f"{len(frame_files)}")
+        lk_keep = light_dets["scores"] >= carrier_cfg["light_score"]
+        for f in np.unique(light_dets["frame"][lk_keep]):
+            light_by_frame[int(f)] = light_dets["boxes"][lk_keep & (light_dets["frame"] == f)]
     if dense:
         if flow is None or carrier_cfg is None:
             raise ValueError("carrier raft needs flow and carrier_cfg")
@@ -323,6 +381,11 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                 next_id += 1
         else:
             since += 1
+            if carrier == "light" and t >= 2 and tracks and t in light_by_frame:
+                snapped = snap_boxes(np.array([tr.box for tr in tracks], np.float32),
+                                     light_by_frame[t], carrier_cfg["snap_iou"], carrier_cfg["snap"])
+                for tr, b in zip(tracks, snapped):
+                    tr.box = b
         if signal is not None and pairs_sig:
             signal.on_match(t, path, pairs_sig)
         for tr in tracks:
