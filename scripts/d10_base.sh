@@ -33,6 +33,8 @@ run_light runs/d10_dev/d9ref_A results/d10_dev_d9ref.csv
 run_light runs/d10_dev/d9ref_B $C/d10_dev_d9ref_B.csv
 $PY -c 'import json,sys; a=json.load(open(sys.argv[1]+".meta.json")); b=json.load(open(sys.argv[2]+".meta.json")); sys.exit(0 if a["tracker"]=="light" and a["carrier_config_sha256"]==b["carrier_config_sha256"] and a["light_dets_sha256"]==b["light_dets_sha256"] and a["dets_sha256"]==b["dets_sha256"] else 1)' results/d10_dev_d9ref.csv $C/d10_dev_d9ref_B.csv \
   || { echo "d9ref A/B meta mismatch" >&2; exit 6; }
+$PY -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]+".meta.json"))["dets_sha256"]==json.load(open(sys.argv[2]+".meta.json"))["dets_sha256"] else 1)' results/d10_dev_d9ref.csv results/d10_dev_base.csv \
+  || { echo "dets_sha256 differs between d9ref and base metas" >&2; exit 7; }
 scripts/ab_check.sh results/d10_dev_d9ref.csv $C/d10_dev_d9ref_B.csv runs/d10_dev/d9ref_A runs/d10_dev/d9ref_B
 sha256sum results/d10_dev_base.csv $C/d10_dev_base_B.csv results/d10_dev_d9ref.csv $C/d10_dev_d9ref_B.csv
 echo "d10 dev base: A == B"

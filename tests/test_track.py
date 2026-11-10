@@ -581,11 +581,7 @@ def test_snap_amb_unambiguous_pair_snaps_and_threshold_is_inclusive():
 
 
 def test_snap_amb_ignores_overlap_below_amb_iou():
-    t = _bx([0, 0, 10, 20], [8, 0, 18, 20])  # IoU(t1, l) = 2/18 ~ 0.11
-    l = _bx([0, 0, 10, 20])
-    r = snap_boxes(t, l, 0.5, "replace", amb_iou=0.3)
-    assert np.array_equal(r, t)              # snapped to an identical box: output equal anyway
-    t = _bx([0, 0, 10, 20], [8, 0, 18, 20])
+    t = _bx([0, 0, 10, 20], [8, 0, 18, 20])  # IoU(t1, l) = 0.18 < amb_iou 0.3
     l = _bx([1, 0, 11, 20])
     r = snap_boxes(t, l, 0.5, "replace", amb_iou=0.3)
     assert np.array_equal(r[0], l[0]) and np.array_equal(r[1], t[1])

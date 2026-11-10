@@ -13,6 +13,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 SPLIT=${1:?usage: scripts/d10_caches.sh SPLIT (train|val)}
 case "$SPLIT" in train|val) ;; *) echo "SPLIT must be train or val" >&2; exit 2;; esac
+if [ "$SPLIT" = val ]; then  # val is untouched before the pin Ruling (OC-091)
+  grep -qE '^## .*pinned for G-0018' research/LEDGER.md \
+    || { echo "no pin Ruling ('## ... pinned for G-0018') in research/LEDGER.md; refusing to touch val" >&2; exit 5; }
+  [ -z "${LIMIT:-}" ] || { echo "LIMIT is not allowed for val" >&2; exit 5; }
+  [ -z "${SEQS:-}" ] || { echo "SEQS override is not allowed for val" >&2; exit 5; }
+  [ -z "${OUT_ROOT:-}" ] || [ "$OUT_ROOT" = runs ] || { echo "OUT_ROOT override is not allowed for val" >&2; exit 5; }
+fi
 PY=".venv/bin/python -X faulthandler"
 DATA=data/sportsmot/$SPLIT
 [ -d "$DATA" ] || { echo "$DATA missing" >&2; exit 2; }
@@ -22,6 +29,8 @@ DET=""; [ "${DETERMINISTIC:-0}" = 1 ] && DET="--deterministic"
 LIM=""; [ -n "${LIMIT:-}" ] && LIM="--limit $LIMIT"
 ROOT=${OUT_ROOT:-runs}
 LM=mobilenet_v3_large_fpn
+echo "d10_caches: split=$SPLIT sequences=$(echo $SEQS | wc -w) LIMIT=${LIMIT:-none} out_root=$ROOT" \
+     "(expensive $ROOT/dets/sportsmot_$SPLIT, light $ROOT/dets_light/sportsmot_$SPLIT)"
 build() { # $1 label, $2 cache dir A, $3 extra detect args
   local A=${2:?} B=${2:?}_check
   for D in "$A" "$B"; do

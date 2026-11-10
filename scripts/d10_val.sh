@@ -12,6 +12,15 @@ CFG=${1:?usage: scripts/d10_val.sh CONFIG}
 grep -qE '^## .*pinned for G-0018' research/LEDGER.md \
   || { echo "no pin Ruling ('## ... pinned for G-0018') in research/LEDGER.md; refusing to touch val" >&2; exit 5; }
 test -f "$CFG" || { echo "config $CFG missing" >&2; exit 2; }
+CSHA=$(sha256sum "$CFG" | cut -d' ' -f1)
+grep -E '^## .*pinned for G-0018' research/LEDGER.md >/dev/null  # (checked above)
+# the pin Ruling entry must quote the config's sha256 (any line from the pin heading to the next "## ")
+awk '/^## /{p=($0 ~ /pinned for G-0018/)} p' research/LEDGER.md | grep -q "$CSHA" \
+  || { echo "sha256 $CSHA of $CFG is not quoted in the pin Ruling entry of research/LEDGER.md" >&2; exit 5; }
+echo "config $CFG sha256 $CSHA (quoted in the pin Ruling)"
+git diff --quiet HEAD -- sdb scripts configs \
+  || { echo "tracked changes in sdb/ scripts/ configs/ vs HEAD; commit first" >&2; exit 5; }
+echo "HEAD $(git rev-parse HEAD)"
 PY=".venv/bin/python -X faulthandler"
 SEQS=$(ls data/sportsmot/val | LC_ALL=C sort | tr '\n' ' ')
 [ "$(echo $SEQS | wc -w)" -eq 45 ] || { echo "need 45 val sequences" >&2; exit 4; }
