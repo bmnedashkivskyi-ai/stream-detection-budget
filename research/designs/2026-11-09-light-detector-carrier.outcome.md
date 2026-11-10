@@ -61,14 +61,14 @@ the same difference was an exploratory +1.23 (single attempt). It shrank to
   IDSW is higher by 13.7 per sequence (CI [+5.0, +23.9]). The design named
   identity errors from snapping as the main risk.
 - Against LK at the same stride of 12, HOTA is higher by 1.38 (CI
-  [0.12, 2.50]). Most of that difference is DetA (+2.67); the AssA
-  difference (+0.59) has a CI that includes 0.
+  [0.12, 2.50]). The DetA difference (+2.67, CI [1.28, 4.15]) is clearly
+  positive; the AssA difference (+0.59) has a CI that includes 0.
 
 ## Compute
 Mean ms per frame, frame 1 excluded, batch 1, RTX 4070 Ti, from the caches'
 timing (scripts/d9_timing.py, research/diagnostics/d9_timing.txt):
-- light detector: 11.58 ms on val (11.67 on train1);
-- expensive detector: 40.19 ms on val (45.59 on train1), per call.
+- light detector: 11.58 ms on val (an exploratory 11.67 on train1);
+- expensive detector: 40.19 ms on val (an exploratory 45.59 on train1), per call.
 
 At stride 12 the expensive detector is called on 0.67 times as many frames
 as at stride 8. The light detector runs on every frame that is not a call.

@@ -854,3 +854,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Unlabelled dev numbers and a loose decomposition in the D9 outcome note.
 - Evidence: research/designs/2026-11-09-light-detector-carrier.outcome.md; research/diagnostics/G-0017_critique_output.txt; research/diagnostics/d9_timing.txt
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-10.
+
+## 2026-11-10 · Ruling · claim-audit: research/designs/2026-11-09-light-detector-carrier.outcome.md — clear
+- Decision: Scoped re-audit of research/designs/2026-11-09-light-detector-carrier.outcome.reaudit1.diff: "Verdict: clear"; all three previous findings resolved. Text kept as audited.
+- Why: Auditor: "resolved: now 'an exploratory 11.67 on train1'" / "resolved: the sentence now only states the DetA and AssA differences, without a decomposition of the HOTA gap".
+- Cost if wrong: An overstated sentence in the D9 outcome note.
+- Evidence: research/designs/2026-11-09-light-detector-carrier.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-10.

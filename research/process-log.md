@@ -48,6 +48,9 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-09 | claim auditors ×2 (sonnet, practice 10) | D8 outcome note: whole, then scoped re-audit | blocking (2 findings), then clear |
 | 2026-11-09 | builder check (sonnet) | D9 Design Note | 6 questions (phases vs light cache, cache determinism, proxy base, unconfirmed tracks, compute report, other light models); settled OC-084..OC-088, 2 answered by design/code |
 | 2026-11-09 | implementer T1 (sonnet) + reviewer/final (opus) + fix round + re-review (sonnet) | D9 light cache option, snap step, runner, G-0017 mode, scripts | Approved; 4 Minor fixed in 7f4a8a9 (light cache sha in meta, effective test for snapping unconfirmed tracks, --deterministic for OC-084, file close) |
+| 2026-11-09 | blind recompute (sonnet) | G-0017 | equal to full precision (−0.9691300907283805) |
+| 2026-11-09 | results critic (opus) | G-0017 | blocking (claims): margin 0.03 inside noise, MOTA/IDSW worse, compute differs; owner accepted the critic's wording |
+| 2026-11-10 | claim auditors ×2 (sonnet) | D9 outcome note: whole, then scoped | blocking (2 unlabelled dev timings, 1 loose decomposition), then clear |
 
 ## Review rounds
 
@@ -113,3 +116,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-09: D8 closed by the owner after 3 of 10 dev attempts (best: attempt 02, an exploratory −2.62 CI lower; none met the proxy; val unspent). Compute: train1 flow cache A + B 38 min 42 s GPU (after a lost partial pass on 2026-11-07), attempts 11 min 34 s, 11 min 23 s and 6 min 36 s wall (A and B), carrier diagnosis ~1.5 min per config. The carrier-only diagnosis (GT boxes carried without detector or association) located the attempt-01 loss in centre drift before any tuning; practice 6 (skipped) bounded the search again: after attempt 03 the remaining moves were untargeted config changes.
 - 2026-11-09: D8 outcome note: claim audit blocking on two sentences (a "within 0.1" that was 0.103; a CI-lower-bound gap called a mean), fixed, scoped re-audit clear. Own slip: two diagnostic figures were first computed with scratch scripts; moved to a tracked script before the audit so they could be reproduced.
 - 2026-11-10: own slip: the D9 outcome note was committed (draft) before its claim audit, as in D5; the audit verdict and any fixes follow in later commits.
+- 2026-11-10: D9 closed positive within scope: G-0017 passed on val (second evaluation on val) after 1 of 10 dev attempts; the critic found the 0.03 margin inside noise. Compute: light cache train1 10 min 38 s and val 12 min 25 s (A + B), dev attempt 56 min, val run 1 h 07 min (A + B); goal06 oracle analysis 10 min. GPU use for Goal 06 stays well under 10 GPU-hours.
