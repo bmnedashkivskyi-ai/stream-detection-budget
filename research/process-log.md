@@ -51,6 +51,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-09 | blind recompute (sonnet) | G-0017 | equal to full precision (−0.9691300907283805) |
 | 2026-11-09 | results critic (opus) | G-0017 | blocking (claims): margin 0.03 inside noise, MOTA/IDSW worse, compute differs; owner accepted the critic's wording |
 | 2026-11-10 | claim auditors ×2 (sonnet) | D9 outcome note: whole, then scoped | blocking (2 unlabelled dev timings, 1 loose decomposition), then clear |
+| 2026-11-10 | builder check (sonnet) | D10 Design Note | 6 questions; 2 to the owner (identity bar, pin rule), 4 settled OC-089..OC-092 |
 
 ## Review rounds
 

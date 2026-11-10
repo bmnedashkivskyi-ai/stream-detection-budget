@@ -70,3 +70,4 @@ within the tested scope).
 
 ## Directions
 <Appended as they open.>
+- 2026-11-10 · research/designs/2026-11-10-gated-light-carrier.md · open (D10)

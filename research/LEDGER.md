@@ -889,3 +889,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in the Ruling above.
 - Evidence: research/goal-07-robust-light-carrier.md
 - Source: conversation 2026-11-10.
+
+## 2026-11-10 · Ruling · Goal 07 D10: identity bar and robust pin rule
+- Decision: (1) The identity gate G-0019 is: on SportsMOT val, mean over the 45 sequences of (mean IDSW of the candidate's 12 stride12 rows − mean IDSW of LK's 8 stride8 rows) ≤ 0. (2) A D10 dev attempt is pinned only if, on the 45 dev sequences, the bootstrap 95% CI lower bound of the HOTA difference against LK stride 8 is > −1, the t-interval lower bound is > −1, every leave-one-out bootstrap lower bound is > −1, and the identity proxy (same form as G-0019) is ≤ 0.
+- Why: Owner chose "Середній IDSW не вищий (Recommended)" and "Ще й t-інтервал > −1 (Recommended)" after the builder check asked for the identity bar and a robust pin rule (D9 passed dev by about 0.9 and val by 0.03).
+- Cost if wrong: A point-estimate identity bar can pass with noise; the stricter pin rule may close D10 on dev.
+- Evidence: research/designs/2026-11-10-gated-light-carrier.md
+- Source: conversation 2026-11-10.
+
+## 2026-11-10 · Direction-opened · D10 (Goal 07, direction 1 of K = 2): ambiguity-gated light-detector carrier at stride 12 on SportsMOT
+- Decision: Open D10 as written in its Design Note: D9's light carrier with snaps vetoed when another track overlaps the light box or another light box overlaps the track at IoU ≥ amb_iou (0.3 in attempt 01); dev all 45 SportsMOT train sequences; base LK stride 8 and 12 and D9 unchanged; N = 10; pin rule per the Ruling above; gates G-0018 (HOTA, CI lower > −1) and G-0019 (mean IDSW difference ≤ 0) on SportsMOT val, committed with the plan before attempt 1. Designed around D9's identity cost.
+- Why: Goal 07 (opened 2026-11-10); design calls OC-089..OC-092 under delegation; owner Ruling above.
+- Cost if wrong: Goal 07's first direction spent on one gating rule.
+- Evidence: research/designs/2026-11-10-gated-light-carrier.md; research/decisions-log.md OC-089..OC-092
+- Source: conversation 2026-11-10.
