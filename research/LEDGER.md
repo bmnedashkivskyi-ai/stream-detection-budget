@@ -840,3 +840,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: An overstated D9 claim (e.g. "as good as stride 8") would travel into the Goal 06 summary.
 - Evidence: research/gates/G-0017.toml; results/d9_val_gate.csv @ 82abc60; results/d7_val_gate.csv; research/diagnostics/G-0017_critique.py
 - Source: fresh critic (opus), brief from skills/results-critique/critic-brief.md, 2026-11-09.
+
+## 2026-11-10 · Ruling · Owner accepts the critic's wording for G-0017
+- Decision: D9 is reported positive within its scope in the critic's wording: non-inferiority within 1 HOTA point shown on DanceTrack val (second use) by 0.03 above the bar; the margin does not survive a t-interval or the removal of single sequences; the point estimate against LK stride 8 is about equal (+0.08); MOTA is worse and IDSW higher; best of 1 (single attempt; the dev effect shrank from +1.23 to +0.08 on val); the second detector and its ms per frame are named; no net-compute claim. Finding 2's remark that the Design Note quotes "LK-on-val figures such as IDSW 158.9 and 287.5" is a misreading (those are dev figures); that the LK val baselines were known before D9 was designed stands (Ruling 2026-11-07 "Goal 06 reuses DanceTrack val").
+- Why: Owner chose "Формулювання критика (Recommended)" for "Ruling 2026-11-09 · results-critique: G-0017 — blocking (claims)".
+- Cost if wrong: The report could still be read as a stronger result than the 0.03 margin supports; the claim audit checks the wording.
+- Evidence: research/gates/G-0017.toml; research/diagnostics/G-0017_critique_output.txt
+- Source: conversation 2026-11-10.
