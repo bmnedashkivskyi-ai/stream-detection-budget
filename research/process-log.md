@@ -52,6 +52,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-09 | results critic (opus) | G-0017 | blocking (claims): margin 0.03 inside noise, MOTA/IDSW worse, compute differs; owner accepted the critic's wording |
 | 2026-11-10 | claim auditors ×2 (sonnet) | D9 outcome note: whole, then scoped | blocking (2 unlabelled dev timings, 1 loose decomposition), then clear |
 | 2026-11-10 | builder check (sonnet) | D10 Design Note | 6 questions; 2 to the owner (identity bar, pin rule), 4 settled OC-089..OC-092 |
+| 2026-11-10 | implementer T1 (sonnet) + reviewer/final (opus) + fix round + re-review (sonnet) | D10 amb_iou veto, proxy-d10, G-0018/G-0019 modes, scripts | Approved; 6 Minor fixed in cd1373a (val pin guard in d10_caches.sh, config sha and clean tree in d10_val.sh, env overrides visible, d9ref tied to base). The implementer's dry run wrote 5-frame junk caches into runs/dets/sportsmot_train(_check) and deleted them. |
 
 ## Review rounds
 
