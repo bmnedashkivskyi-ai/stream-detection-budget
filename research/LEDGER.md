@@ -875,3 +875,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A fragile pass closes the Goal; the outcome note and the critique carry the limits.
 - Evidence: research/goal-06-stronger-carrier.md; research/gates/G-0017.toml; research/designs/2026-11-09-light-detector-carrier.outcome.md; research/review/goal-06-review-data.md
 - Source: conversation 2026-11-10.
+
+## 2026-11-10 · Ruling · Goal 07: robust light carrier, gate on SportsMOT val, stop rules
+- Decision: Goal 07 asks whether a light-detector carrier with a robustness change (aimed at D9's identity cost) at a fixed stride of 12 keeps HOTA not worse than the LK tracker at a fixed stride of 8 within 1 HOTA point on SportsMOT val: gate, lower bound of the 95% paired bootstrap CI of the per-sequence HOTA difference > −1, plus a pre-committed identity check against LK stride 8 named in each Design Note. Dev SportsMOT train; gate SportsMOT val (45 sequences, never used); DanceTrack val not used. K = 2, M = 3, 10 GPU-hours, to 2026-11-17.
+- Why: Owner chose "Надійніший D9 (Recommended)" and "Інший датасет", then "вантаж з дзеркала" (SportsMOT from the MCG-NJU Hugging Face mirror) and "K=2, M=3, 10 GPU-год (Recommended)".
+- Cost if wrong: The question moves from DanceTrack to SportsMOT; a pass or fail on SportsMOT does not speak to DanceTrack.
+- Evidence: research/goal-07-robust-light-carrier.md; data_manifest/README.md "SportsMOT (Goal 07)"
+- Source: conversation 2026-11-10.
+
+## 2026-11-10 · Goal-opened · A robust light-detector carrier at fixed stride 12 vs the LK tracker at stride 8 on SportsMOT
+- Decision: Open Goal 07 with K = 2, M = 3, 10 GPU-hours, to 2026-11-17.
+- Why: Owner request "формуй альтернативу" after Goal 06 closed, and the Ruling above.
+- Cost if wrong: As in the Ruling above.
+- Evidence: research/goal-07-robust-light-carrier.md
+- Source: conversation 2026-11-10.
