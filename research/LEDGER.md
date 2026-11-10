@@ -847,3 +847,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The report could still be read as a stronger result than the 0.03 margin supports; the claim audit checks the wording.
 - Evidence: research/gates/G-0017.toml; research/diagnostics/G-0017_critique_output.txt
 - Source: conversation 2026-11-10.
+
+## 2026-11-10 · Ruling · claim-audit: research/designs/2026-11-09-light-detector-carrier.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking". Findings: ORPHAN "(11.67 on train1)" and ORPHAN "(45.59 on train1)" (exploratory dev timings without the label); TOO BROAD (minor) "Most of that difference is DetA (+2.67)" (the DetA and HOTA gaps are not additive). Fixed with the auditor's wording; diff research/designs/2026-11-09-light-detector-carrier.outcome.reaudit1.diff goes to a scoped re-audit.
+- Why: Auditor: "the iterations log marks it 'an exploratory 11.67' … Here it has no exploratory label." / "The words 'most of' are loose: the DetA gap (2.67) is larger than the HOTA gap (1.38), and the two are not additive."
+- Cost if wrong: Unlabelled dev numbers and a loose decomposition in the D9 outcome note.
+- Evidence: research/designs/2026-11-09-light-detector-carrier.outcome.md; research/diagnostics/G-0017_critique_output.txt; research/diagnostics/d9_timing.txt
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-10.
