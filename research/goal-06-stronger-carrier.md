@@ -51,4 +51,4 @@ within the tested scope).
 
 ## Directions
 - 2026-11-07 · research/designs/2026-11-07-raft-carrier.md · closed negative on the dev proxy (D8, 2026-11-09)
-- 2026-11-09 · research/designs/2026-11-09-light-detector-carrier.md · open (D9)
+- 2026-11-09 · research/designs/2026-11-09-light-detector-carrier.md · closed positive within scope, G-0017 passed by 0.03 (D9, 2026-11-10)

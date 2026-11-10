@@ -861,3 +861,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: An overstated sentence in the D9 outcome note.
 - Evidence: research/designs/2026-11-09-light-detector-carrier.outcome.md
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-10.
+
+## 2026-11-10 · Direction-closed · D9 (Goal 06, direction 2): positive within its scope, G-0017 passed by a margin inside noise
+- Decision: Close D9 positive within the scope of its Design Note: G-0017 passed on DanceTrack val (value −0.9691300907283805, bar > −1; second evaluation on val) with configs/d9_attempt01.json (best of 1; 1 of 10 dev attempts used). Reported in the critic's wording (Ruling 2026-11-10 "Owner accepts the critic's wording for G-0017"): non-inferiority shown by 0.03 above the bar, not robust to a t-interval or single-sequence removal, point estimate about equal (+0.08), MOTA worse and IDSW higher, no net-compute claim.
+- Why: research-cycle step 7 (pass); G-0017 on_pass.
+- Cost if wrong: A fragile pass read as a firm one; the outcome note and the critique carry the limits.
+- Evidence: research/gates/G-0017.toml; research/designs/2026-11-09-light-detector-carrier.outcome.md; research/diagnostics/G-0017_critique_output.txt
+- Source: 2026-11-10.
