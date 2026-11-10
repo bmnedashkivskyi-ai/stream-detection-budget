@@ -81,6 +81,9 @@ def summarize_timing(tm: dict, frames: int) -> dict:
             out[f"{name}_median"] = float(np.median(per))
     if "embed_ms" in tm:
         out["frames_embedded"] = len(set(ts))
+    for name in ("snap_pairs", "snap_vetoed"):   # D10 light carrier
+        if name in tm:
+            out[name] = int(tm[name])
     for name in ("kalman_ms", "flow_ms"):
         k = tm.get(name, [])
         if k:
@@ -121,8 +124,9 @@ def _job(job):
     elif tracker == "light":  # D9: LK plus the light detector's cached boxes between calls
         light_dir, carrier_cfg = light
         light_dets = dict(np.load(Path(light_dir) / f"{seq}.npz"))
+        timing = {}  # D10: snap_pairs / snap_vetoed per job
         rows, n_calls = run_sequence(files, dets, sch, carrier="light", light_dets=light_dets,
-                                     carrier_cfg=carrier_cfg)
+                                     carrier_cfg=carrier_cfg, timing=timing)
     elif tracker == "kalman":
         from sdb.kalman import run_sequence_kf
         timing = {}

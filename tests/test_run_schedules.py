@@ -335,12 +335,14 @@ def test_build_meta_carrier_sha_only_when_given(tmp_path):
 
 
 # ---- D9: --tracker light ----
-def _light_setup(tmp_path, make_dataset, n_cache=None, model="mobilenet_v3_large_fpn", cfg_model=None):
+def _light_setup(tmp_path, make_dataset, n_cache=None, model="mobilenet_v3_large_fpn", cfg_model=None,
+                 extra_cfg=None):
     import numpy as np
     seqs = make_dataset(tmp_path, n_seq=2, n_frames=40)
     cfg = tmp_path / "light.json"
     cfg.write_text(json.dumps({"carrier": "light", "light_model": cfg_model or model,
-                               "light_score": 0.5, "snap_iou": 0.5, "snap": "replace"}))
+                               "light_score": 0.5, "snap_iou": 0.5, "snap": "replace",
+                               **(extra_cfg or {})}))
     cache = tmp_path / "light"
     cache.mkdir()
     for i, q in enumerate(seqs):
@@ -424,3 +426,41 @@ def test_light_runner_argument_errors(tmp_path, make_dataset):
         raftcfg.write_text(json.dumps({"carrier": "raft", "flow_scale": 0.5, "num_flow_updates": 12,
                                        "inner": 0.8, "scale_est": True, "agg": "median"}))
         main(_light_args(tmp_path, seqs, raftcfg, cache))
+
+
+def test_light_runner_amb_iou_passthrough_and_timing_counts(tmp_path, make_dataset):
+    import csv
+    seqs, cfg, cache = _light_setup(tmp_path, make_dataset, extra_cfg={"amb_iou": 0.3})
+    assert main(_light_args(tmp_path, seqs, cfg, cache)) == 0
+    m = json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+    tm = json.loads((tmp_path / "o.csv.timing.json").read_text())
+    assert tm["tracker"] == "light" and len(tm["jobs"]) == 2 * 12
+    for j in tm["jobs"]:
+        assert j["snap_pairs"] >= 0 and 0 <= j["snap_vetoed"] <= j["snap_pairs"]
+    assert sum(j["snap_pairs"] for j in tm["jobs"]) > 0
+    with open(tmp_path / "o.csv", newline="") as fh:
+        assert len(list(csv.DictReader(fh))) == 24      # timing never enters the CSV
+
+
+def test_light_runner_amb_iou_changes_output_when_everything_is_ambiguous(tmp_path, make_dataset):
+    import csv
+    import numpy as np
+    seqs, cfg, cache = _light_setup(tmp_path, make_dataset, extra_cfg={"amb_iou": 0.3})
+    # every light box duplicated: every pair is ambiguous, so all pairs are vetoed
+    for q in seqs:
+        d = dict(np.load(cache / f"{q}.npz"))
+        for k in ("boxes", "scores", "frame"):
+            d[k] = np.concatenate([d[k], d[k]])
+        np.savez(cache / f"{q}.npz", **d)
+    assert main(_light_args(tmp_path, seqs, cfg, cache)) == 0
+    tm = json.loads((tmp_path / "o.csv.timing.json").read_text())
+    tot = sum(j["snap_pairs"] for j in tm["jobs"])
+    assert tot > 0 and sum(j["snap_vetoed"] for j in tm["jobs"]) == tot
+
+
+def test_summarize_timing_snap_counts():
+    from sdb.run_schedules import summarize_timing
+    s = summarize_timing({"flow_ms": [0.0, 2.0], "snap_pairs": 5, "snap_vetoed": 2}, 2)
+    assert s["snap_pairs"] == 5 and s["snap_vetoed"] == 2
+    assert "snap_pairs" not in summarize_timing({"flow_ms": [1.0]}, 1)

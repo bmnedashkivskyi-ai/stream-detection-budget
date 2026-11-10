@@ -28,6 +28,16 @@ stride12 file) is computed exactly like G-0016. proxy-d8 BASE ATTEMPT is the sam
 "proxy_d8_mean_diff" then "proxy_d8_ci_lower" (the value, last).
 proxy-s8 has the same per-sequence completeness for >= 1 sequence and prints
 "proxy_s8_diff <mean T - mean S8>".
+D10 (SportsMOT, seed 20261110; research/gates/G-0018.toml, G-0019.toml): G-0018 CAND LK is the
+G-0016 statistic with the D10 seed on exactly 45 sequences (CAND stride12 12 phases, LK stride8
+8 phases; else -1000000000.0). G-0019 CAND LK is the mean over the 45 sequences of
+(mean IDSW of the 12 CAND stride12 rows - mean IDSW of the 8 LK stride8 rows), else +1000000000.0.
+proxy-d10 BASE ATTEMPT (dev, any n >= 2 sequences, the two files must have the same sequences,
+else exit 1) prints proxy_d10_boot_lower (bootstrap lower bound of d = ATTEMPT stride12 HOTA
+mean - BASE stride8 HOTA mean), proxy_d10_t_lower (mean - t(0.975, n-1) sd(ddof=1) / sqrt(n)),
+proxy_d10_loo_min_lower (minimum over left-out sequences of the bootstrap lower bound on the
+other n-1, then the sequence), proxy_d10_idsw_diff (mean of the IDSW differences), and
+"pin_ok True|False" last (all of boot, t, loo > -1 and idsw <= 0).
 """
 from __future__ import annotations
 
@@ -38,12 +48,15 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy import stats as _st
 
 BAD = -1000000000.0
 N_SEQ = 25
 SEED = 20261105
 SEED_D5 = 20261106
 SEED_D8 = 20261107
+SEED_D10 = 20261110
+BAD_HI = 1000000000.0
 CAP_BUDGET_D5 = 12
 S8_STRIDES = {"stride8": 8, "stride12": 12}
 
@@ -129,20 +142,20 @@ def _per_seq_s8(by_seq):
     return seqs, np.array(S8), np.array(T)
 
 
-def _hota_by_phase(path, schedule: str, k: int):
-    """{seq: [HOTA of phases 0..k-1]} for the rows of `schedule` in one CSV; other schedules
+def _hota_by_phase(path, schedule: str, k: int, col: str = "HOTA"):
+    """{seq: [`col` of phases 0..k-1]} for the rows of `schedule` in one CSV; other schedules
     are ignored. None if unreadable, non-finite, a phase is outside 0..k-1, duplicated or
     missing, or there are no such rows."""
     acc: dict = {}
     try:
         with open(path, newline="") as fh:
             rd = csv.DictReader(fh)
-            if not {"schedule", "phase", "seq", "HOTA"} <= set(rd.fieldnames or []):
+            if not {"schedule", "phase", "seq", col} <= set(rd.fieldnames or []):
                 return None
             for r in rd:
                 if r["schedule"] != schedule:
                     continue
-                h, ph = float(r["HOTA"]), int(r["phase"])
+                h, ph = float(r[col]), int(r["phase"])
                 if not math.isfinite(h) or not 0 <= ph < k or ph in acc.setdefault(r["seq"], {}):
                     return None
                 acc[r["seq"]][ph] = h
@@ -164,15 +177,59 @@ def _d8_diffs(att_path, base_path):
     return seqs, np.array([np.mean(t[q]) - np.mean(b[q]) for q in seqs])
 
 
-def _ci_lower(d: np.ndarray) -> float:
+def _ci_lower(d: np.ndarray, seed: int = SEED_D8) -> float:
     n = len(d)
-    idx = np.random.default_rng(SEED_D8).integers(0, n, size=(10000, n))
+    idx = np.random.default_rng(seed).integers(0, n, size=(10000, n))
     return float(np.percentile(d[idx].mean(axis=1), 2.5))
+
+
+def _d10_diffs(cand_path, lk_path, col: str):
+    """Sorted seqs and d = mean `col` of the 12 stride12 rows (cand) - mean of the 8 stride8 rows
+    (lk) per sequence; None if either file is invalid or the sequence sets differ."""
+    t = _hota_by_phase(cand_path, "stride12", 12, col)
+    b = _hota_by_phase(lk_path, "stride8", 8, col)
+    if t is None or b is None or set(t) != set(b):
+        return None
+    seqs = sorted(t)
+    return seqs, np.array([np.mean(t[q]) - np.mean(b[q]) for q in seqs])
+
+
+def pin_ok_d10(boot: float, t_lo: float, loo_min: float, idsw: float) -> bool:
+    """The owner's pin rule (Ledger Ruling 2026-11-10): all three HOTA bounds > -1 and IDSW <= 0."""
+    return bool(boot > -1 and t_lo > -1 and loo_min > -1 and idsw <= 0)
+
+
+def proxy_d10(base_path, att_path):
+    """(boot, t_lower, loo_min, loo_seq, idsw_diff, pin_ok) on dev; None if invalid, the sequence
+    sets differ or n < 2."""
+    h = _d10_diffs(att_path, base_path, "HOTA")
+    i = _d10_diffs(att_path, base_path, "IDSW")
+    if h is None or i is None or h[0] != i[0] or len(h[0]) < 2:
+        return None
+    seqs, d = h
+    n = len(d)
+    boot = _ci_lower(d, SEED_D10)
+    t_lo = float(d.mean() - _st.t.ppf(0.975, n - 1) * d.std(ddof=1) / math.sqrt(n))
+    loos = [_ci_lower(np.delete(d, k), SEED_D10) for k in range(n)]
+    k = int(np.argmin(loos))
+    idsw = float(np.mean(i[1]))
+    pin_ok = pin_ok_d10(boot, t_lo, loos[k], idsw)
+    return boot, t_lo, loos[k], seqs[k], idsw, pin_ok
 
 
 def compute(mode: str, paths) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
     and proxy-d8 (mean diff, CI lower bound)."""
+    if mode in ("G-0018", "G-0019", "proxy-d10"):
+        if len(paths) != 2:
+            raise ValueError(f"{mode} needs two CSVs")
+        if mode == "proxy-d10":
+            got = proxy_d10(paths[0], paths[1])
+            return [BAD] * 4 if got is None else list(got[:3]) + [got[4]]
+        got = _d10_diffs(paths[0], paths[1], "HOTA" if mode == "G-0018" else "IDSW")
+        if got is None or len(got[0]) != 45:
+            return [BAD if mode == "G-0018" else BAD_HI]
+        return [_ci_lower(got[1], SEED_D10) if mode == "G-0018" else float(np.mean(got[1]))]
     if mode in ("G-0016", "G-0017", "proxy-d8"):
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
@@ -263,7 +320,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "G-0014", "G-0015", "G-0016", "G-0017",
-                                    "proxy", "proxy-s8", "proxy-d8", "validity"])
+                                    "G-0018", "G-0019", "proxy-d10", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
     ap.add_argument("--sha", help="validity: expected trigger config sha256")
@@ -271,7 +328,7 @@ def main(argv=None) -> int:
                     help="validity: trigger cap 1 + (frames - 1) // budget")
     ap.add_argument("--expect-seqs", nargs="+", help="validity: exact sequence set")
     a = ap.parse_args(argv)
-    if a.mode in ("G-0016", "G-0017", "proxy-d8"):
+    if a.mode in ("G-0016", "G-0017", "G-0018", "G-0019", "proxy-d8", "proxy-d10"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
     elif a.mode.startswith("G-") and len(a.csv) != 1:
@@ -287,6 +344,18 @@ def main(argv=None) -> int:
         return 0
     if a.sha is not None or a.expect_seqs is not None or a.budget != 16:
         ap.error("--sha/--expect-seqs/--budget are only for validity")
+    if a.mode == "proxy-d10":
+        got = proxy_d10(a.csv[0], a.csv[1])
+        if got is None:
+            print("proxy-d10: invalid file (rows, phases, non-finite) or the two files "
+                  "do not have the same sequences (n >= 2)", file=sys.stderr)
+            return 1
+        print(f"proxy_d10_boot_lower {got[0]!r}")
+        print(f"proxy_d10_t_lower {got[1]!r}")
+        print(f"proxy_d10_loo_min_lower {got[2]!r} {got[3]}")
+        print(f"proxy_d10_idsw_diff {got[4]!r}")
+        print(f"pin_ok {got[5]}")
+        return 0
     v = compute(a.mode, a.csv)
     if a.mode == "proxy-s8":
         print(f"proxy_s8_diff {v[0]!r}")
