@@ -903,3 +903,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 07's first direction spent on one gating rule.
 - Evidence: research/designs/2026-11-10-gated-light-carrier.md; research/decisions-log.md OC-089..OC-092
 - Source: conversation 2026-11-10.
+
+## 2026-11-10 · Gate-committed · G-0018 D10: paired bootstrap 95% CI lower bound of gated light carrier stride 12 - LK stride 8 HOTA > -1 on SportsMOT val
+- Decision: Commit G-0018 before any D10 run: per SportsMOT val sequence, mean HOTA of the 12 candidate stride12 rows (results/d10_val_gate.csv) minus mean HOTA of the 8 LK stride8 rows (results/d10_val_lk.csv); lower bound of the 95% paired bootstrap CI (seed 20261110) > −1.
+- Why: Owner Ruling 2026-11-10 "Goal 07: robust light carrier, gate on SportsMOT val, stop rules"; Design Note research/designs/2026-11-10-gated-light-carrier.md (Proposed Gates); OC-093 (two files).
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0018.toml @ 767cc18b2cdc sha256:a908e439d5aa5d042275c9aac1ec1292dd344148287d08fa0a8fb52921ed0e0c
+- Source: research-gate §2, 2026-11-10.
+
+## 2026-11-10 · Gate-committed · G-0019 D10: mean per-sequence IDSW difference of gated light carrier stride 12 - LK stride 8 <= 0 on SportsMOT val
+- Decision: Commit G-0019 before any D10 run: on the same two files, mean over the 45 val sequences of (candidate 12-phase mean IDSW − LK stride-8 8-phase mean IDSW) ≤ 0.
+- Why: Owner Ruling 2026-11-10 "Goal 07 D10: identity bar and robust pin rule".
+- Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
+- Evidence: research/gates/G-0019.toml @ 767cc18b2cdc sha256:14fd0627c3176c044b9b095a8d4ea0f94647a94e495f329bee725013269d4a0f
+- Source: research-gate §2, 2026-11-10.
