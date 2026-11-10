@@ -155,3 +155,4 @@ Derived, not in git: cached detections `runs/dets/<split>/<seq>.npz`
   - dancetrack0090 f838c8aaebb494df4c0f7edb8aa3cf93b853b9ee64f86902eb9b58ffbbfd424e
   - dancetrack0094 7a07b9138d30b3fde07af7af2b5d3c6b7e52a904cd59c2abf4322837547cc71c
   - dancetrack0097 099b20f1b0792f4cb8a46a64b63708a75e2da9c5a249f354707108e19c2b6203
+- Review archive (Goal 06): `runs/archive/goal06_review_2026-11-10.tar.gz`, 848,879,431 bytes, sha256 `38dacad034a19e47686a35960f38593eb896e0bf63b88a58ccbda094b57d83ae`; contents in research/review/goal-06-review-data.md.

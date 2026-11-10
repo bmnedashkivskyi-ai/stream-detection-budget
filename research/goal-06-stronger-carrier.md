@@ -1,6 +1,6 @@
 # Goal Note: Stronger box carrier at fixed stride 12 vs the LK tracker at stride 8 on DanceTrack
 
-Date: 2026-11-07 · Status: open
+Date: 2026-11-07 · Status: closed positive within the tested scope, 2026-11-10 (Ledger Goal-closed; margin inside noise, see D9 outcome note)
 
 Commit this note and record a `Goal-opened` Ledger entry before the
 first direction under it (spec §4.6, ADR-0006). The numbers below are

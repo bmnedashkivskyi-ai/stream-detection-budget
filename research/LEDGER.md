@@ -868,3 +868,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A fragile pass read as a firm one; the outcome note and the critique carry the limits.
 - Evidence: research/gates/G-0017.toml; research/designs/2026-11-09-light-detector-carrier.outcome.md; research/diagnostics/G-0017_critique_output.txt
 - Source: 2026-11-10.
+
+## 2026-11-10 · Goal-closed · Goal 06 positive within the tested scope, by a margin inside noise
+- Decision: Close Goal 06 as positive within its scope: torchvision Faster R-CNN R50-FPN v2 (COCO person) at a fixed stride of 12 (12-phase mean), with a light detector (Faster R-CNN MobileNetV3-Large-FPN, COCO person) on every non-call frame that only moves existing tracks (D9, configs/d9_attempt01.json), against the LK tracker at a fixed stride of 8 (8-phase mean), DanceTrack val used a second time. G-0017 passed (−0.9691300907283805 > −1), in the critic's wording: non-inferiority shown by 0.03 above the bar, not robust to a t-interval or single-sequence removal, point estimate about equal (+0.08 HOTA), MOTA worse and IDSW higher, best of 1, no net-compute claim. D8 (RAFT-small dense flow) closed negative on the dev proxy; G-0016 stays committed without a [result]. The data are kept for review (research/review/goal-06-review-data.md).
+- Why: Owner: "так закривай. дані збережи для можливого ревіью."
+- Cost if wrong: A fragile pass closes the Goal; the outcome note and the critique carry the limits.
+- Evidence: research/goal-06-stronger-carrier.md; research/gates/G-0017.toml; research/designs/2026-11-09-light-detector-carrier.outcome.md; research/review/goal-06-review-data.md
+- Source: conversation 2026-11-10.
