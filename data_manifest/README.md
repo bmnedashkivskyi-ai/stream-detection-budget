@@ -156,3 +156,9 @@ Derived, not in git: cached detections `runs/dets/<split>/<seq>.npz`
   - dancetrack0094 7a07b9138d30b3fde07af7af2b5d3c6b7e52a904cd59c2abf4322837547cc71c
   - dancetrack0097 099b20f1b0792f4cb8a46a64b63708a75e2da9c5a249f354707108e19c2b6203
 - Review archive (Goal 06): `runs/archive/goal06_review_2026-11-10.tar.gz`, 848,879,431 bytes, sha256 `38dacad034a19e47686a35960f38593eb896e0bf63b88a58ccbda094b57d83ae`; contents in research/review/goal-06-review-data.md.
+
+## SportsMOT (Goal 07)
+
+- Source: Hugging Face mirror `MCG-NJU/SportsMOT` (official authors' organisation), revision `1b0b418ea611a8e934f1e773313e719e4fa1265e`, files `dataset/train.tar` (6,703,191,552 bytes, sha256 `dc8edc8126bcb66611e768679f618a14880510944dc0e07959c00c0c14722341`) and `dataset/val.tar` (6,592,876,544 bytes, sha256 `35f1c585297426a2ec104f645c6bf8684e7e856c536775b167fe3f2ffd388ac3`), both verified against the LFS oids on 2026-11-10. Licence: CC BY-NC 4.0 (non-commercial research use). Paper: Cui et al., ICCV 2023, arXiv 2304.05170.
+- Kept: the tars in `data/sportsmot/_download/` (gitignored); extracted with macOS `._*` entries excluded into `data/sportsmot/train/` (45 sequences, 28,574 frames) and `data/sportsmot/val/` (45 sequences, 26,970 frames); 1280×720, 25 fps, MOTChallenge layout (`img1/`, `gt/gt.txt`, `seqinfo.ini`).
+- Val is gate data for Goal 07: no detector cache, run or look at its labels before a direction's gate is committed and its proxy is met. Only the train labels were looked at (format check).
