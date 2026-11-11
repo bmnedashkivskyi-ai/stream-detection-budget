@@ -86,6 +86,7 @@ compute, and where a skipped practice would have caught something.
 
 | 2026-11-05 | D2 code branch c362f1d..5a5f925 | final review (opus) | 1 | 1 Critical: scripts/d1_attempt.sh and d2_attempt.sh used `cmp A B && echo` under `set -e`, which does not stop on A != B; D1 acceptance re-checked by the orchestrator with cmp on all three attempts: identical, so no D1 number is affected |
 | 2026-11-07 | D8 train1 flow cache, pass A (scripts/d8_flow.sh) | about 20 min GPU (19 of 20 sequences written, last file 12:23; estimate from the log's ms per pair) | process ended while writing dancetrack0049 (a .tmp.npy left, no exit line in the log, pass B never started); the session ended with it, cause not recorded. Partial cache not used: whole job re-run 2026-11-09 (A, B, compare). |
+| 2026-11-10 | D10 d9ref_A (scripts/d10_base.sh, light stride12, D9 config) | about 12 min CPU (phase 0 done, phase 1 partway; log ends 16:58) | the process ended with the session; no exit line; the host was up again at 2026-11-11 09:32, cause not recorded. LK base A and B had finished and A == B was re-checked on 2026-11-11. Partial d9ref output not used: the d9ref part re-run with D10_RESUME=d9ref (A and B). |
 
 ## Where a skipped practice would have caught something
 
