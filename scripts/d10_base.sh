@@ -4,6 +4,7 @@
 #   results/d10_dev_base.csv   LK stride8 (8 phases) + stride12 (12 phases)   45 x 20 = 900 rows
 #   results/d10_dev_d9ref.csv  light stride12 with configs/d10_d9ref.json (D9 unchanged)  45 x 12 = 540 rows
 # B copies -> runs/d10_dev/check/. Needs scripts/d10_caches.sh train first.
+# D10_RESUME=d9ref: keep the finished LK base (A and B), re-check A == B, run only the d9ref part.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=".venv/bin/python -X faulthandler"
@@ -26,8 +27,14 @@ run_light() { # $1 runs dir, $2 out csv
     --runs "$1" --out "$2" --workers 4 > "$1.log" 2>&1
   test "$(($(wc -l < "$2")-1))" -eq 540   # 45 sequences x 12
 }
-run_lk runs/d10_dev/base_A results/d10_dev_base.csv
-run_lk runs/d10_dev/base_B $C/d10_dev_base_B.csv
+if [ "${D10_RESUME:-}" = d9ref ]; then
+  test "$(($(wc -l < results/d10_dev_base.csv)-1))" -eq 900
+  test "$(($(wc -l < $C/d10_dev_base_B.csv)-1))" -eq 900
+  echo "resume: LK base kept"
+else
+  run_lk runs/d10_dev/base_A results/d10_dev_base.csv
+  run_lk runs/d10_dev/base_B $C/d10_dev_base_B.csv
+fi
 scripts/ab_check.sh results/d10_dev_base.csv $C/d10_dev_base_B.csv runs/d10_dev/base_A runs/d10_dev/base_B
 run_light runs/d10_dev/d9ref_A results/d10_dev_d9ref.csv
 run_light runs/d10_dev/d9ref_B $C/d10_dev_d9ref_B.csv
