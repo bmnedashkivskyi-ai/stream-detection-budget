@@ -2,6 +2,7 @@
 # Run one D10 dev attempt twice (A, B) on the 45 SportsMOT train sequences, require A == B,
 # then the proxy. Usage: scripts/d10_attempt.sh NN   (config configs/d10_attemptNN.json; needs
 # scripts/d10_caches.sh train and scripts/d10_base.sh first)
+# D10_RESUME=B: keep a finished pass A (540 rows; its meta checks are re-run), run pass B onwards (OC-094).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 NN=${1:?usage: scripts/d10_attempt.sh NN}; CFG=configs/d10_attempt$NN.json
@@ -23,7 +24,12 @@ run() { # $1 runs dir, $2 out csv
     --runs "$1" --out "$2" --workers 4 > "$1.log" 2>&1
   test "$(($(wc -l < "$2")-1))" -eq 540   # 45 sequences x 12 phases
 }
-run runs/d10_dev/attempt${NN}_A results/d10_dev_attempt$NN.csv
+if [ "${D10_RESUME:-}" = B ]; then
+  test "$(($(wc -l < results/d10_dev_attempt$NN.csv)-1))" -eq 540
+  echo "resume: pass A kept"
+else
+  run runs/d10_dev/attempt${NN}_A results/d10_dev_attempt$NN.csv
+fi
 $PY -c 'import json,sys; m=json.load(open(sys.argv[1]+".meta.json")); sys.exit(0 if m.get("tracker")=="light" and m.get("carrier_config_sha256")==sys.argv[2] else 1)' results/d10_dev_attempt$NN.csv $SHA \
   || { echo "attempt $NN A meta tracker != light or carrier_config_sha256 != sha256 of $CFG" >&2; exit 6; }
 $PY -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]+".meta.json"))["dets_sha256"]==json.load(open(sys.argv[2]+".meta.json"))["dets_sha256"] else 1)' $BASE results/d10_dev_attempt$NN.csv \
