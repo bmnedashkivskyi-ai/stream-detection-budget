@@ -1,0 +1,13 @@
+| arm | HOTA | DetA | AssA | MOTA | IDF1 | IDSW |
+|---|---|---|---|---|---|---|
+| LK stride 8 | 25.87 | 21.80 | 32.83 | -243.14 | 24.20 | 78.67 |
+| LK stride 12 | 24.45 | 20.83 | 30.74 | -248.93 | 23.29 | 81.27 |
+| D9 unchanged s12 | 24.80 | 21.11 | 31.09 | -249.81 | 23.10 | 86.93 |
+| attempt 01 s12 | 25.51 | 21.34 | 32.62 | -248.36 | 23.85 | 74.56 |
+
+paired mean difference, attempt 01 minus arm (sequences better / 45 on HOTA):
+- vs LK stride 8: HOTA -0.36, DetA -0.46, AssA -0.20, MOTA -5.22, IDF1 -0.36, IDSW -4.12; HOTA better on 13/45
+- vs LK stride 12: HOTA +1.06, DetA +0.52, AssA +1.88, MOTA +0.56, IDF1 +0.56, IDSW -6.71; HOTA better on 37/45
+- vs D9 unchanged s12: HOTA +0.70, DetA +0.23, AssA +1.53, MOTA +1.44, IDF1 +0.75, IDSW -12.37; HOTA better on 33/45
+
+veto share: 1014911/5375364 = 0.189 of Hungarian pairs (all 540 jobs)
