@@ -70,4 +70,4 @@ within the tested scope).
 
 ## Directions
 <Appended as they open.>
-- 2026-11-10 · research/designs/2026-11-10-gated-light-carrier.md · open (D10)
+- 2026-11-10 · research/designs/2026-11-10-gated-light-carrier.md · closed positive within scope 2026-11-12 (D10; G-0018, G-0019 passed)

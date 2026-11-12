@@ -973,3 +973,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Exploratory dev figures read as evaluated; an untested cause read as a finding.
 - Evidence: research/designs/2026-11-10-gated-light-carrier.outcome.reaudit1.diff
 - Source: claim-audit, fresh subagent (sonnet), 2026-11-12.
+
+## 2026-11-12 · Ruling · claim-audit: research/designs/2026-11-10-gated-light-carrier.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/designs/2026-11-10-gated-light-carrier.outcome.reaudit1.diff; previous findings: "2026-11-12 · Ruling · claim-audit: research/designs/2026-11-10-gated-light-carrier.outcome.md — blocking"). Every previous finding "resolved". Minor notes, not blocking: the precision check's frame subsampling (every 10th frame of every 9th sorted train sequence) is not named in the note; "the val veto count 853,911/4,466,292 has no stored command in the note or Ledger; it is reproducible from the tracked results/d10_val_gate.csv.timing.json by summing jobs' snap_vetoed and snap_pairs". The command is recorded here: `jq '[.jobs[]|.snap_vetoed]|add, ([.jobs[]|.snap_pairs]|add)' results/d10_val_gate.csv.timing.json` (prints 853911 and 4466292).
+- Why: Auditor, quoted: "Verdict: clear (Residual minor notes under Claims; none is an ORPHAN or TOO BROAD.)"
+- Cost if wrong: None beyond the minor notes.
+- Evidence: research/designs/2026-11-10-gated-light-carrier.outcome.md, research/designs/2026-11-10-gated-light-carrier.outcome.reaudit1.diff
+- Source: claim-audit re-audit, fresh subagent (sonnet), 2026-11-12.
+
+## 2026-11-12 · Direction-closed · D10 (Goal 07, direction 1): positive within its scope, G-0018 and G-0019 passed
+- Decision: Close D10 positive within the scope of its Design Note: on SportsMOT val (first use), G-0018 passed (−0.15093653766785042 > −1) and G-0019 passed (−3.7425925925925925 ≤ 0) with configs/d10_attempt01.json (single pre-pinned attempt, 1 of 10 dev attempts used). Reported in the critic's wording (Ruling 2026-11-12 "Owner accepts the critic's wording for G-0018 and G-0019"): HOTA not worse than LK stride 8 by more than 1 point, not shown better; fewer identity switches on average, not on every sequence; MOTA and DetA worse; MOTA's error count above the GT box count in both arms; no compute claim.
+- Why: research-cycle step 7 (pass); G-0018 and G-0019 on_pass; claim audit clear.
+- Cost if wrong: The MOTA and DetA losses could be overlooked; the outcome note states them.
+- Evidence: research/gates/G-0018.toml, research/gates/G-0019.toml; research/designs/2026-11-10-gated-light-carrier.outcome.md; research/diagnostics/G-0018_G-0019_critique_output.txt
+- Source: 2026-11-12.
