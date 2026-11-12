@@ -959,3 +959,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A claim from D10 that omits MOTA/DetA, the FP-dominated regime, best of 1, or the compute difference would mislead.
 - Evidence: research/diagnostics/G-0018_G-0019_critique.py and research/diagnostics/G-0018_G-0019_critique_output.txt (the critic's script, copied verbatim; reproduces its output); results/d10_val_gate.csv, results/d10_val_lk.csv @ f67715b
 - Source: results-critique, fresh subagent (opus), 2026-11-12.
+
+## 2026-11-12 · Ruling · Owner accepts the critic's wording for G-0018 and G-0019
+- Decision: D10 is reported positive within its scope in the critic's wording: on SportsMOT val (first use), HOTA not worse than LK stride 8 by more than 1 point (CI lower bound −0.15), not "better" (point estimate +0.20, CI contains 0; dev −0.36); on average fewer identity switches per sequence (−3.74, about 5.6% fewer; more on 16 of 45 sequences); MOTA worse by 3.26 and DetA worse by 0.30, the HOTA comes from association (AssA +0.82); both arms in a false-positive-dominated regime (HOTA about 30, mean MOTA about −150, unfiltered COCO-person detector, OC-092); single pre-pinned attempt (1 of 10 budgeted); no compute claim (0.67× the R50 calls plus the light detector on every non-call frame), the light cost cited from data_manifest/README.md, never flow_ms.
+- Why: Owner chose "Прийняти формулювання критика (Recommended)" for "2026-11-12 · Ruling · Results critique of G-0018 and G-0019: blocking (claims)".
+- Cost if wrong: The report could still be read as a stronger result; the claim audit checks the wording.
+- Evidence: research/gates/G-0018.toml, research/gates/G-0019.toml; research/diagnostics/G-0018_G-0019_critique_output.txt
+- Source: conversation 2026-11-12.
