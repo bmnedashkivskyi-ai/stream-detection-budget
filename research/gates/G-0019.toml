@@ -1,6 +1,6 @@
 id = "G-0019"
 title = "D10: mean per-sequence IDSW difference of gated light carrier stride 12 - LK stride 8 <= 0 on SportsMOT val"
-status = "committed"
+status = "passed"
 plan = "docs/superpowers/plans/2026-11-10-d10-gated-light.md"
 design_note = "research/designs/2026-11-10-gated-light-carrier.md"
 
@@ -16,3 +16,13 @@ Owner Ruling 2026-11-10 "Goal 07 D10: identity bar and robust pin rule": "Сер
 """
 on_pass = "with G-0018: results-critique, claim audit, then report D10 (Goal 07 direction 1) within its scope; a pass of only one of G-0018/G-0019 is reported as such"
 on_fail = "close D10 (Goal 07 direction 1) negative; document as negative result"
+
+[result]
+value = -3.7425925925925925
+recomputed_from = "results/d10_val_gate.csv"
+recompute_cmd = ".venv/bin/python research/gates/cmds/G-0019_exact.py"
+verdict = "passed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0019_blind.py"
+blind_value = -3.7425925925925925
+date = 2026-11-12

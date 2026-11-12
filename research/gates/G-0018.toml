@@ -1,6 +1,6 @@
 id = "G-0018"
 title = "D10: paired bootstrap 95% CI lower bound of gated light carrier stride 12 - LK stride 8 HOTA > -1 on SportsMOT val"
-status = "committed"
+status = "passed"
 plan = "docs/superpowers/plans/2026-11-10-d10-gated-light.md"
 design_note = "research/designs/2026-11-10-gated-light-carrier.md"
 
@@ -16,3 +16,13 @@ Owner Ruling 2026-11-10 "Goal 07: robust light carrier, gate on SportsMOT val, s
 """
 on_pass = "with G-0019: results-critique, claim audit, then report D10 (Goal 07 direction 1) within its scope; a pass of only one of G-0018/G-0019 is reported as such"
 on_fail = "close D10 (Goal 07 direction 1) negative; document as negative result"
+
+[result]
+value = -0.15093653766785042
+recomputed_from = "results/d10_val_gate.csv"
+recompute_cmd = ".venv/bin/python -m sdb.gate_stats G-0018 results/d10_val_gate.csv results/d10_val_lk.csv"
+verdict = "passed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0018_blind.py"
+blind_value = -0.15093653766785042
+date = 2026-11-12

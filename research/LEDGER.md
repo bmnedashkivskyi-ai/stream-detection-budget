@@ -931,3 +931,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A resume bug could mix outputs from two code states or reuse a stale phase; guarded by the byte-identity check and A == B.
 - Evidence: research/process-log.md (Lost compute, 2026-11-10 and 2026-11-11)
 - Source: conversation 2026-11-12.
+
+## 2026-11-12 · Ruling · G-0019 own and blind values differ by one ulp
+- Decision: The first own recompute of G-0019 (`.venv/bin/python -m sdb.gate_stats G-0019 results/d10_val_gate.csv results/d10_val_lk.csv`) printed −3.742592592592593; the blind recompute printed −3.7425925925925925. Cause: summation order only (np.mean's pairwise sum vs a left-to-right sum) on the same definition; IDSW are integers, so the value is the rational −2021/540, whose nearest double is −3.7425925925925925. The own recompute for the gate is re-derived in exact arithmetic (research/gates/cmds/G-0019_exact.py), which prints −2021/540 and −3.7425925925925925, equal to the blind value. Neither earlier number was chosen; no averaging.
+- Why: research-gate §3.4: on disagreement, find the cause and re-derive. The two numbers differ by 4.4e−16 against a bar of 0 at a distance of 3.74.
+- Cost if wrong: None for the verdict: both values and the exact value are ≤ 0 by 3.74.
+- Evidence: research/gates/cmds/G-0019_exact.py, research/gates/cmds/G-0019_blind.py @ 18476b3; results/d10_val_gate.csv, results/d10_val_lk.csv @ f67715b
+- Source: research-gate §3.4, 2026-11-12.
+
+## 2026-11-12 · Gate-evaluated · G-0018 D10: paired bootstrap 95% CI lower bound of gated light carrier stride 12 - LK stride 8 HOTA > -1 on SportsMOT val — passed
+- Decision: G-0018 value −0.15093653766785042 against the bar > −1: passed. Recomputed from results/d10_val_gate.csv and results/d10_val_lk.csv (committed f67715b, after the gate; one script at 33f1d1a, each file A == B) with `.venv/bin/python -m sdb.gate_stats G-0018 results/d10_val_gate.csv results/d10_val_lk.csv`; blind recompute by a fresh subagent gave −0.15093653766785042 with its own script (research/gates/cmds/G-0018_blind.py). First use of SportsMOT val.
+- Why: on_pass applies: "with G-0019: results-critique, claim audit, then report D10 (Goal 07 direction 1) within its scope; a pass of only one of G-0018/G-0019 is reported as such". Blind brief, quoted: "Compute one number from raw files, independently. … Do not use or read any code under sdb/ or scripts/ or any existing file under research/gates/ (including research/gates/cmds/); do not read research/LEDGER.md or any results summary. Write your own script at research/gates/cmds/G-0018_blind.py … Raw files: - results/d10_val_gate.csv - results/d10_val_lk.csv Metric definition (verbatim): <G-0018 metric text> Report back: the exact command you ran and the value it printed (full precision), nothing else."
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0018.toml [result]; research/gates/cmds/G-0018_blind.py @ 18476b3
+- Source: research-gate §3, 2026-11-12.
+
+## 2026-11-12 · Gate-evaluated · G-0019 D10: mean per-sequence IDSW difference of gated light carrier stride 12 - LK stride 8 <= 0 on SportsMOT val — passed
+- Decision: G-0019 value −3.7425925925925925 (exactly −2021/540) against the bar ≤ 0: passed. Recomputed from the same two files with `.venv/bin/python research/gates/cmds/G-0019_exact.py` after a one-ulp difference between the first own recompute and the blind value (Ruling above); blind recompute by a fresh subagent gave −3.7425925925925925 with its own script (research/gates/cmds/G-0019_blind.py).
+- Why: on_pass as for G-0018. Blind brief, quoted: the G-0018 brief with G-0019 in place of G-0018 and the G-0019 metric text verbatim.
+- Cost if wrong: None for the verdict: own (exact) and blind values agree to full precision; the first own value differed by 4.4e−16.
+- Evidence: research/gates/G-0019.toml [result]; research/gates/cmds/G-0019_exact.py, research/gates/cmds/G-0019_blind.py @ 18476b3
+- Source: research-gate §3, 2026-11-12.
