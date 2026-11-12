@@ -987,3 +987,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The MOTA and DetA losses could be overlooked; the outcome note states them.
 - Evidence: research/gates/G-0018.toml, research/gates/G-0019.toml; research/designs/2026-11-10-gated-light-carrier.outcome.md; research/diagnostics/G-0018_G-0019_critique_output.txt
 - Source: 2026-11-12.
+
+## 2026-11-12 · Ruling · Goal 07 direction 2: MOTA and DetA not lower on average than LK stride 8
+- Decision: Goal 07 direction 2 targets the MOTA and DetA losses of D10 with the same light detector (MobileNetV3-Large-FPN) and the same expensive detector schedule (R50 at stride 12). Its gates add MOTA and DetA bars in the form of G-0019: on SportsMOT val, the mean over sequences of the per-sequence difference (candidate 12-phase mean − LK stride-8 8-phase mean) ≥ 0, a point estimate without a CI, one gate per metric. The HOTA and identity bars of the Goal stay (as G-0018, G-0019).
+- Why: Owner, on what direction 2 should fix: "погані MOTA і DetA: хочу напрям, який їх не погіршує"; on the light detector: "так" to keeping the same light detector (my reading, stated back to the owner); on the bar: "у середньому не нижчі, як IDSW".
+- Cost if wrong: Point-estimate bars can pass or fail on noise; on val D10 was −3.26 MOTA (CI [−4.03, −2.51]) and −0.30 DetA, so the bar asks for the whole gap to close.
+- Evidence: research/diagnostics/d10_error_decomp_output.txt (exploratory, dev); research/diagnostics/G-0018_G-0019_critique_output.txt
+- Source: conversation 2026-11-12.
