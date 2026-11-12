@@ -7,6 +7,13 @@ Runs directory layout: <runs>/<schedule>[_p<phase>]/<seq>.txt
 Tracking jobs (schedule, phase, seq) run in spawned worker processes; each
 job builds its own schedule (fresh BudgetedTrigger per sequence). TrackEval
 runs in the parent per (schedule, phase) directory.
+
+Resume (Ledger Ruling 2026-11-12): <runs>.state/ holds fingerprint.json (the run's
+inputs), jobs/<schedule>_p<phase>__<seq>.json (one per finished tracking job, written by
+the parent after the job's MOT file) and eval/<run dir name>.json (per-sequence metrics of
+one evaluated (schedule, phase)). Without --resume the state is cleared at the start; with
+--resume the fingerprint must match and finished jobs and evaluations are reused. The CSV
+is the same bytes either way.
 """
 from __future__ import annotations
 
@@ -16,7 +23,9 @@ import datetime
 import hashlib
 import json
 import multiprocessing as mp
+import os
 import resource
+import shutil
 import subprocess
 import sys
 import time
@@ -186,6 +195,67 @@ def timing_path(out: Path) -> Path:
     return out.with_name(out.name + ".timing.json")
 
 
+def state_dir(runs: Path) -> Path:
+    """Resume state lives next to the runs directory, never inside it (A/B diffs runs dirs)."""
+    return Path(str(runs) + ".state")
+
+
+def _write_json_atomic(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w") as fh:
+        fh.write(json.dumps(obj, indent=1) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    tmp.replace(path)
+
+
+def _read_state(path: Path):
+    """A state file, or None if it is missing or unreadable (a host crash can leave it empty)."""
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def _fsync_file(path: Path) -> None:
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _job_key(schedule: str, phase: int, seq: str) -> str:
+    return f"{schedule}_p{phase}__{seq}"
+
+
+def _fingerprint(a, seqs_sha: dict, light_sha: dict | None, trig_sha: str,
+                 carrier_sha: str | None) -> dict:
+    """Everything a stored job or evaluation depends on. Code: the git tree ids of sdb/
+    and the vendored TrackEval at HEAD plus a hash of any uncommitted diff in them."""
+    code = {d: _git("rev-parse", f"HEAD:{d}").strip() for d in ("sdb", "third_party/TrackEval")}
+    code["diff_sha256"] = hashlib.sha256(
+        _git("diff", "HEAD", "--", "sdb", "third_party/TrackEval").encode()).hexdigest()
+    code["status_sha256"] = hashlib.sha256(_git(
+        "status", "--porcelain", "--untracked-files=all", "--", "sdb",
+        "third_party/TrackEval").encode()).hexdigest()
+    data = {}
+    for q in a.seqs:  # GT and frame list the evaluation and the jobs read
+        d = Path(a.data) / q
+        data[q] = {f: (_sha_file(d / f) if (d / f).is_file() else None)
+                   for f in ("gt/gt.txt", "seqinfo.ini")}
+        data[q]["img1"] = sorted(p.name for p in (d / "img1").glob("*.jpg"))
+        data[q]["img1"] = hashlib.sha256("\n".join(data[q]["img1"]).encode()).hexdigest()
+    return {"data": str(a.data), "dets": str(a.dets), "seqs": list(a.seqs),
+            "schedules": list(a.schedules), "tracker": a.tracker,
+            "light_dets": None if a.light_dets is None else str(a.light_dets),
+            "flow_cache": None if a.flow_cache is None else str(a.flow_cache),
+            "trigger_config_sha256": trig_sha or None, "carrier_config_sha256": carrier_sha,
+            "dets_sha256": seqs_sha, "light_dets_sha256": light_sha, "code": code,
+            "data_sha256": data}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -204,6 +274,9 @@ def main(argv=None) -> int:
     ap.add_argument("--light-dets", type=Path,
                     help="light: directory of <seq>.npz light-detector caches (sdb.detect --model ...)")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--resume", action="store_true",
+                    help="reuse finished tracking jobs and evaluations from <runs>.state "
+                         "(inputs must match the stored fingerprint)")
     a = ap.parse_args(argv)
     if len(set(a.seqs)) != len(a.seqs):
         ap.error("duplicate names in --seqs")
@@ -290,6 +363,21 @@ def main(argv=None) -> int:
                                    f"{carrier_cfg['light_model']!r}")
     for stale in (a.out, meta_path(a.out), timing_path(a.out)):  # only after validation
         stale.unlink(missing_ok=True)
+    st = state_dir(a.runs)
+    fp = _fingerprint(a, {q: _sha_file(a.dets / f"{q}.npz") for q in a.seqs},
+                      None if light is None else
+                      {q: _sha_file(a.light_dets / f"{q}.npz") for q in a.seqs},
+                      sha, carrier_sha)
+    if a.resume:
+        fpf = st / "fingerprint.json"
+        if not fpf.is_file():
+            ap.error(f"--resume: no state at {st}")
+        if json.loads(fpf.read_text()) != json.loads(json.dumps(fp)):
+            ap.error(f"--resume: inputs differ from the stored fingerprint {fpf}")
+    if not a.resume:
+        (st / "fingerprint.json").unlink(missing_ok=True)  # first: a half-removed state never resumes
+        shutil.rmtree(st, ignore_errors=True)
+        _write_json_atomic(st / "fingerprint.json", fp)
     raw_argv = list(sys.argv if argv is None else ["run_schedules", *argv])
 
     jobs = []
@@ -298,9 +386,31 @@ def main(argv=None) -> int:
             for seq in a.seqs:
                 jobs.append((sch, ph, seq, str(a.data), str(a.dets), str(a.runs),
                              trig_params, a.tracker, embed_cfg, raft, light))
-    ctx = mp.get_context("spawn")
-    with ctx.Pool(a.workers) as pool:
-        done = pool.map(_job, jobs, chunksize=1)
+    finished = {}  # (schedule, phase, seq) -> _job result, stored or fresh
+    for j in jobs:
+        f = st / "jobs" / f"{_job_key(*j[:3])}.json"
+        r = _read_state(f) if a.resume else None
+        mot = run_dir(a.runs, j[0], j[1]) / f"{j[2]}.txt"
+        if r is not None and mot.is_file() and _sha_file(mot) == r.get("mot_sha256"):
+            finished[tuple(j[:3])] = (r["schedule"], r["phase"], r["seq"], r["calls"],
+                                      r["frames"], r["timing"])
+        elif a.resume:
+            f.unlink(missing_ok=True)  # unreadable, or its tracker file is gone or differs
+    todo = [j for j in jobs if tuple(j[:3]) not in finished]
+    if a.resume:
+        print(f"resume: {len(jobs) - len(todo)} of {len(jobs)} tracking jobs stored", flush=True)
+    if todo:
+        ctx = mp.get_context("spawn")
+        with ctx.Pool(a.workers) as pool:
+            for r in pool.imap_unordered(_job, todo, chunksize=1):
+                s_, p_, q_, c_, n_, t_ = r
+                mot = run_dir(a.runs, s_, p_) / f"{q_}.txt"
+                _fsync_file(mot)  # data on disk before the marker that vouches for it
+                _write_json_atomic(st / "jobs" / f"{_job_key(s_, p_, q_)}.json",
+                                   {"schedule": s_, "phase": p_, "seq": q_, "calls": c_,
+                                    "frames": n_, "timing": t_, "mot_sha256": _sha_file(mot)})
+                finished[(s_, p_, q_)] = r
+    done = [finished[tuple(j[:3])] for j in jobs]  # job order, as pool.map gave it
     peak_kb = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
     print(f"peak worker RSS (max over workers): {peak_kb / 1024:.0f} MiB", flush=True)
     info = {(s, p, q): (c, n) for s, p, q, c, n, _ in done}
@@ -318,7 +428,16 @@ def main(argv=None) -> int:
     for sch in a.schedules:
         for ph in phases_of(sch):
             frames = {q: info[(sch, ph, q)][1] for q in a.seqs}
-            res = evaluate(a.data, run_dir(a.runs, sch, ph), frames)
+            ef = st / "eval" / f"{run_dir(a.runs, sch, ph).name}.json"
+            mots = {q: _sha_file(run_dir(a.runs, sch, ph) / f"{q}.txt") for q in a.seqs}
+            stored = _read_state(ef) if a.resume else None
+            if stored is not None and stored.get("mot_sha256") == mots:
+                res = stored["metrics"]
+                print(f"stored evaluation {sch} p{ph}", flush=True)
+            else:
+                res = evaluate(a.data, run_dir(a.runs, sch, ph), frames)
+                _write_json_atomic(ef, {"mot_sha256": mots,
+                                        "metrics": {q: res[q] for q in a.seqs}})
             for q in a.seqs:
                 rows_out.append({"schedule": sch, "phase": ph, "seq": q,
                                  "calls": info[(sch, ph, q)][0], "frames": frames[q],
@@ -333,8 +452,11 @@ def main(argv=None) -> int:
         w.writeheader()
         w.writerows(rows_out)
     mtmp = meta_path(a.out).with_suffix(".tmp")
-    mtmp.write_text(json.dumps(build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker, carrier_sha,
-                                                   a.light_dets if light is not None else None), indent=2) + "\n")
+    meta = build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker, carrier_sha,
+                      a.light_dets if light is not None else None)
+    if a.resume:
+        meta["resumed"] = True
+    mtmp.write_text(json.dumps(meta, indent=2) + "\n")
     if any(d[5] is not None for d in done):  # timings never enter the CSV
         timing_path(a.out).write_text(json.dumps(
             {"tracker": a.tracker, "jobs": [d[5] for d in done if d[5] is not None]}, indent=2) + "\n")

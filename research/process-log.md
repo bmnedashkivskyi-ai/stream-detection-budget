@@ -53,6 +53,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-10 | claim auditors ×2 (sonnet) | D9 outcome note: whole, then scoped | blocking (2 unlabelled dev timings, 1 loose decomposition), then clear |
 | 2026-11-10 | builder check (sonnet) | D10 Design Note | 6 questions; 2 to the owner (identity bar, pin rule), 4 settled OC-089..OC-092 |
 | 2026-11-10 | implementer T1 (sonnet) + reviewer/final (opus) + fix round + re-review (sonnet) | D10 amb_iou veto, proxy-d10, G-0018/G-0019 modes, scripts | Approved; 6 Minor fixed in cd1373a (val pin guard in d10_caches.sh, config sha and clean tree in d10_val.sh, env overrides visible, d9ref tied to base). The implementer's dry run wrote 5-frame junk caches into runs/dets/sportsmot_train(_check) and deleted them. |
+| 2026-11-12 | none (orchestrator inline, TDD) + reviewer (opus) | resumable evaluation: run_schedules --resume, d10_val.sh D10_RESUME=1 (Ruling 2026-11-12) | 0 Critical; 1 Important (no fsync: after a host crash a job marker could vouch for an empty tracker file; A == B would catch it) fixed with tests: tracker sha256 in job markers and evaluations, fsync, unreadable state treated as absent; Minor fixed: GT/seqinfo/frame list and untracked code in the fingerprint, fingerprint removed first on a fresh start, log tail on failure in d10_val.sh; Minor accepted: venv not fingerprinted, flow cache by path (raft only), a hard worker death hangs mp.Pool (as before) |
 
 ## Review rounds
 
@@ -76,6 +77,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-06 | D5 Design Note | builder check (sonnet) | 1 | val download/cost, attempt base, gate_stats wiring; all settled as orchestrator calls OC-044..OC-046 |
 | 2026-11-06 | Goal 04 note | claim audit (sonnet) | 1 (whole) + scoped re-audit | 1 ORPHAN: my "25% fewer" (1/12 vs 1/8 is a third fewer); the wrong figure had been in the owner's option text, owner re-confirmed 1/12; 1 minor TOO BROAD |
 | 2026-11-09 | D8 outcome note | claim audit | 1 (whole) + 2 (scoped) | 1 ORPHAN ("within 0.1" was 0.103), 1 wording (CI gap called a mean); re-audit clear |
+| 2026-11-12 | resume change (sdb/run_schedules.py, scripts/d10_val.sh) | code review (opus) | 1 | none Critical; 1 Important (marker without fsync after a host crash), fixed before the val run |
 
 ## Lost compute
 

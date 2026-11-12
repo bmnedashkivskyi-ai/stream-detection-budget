@@ -6,6 +6,9 @@
 #   results/d10_val_gate.csv  candidate: light stride12 (12 phases) with CONFIG   45 x 12 = 540 rows
 #   results/d10_val_lk.csv    LK stride8 (8 phases)                               45 x 8  = 360 rows
 # Usage: scripts/d10_val.sh CONFIG   (the pinned config, e.g. configs/d10_attempt01.json)
+# D10_RESUME=1 after a crash: every pass that has <runs>.state/fingerprint.json is resumed with
+#   run_schedules --resume (stored tracking jobs and evaluations reused, the CSV is the same bytes;
+#   Ruling 2026-11-12 "Evaluation resumable by phase"); a pass without state starts fresh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CFG=${1:?usage: scripts/d10_val.sh CONFIG}
@@ -28,17 +31,26 @@ DETS=runs/dets/sportsmot_val; LIGHT=runs/dets_light/sportsmot_val
 test -d "$DETS" || { echo "$DETS missing (scripts/d10_caches.sh val)" >&2; exit 9; }
 test -d "$LIGHT" || { echo "$LIGHT missing (scripts/d10_caches.sh val)" >&2; exit 9; }
 C=runs/d10_val/check; mkdir -p $C
+resume_flag() { # $1 runs dir; prints --resume (and keeps the dir) or clears the dir
+  if [ "${D10_RESUME:-}" = 1 ] && [ -f "$1.state/fingerprint.json" ]; then
+    echo "resume $1" >&2; echo --resume
+  else
+    rm -rf "${1:?}" "$1.state" "$1.log"
+  fi
+}
 run_gate() { # $1 runs dir, $2 out csv
-  rm -rf "${1:?}"
+  R=$(resume_flag "$1")
   $PY -m sdb.run_schedules --data data/sportsmot/val --dets $DETS --seqs $SEQS \
     --tracker light --schedules stride12 --light-dets $LIGHT --carrier-config $CFG \
-    --runs "$1" --out "$2" --workers 4 > "$1.log" 2>&1
+    --runs "$1" --out "$2" --workers 4 $R >> "$1.log" 2>&1 \
+    || { tail -20 "$1.log" >&2; exit 1; }
   test "$(($(wc -l < "$2")-1))" -eq 540   # 45 sequences x 12 phases
 }
 run_lk() { # $1 runs dir, $2 out csv
-  rm -rf "${1:?}"
+  R=$(resume_flag "$1")
   $PY -m sdb.run_schedules --data data/sportsmot/val --dets $DETS --seqs $SEQS \
-    --tracker lk --schedules stride8 --runs "$1" --out "$2" --workers 4 > "$1.log" 2>&1
+    --tracker lk --schedules stride8 --runs "$1" --out "$2" --workers 4 $R >> "$1.log" 2>&1 \
+    || { tail -20 "$1.log" >&2; exit 1; }
   test "$(($(wc -l < "$2")-1))" -eq 360   # 45 sequences x 8 phases
 }
 run_gate runs/d10_val/gate_A results/d10_val_gate.csv
