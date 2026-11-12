@@ -166,7 +166,8 @@ def parse_light_config(path: Path) -> tuple[dict, str]:
 
 
 def snap_boxes(track_boxes: np.ndarray, light_boxes: np.ndarray, snap_iou: float,
-               snap: str, amb_iou: float | None = None, stats: dict | None = None) -> np.ndarray:
+               snap: str, amb_iou: float | None = None, stats: dict | None = None,
+               detail: dict | None = None) -> np.ndarray:
     """Snap tracks (N,4) onto light-detector boxes (M,4): Hungarian IoU matching, pairs with
     IoU >= snap_iou. A matched track's box becomes the light box ("replace") or the mean of
     the two ("blend"); unmatched tracks are unchanged. Each light box goes to at most one
@@ -176,11 +177,16 @@ def snap_boxes(track_boxes: np.ndarray, light_boxes: np.ndarray, snap_iou: float
     keeps its box, if any other track i' has IoU(i', j) >= amb_iou or any other light box j'
     has IoU(i, j') >= amb_iou. All decisions use the boxes as passed in (before any snap), so
     the order of tracks does not matter. If stats is a dict, stats["pairs"] (Hungarian pairs
-    with IoU >= snap_iou) and stats["vetoed"] are incremented."""
+    with IoU >= snap_iou) and stats["vetoed"] are incremented. If detail is a dict, the lists
+    detail["pairs"], ["vetoed"] and ["snapped"] get those pairs as (track i, light box j) ints;
+    vetoed and snapped are disjoint and together make up pairs. Neither changes the output."""
     out = np.array(track_boxes, np.float32).reshape(-1, 4)
     if stats is not None:
         stats.setdefault("pairs", 0)
         stats.setdefault("vetoed", 0)
+    if detail is not None:
+        for k in ("pairs", "vetoed", "snapped"):
+            detail.setdefault(k, [])
     if len(out) == 0 or len(light_boxes) == 0:
         return out
     light_boxes = np.asarray(light_boxes, np.float32)
@@ -189,12 +195,18 @@ def snap_boxes(track_boxes: np.ndarray, light_boxes: np.ndarray, snap_iou: float
     for i, j in pairs:
         if stats is not None:
             stats["pairs"] += 1
+        if detail is not None:
+            detail["pairs"].append((int(i), int(j)))
         if iou is not None and ((np.delete(iou[:, j], i) >= amb_iou).any()
                                 or (np.delete(iou[i], j) >= amb_iou).any()):
             if stats is not None:
                 stats["vetoed"] += 1
+            if detail is not None:
+                detail["vetoed"].append((int(i), int(j)))
             continue
         out[i] = light_boxes[j] if snap == "replace" else (out[i] + light_boxes[j]) / 2
+        if detail is not None:
+            detail["snapped"].append((int(i), int(j)))
     return out
 
 
@@ -294,7 +306,8 @@ def load_gray(path: Path, s: float = FLOW_SCALE) -> np.ndarray:
 
 def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                  signal=None, timing: dict | None = None, carrier: str = "lk",
-                 flow=None, carrier_cfg: dict | None = None, light_dets: dict | None = None):
+                 flow=None, carrier_cfg: dict | None = None, light_dets: dict | None = None,
+                 snap_hook=None):
     """Track one sequence. dets: npz-like with boxes, scores, frame.
 
     Returns (rows, n_calls) where rows are MOT rows
@@ -321,11 +334,24 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     snap_boxes (carrier_cfg's snap_iou, snap, optional amb_iou veto). With timing a dict,
     timing["snap_pairs"] / ["snap_vetoed"] accumulate the Hungarian pairs and vetoed pairs.
     Light boxes never start, end or revive
-    tracks, and are not used at call frames."""
+    tracks, and are not used at call frames.
+
+    snap_hook (carrier "light" only; Goal 07 dir 2 diagnostics; None = the output above,
+    unchanged): on every non-call frame t >= 2 with tracks (frames without light boxes too) it
+    is called as snap_hook(t, tids, reported, pre, light_all, light_scores, out, detail) with
+    all tracks (reported = misses == 0), pre (N,4) the boxes after the LK step, light_all (M,4)
+    and light_scores (M,) every light box of frame t unfiltered, and out (N,4) and detail the
+    snap_boxes result and detail lists, indexed into the score-filtered light boxes;
+    detail["light_idx"] maps those indices to rows of light_all. On frames without a filtered
+    light box out equals pre and the lists are empty. The returned (N,4) boxes replace the
+    track boxes."""
     dense = carrier == "raft"
     if carrier not in ("lk", "raft", "light"):
         raise ValueError(f"unknown carrier {carrier!r}")
+    if snap_hook is not None and carrier != "light":
+        raise ValueError("snap_hook needs carrier 'light'")
     light_by_frame: dict[int, np.ndarray] = {}
+    light_all_by_frame: dict[int, tuple] = {}   # snap_hook only: unfiltered boxes, scores, idx
     if carrier == "light":
         if light_dets is None or carrier_cfg is None:
             raise ValueError("carrier light needs light_dets and carrier_cfg")
@@ -335,6 +361,12 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
         lk_keep = light_dets["scores"] >= carrier_cfg["light_score"]
         for f in np.unique(light_dets["frame"][lk_keep]):
             light_by_frame[int(f)] = light_dets["boxes"][lk_keep & (light_dets["frame"] == f)]
+        if snap_hook is not None:
+            for f in np.unique(light_dets["frame"]):
+                m = light_dets["frame"] == f
+                light_all_by_frame[int(f)] = (np.asarray(light_dets["boxes"][m], np.float32),
+                                              np.asarray(light_dets["scores"][m], np.float32),
+                                              np.flatnonzero(lk_keep[m]))
     if dense:
         if flow is None or carrier_cfg is None:
             raise ValueError("carrier raft needs flow and carrier_cfg")
@@ -407,7 +439,29 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                 next_id += 1
         else:
             since += 1
-            if carrier == "light" and t >= 2 and tracks and t in light_by_frame:
+            if snap_hook is not None and t >= 2 and tracks:
+                pre = np.array([tr.box for tr in tracks], np.float32).reshape(-1, 4)
+                la, ls, li = light_all_by_frame.get(
+                    t, (np.zeros((0, 4), np.float32), np.zeros(0, np.float32), np.zeros(0, int)))
+                detail = {"pairs": [], "vetoed": [], "snapped": [], "light_idx": li}
+                if t in light_by_frame:
+                    st = {} if timing is not None else None
+                    out = snap_boxes(pre, light_by_frame[t], carrier_cfg["snap_iou"],
+                                     carrier_cfg["snap"], amb_iou=carrier_cfg.get("amb_iou"),
+                                     stats=st, detail=detail)
+                    if st is not None:
+                        timing["snap_pairs"] = timing.get("snap_pairs", 0) + st["pairs"]
+                        timing["snap_vetoed"] = timing.get("snap_vetoed", 0) + st["vetoed"]
+                else:
+                    out = pre.copy()
+                new = np.array(snap_hook(t, [tr.tid for tr in tracks],
+                                         [tr.misses == 0 for tr in tracks], pre, la, ls, out,
+                                         detail), np.float32)
+                if new.shape != pre.shape:
+                    raise ValueError(f"snap_hook returned shape {new.shape}, want {pre.shape}")
+                for tr, b in zip(tracks, new):
+                    tr.box = b
+            elif carrier == "light" and t >= 2 and tracks and t in light_by_frame:
                 st = {} if timing is not None else None
                 snapped = snap_boxes(np.array([tr.box for tr in tracks], np.float32),
                                      light_by_frame[t], carrier_cfg["snap_iou"], carrier_cfg["snap"],
