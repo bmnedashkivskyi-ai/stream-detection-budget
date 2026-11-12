@@ -994,3 +994,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Point-estimate bars can pass or fail on noise; on val D10 was −3.26 MOTA (CI [−4.03, −2.51]) and −0.30 DetA, so the bar asks for the whole gap to close.
 - Evidence: research/diagnostics/d10_error_decomp_output.txt (exploratory, dev); research/diagnostics/G-0018_G-0019_critique_output.txt
 - Source: conversation 2026-11-12.
+
+## 2026-11-12 · Ruling · Goal 07 direction 2: selection analysis on dev before the Design Note
+- Decision: Before Goal 07 direction 2's Design Note, a selection analysis on SportsMOT train (dev only) checks hypotheses H0–H5 in order on the closed D10 carrier, unchanged, and bounds five oracle fixes O1–O5 that read dev GT. The plan is docs/superpowers/plans/2026-11-12-goal07-dir2-selection.md. No direction-2 candidate is run, and val is not touched. The owner then picks direction 2 from the selection note.
+- Why: Owner: "побудуй план перевірки всіх гіпотез по черзі, та після цього виберемо напрямок що найбільше перспективно дозволяє підійти до отримання результату". Precedent: research/designs/2026-11-09-goal06-direction2-selection.md.
+- Cost if wrong: About 5 h of CPU replays on dev; oracle bounds can overstate what a real fix reaches.
+- Evidence: docs/superpowers/plans/2026-11-12-goal07-dir2-selection.md; research/diagnostics/d10_error_decomp_output.txt
+- Source: conversation 2026-11-12.
