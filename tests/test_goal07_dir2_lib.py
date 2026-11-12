@@ -87,12 +87,17 @@ def _frame():
     add(3, [4, 0, 14, 20], gid=103, lights=[([0, 0, 10, 20], 0.9)])                  # H2a
     add(4, [7, 0, 17, 20], gid=104, lights=[([0, 0, 10, 20], 0.9)])                  # H2b
     add(5, [30, 0, 40, 20], gid=105, lights=[([0, 0, 10, 20], 0.9)])                 # H2c
-    # H2taken: g's light box is paired with track 13 (no own person, not an event)
+    # H2taken: g's light box is snapped to track 13 (no own person, not an event)
     X = 1000 * len(tracks)
-    add(6, [4, 0, 14, 20], gid=106, lights=[([0, 0, 10, 20], 0.9)])
+    add(6, [7, 0, 17, 20], gid=106, lights=[([0, 0, 10, 20], 0.9)])
     tracks.append((13, [X + 0.5, 0, X + 10.5, 20], True))
+    # g's light box only paired with track 16 in a vetoed pair: not taken, so H2a
+    X = 1000 * len(tracks)
+    add(15, [4, 0, 14, 20], gid=115, lights=[([0, 0, 10, 20], 0.9)])
+    tracks.append((16, [X + 0.5, 0, X + 10.5, 20], True))
     add(7, [30, 0, 40, 20], gid=107, lights=[([0, 0, 10, 20], 0.3)])                # H3low
-    add(8, [30, 0, 40, 20], gid=108)                                                 # H3none
+    add(14, [30, 0, 40, 20], gid=114, lights=[([0.5, 0, 10.5, 20], 0.1)])           # H3vlow
+    add(8, [30, 0, 40, 20], gid=108, lights=[([30, 0, 40, 20], 0.1)])               # H3none
     # non-events
     add(9, [0, 0, 10, 20], gid=109)                          # on its own person
     add(10, [30, 0, 40, 20], rep=False, gid=110)              # not reported
@@ -113,9 +118,9 @@ def _frame():
 def test_classify_exclusive_and_total():
     t, tids, rep, pre, la, ls, out, detail, gt_t, own = _frame()
     got = lib.classify(t, tids, rep, pre, la, ls, out, detail, gt_t, own)
-    assert dict(got) == {1: "H4", 2: "H1", 3: "H2a", 4: "H2b", 5: "H2c", 6: "H2taken",
-                         7: "H3low", 8: "H3none"}
-    assert sorted(c for _, c in got) == sorted(lib.CLASSES)
+    assert dict(got) == {1: "H4", 2: "H1", 3: "H2a", 4: "H2b", 5: "H2c", 6: "H2taken", 15: "H2a",
+                         7: "H3low", 14: "H3vlow", 8: "H3none"}
+    assert set(c for _, c in got) == set(lib.CLASSES) and len(lib.CLASSES) == 9
     # total: exactly the events by definition, each once
     ids, gb = gt_t
     n_ev = 0
@@ -123,7 +128,7 @@ def test_classify_exclusive_and_total():
         g = own.get((tid, t))
         if rep[i] and g is not None and g in ids:
             n_ev += iou_matrix(out[i:i + 1], gb[list(ids).index(g)][None])[0, 0] < 0.5
-    assert len(got) == n_ev == len({tid for tid, _ in got}) == 8
+    assert len(got) == n_ev == len({tid for tid, _ in got}) == 10
     # a frame without GT has no events
     assert lib.classify(t, tids, rep, pre, la, ls, out, detail, None, own) == []
 
@@ -142,7 +147,7 @@ def test_oracle_o5_only_reported_with_gt():
         else:
             assert np.array_equal(res[i], out[i])
     assert {tids[i] for i in range(len(tids)) if not np.array_equal(res[i], out[i])} == \
-        {1, 2, 3, 4, 5, 6, 7, 8}
+        {1, 2, 3, 4, 5, 6, 7, 8, 14, 15}
     # no GT at the frame: nothing changes
     assert np.array_equal(lib.make_oracle("O5", {}, own)(*args), out)
 
@@ -151,10 +156,10 @@ def test_oracle_o1_snaps_only_own_person_vetoed():
     t, tids, rep, pre, la, ls, out, detail, gt_t, own = _frame()
     li = detail["light_idx"]
     vetoed = {tids[i]: la[li[j]] for i, j in detail["vetoed"]}
-    assert set(vetoed) == {2, 13}          # 2: IoU(j, g) >= 0.5; 13 holds 6's own person's box
+    assert set(vetoed) == {2, 16}          # 2: IoU(j, g) >= 0.5; 16 holds 15's own person's box
     res = lib.make_oracle("O1", {t: gt_t}, own)(t, tids, rep, pre, la, ls, out, detail)
     changed = {tids[i] for i in range(len(tids)) if not np.array_equal(res[i], out[i])}
-    assert changed == {2}                  # 13 has no own person; 6 was not paired
+    assert changed == {2}                  # 16 has no own person; 15 was not paired
     assert np.array_equal(res[tids.index(2)], vetoed[2])
 
 
@@ -165,15 +170,16 @@ def test_oracle_o2_o3_o4():
     ch = lambda res: {tids[i] for i in range(len(tids))  # noqa: E731
                       if not np.array_equal(res[i], out[i])}
     # O2: unsnapped tracks to their own person's light box (score >= 0.5), whatever the
-    # track IoU; 6's box is paired (vetoed) with 13, not snapped, so 6 takes it
+    # track IoU; 6's box is snapped to 13 (taken); 15's is only paired (vetoed) with 16, so 15
+    # takes it; 14's box scores 0.1 (below O3's 0.2)
     o2 = lib.make_oracle("O2", gt, own)(*a)
-    assert ch(o2) == {2, 3, 4, 5, 6}
+    assert ch(o2) == {2, 3, 4, 5, 15}
     o3 = lib.make_oracle("O3", gt, own)(*a)
-    assert ch(o3) == {2, 3, 4, 5, 6, 7}
+    assert ch(o3) == {2, 3, 4, 5, 7, 15}
     assert np.array_equal(o3[tids.index(7)], la[ls == np.float32(0.3)][0])
     # O4: + the H4 snap of track 1 reverted to its pre-snap box
     o4 = lib.make_oracle("O4", gt, own)(*a)
-    assert ch(o4) == {1, 2, 3, 4, 5, 6, 7}
+    assert ch(o4) == {1, 2, 3, 4, 5, 7, 15}
     assert np.array_equal(o4[tids.index(1)], pre[tids.index(1)])
     with pytest.raises(ValueError):
         lib.make_oracle("O6", gt, own)

@@ -10,13 +10,17 @@ Classes, checked in this order (each event gets exactly one):
   H4      the track was snapped at t to a light box j with IoU(j, g) < 0.5;
   H1      the Hungarian step paired it with a light box j with IoU(j, g) >= 0.5, and the
           ambiguity veto blocked the pair;
-  H2*     a light box j with score >= 0.5 and IoU(j, g) >= 0.5 exists (the one with the highest
-          IoU with g) but the track was not paired with it: H2taken if j was paired with another
-          track, else by IoU(pre-snap box, j): H2a >= 0.3 (the band [0.3, 0.5); a value >= 0.5,
+  H2*     a light box j with score >= 0.5 and IoU(j, g) >= 0.5 exists but the track was not
+          paired with it: H2taken if D10 snapped j to another track (a vetoed pair does not take
+          j), else by IoU(pre-snap box, j): H2a >= 0.3 (the band [0.3, 0.5); a value >= 0.5,
           possible when the track was paired with another box, also lands here), H2b [0.1, 0.3),
           H2c [0, 0.1);
-  H3low   no such box, but one with score in [0.2, 0.5) and IoU(j, g) >= 0.5;
-  H3none  otherwise (no light box at score >= 0.2 on g; the light cache keeps scores >= 0.05).
+  H3low   no such box, but a covering one (IoU(j, g) >= 0.5) with score in [0.2, 0.5);
+  H3vlow  no such box, but a covering one with a lower cached score (the cache keeps >= 0.05);
+  H3none  no covering light box at any cached score.
+H2 (and O2/O3) consider only the qualifying light box with the largest IoU with g; if it is
+taken, the event is H2taken (O2/O3: no snap) even when another qualifying box is free.
+"Taken" means the same in the classifier and the oracles: snapped to another track.
 
 Oracles (snap hooks for sdb.track.run_sequence; snap "replace"; GT read only through the own
 person map and the frame's GT boxes):
@@ -47,7 +51,7 @@ OWN_IOU = 0.5        # own person match at a call
 EVENT_IOU = 0.5      # lost localization: IoU(reported box, g) below this
 LIGHT_HI = 0.5       # H2 / O2 light score
 LIGHT_LO = 0.2       # H3low / O3 light score
-CLASSES = ("H1", "H2a", "H2b", "H2c", "H2taken", "H3low", "H3none", "H4")
+CLASSES = ("H1", "H2a", "H2b", "H2c", "H2taken", "H3low", "H3vlow", "H3none", "H4")
 ORACLES = ("O1", "O2", "O3", "O4", "O5")
 
 
@@ -159,7 +163,7 @@ def classify(t, tids, reported, pre, light_all, light_scores, out, detail, gt_t,
     pairs = _to_all(detail, "pairs")
     vetoed = set(_to_all(detail, "vetoed"))
     snapped = dict(_to_all(detail, "snapped"))
-    paired_by = {j: i for i, j in pairs}
+    snapped_to = {j: i for i, j in snapped.items()}
     res = []
     for i, gb in _own_boxes(t, tids, reported, gt_t, own).items():
         if _iou1(out[i], gb) >= EVENT_IOU:
@@ -172,13 +176,15 @@ def classify(t, tids, reported, pre, light_all, light_scores, out, detail, gt_t,
             cls = "H1"
         elif ((light_scores >= LIGHT_HI) & (jg >= EVENT_IOU)).any():
             j = int(np.argmax(np.where(light_scores >= LIGHT_HI, jg, -1.0)))
-            if paired_by.get(j, i) != i:
+            if snapped_to.get(j, i) != i:
                 cls = "H2taken"
             else:
                 v = _iou1(pre[i], light_all[j])
                 cls = "H2a" if v >= 0.3 else "H2b" if v >= 0.1 else "H2c"
         elif ((light_scores >= LIGHT_LO) & (jg >= EVENT_IOU)).any():
             cls = "H3low"
+        elif (jg >= EVENT_IOU).any():
+            cls = "H3vlow"
         else:
             cls = "H3none"
         res.append((int(tids[i]), cls))
