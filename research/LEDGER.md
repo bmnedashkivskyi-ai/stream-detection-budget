@@ -917,3 +917,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
 - Evidence: research/gates/G-0019.toml @ 767cc18b2cdc sha256:14fd0627c3176c044b9b095a8d4ea0f94647a94e495f329bee725013269d4a0f
 - Source: research-gate §2, 2026-11-10.
+
+## 2026-11-12 · Ruling · D10 attempt 01 pinned for G-0018 and G-0019 on SportsMOT val
+- Decision: Pin configs/d10_attempt01.json (sha256 5f380186bdadfeb7af857e8496161a4f5fbc84540eb275e238eb8fb4c433f0d8; carrier light, light_model mobilenet_v3_large_fpn, light_score 0.5, snap_iou 0.5, snap replace, amb_iou 0.3) as the D10 carrier for G-0018 and G-0019. Dev attempts stop (1 of N = 10 used). SportsMOT val (45 sequences) gets both caches (twice, compared), then scripts/d10_val.sh runs the candidate (light stride12, 12 phases) and LK stride8 (8 phases), each A/B, and G-0018 and G-0019 are each evaluated once with a blind recompute. First use of SportsMOT val.
+- Why: Attempt 01 meets every condition of the owner's pin rule (Ruling 2026-11-10 "Goal 07 D10: identity bar and robust pin rule") on dev: proxy-d10 boot lower −0.7279, t lower −0.7372, min leave-one-out lower −0.7851, mean IDSW difference −4.116, pin_ok True (exploratory, dev). Owner chose "Закріпити, йти на val (Recommended)"; the question named the dev HOTA point estimate −0.36 and MOTA −5.2 against LK stride 8.
+- Cost if wrong: Val spent on a single dev attempt (best of 1); the dev HOTA point estimate is below LK stride 8, so G-0018 may fail on val.
+- Evidence: research/designs/2026-11-10-gated-light-carrier.iterations.md @ f9b5399; results/d10_dev_attempt01.csv (sha256 a90fc9f9643137ac5c028104cfbcfbd5a159b43419f8aac6f67191ae1ac95fb2)
+- Source: conversation 2026-11-12.
+
+## 2026-11-12 · Ruling · Evaluation resumable by phase before the D10 val run
+- Decision: Before the val run, sdb.run_schedules is changed so each (schedule, phase) evaluation is stored on disk when done and a re-run after a crash skips evaluated phases and finished tracking jobs. Output CSV must be byte-identical to a run without the change (test plus a check against results/d10_dev_attempt01.csv); the A/B protocol and gates are unchanged. A pass resumed after a crash counts as one finished pass only if A == B with its partner.
+- Why: Three non-reproducible host SIGSEGVs on 2026-11-10/11 (two inside TrackEval evaluation), each costing 1.5–3.5 h of re-run (process-log). Owner chose "Так, перед val (Recommended)".
+- Cost if wrong: A resume bug could mix outputs from two code states or reuse a stale phase; guarded by the byte-identity check and A == B.
+- Evidence: research/process-log.md (Lost compute, 2026-11-10 and 2026-11-11)
+- Source: conversation 2026-11-12.
