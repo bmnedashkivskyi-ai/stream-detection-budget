@@ -1078,3 +1078,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: About 3.5 h of CPU on one more dev attempt.
 - Evidence: research/designs/2026-11-13-reacquire-light-carrier.iterations.md (attempt 01); research/decisions-log.md OC-101
 - Source: conversation 2026-11-13.
+
+## 2026-11-13 · Ruling · Owner closes D11 after attempt 2 of 10
+- Decision: D11 is closed after 2 of its 10 dev attempts; attempts 3–10 are not run; no D11 run is made on SportsMOT val; G-0020, G-0021 and G-0022 stay committed without a [result].
+- Why: Owner chose "Закрити D11 негативно (Recommended)" when shown that attempt 02 (light_score 0.3) failed the pin rule on the MOTA condition (proxy_d11_mota_diff −5.121668966471129, bar ≥ +1; attempt 01 −5.093), lower on 45 of 45 sequences, and that both attempts are within about 0.1 of D10 on HOTA and MOTA (research/designs/2026-11-13-reacquire-light-carrier.iterations.md).
+- Cost if wrong: Eight unused attempts (consist_scale, reacq_iou, or a change of the re-acquisition pools) might have met the pin rule.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.iterations.md @ 7ba7155; results/d11_dev_attempt0[12].csv
+- Source: conversation 2026-11-13, owner answer "Закрити D11 негативно (Recommended)".
+
+## 2026-11-13 · Direction-closed · D11 (Goal 07, direction 2): negative on the dev pin rule
+- Decision: Close D11 negative: 2 of 10 attempts, none met the pin rule (proxy lines per attempt in the iteration log, exploratory dev); no gate evaluated; SportsMOT val not used by D11. Goal 07 has reached K = 2; a Concept-review is due before anything else opens or runs.
+- Why: Ruling "Owner closes D11 after attempt 2 of 10".
+- Cost if wrong: Goal 07's second direction closed without a val test.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.iterations.md; results/d11_dev_attempt0[12].csv @ 7ba7155
+- Source: conversation 2026-11-13.
