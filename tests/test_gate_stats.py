@@ -632,3 +632,198 @@ def test_cli_g0018_g0019(tmp_path, capsys):
     for m in ("G-0018", "G-0019", "proxy-d10"):
         with pytest.raises(SystemExit):
             main([m, str(cand)])
+
+
+# ---- D11: proxy-d11, G-0020, G-0021, G-0022 ----
+def _d11_rows(h12, h8, i12, i8, m12, m8, seqs=None, extra=True):
+    """Like _d10_rows with MOTA too; per-sequence phase means are the given values."""
+    seqs = seqs or [f"v_{k:03d}" for k in range(len(h12))]
+    r12, r8 = [], []
+    for q, a, b, c, d, e, f in zip(seqs, h12, h8, i12, i8, m12, m8):
+        def row(s, p, h, i, m):
+            return dict(schedule=s, phase=p, seq=q, calls=1, frames=100, HOTA=h,
+                        DetA=0, AssA=0, MOTA=m, IDF1=0, IDSW=i, config_sha256="")
+        sg = lambda p: 1 if p % 2 else -1  # noqa: E731
+        r12 += [row("stride12", p, a + sg(p), c + 2 * sg(p), e + 3 * sg(p)) for p in range(12)]
+        r8 += [row("stride8", p, b + sg(p), d + 2 * sg(p), f + 3 * sg(p)) for p in range(8)]
+        if extra:
+            r12 += [row("stride8", p, 1.0, 999, -99.0) for p in range(8)] + [row("every", -1, 99.0, 999, 99.0)]
+            r8 += [row("stride12", p, 1.0, 999, 99.0) for p in range(12)]
+    return r12, r8
+
+
+def _vals11(n=12, dh=0.5, di=-1.0, dm=2.0, seed=1):
+    h12, h8, i12, i8 = _vals(n, dh, di, seed)
+    rng = np.random.default_rng(seed + 100)
+    m8 = rng.uniform(40, 80, n)
+    m12 = m8 + dm + rng.normal(0, 0.5, n)
+    return h12, h8, i12, i8, m12, m8
+
+
+def _expected_d11(h12, h8, i12, i8, m12, m8):
+    d = np.asarray(h12) - np.asarray(h8)
+    n = len(d)
+    b = lambda x: _boot(x, seed=20261113)  # noqa: E731
+    boot = b(d)
+    t = float(d.mean() - _st.t.ppf(0.975, n - 1) * d.std(ddof=1) / np.sqrt(n))
+    loos = [b(np.delete(d, k)) for k in range(n)]
+    k = int(np.argmin(loos))
+    idsw = float(np.mean(np.asarray(i12) - np.asarray(i8)))
+    mota = float(np.mean(np.asarray(m12) - np.asarray(m8)))
+    return boot, t, loos[k], k, idsw, mota
+
+
+def _d11_files(tmp_path, vals, tag="", **kw):
+    r12, r8 = _d11_rows(*vals, **kw)
+    return write(tmp_path / f"base{tag}.csv", r8), write(tmp_path / f"att{tag}.csv", r12)
+
+
+def _pin11(tmp_path, vals, capsys, tag=""):
+    base, att = _d11_files(tmp_path, vals, tag)
+    assert main(["proxy-d11", str(base), str(att)]) == 0
+    return _last(capsys)
+
+
+def test_proxy_d11_statistics_equal_formulas_and_cli(tmp_path, capsys):
+    vals = _vals11()
+    base, att = _d11_files(tmp_path, vals)
+    boot, t, loo, k, idsw, mota = _expected_d11(*vals)
+    assert boot != _expected_d10(*vals[:4])[0]                   # seed 20261113, not 20261110
+    got = compute("proxy-d11", [base, att])
+    assert got == [pytest.approx(boot, abs=1e-9), pytest.approx(t, abs=1e-9),
+                   pytest.approx(loo, abs=1e-9), pytest.approx(idsw), pytest.approx(mota)]
+    assert main(["proxy-d11", str(base), str(att)]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert len(lines) == 6
+    assert lines[0] == f"proxy_d11_boot_lower {got[0]!r}"
+    assert lines[1] == f"proxy_d11_t_lower {got[1]!r}"
+    assert lines[2] == f"proxy_d11_loo_min_lower {got[2]!r} {sorted(f'v_{q:03d}' for q in range(12))[k]}"
+    assert lines[3] == f"proxy_d11_idsw_diff {got[3]!r}"
+    assert lines[4] == f"proxy_d11_mota_diff {got[4]!r}"
+    assert lines[5] == f"pin_ok {boot > -1 and t > -1 and loo > -1 and idsw <= 0 and mota >= 1}"
+
+
+@pytest.mark.parametrize("args,want", [((0.0, 0.0, 0.0, 0.0, 1.0), True), ((-1.0, 0, 0, 0, 1), False),
+                                       ((0, -1.0, 0, 0, 1), False), ((0, 0, -1.0, 0, 1), False),
+                                       ((0, 0, 0, 1e-9, 1), False), ((0, 0, 0, 0, 1 - 1e-9), False),
+                                       ((-0.99, -0.99, -0.99, 0.0, 5.0), True)])
+def test_pin_ok_d11_each_condition(args, want):
+    from sdb.gate_stats import pin_ok_d11
+    assert pin_ok_d11(*args) is want    # boot, t, loo > -1 (strict), idsw <= 0, mota >= 1
+
+
+def test_proxy_d11_pin_ok_true_when_all_hold(tmp_path, capsys):
+    vals = _vals11(n=20, dh=2.0, di=-3.0, dm=2.0)
+    boot, t, loo, k, idsw, mota = _expected_d11(*vals)
+    assert boot > -1 and t > -1 and loo > -1 and idsw <= 0 and mota >= 1
+    assert _pin11(tmp_path, vals, capsys) == "pin_ok True"
+
+
+def test_proxy_d11_pin_ok_false_if_mota_below_one_only(tmp_path, capsys):
+    h12, h8, i12, i8, m12, m8 = _vals11(n=20, dh=2.0, di=-3.0)
+    m12 = np.asarray(m8) + 0.9
+    boot, t, loo, k, idsw, mota = _expected_d11(h12, h8, i12, i8, m12, m8)
+    assert boot > -1 and t > -1 and loo > -1 and idsw <= 0 and mota < 1
+    assert _pin11(tmp_path, (h12, h8, i12, i8, m12, m8), capsys) == "pin_ok False"
+    m8 = np.round(m8)                                              # integers: means are exact
+    m12 = m8 + 1.0                                                 # exactly +1 passes
+    assert _pin11(tmp_path, (h12, h8, i12, i8, m12, m8), capsys, "x") == "pin_ok True"
+
+
+def test_proxy_d11_pin_ok_false_if_idsw_positive_only(tmp_path, capsys):
+    h12, h8, i12, i8, m12, m8 = _vals11(n=20, dh=2.0)
+    i12 = np.asarray(i8) + 0.5
+    boot, t, loo, k, idsw, mota = _expected_d11(h12, h8, i12, i8, m12, m8)
+    assert boot > -1 and t > -1 and loo > -1 and idsw > 0 and mota >= 1
+    assert _pin11(tmp_path, (h12, h8, i12, i8, m12, m8), capsys) == "pin_ok False"
+
+
+def _d11_vals_from_d(d):
+    h12, h8, i12, i8 = _d10_vals_from_d(d)
+    return h12, h8, i12, i8, np.full(len(d), 52.0), np.full(len(d), 50.0)
+
+
+def test_proxy_d11_pin_ok_false_if_t_bound_fails_only(tmp_path, capsys):
+    for d in ([1.7, -1.0, 3.6, 0.4, -0.8, 5.2, -0.7], [1.7, -1.0, 3.6, 0.4, -0.8, 5.2, -0.6],
+              [1.8, -1.1, 3.7, 0.4, -0.9, 5.3, -0.7]):
+        vals = _d11_vals_from_d(d)
+        boot, t, loo, k, idsw, mota = _expected_d11(*vals)
+        if boot > -1 and t <= -1 and loo > -1:
+            break
+    else:
+        pytest.fail("no t-only failure among the hand-built sets")
+    assert idsw <= 0 and mota >= 1
+    assert _pin11(tmp_path, vals, capsys) == "pin_ok False"
+
+
+def test_proxy_d11_pin_ok_false_if_loo_bound_fails_only(tmp_path, capsys):
+    for d in ([-1.6, 0.0, -0.4, 0.5, 0.1, 0.1], [-1.7, 0.0, -0.3, 0.5, 0.1, 0.2],
+              [-1.8, 0.1, -0.3, 0.6, 0.2, 0.2]):
+        vals = _d11_vals_from_d(d)
+        boot, t, loo, k, idsw, mota = _expected_d11(*vals)
+        if boot > -1 and t > -1 and loo <= -1:
+            break
+    else:
+        pytest.fail("no loo-only failure among the hand-built sets")
+    assert _pin11(tmp_path, vals, capsys) == "pin_ok False"
+
+
+def test_proxy_d11_pin_ok_false_if_boot_bound_fails(tmp_path, capsys):
+    vals = _d11_vals_from_d([-2.0, -1.5, -1.2, -3.0, -1.1])
+    assert _expected_d11(*vals)[0] <= -1
+    assert _pin11(tmp_path, vals, capsys) == "pin_ok False"
+
+
+def test_proxy_d11_ignores_other_schedules_and_needs_same_sequences(tmp_path, capsys):
+    vals = _vals11()
+    b1, a1 = _d11_files(tmp_path, vals, "x", extra=True)
+    b2, a2 = _d11_files(tmp_path, vals, "y", extra=False)
+    assert compute("proxy-d11", [b1, a1]) == compute("proxy-d11", [b2, a2])
+    r12, r8 = _d11_rows(*vals)
+    r8 = [r for r in r8 if r["seq"] != "v_003"]
+    assert main(["proxy-d11", str(write(tmp_path / "b.csv", r8)), str(write(tmp_path / "a.csv", r12))]) == 1
+    assert "pin_ok" not in capsys.readouterr().out
+    r12, r8 = _d11_rows(*vals)
+    r12 = [r for r in r12 if not (r["schedule"] == "stride12" and r["phase"] == 11 and r["seq"] == "v_002")]
+    assert main(["proxy-d11", str(write(tmp_path / "b2.csv", r8)), str(write(tmp_path / "a2.csv", r12))]) == 1
+    assert "pin_ok" not in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        main(["proxy-d11", str(b1)])
+
+
+def test_g0020_g0021_g0022_equal_formulas(tmp_path):
+    vals = _vals11(n=45)
+    lk, cand = _d11_files(tmp_path, vals)
+    h12, h8, i12, i8, m12, m8 = map(np.asarray, vals)
+    assert compute("G-0020", [cand, lk]) == [pytest.approx(_boot(h12 - h8, seed=20261113), abs=1e-9)]
+    assert _boot(h12 - h8, seed=20261113) != _boot(h12 - h8)
+    assert compute("G-0021", [cand, lk]) == [pytest.approx(float(np.mean(i12 - i8)))]
+    assert compute("G-0022", [cand, lk]) == [pytest.approx(float(np.mean(m12 - m8)))]
+
+
+@pytest.mark.parametrize("mode,bad", [("G-0020", BAD), ("G-0021", -BAD), ("G-0022", BAD)])
+def test_g0020_g0021_g0022_bad_when_phase_or_sequence_missing(tmp_path, mode, bad):
+    assert bad in (-1e9, 1e9)
+    vals = _vals11(n=45)
+    r12, r8 = _d11_rows(*vals)
+    ok = compute(mode, [write(tmp_path / "a.csv", r12), write(tmp_path / "b.csv", r8)])
+    assert ok != [bad]
+    miss12 = [r for r in r12 if not (r["schedule"] == "stride12" and r["phase"] == 11 and r["seq"] == "v_003")]
+    assert compute(mode, [write(tmp_path / "c.csv", miss12), write(tmp_path / "d.csv", r8)]) == [bad]
+    miss8 = [r for r in r8 if not (r["schedule"] == "stride8" and r["phase"] == 7 and r["seq"] == "v_004")]
+    assert compute(mode, [write(tmp_path / "e.csv", r12), write(tmp_path / "f.csv", miss8)]) == [bad]
+    no_seq = [r for r in r8 if r["seq"] != "v_007"]
+    assert compute(mode, [write(tmp_path / "g.csv", r12), write(tmp_path / "h.csv", no_seq)]) == [bad]
+    r12s, r8s = _d11_rows(*_vals11(n=44))
+    assert compute(mode, [write(tmp_path / "i.csv", r12s), write(tmp_path / "j.csv", r8s)]) == [bad]
+    assert compute(mode, [write(tmp_path / "k.csv", r12 + [r12[0]]), write(tmp_path / "l.csv", r8)]) == [bad]
+
+
+def test_cli_g0020_g0021_g0022_print_value_last(tmp_path, capsys):
+    vals = _vals11(n=45)
+    lk, cand = _d11_files(tmp_path, vals)
+    for m in ("G-0020", "G-0021", "G-0022"):
+        assert main([m, str(cand), str(lk)]) == 0
+        assert _last(capsys) == repr(compute(m, [cand, lk])[0])
+        with pytest.raises(SystemExit):
+            main([m, str(cand)])

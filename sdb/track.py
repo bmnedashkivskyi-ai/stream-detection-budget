@@ -133,7 +133,8 @@ def parse_carrier_config(path: Path) -> tuple[dict, str]:
 
 
 LIGHT_KEYS = ("carrier", "light_model", "light_score", "snap_iou", "snap")
-LIGHT_OPTIONAL_KEYS = ("amb_iou",)   # D10: absent means D9 behaviour
+LIGHT_OPTIONAL_KEYS = ("amb_iou",      # D10: absent means D9 behaviour
+                       "consist_scale", "reacq_iou")   # D11: absent means D10 behaviour
 
 
 def parse_light_config(path: Path) -> tuple[dict, str]:
@@ -141,7 +142,9 @@ def parse_light_config(path: Path) -> tuple[dict, str]:
 
     Keys (all required, unknown keys rejected): carrier "light", light_model str (the light
     cache's model name), light_score 0 <= x <= 1, snap_iou 0 < x <= 1, snap "replace" | "blend".
-    Optional (D10): amb_iou 0 < x <= 1, the ambiguity veto of snap_boxes; absent = D9 behaviour."""
+    Optional (D10): amb_iou 0 < x <= 1, the ambiguity veto of snap_boxes; absent = D9 behaviour.
+    Optional (D11): consist_scale > 1 and reacq_iou 0 < x < snap_iou, see reacquire_step; absent =
+    D10 behaviour."""
     raw = Path(path).read_bytes()
     cfg = json.loads(raw)
     if (not isinstance(cfg, dict) or not set(LIGHT_KEYS) <= set(cfg)
@@ -162,6 +165,11 @@ def parse_light_config(path: Path) -> tuple[dict, str]:
         raise ValueError(f"{path}: snap must be 'replace' or 'blend'")
     if "amb_iou" in cfg and (not num(cfg["amb_iou"]) or not 0 < cfg["amb_iou"] <= 1):
         raise ValueError(f"{path}: amb_iou must satisfy 0 < amb_iou <= 1")
+    if "consist_scale" in cfg and (not num(cfg["consist_scale"]) or not cfg["consist_scale"] > 1):
+        raise ValueError(f"{path}: consist_scale must satisfy consist_scale > 1")
+    if "reacq_iou" in cfg and (not num(cfg["reacq_iou"])
+                               or not 0 < cfg["reacq_iou"] < cfg["snap_iou"]):
+        raise ValueError(f"{path}: reacq_iou must satisfy 0 < reacq_iou < snap_iou")
     return cfg, hashlib.sha256(raw).hexdigest()
 
 
@@ -208,6 +216,70 @@ def snap_boxes(track_boxes: np.ndarray, light_boxes: np.ndarray, snap_iou: float
         if detail is not None:
             detail["snapped"].append((int(i), int(j)))
     return out
+
+
+def consistent(b: np.ndarray, p: np.ndarray, s: float) -> bool:
+    """D11 consistency check of a light box b against a pre-snap track box p (x1,y1,x2,y2):
+    area(b) / area(p) in [1/s^2, s^2] and (w_b/h_b) / (w_p/h_p) in [1/s, s], bounds inclusive.
+    A box with a non-positive width or height fails."""
+    wb, hb = float(b[2]) - float(b[0]), float(b[3]) - float(b[1])
+    wp, hp = float(p[2]) - float(p[0]), float(p[3]) - float(p[1])
+    if wb <= 0 or hb <= 0 or wp <= 0 or hp <= 0:
+        return False
+    area, aspect = (wb * hb) / (wp * hp), (wb / hb) / (wp / hp)
+    return 1 / s ** 2 <= area <= s ** 2 and 1 / s <= aspect <= s
+
+
+def reacquire_step(pre: np.ndarray, out: np.ndarray, light: np.ndarray, detail: dict,
+                   consist_scale: float | None, reacq_iou: float | None,
+                   stats: dict | None = None) -> np.ndarray:
+    """D11 steps after snap_boxes on one frame (OC-095..OC-098). pre (N,4): the track boxes
+    before the snap; out (N,4): snap_boxes(pre, light, ..., detail=detail); light (M,4): the
+    score-filtered light boxes. With both parameters None, returns out unchanged.
+
+    1. consist_scale (> 1): every snap in detail["snapped"] (i, j) whose light box fails
+       consistent(light[j], pre[i], consist_scale) is undone: track i keeps pre[i].
+    2. reacq_iou: a track with no Hungarian pair (not in detail["pairs"]) has candidates: light
+       boxes not Hungarian-paired at this frame with IoU(pre[i], box) >= reacq_iou that pass the
+       consistency check (when consist_scale is set). Track i takes its box (replace) iff it has
+       exactly one candidate j and no other track i' has IoU(pre[i'], light[j]) >= reacq_iou.
+    Every decision uses pre, so the order of tracks does not matter. stats, if a dict, gets
+    "consist_rejected" and "reacq_snapped" increments. Returns a new (N,4) float32 array (or out
+    itself when both parameters are None)."""
+    if stats is not None:
+        stats.setdefault("consist_rejected", 0)
+        stats.setdefault("reacq_snapped", 0)
+    if consist_scale is None and reacq_iou is None:
+        return out
+    pre = np.asarray(pre, np.float32).reshape(-1, 4)
+    res = np.array(out, np.float32).reshape(-1, 4)
+    light = np.asarray(light, np.float32).reshape(-1, 4)
+    if consist_scale is not None:
+        for i, j in detail.get("snapped", []):
+            if not consistent(light[j], pre[i], consist_scale):
+                res[i] = pre[i]
+                if stats is not None:
+                    stats["consist_rejected"] += 1
+    if reacq_iou is None or len(pre) == 0 or len(light) == 0:
+        return res
+    paired_t = {i for i, _ in detail.get("pairs", [])}
+    paired_l = {j for _, j in detail.get("pairs", [])}
+    iou = iou_matrix(pre, light)
+    hit = iou >= reacq_iou
+    for i in range(len(pre)):
+        if i in paired_t:
+            continue
+        cands = [j for j in np.flatnonzero(hit[i]) if j not in paired_l
+                 and (consist_scale is None or consistent(light[j], pre[i], consist_scale))]
+        if len(cands) != 1:
+            continue
+        j = cands[0]
+        if hit[:, j].sum() != 1:     # the box overlaps another track at reacq_iou
+            continue
+        res[i] = light[j]
+        if stats is not None:
+            stats["reacq_snapped"] += 1
+    return res
 
 
 def _sample_flow(flow: np.ndarray, pts: np.ndarray) -> np.ndarray:
@@ -331,8 +403,11 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     carrier "light": the LK step, then on frames t >= 2 that are not detector calls the boxes
     of light_dets (cache dict like dets, frame count must equal len(frame_files)) with score >=
     carrier_cfg["light_score"] are matched to all tracks (misses included) and snapped by
-    snap_boxes (carrier_cfg's snap_iou, snap, optional amb_iou veto). With timing a dict,
-    timing["snap_pairs"] / ["snap_vetoed"] accumulate the Hungarian pairs and vetoed pairs.
+    snap_boxes (carrier_cfg's snap_iou, snap, optional amb_iou veto), then reacquire_step
+    (optional D11 consist_scale / reacq_iou; absent = D10 output). With timing a dict,
+    timing["snap_pairs"] / ["snap_vetoed"] / ["consist_rejected"] / ["reacq_snapped"]
+    accumulate the Hungarian pairs, vetoed pairs, snaps undone by the consistency check and
+    re-acquired tracks.
     Light boxes never start, end or revive
     tracks, and are not used at call frames.
 
@@ -341,7 +416,8 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     is called as snap_hook(t, tids, reported, pre, light_all, light_scores, out, detail) with
     all tracks (reported = misses == 0), pre (N,4) the boxes after the LK step, light_all (M,4)
     and light_scores (M,) every light box of frame t unfiltered, and out (N,4) and detail the
-    snap_boxes result and detail lists, indexed into the score-filtered light boxes;
+    snap_boxes + reacquire_step result and snap_boxes' detail lists, indexed into the
+    score-filtered light boxes;
     detail["light_idx"] maps those indices to rows of light_all. On frames without a filtered
     light box out equals pre and the lists are empty. The returned (N,4) boxes replace the
     track boxes."""
@@ -439,38 +515,37 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                 next_id += 1
         else:
             since += 1
-            if snap_hook is not None and t >= 2 and tracks:
+            if carrier == "light" and t >= 2 and tracks:
                 pre = np.array([tr.box for tr in tracks], np.float32).reshape(-1, 4)
-                la, ls, li = light_all_by_frame.get(
-                    t, (np.zeros((0, 4), np.float32), np.zeros(0, np.float32), np.zeros(0, int)))
-                detail = {"pairs": [], "vetoed": [], "snapped": [], "light_idx": li}
-                if t in light_by_frame:
+                detail = {"pairs": [], "vetoed": [], "snapped": []}
+                has_light = t in light_by_frame
+                if has_light:
                     st = {} if timing is not None else None
                     out = snap_boxes(pre, light_by_frame[t], carrier_cfg["snap_iou"],
                                      carrier_cfg["snap"], amb_iou=carrier_cfg.get("amb_iou"),
                                      stats=st, detail=detail)
+                    out = reacquire_step(pre, out, light_by_frame[t], detail,
+                                         carrier_cfg.get("consist_scale"),
+                                         carrier_cfg.get("reacq_iou"), stats=st)
                     if st is not None:
-                        timing["snap_pairs"] = timing.get("snap_pairs", 0) + st["pairs"]
-                        timing["snap_vetoed"] = timing.get("snap_vetoed", 0) + st["vetoed"]
+                        for k, name in (("pairs", "snap_pairs"), ("vetoed", "snap_vetoed"),
+                                        ("consist_rejected", "consist_rejected"),
+                                        ("reacq_snapped", "reacq_snapped")):
+                            timing[name] = timing.get(name, 0) + st[k]
                 else:
                     out = pre.copy()
-                new = np.array(snap_hook(t, [tr.tid for tr in tracks],
-                                         [tr.misses == 0 for tr in tracks], pre, la, ls, out,
-                                         detail), np.float32)
-                if new.shape != pre.shape:
-                    raise ValueError(f"snap_hook returned shape {new.shape}, want {pre.shape}")
-                for tr, b in zip(tracks, new):
-                    tr.box = b
-            elif carrier == "light" and t >= 2 and tracks and t in light_by_frame:
-                st = {} if timing is not None else None
-                snapped = snap_boxes(np.array([tr.box for tr in tracks], np.float32),
-                                     light_by_frame[t], carrier_cfg["snap_iou"], carrier_cfg["snap"],
-                                     amb_iou=carrier_cfg.get("amb_iou"), stats=st)
-                if st is not None:
-                    timing["snap_pairs"] = timing.get("snap_pairs", 0) + st["pairs"]
-                    timing["snap_vetoed"] = timing.get("snap_vetoed", 0) + st["vetoed"]
-                for tr, b in zip(tracks, snapped):
-                    tr.box = b
+                if snap_hook is not None:
+                    la, ls, li = light_all_by_frame.get(
+                        t, (np.zeros((0, 4), np.float32), np.zeros(0, np.float32), np.zeros(0, int)))
+                    detail["light_idx"] = li
+                    out = np.array(snap_hook(t, [tr.tid for tr in tracks],
+                                             [tr.misses == 0 for tr in tracks], pre, la, ls, out,
+                                             detail), np.float32)
+                    if out.shape != pre.shape:
+                        raise ValueError(f"snap_hook returned shape {out.shape}, want {pre.shape}")
+                if has_light or snap_hook is not None:   # D10: boxes untouched without light boxes
+                    for tr, b in zip(tracks, out):
+                        tr.box = b
         if signal is not None and pairs_sig:
             signal.on_match(t, path, pairs_sig)
         for tr in tracks:
