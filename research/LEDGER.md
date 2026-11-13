@@ -1071,3 +1071,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A point-estimate bar can pass or fail on noise; the dev pin margin (+1) is the guard.
 - Evidence: research/gates/G-0022.toml @ 0c8cbf4a8742 sha256:97d260d73a43e13222f5fa5d02ce43017d2ec6f17c4932b4b2b479032d4dd5d4
 - Source: research-gate §2, 2026-11-13.
+
+## 2026-11-13 · Ruling · D11 attempt 02: light_score 0.3
+- Decision: D11 attempt 02 is attempt 01 with light_score 0.5 → 0.3 (configs/d11_attempt02.json, sha256 51f319ac88eeb01558cc74c3f4f1f4364a221d7ea9caca9e90d2eefcd8049292), one change per attempt (OC-100); attempt 2 of N = 10.
+- Why: Owner's choice, asked after attempt 01 (pin_ok False) among: attempt 02 with light_score 0.3; changing the re-acquisition pools; closing D11 negative now. Owner answer: "Спроба 02: light_score 0.3".
+- Cost if wrong: About 3.5 h of CPU on one more dev attempt.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.iterations.md (attempt 01); research/decisions-log.md OC-101
+- Source: conversation 2026-11-13.
