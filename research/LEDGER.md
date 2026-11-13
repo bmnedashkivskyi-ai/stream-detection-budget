@@ -1015,3 +1015,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The owner would choose direction 2 on wording stronger than the dev bounds support (notably the DetA conclusion).
 - Evidence: research/designs/2026-11-12-goal07-direction2-selection.md (working tree); fixes in research/designs/2026-11-12-goal07-direction2-selection.reaudit1.diff
 - Source: claim-audit, fresh subagent (sonnet), 2026-11-13.
+
+## 2026-11-13 · Ruling · claim-audit: research/designs/2026-11-12-goal07-direction2-selection.md — blocking (re-audit 1)
+- Decision: Verdict line: "Verdict: blocking" (re-audit of research/designs/2026-11-12-goal07-direction2-selection.reaudit1.diff; "2 claim findings, both in sentences the diff added or changed; 0 ORPHAN numbers"). Findings: TOO BROAD: "A track that has slid off stays off until the next call, so the rate rises by accumulation" ("untested mechanism stated as fact"); TOO BROAD (inaccurate): "two bounds are above LK stride 8" ("O2 (+0.27, next sentence) and O5 (+8.94) are also above"). All other previous findings "resolved". Fixed in research/designs/2026-11-12-goal07-direction2-selection.reaudit2.diff.
+- Why: Auditor, quoted: "Narrower: 'The rate rises with the frames since the call; this could be accumulation of tracks that slid off, which was not measured per track.'" and "Among the snap oracles, O2, O3 and O4 are above LK stride 8 on mean MOTA".
+- Cost if wrong: An untested mechanism and a miscount in the note the owner chooses from.
+- Evidence: research/designs/2026-11-12-goal07-direction2-selection.reaudit2.diff
+- Source: claim-audit re-audit, fresh subagent (sonnet), 2026-11-13.
