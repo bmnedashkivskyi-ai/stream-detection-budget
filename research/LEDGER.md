@@ -1050,3 +1050,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 07's second and last direction (K = 2) spent on one carrier change.
 - Evidence: research/designs/2026-11-13-reacquire-light-carrier.md; research/designs/2026-11-12-goal07-direction2-selection.md; research/decisions-log.md OC-095..OC-100
 - Source: conversation 2026-11-13.
+
+## 2026-11-13 · Gate-committed · G-0020 D11: paired bootstrap 95% CI lower bound of re-acquiring light carrier stride 12 - LK stride 8 HOTA > -1 on SportsMOT val
+- Decision: Commit G-0020 before any D11 run: per SportsMOT val sequence, mean HOTA of the 12 candidate stride12 rows (results/d11_val_gate.csv) minus mean HOTA of the 8 LK stride8 rows (results/d10_val_lk.csv); lower bound of the 95% paired bootstrap CI (seed 20261113) > −1.
+- Why: Owner Rulings 2026-11-10 "Goal 07: robust light carrier, gate on SportsMOT val, stop rules" and 2026-11-13 "Goal 07 direction 2: re-acquisition with a consistency check; DetA reported without a bar"; D11 Design Note (Proposed gates).
+- Cost if wrong: A bar that misreads the owner's intent; changing it later would be moving the bar.
+- Evidence: research/gates/G-0020.toml @ 0c8cbf4a8742 sha256:ce04e654c1f644eaecd6eda291f7611517c31404d34376acf34b0947de3ba358
+- Source: research-gate §2, 2026-11-13.
+
+## 2026-11-13 · Gate-committed · G-0021 D11: mean per-sequence IDSW difference of re-acquiring light carrier stride 12 - LK stride 8 <= 0 on SportsMOT val
+- Decision: Commit G-0021 before any D11 run: on the same two files, mean over the 45 val sequences of (candidate 12-phase mean IDSW − LK stride-8 8-phase mean IDSW) ≤ 0.
+- Why: Owner Ruling 2026-11-10 "Goal 07 D10: identity bar and robust pin rule", kept for direction 2.
+- Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
+- Evidence: research/gates/G-0021.toml @ 0c8cbf4a8742 sha256:0aedb08705e06c9eeb9cf3fb30f7d9750a1d55551ea965251e13598804e462c0
+- Source: research-gate §2, 2026-11-13.
+
+## 2026-11-13 · Gate-committed · G-0022 D11: mean per-sequence MOTA difference of re-acquiring light carrier stride 12 - LK stride 8 >= 0 on SportsMOT val
+- Decision: Commit G-0022 before any D11 run: on the same two files, mean over the 45 val sequences of (candidate 12-phase mean MOTA − LK stride-8 8-phase mean MOTA) ≥ 0.
+- Why: Owner Ruling 2026-11-12 "Goal 07 direction 2: MOTA and DetA not lower on average than LK stride 8", MOTA kept by Ruling 2026-11-13.
+- Cost if wrong: A point-estimate bar can pass or fail on noise; the dev pin margin (+1) is the guard.
+- Evidence: research/gates/G-0022.toml @ 0c8cbf4a8742 sha256:97d260d73a43e13222f5fa5d02ce43017d2ec6f17c4932b4b2b479032d4dd5d4
+- Source: research-gate §2, 2026-11-13.
