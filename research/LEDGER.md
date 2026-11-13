@@ -1106,3 +1106,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Unlabelled exploratory counts in the D11 outcome note.
 - Evidence: research/designs/2026-11-13-reacquire-light-carrier.outcome.md
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-13.
+
+## 2026-11-13 · Concept-review · Goal 07 after D10 and D11 (K = 2 reached)
+- Decision: Concept review of Goal 07 at K = 2. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: D10 closed positive within its scope: G-0018 passed (value in research/gates/G-0018.toml [result]) and G-0019 passed (research/gates/G-0019.toml [result]) on SportsMOT val, outcome note research/designs/2026-11-10-gated-light-carrier.outcome.md (claim audit clear), which also reports MOTA and DetA below LK stride 8 on val. D11, opened at the owner's request for a direction that does not make MOTA worse, closed negative on the dev pin rule after 2 of 10 attempts (owner Ruling "Owner closes D11 after attempt 2 of 10"; outcome note research/designs/2026-11-13-reacquire-light-carrier.outcome.md, claim audit clear); G-0020..G-0022 have no [result]. SportsMOT val has been used once (G-0018, G-0019).
+- Cost if wrong: Continuing needs a K raise and a new direction against the same val (second use); revising spends set-up time; refuting closes the question within the tested scope (this goal's HOTA question passed in D10; the MOTA question was not met).
+- Evidence: research/goal-07-robust-light-carrier.md; research/gates/G-0018.toml, G-0019.toml; the two outcome notes above
+- Source: research-cycle step 8.

@@ -56,6 +56,9 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-12 | none (orchestrator inline, TDD) + reviewer (opus) | resumable evaluation: run_schedules --resume, d10_val.sh D10_RESUME=1 (Ruling 2026-11-12) | 0 Critical; 1 Important (no fsync: after a host crash a job marker could vouch for an empty tracker file; A == B would catch it) fixed with tests: tracker sha256 in job markers and evaluations, fsync, unreadable state treated as absent; Minor fixed: GT/seqinfo/frame list and untracked code in the fingerprint, fingerprint removed first on a fresh start, log tail on failure in d10_val.sh; Minor accepted: venv not fingerprinted, flow cache by path (raft only), a hard worker death hangs mp.Pool (as before) |
 | 2026-11-12/13 | implementer T1 (opus) + task reviewer (opus) + fix round + re-review (sonnet) + final review (opus) | Goal 07 dir 2 selection: snap_hook, event/oracle library, runners | Approved; 1 fix round (H3vlow class, one meaning of "taken"); final review: ready to merge, 1 Important deferred to D11 (duplicated snap block) |
 | 2026-11-13 | claim auditors ×3 (sonnet) | selection note: whole, then 2 scoped | blocking (6 ORPHAN as labelled/rounded, 9 TOO BROAD, incl. the DetA conclusion), blocking (2), clear |
+| 2026-11-13 | builder check (practice 1) | D11 Design Note | 6 questions, all settled as orchestrator calls OC-095..OC-100 |
+| 2026-11-13 | implementer T1 (opus) + task reviewer (opus) | D11 re-acquisition step, config keys, proxy-d11/G-0020..22 modes, scripts (5367ae9) | Approved; 7 minors deferred (one: hook detail out of step with D11, so the goal07 event classifier is not used on D11 attempts) |
+| 2026-11-13 | claim auditors ×2 (sonnet) | D11 outcome note: whole, then scoped | blocking (4 ORPHAN, labels only; values verified), clear |
 
 ## Review rounds
 
