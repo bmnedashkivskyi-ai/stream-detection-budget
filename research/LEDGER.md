@@ -1092,3 +1092,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 07's second direction closed without a val test.
 - Evidence: research/designs/2026-11-13-reacquire-light-carrier.iterations.md; results/d11_dev_attempt0[12].csv @ 7ba7155
 - Source: conversation 2026-11-13.
+
+## 2026-11-13 · Ruling · claim-audit: research/designs/2026-11-13-reacquire-light-carrier.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking (6 ORPHAN counts, all one cause: no "exploratory" label in their own clause; no numeric errors; no TOO BROAD claims)". Findings: ORPHAN (label) "449,836 of 4,319,153 non-vetoed Hungarian pairs"; ORPHAN (label) "16,411 re-acquisitions fired"; ORPHAN (label) "585,775 of 5,195,238 non-vetoed pairs"; ORPHAN (label) "39,487 re-acquisitions fired" (each verified by running research/diagnostics/d11_attempt_diag.py; values correct). Labels added in each clause; diff research/designs/2026-11-13-reacquire-light-carrier.outcome.reaudit1.diff goes to a scoped re-audit.
+- Why: Auditor: "The values are correct but ORPHAN: "exploratory" appears only on the 0.104 in the clause, not on these counts" / "The section heading label does not count as a label under the rule."
+- Cost if wrong: Unlabelled exploratory counts in the D11 outcome note.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.outcome.md @ fd12290; research/diagnostics/d11_attempt0[12]_diag_output.txt
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-13.
+
+## 2026-11-13 · Ruling · claim-audit: research/designs/2026-11-13-reacquire-light-carrier.outcome.md — clear
+- Decision: Scoped re-audit of research/designs/2026-11-13-reacquire-light-carrier.outcome.reaudit1.diff: "Verdict: clear"; all four previous findings resolved. Findings: none. Text kept as audited.
+- Why: Auditor: "each figure now carries its own "an exploratory" in its clause" / "No ORPHAN, no TOO BROAD, no unresolved finding."
+- Cost if wrong: Unlabelled exploratory counts in the D11 outcome note.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-13.

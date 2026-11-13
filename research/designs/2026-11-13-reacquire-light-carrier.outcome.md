@@ -55,10 +55,10 @@ The paired mean MOTA difference against D10 was an exploratory +0.13
 difference against D10 was an exploratory −0.07 and an exploratory −0.11.
 
 ## How often the new steps acted (exploratory, counts over 540 jobs per attempt)
-- Attempt 01: the consistency check undid 449,836 of 4,319,153 non-vetoed
-  Hungarian pairs (an exploratory 0.104), and 16,411 re-acquisitions fired.
-- Attempt 02: the check undid 585,775 of 5,195,238 non-vetoed pairs (an
-  exploratory 0.113), and 39,487 re-acquisitions fired.
+- Attempt 01: the consistency check undid an exploratory 449,836 of an exploratory 4,319,153 non-vetoed
+  Hungarian pairs (an exploratory 0.104), and an exploratory 16,411 re-acquisitions fired.
+- Attempt 02: the check undid an exploratory 585,775 of an exploratory 5,195,238 non-vetoed pairs (an
+  exploratory 0.113), and an exploratory 39,487 re-acquisitions fired.
 - Why re-acquisition rarely fired (attempt 01 config, 9 of 45 sequences,
   phase 0, no GT; `research/diagnostics/d11_reacq_reasons_output.txt`): for an
   exploratory 0.831 of the track-frames that could re-acquire, no light box
