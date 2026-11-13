@@ -1036,3 +1036,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Direction 2 could pass while DetA stays below LK stride 8; the outcome note must report DetA.
 - Evidence: research/designs/2026-11-12-goal07-direction2-selection.md @ 6267683
 - Source: conversation 2026-11-13.
+
+## 2026-11-13 · Ruling · Goal 07 direction 2 (D11): pin rule with a MOTA margin
+- Decision: A D11 dev attempt is pinned only if, on the 45 SportsMOT train sequences against LK stride 8: the four conditions of D10's pin rule hold (bootstrap, t and every leave-one-out lower bound of the HOTA difference > −1; mean IDSW difference ≤ 0), and the mean per-sequence MOTA difference (12-phase mean − LK stride-8 8-phase mean) is ≥ +1. The val gate for MOTA stays a point estimate ≥ 0 (Ruling 2026-11-13 "Goal 07 direction 2: re-acquisition with a consistency check; DetA reported without a bar").
+- Why: Owner chose "Правило D10 + MOTA з запасом (Recommended)"; the option text said the margin protects val from an attempt that barely passes on dev.
+- Cost if wrong: The margin may close D11 on dev, although an attempt at +0 to +1 could have passed on val.
+- Evidence: research/designs/2026-11-12-goal07-direction2-selection.md
+- Source: conversation 2026-11-13.
