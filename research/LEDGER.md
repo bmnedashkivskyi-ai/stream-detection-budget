@@ -1029,3 +1029,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None beyond the earlier findings.
 - Evidence: research/designs/2026-11-12-goal07-direction2-selection.md, .reaudit1.diff, .reaudit2.diff
 - Source: claim-audit re-audit, fresh subagent (sonnet), 2026-11-13.
+
+## 2026-11-13 · Ruling · Goal 07 direction 2: re-acquisition with a consistency check; DetA reported without a bar
+- Decision: Goal 07 direction 2 is candidate 1 of research/designs/2026-11-12-goal07-direction2-selection.md: re-acquisition of tracks that slid off, with a consistency check, using the same light detector (MobileNetV3-Large-FPN) and R50 at stride 12. Its gates are HOTA (95% CI lower bound > −1, as G-0018), IDSW (mean ≤ 0, as G-0019) and MOTA (mean ≥ 0) against LK stride 8 on SportsMOT val. DetA is reported without a bar. This changes "2026-11-12 · Ruling · Goal 07 direction 2: MOTA and DetA not lower on average than LK stride 8" for DetA only.
+- Why: Owner chose "Ре-захоплення, DetA лише звіт (Recommended)" after the selection note showed that no snap oracle with the same light detector reaches the DetA bar on dev (best: an exploratory bound of −0.14, lower on 29 of 45), while the MOTA bound of O4 is an exploratory +4.80.
+- Cost if wrong: Direction 2 could pass while DetA stays below LK stride 8; the outcome note must report DetA.
+- Evidence: research/designs/2026-11-12-goal07-direction2-selection.md @ 6267683
+- Source: conversation 2026-11-13.
