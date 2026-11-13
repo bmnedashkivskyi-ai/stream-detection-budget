@@ -53,3 +53,32 @@ All numbers below are exploratory dev numbers.
   most eligible track-frames no light box at score ≥ 0.5 is near the track at all; changing
   reacq_iou does not change that (0.3 raises the "no box" share). Which of these track-frames
   are own-person events (GT) was not measured.
+
+## Attempt 02 (configs/d11_attempt02.json, sha256 51f319ac…: attempt 01 with light_score 0.5 → 0.3; OC-101, owner Ruling 2026-11-13 "D11 attempt 02: light_score 0.3")
+- Run: scripts/d11_attempt.sh 02 (code @ 5367ae9 for sdb/), 2026-11-13. Pass A stopped once
+  (Python ValueError in flow_box, host) and was resumed with D11_RESUME=1 (process-log).
+  Final: exit 0, 540 + 540 rows, metas checked, A == B (CSV and tracker files), sha256
+  401951f9….
+- proxy-d11 against LK stride 8 (n = 45): boot lower −0.7532, t lower −0.7743, min
+  leave-one-out lower −0.8067 (without v_gQNyhv8y0QY_c003), mean IDSW difference −3.949,
+  mean MOTA difference −5.122 → **pin_ok False** (the MOTA condition fails; the four others
+  hold).
+- Diagnostics (research/diagnostics/d11_attempt_diag.py 02, output
+  research/diagnostics/d11_attempt02_diag_output.txt):
+
+  | arm | HOTA | DetA | AssA | MOTA | IDF1 | IDSW |
+  |---|---|---|---|---|---|---|
+  | LK stride 8 | 25.87 | 21.80 | 32.83 | −243.14 | 24.20 | 78.67 |
+  | D10 attempt 01 s12 | 25.51 | 21.34 | 32.62 | −248.36 | 23.85 | 74.56 |
+  | D11 attempt 01 s12 | 25.44 | 21.26 | 32.53 | −248.24 | 23.95 | 74.84 |
+  | D11 attempt 02 s12 | 25.39 | 21.26 | 32.40 | −248.27 | 23.87 | 74.73 |
+
+  Paired differences of attempt 02: vs LK stride 8 HOTA −0.47, DetA −0.54, MOTA −5.12
+  (MOTA better on 0/45), IDSW −3.95; vs D10 attempt 01 HOTA −0.11, MOTA +0.10 (better on
+  23/45), IDSW +0.17.
+- Counts over the 540 jobs: Hungarian pairs 7,030,202; vetoed 1,834,964 (0.261); D10 snaps
+  undone by the consistency check 585,775 (0.113 of non-vetoed pairs); re-acquired snaps
+  39,487 (0.0076 per non-vetoed pair).
+- Reading: lowering light_score adds Hungarian pairs (+32%) and doubles re-acquisitions, but
+  a larger share is vetoed and MOTA does not move (−5.12 against −5.09 in attempt 01). Both
+  attempts sit within about 0.1 of D10 on HOTA and MOTA.
