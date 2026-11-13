@@ -1043,3 +1043,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The margin may close D11 on dev, although an attempt at +0 to +1 could have passed on val.
 - Evidence: research/designs/2026-11-12-goal07-direction2-selection.md
 - Source: conversation 2026-11-13.
+
+## 2026-11-13 · Direction-opened · D11 (Goal 07, direction 2 of K = 2): re-acquiring light-detector carrier at stride 12 on SportsMOT
+- Decision: Open D11 as written in its Design Note: D10's light carrier plus a consistency check on snaps (consist_scale, attempt 01: 1.3) and a re-acquisition step for unpaired tracks with a wider unique gate (reacq_iou, attempt 01: 0.1); dev all 45 SportsMOT train sequences; base LK stride 8 and 12 (results/d10_dev_base.csv) and D10 (results/d10_dev_attempt01.csv); N = 10; pin rule per Ruling 2026-11-13 "Goal 07 direction 2 (D11): pin rule with a MOTA margin"; proposed gates G-0020 (HOTA CI lower > −1), G-0021 (mean IDSW difference ≤ 0), G-0022 (mean MOTA difference ≥ 0) on SportsMOT val (second use), committed with the plan before attempt 1; the LK stride-8 val arm is results/d10_val_lk.csv. Designed around D10's MOTA and DetA losses and the selection analysis.
+- Why: Ruling 2026-11-13 "Goal 07 direction 2: re-acquisition with a consistency check; DetA reported without a bar"; design calls OC-095..OC-100 under delegation after one builder-check round.
+- Cost if wrong: Goal 07's second and last direction (K = 2) spent on one carrier change.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.md; research/designs/2026-11-12-goal07-direction2-selection.md; research/decisions-log.md OC-095..OC-100
+- Source: conversation 2026-11-13.
