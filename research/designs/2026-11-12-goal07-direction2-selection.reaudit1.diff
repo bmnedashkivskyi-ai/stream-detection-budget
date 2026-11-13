@@ -1,0 +1,173 @@
+--- /tmp/claude-1000/-home-consul-prjs-stream-detection-budget/b4c19069-3659-4fe9-b8e6-79f26ecc69bc/scratchpad/sel_before.md	2026-11-13 00:41:06.320873753 +0000
++++ research/designs/2026-11-12-goal07-direction2-selection.md	2026-11-13 00:41:33.948845382 +0000
+@@ -30,13 +30,14 @@
+ - An event is a non-call frame where a reported track's box has IoU < 0.5
+   with its own person, while that person is present.
+ 
+-**H0 holds.**
+-- Summed over the 45 sequences, there are an exploratory 22,409 events
+-  (mean over the three phases),
+-  against an exploratory excess of 7,367 FN and 7,655 FP of D10 over LK
+-  stride 8.
+-- LK stride 8 has events of its own, which were not counted. So the 22,409
+-  is not the extra over LK.
++**H0: the plan's stop rule is not triggered, but the premise is not
++tested.**
++- Summed over the 45 sequences, D10 has an exploratory 22,409 events (mean
++  over the three phases). That is about 3 times its exploratory excess of
++  7,367 FN and 7,655 FP over LK stride 8. So events are not fewer than half
++  of that excess, which is the plan's stop rule.
++- LK stride 8 has events of its own, which were not counted. Whether these
++  events account for the excess over LK was therefore not tested.
+ 
+ **Classes.** Shares of an exploratory 67,227 events over all three phases.
+ Each event is counted once, checked in the order H4, H1, H2, H3:
+@@ -49,21 +50,25 @@
+ | H2b | as H2a, IoU 0.1–0.3 | 8.5% |
+ | H2c | as H2a, IoU below 0.1 | 5.5% |
+ | H2taken | the own person's light box was snapped to another track | 3.1% |
+-| H3low | the light detector covers the person only with score 0.2–0.5 | 6.6% |
+-| H3vlow | covered only with score below 0.2 | 2.3% |
+-| H3none | no light box covers the person | 16.9% |
++| H3low | the best light box covering the person (IoU ≥ 0.5) has score 0.2–0.5 | 6.6% |
++| H3vlow | covered (IoU ≥ 0.5) only by a cached light box with score below 0.2 | 2.3% |
++| H3none | no cached light box (the cache keeps scores ≥ 0.05) has IoU ≥ 0.5 with the person | 16.9% |
+ 
+-- H2 together is 38.3%, H3 together 25.8%.
++- H2 together is an exploratory 38.2%, H3 together an exploratory 25.8%
++  (from the counts, not from the rounded shares).
+ - H4 includes both a snap onto another person's box and a snap onto the own
+   person's box when the light box itself is too loose. This analysis does
+   not separate the two.
+ 
+-**H5: drift grows with the time since the last call.** Events per reported
+-track with its own person present:
++**H5: the event rate rises with the frames since the last call.** Events
++per reported track with its own person present:
+ - an exploratory 0.022 on the first frame after a call;
+ - an exploratory 0.140 on the eleventh;
+ - a steady rise in between.
+ 
++A track that has slid off stays off until the next call, so the rate
++rises by accumulation. Whether LK drift itself grows was not isolated.
++
+ ## 2. What each fix could reach at most (oracles O1–O5)
+ 
+ Source: research/diagnostics/goal07_dir2_oracles_A_output.txt (script
+@@ -79,7 +84,8 @@
+   between calls.
+ 
+ O1–O3 act on every eligible track, not only on event tracks, as a real fix
+-would (SDD ledger ruling). Per-sequence means of the phase means; the
++would (Ledger Ruling 2026-11-13 "Goal 07 direction 2 selection analysis:
++classifier and oracle definitions"). Per-sequence means of the phase means; the
+ differences are paired over the 45 sequences.
+ 
+ | Arm (exploratory; oracle rows are bounds) | HOTA | DetA | LocA | MOTA | IDSW | MOTA − LK s8 (seq. lower) | DetA − LK s8 (seq. lower) |
+@@ -103,62 +109,64 @@
+ 
+ ## 3. Reading
+ 
+-- **MOTA.** Within the same light detector, the MOTA bar is not out of
+-  reach in bound:
+-  - O2 alone is an exploratory bound of +0.27 over LK stride 8, still lower
+-    on 17 of 45 sequences;
+-  - O4 is an exploratory bound of +4.80 (lower on 2 of 45).
+-  
+-  A real fix gets less than its oracle, so only the combined bound leaves
+-  room.
+-- **DetA.** No fix that keeps the same light detector reaches the DetA bar,
+-  even in bound:
+-  - O4 is an exploratory bound of −0.14 against LK stride 8 (lower on 29
+-    of 45);
+-  - only O5, which uses GT boxes, is above it.
++- **MOTA.** On dev, at 3 phases, two bounds are above LK stride 8:
++  - O4 at an exploratory bound of +4.80, lower on 2 of 45 sequences;
++  - O3 at an exploratory bound of +1.36, lower on 12 of 45.
+   
+-  The localization accuracy (LocA) of O1–O4 stays at an exploratory
+-  79.5–79.7, against an exploratory 80.85 for LK stride 8. Snapping a track
+-  onto its own person's light box puts it on that person, but the light box
+-  sits less tightly than the R50 box. In these bounds the DetA loss comes
+-  from how tight the light boxes are, not from which box a track takes.
++  O2 alone is an exploratory bound of +0.27, lower on 17 of 45. The val
++  gate averages 12 phases on other data, and a real fix picks boxes
++  without GT. So these bounds show room on dev, not that the bar will be
++  met.
++- **DetA.** None of the snap oracles O1–O4 reaches LK stride 8 on DetA.
++  The best is O4, an exploratory bound of −0.14, lower on 29 of 45
++  sequences. Only O5, which uses GT boxes, is above it.
++  - Compared with LK stride 8, O4 has:
++    - LocA lower by about 1.1 (an exploratory 79.71 against 80.85);
++    - DetRe an exploratory 70.10 against 71.23;
++    - DetPr an exploratory 22.82 against 23.03.
++  - The cause of the DetA gap was not isolated.
++  - Fixes that keep the same light detector but change the box itself
++    (blending the light box with the LK box, or refining it) were not
++    tested.
+ - **Identity.** O1–O4 lower IDSW further, an exploratory −8.9 to −31.6
+   per sequence against LK stride 8.
+-- **Veto (H1, O1).** Worth little: an exploratory bound of +1.65 MOTA over
+-  D10.
+-- **Biggest levers for MOTA.**
+-  - Re-catching drifted tracks (H2, O2): an exploratory bound of +5.78 over
+-    D10.
+-  - Not making wrong snaps (H4): O4 over O3, an exploratory bound of +3.43.
+-  - Lower light scores (H3low, O3 over O2): an exploratory bound of +1.09.
+-  - The H3none share (16.9%) has no fix with this light detector.
++- **Veto (H1, O1).** Worth little for MOTA: an exploratory bound of +1.65
++  over D10. It also gives an exploratory −4.8 IDSW and +0.16 HOTA over D10.
++- **Levers for MOTA.** These are differences between bounds, and they are
++  not additive:
++  - re-catching tracks that slid off (H2, O2): an exploratory bound of
++    +5.78 over D10;
++  - O4 over O3: an exploratory +3.43. O4 adds both the O1 veto fix and
++    the H4 undo to O3;
++  - lower light scores (O3 over O2): an exploratory +1.09.
++  - For the H3none share (an exploratory 16.9%), no cached light box
++    reaches IoU 0.5 with the person, so snap-based oracles cannot help.
+ 
+ ## 4. Candidates with the same light detector
+ 
+-1. **Re-acquisition with a consistency check (H2 + H4; bound O4).** This is
+-   the recommended option.
++1. **Re-acquisition with a consistency check (H2 + H4; nearest oracle
++   O4).** This is the recommended option.
+    - Between calls, match each track to light boxes with a wider gate than
+      IoU 0.5 (for example a centre-distance or IoU ≥ 0.1 gate, scaled by
+-     the frames since the call, as H5 suggests).
++     the frames since the call).
+    - Accept a snap only when it is unambiguous, and when the light box
+      agrees with the track's LK-moved box in size and aspect ratio. That
+      check is meant to reject the H4 snaps.
+-   - It aims at about 67.7% of the events (H2 + H4).
+-   - It can clear the MOTA bar only if it gets most of the way to its
+-     bound. It cannot clear the DetA bar in bound.
+-2. **Re-acquisition only (H2; bound O2/O3).** Simpler. Its MOTA bound over
+-   LK stride 8 is an exploratory +0.27 to +1.36, too thin for a real fix to
+-   clear the bar.
+-3. **Reserve: veto refinement (H1; bound O1).** Too small on its own.
++   - Together H2 and H4 are an exploratory 67.7% of the events.
++   - Its nearest oracle, O4, is above LK stride 8 on MOTA but not on DetA
++     (an exploratory bound of −0.14).
++2. **Re-acquisition only (H2; oracles O2/O3).** Simpler. Its MOTA bounds
++   over LK stride 8 are an exploratory +0.27 to +1.36. In my judgement that
++   is too thin for a real fix to clear the bar; this was not measured.
++3. **Reserve: veto refinement (H1; oracle O1).** Small for MOTA on its own.
+ 
+ ## 5. What this does not settle
+ 
+-- **The DetA bar.** In these bounds it needs tighter boxes than the light
+-  detector gives. Within the owner's constraint (same light detector), no
+-  candidate here reaches it. The choice belongs to the owner:
+-  - keep the DetA bar and change how boxes are localized (for example a
+-    different light detector, or a box refinement step);
+-  - or keep the light detector and drop or relax the DetA bar.
++- **The DetA bar.** No snap oracle reaches it, and box-changing fixes with
++  the same light detector were not tested. The choice belongs to the owner:
++  - keep the DetA bar and try a box-changing fix (blending or refinement
++    with the same light detector, or a different light detector);
++  - or keep candidate 1 and drop or relax the DetA bar.
+ - **What a real fix reaches.** The oracles pick the right box with GT. A
+   real gate will snap some wrong boxes and miss some right ones.
+ - **Phases and denominators.** Three of twelve phases were replayed, and LK

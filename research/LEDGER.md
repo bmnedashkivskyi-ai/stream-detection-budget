@@ -1022,3 +1022,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: An untested mechanism and a miscount in the note the owner chooses from.
 - Evidence: research/designs/2026-11-12-goal07-direction2-selection.reaudit2.diff
 - Source: claim-audit re-audit, fresh subagent (sonnet), 2026-11-13.
+
+## 2026-11-13 · Ruling · claim-audit: research/designs/2026-11-12-goal07-direction2-selection.md — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/designs/2026-11-12-goal07-direction2-selection.reaudit2.diff; previous findings: "2026-11-13 · Ruling · claim-audit: research/designs/2026-11-12-goal07-direction2-selection.md — blocking (re-audit 1)"). Both previous findings "resolved"; numbers in the touched hunks verified by running.
+- Why: Auditor, quoted: "The mechanism is offered as a possibility, and the sentence says it was not measured. OK." and "the text now names the three snap oracles O4, O3 and O2".
+- Cost if wrong: None beyond the earlier findings.
+- Evidence: research/designs/2026-11-12-goal07-direction2-selection.md, .reaudit1.diff, .reaudit2.diff
+- Source: claim-audit re-audit, fresh subagent (sonnet), 2026-11-13.
