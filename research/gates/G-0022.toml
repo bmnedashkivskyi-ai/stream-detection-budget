@@ -1,0 +1,18 @@
+id = "G-0022"
+title = "D11: mean per-sequence MOTA difference of re-acquiring light carrier stride 12 - LK stride 8 >= 0 on SportsMOT val"
+status = "committed"
+plan = "docs/superpowers/plans/2026-11-13-d11-reacquire.md"
+design_note = "research/designs/2026-11-13-reacquire-light-carrier.md"
+
+stage = "dev iteration (45 SportsMOT train sequences, owner pin rule met) -> SportsMOT val (45 sequences, second use)"
+metric = """
+Raw files: (1) results/d11_val_gate.csv, written by sdb.run_schedules with the light-detector carrier and the D11 carrier config pinned for G-0020, G-0021 and G-0022 (consistency check and re-acquisition), on SportsMOT val, one row per (schedule, phase, seq) with columns schedule, phase, seq, calls, frames, HOTA, DetA, AssA, MOTA, IDF1, IDSW (TrackEval); (2) results/d10_val_lk.csv (sha256 9616dbce1f2ff5ab94ef7a251886851ddf9e46f982e3ee77616f9f4d4de9b8ab, committed f67715b), written by sdb.run_schedules with the LK tracker of sdb/track.py on SportsMOT val, same columns. Per SportsMOT val sequence: M12 = mean of MOTA over the 12 rows of file (1) with schedule stride12 (phases 0..11); M8 = mean of MOTA over the 8 rows of file (2) with schedule stride8 (phases 0..7). Rows of other schedules do not enter the value. If file (1) does not have exactly 45 sequences with exactly 12 stride12 rows (phases 0..11) each, or file (2) does not have the same 45 sequences with exactly 8 stride8 rows (phases 0..7) each, the value is -1000000000.0.
+Value = arithmetic mean over the 45 sequences of (M12 - M8), in MOTA points (TrackEval CLEAR MOTA x 100 as in the CSV).
+"""
+comparison = ">="
+threshold = 0.0
+threshold_derivation = """
+Owner Ruling 2026-11-12 "Goal 07 direction 2: MOTA and DetA not lower on average than LK stride 8" ("у середньому не нижчі, як IDSW"), MOTA kept by Ruling 2026-11-13 "Goal 07 direction 2: re-acquisition with a consistency check; DetA reported without a bar" (point estimate, no CI).
+"""
+on_pass = "with G-0020 and G-0021: results-critique, claim audit, then report D11 (Goal 07 direction 2) within its scope; a pass of only some of G-0020/G-0021/G-0022 is reported as such"
+on_fail = "close D11 (Goal 07 direction 2) negative; document as negative result"
