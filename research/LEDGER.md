@@ -1113,3 +1113,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing needs a K raise and a new direction against the same val (second use); revising spends set-up time; refuting closes the question within the tested scope (this goal's HOTA question passed in D10; the MOTA question was not met).
 - Evidence: research/goal-07-robust-light-carrier.md; research/gates/G-0018.toml, G-0019.toml; the two outcome notes above
 - Source: research-cycle step 8.
+
+## 2026-11-14 · Goal-closed · Goal 07 positive within the tested scope
+- Decision: Close Goal 07 as positive within its scope: torchvision Faster R-CNN R50-FPN v2 (COCO person) at a fixed stride of 12 (12-phase mean), with the D10 ambiguity-gated MobileNetV3-Large-FPN light carrier that only moves existing tracks (configs/d10_attempt01.json), against the LK tracker at a fixed stride of 8 (8-phase mean), SportsMOT val used once. G-0018 passed (−0.15093653766785042 > −1) and G-0019 passed (−3.7425925925925925 ≤ 0). The D10 outcome note (claim audit clear) reports, on the same val runs, MOTA −3.26 [−4.03, −2.51] and DetA −0.30 [−0.563, −0.001] against LK stride 8; these are limits of the result, not part of the Goal's question. D11 (re-acquisition, aimed at MOTA) closed negative on the dev pin rule; G-0020..G-0022 stay committed without a [result]. No new Goal is opened.
+- Why: Concept review 2026-11-13 of Goal 07; owner chose "Закрити Goal 07 позитивно (Recommended)".
+- Cost if wrong: The MOTA and DetA losses of the passing carrier stay unresolved; a later Goal would have to take them up.
+- Evidence: research/goal-07-robust-light-carrier.md; research/gates/G-0018.toml; research/gates/G-0019.toml; research/designs/2026-11-10-gated-light-carrier.outcome.md; research/designs/2026-11-13-reacquire-light-carrier.outcome.md
+- Source: conversation 2026-11-14.
