@@ -1120,3 +1120,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The MOTA and DetA losses of the passing carrier stay unresolved; a later Goal would have to take them up.
 - Evidence: research/goal-07-robust-light-carrier.md; research/gates/G-0018.toml; research/gates/G-0019.toml; research/designs/2026-11-10-gated-light-carrier.outcome.md; research/designs/2026-11-13-reacquire-light-carrier.outcome.md
 - Source: conversation 2026-11-14.
+
+## 2026-11-14 · Ruling · claim-audit: research/goal-07-robust-light-carrier.md — clear
+- Decision: Whole-artifact audit @ ad41c09: "Verdict: clear (strict categories)". Findings: no ORPHAN, no TOO BROAD; one stale-status note outside those categories: the Directions line for D11 still read "open (D11)" against line 3 and the Ledger "Direction-closed · D11". Fixed with the auditor's suggested wording (research/goal-07-robust-light-carrier.reaudit1.diff), sent to a scoped re-audit because it is changed text.
+- Why: Auditor: "No ORPHANs." / "The line contradicts the Ledger and line 3. Suggested wording: "closed negative on the dev pin rule 2026-11-13 (D11; 2 of 10 attempts, no gate evaluated)"."
+- Cost if wrong: A stale direction status in the Goal Note.
+- Evidence: research/goal-07-robust-light-carrier.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-14.
+
+## 2026-11-14 · Ruling · claim-audit: research/goal-07-robust-light-carrier.md (re-audit) — clear
+- Decision: Scoped re-audit of research/goal-07-robust-light-carrier.reaudit1.diff: "Verdict: clear"; the previous stale-status note resolved. Findings: none. Text kept as audited.
+- Why: Auditor: "resolved: the line now reads "closed negative on the dev pin rule 2026-11-13 (D11; 2 of 10 attempts, no gate evaluated)". That is consistent with line 3 ("D11 closed negative on dev") and the Ledger."
+- Cost if wrong: A stale direction status in the Goal Note.
+- Evidence: research/goal-07-robust-light-carrier.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-14.

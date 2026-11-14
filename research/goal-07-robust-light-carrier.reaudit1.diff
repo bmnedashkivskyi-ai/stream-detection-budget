@@ -1,0 +1,8 @@
+diff --git a/research/goal-07-robust-light-carrier.md b/research/goal-07-robust-light-carrier.md
+index b80642f..8744854 100644
+--- a/research/goal-07-robust-light-carrier.md
++++ b/research/goal-07-robust-light-carrier.md
+@@ -73,2 +73,2 @@ within the tested scope).
+ - 2026-11-10 · research/designs/2026-11-10-gated-light-carrier.md · closed positive within scope 2026-11-12 (D10; G-0018, G-0019 passed)
+-- 2026-11-13 · research/designs/2026-11-13-reacquire-light-carrier.md · open (D11)
++- 2026-11-13 · research/designs/2026-11-13-reacquire-light-carrier.md · closed negative on the dev pin rule 2026-11-13 (D11; 2 of 10 attempts, no gate evaluated)

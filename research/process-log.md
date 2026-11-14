@@ -59,6 +59,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-13 | builder check (practice 1) | D11 Design Note | 6 questions, all settled as orchestrator calls OC-095..OC-100 |
 | 2026-11-13 | implementer T1 (opus) + task reviewer (opus) | D11 re-acquisition step, config keys, proxy-d11/G-0020..22 modes, scripts (5367ae9) | Approved; 7 minors deferred (one: hook detail out of step with D11, so the goal07 event classifier is not used on D11 attempts) |
 | 2026-11-13 | claim auditors ×2 (sonnet) | D11 outcome note: whole, then scoped | blocking (4 ORPHAN, labels only; values verified), clear |
+| 2026-11-14 | claim auditors ×2 (sonnet) | Goal 07 note after Goal-closed: whole, then scoped | clear (one stale D11 status line noted, fixed), clear |
 
 ## Review rounds
 
