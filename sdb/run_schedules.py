@@ -90,7 +90,8 @@ def summarize_timing(tm: dict, frames: int) -> dict:
             out[f"{name}_median"] = float(np.median(per))
     if "embed_ms" in tm:
         out["frames_embedded"] = len(set(ts))
-    for name in ("snap_pairs", "snap_vetoed"):   # D10 light carrier
+    for name in ("snap_pairs", "snap_vetoed",    # D10 light carrier
+                 "consist_rejected", "reacq_snapped"):   # D11
         if name in tm:
             out[name] = int(tm[name])
     for name in ("kalman_ms", "flow_ms"):

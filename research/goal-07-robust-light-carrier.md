@@ -1,6 +1,6 @@
 # Goal Note: A robust light-detector carrier at fixed stride 12 vs the LK tracker at stride 8, on fresh data (SportsMOT)
 
-Date: 2026-11-10 · Status: open
+Date: 2026-11-10 · Status: closed positive within the tested scope, 2026-11-14 (Ledger Goal-closed; D10 passed G-0018 and G-0019; MOTA and DetA below LK stride 8 on val, see the D10 outcome note; D11 closed negative on dev)
 
 Commit this note and record a `Goal-opened` Ledger entry before the
 first direction under it (spec §4.6, ADR-0006). The numbers below are
@@ -71,3 +71,4 @@ within the tested scope).
 ## Directions
 <Appended as they open.>
 - 2026-11-10 · research/designs/2026-11-10-gated-light-carrier.md · closed positive within scope 2026-11-12 (D10; G-0018, G-0019 passed)
+- 2026-11-13 · research/designs/2026-11-13-reacquire-light-carrier.md · closed negative on the dev pin rule 2026-11-13 (D11; 2 of 10 attempts, no gate evaluated)

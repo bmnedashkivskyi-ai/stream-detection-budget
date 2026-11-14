@@ -38,6 +38,12 @@ mean - BASE stride8 HOTA mean), proxy_d10_t_lower (mean - t(0.975, n-1) sd(ddof=
 proxy_d10_loo_min_lower (minimum over left-out sequences of the bootstrap lower bound on the
 other n-1, then the sequence), proxy_d10_idsw_diff (mean of the IDSW differences), and
 "pin_ok True|False" last (all of boot, t, loo > -1 and idsw <= 0).
+D11 (SportsMOT, seed 20261113; research/gates/G-0020.toml, G-0021.toml, G-0022.toml): G-0020 CAND LK
+is G-0018 with seed 20261113; G-0021 CAND LK is G-0019 (else +1000000000.0); G-0022 CAND LK is the
+mean over the 45 sequences of (mean MOTA of the 12 CAND stride12 rows - mean MOTA of the 8 LK
+stride8 rows), else -1000000000.0. proxy-d11 BASE ATTEMPT is proxy-d10 with seed 20261113 plus
+proxy_d11_mota_diff (mean of the MOTA differences) before "pin_ok True|False" (last; all of boot,
+t, loo > -1, idsw <= 0 and mota >= 1; owner Ruling 2026-11-13, OC-099).
 """
 from __future__ import annotations
 
@@ -56,6 +62,8 @@ SEED = 20261105
 SEED_D5 = 20261106
 SEED_D8 = 20261107
 SEED_D10 = 20261110
+SEED_D11 = 20261113
+MOTA_MARGIN_D11 = 1.0
 BAD_HI = 1000000000.0
 CAP_BUDGET_D5 = 12
 S8_STRIDES = {"stride8": 8, "stride12": 12}
@@ -217,9 +225,47 @@ def proxy_d10(base_path, att_path):
     return boot, t_lo, loos[k], seqs[k], idsw, pin_ok
 
 
+def pin_ok_d11(boot: float, t_lo: float, loo_min: float, idsw: float, mota: float) -> bool:
+    """The D11 pin rule (Ruling 2026-11-13): the D10 rule and the mean MOTA difference >= +1."""
+    return bool(pin_ok_d10(boot, t_lo, loo_min, idsw) and mota >= MOTA_MARGIN_D11)
+
+
+def proxy_d11(base_path, att_path):
+    """(boot, t_lower, loo_min, loo_seq, idsw_diff, mota_diff, pin_ok) on dev, seed 20261113;
+    None if invalid, the sequence sets differ or n < 2."""
+    h = _d10_diffs(att_path, base_path, "HOTA")
+    i = _d10_diffs(att_path, base_path, "IDSW")
+    m = _d10_diffs(att_path, base_path, "MOTA")
+    if h is None or i is None or m is None or not h[0] == i[0] == m[0] or len(h[0]) < 2:
+        return None
+    seqs, d = h
+    n = len(d)
+    boot = _ci_lower(d, SEED_D11)
+    t_lo = float(d.mean() - _st.t.ppf(0.975, n - 1) * d.std(ddof=1) / math.sqrt(n))
+    loos = [_ci_lower(np.delete(d, k), SEED_D11) for k in range(n)]
+    k = int(np.argmin(loos))
+    idsw = float(np.mean(i[1]))
+    mota = float(np.mean(m[1]))
+    return boot, t_lo, loos[k], seqs[k], idsw, mota, pin_ok_d11(boot, t_lo, loos[k], idsw, mota)
+
+
+D11_GATES = {"G-0020": ("HOTA", BAD), "G-0021": ("IDSW", BAD_HI), "G-0022": ("MOTA", BAD)}
+
+
 def compute(mode: str, paths) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
     and proxy-d8 (mean diff, CI lower bound)."""
+    if mode in ("G-0020", "G-0021", "G-0022", "proxy-d11"):
+        if len(paths) != 2:
+            raise ValueError(f"{mode} needs two CSVs")
+        if mode == "proxy-d11":
+            got = proxy_d11(paths[0], paths[1])
+            return [BAD] * 5 if got is None else list(got[:3]) + list(got[4:6])
+        col, bad = D11_GATES[mode]
+        got = _d10_diffs(paths[0], paths[1], col)
+        if got is None or len(got[0]) != 45:
+            return [bad]
+        return [_ci_lower(got[1], SEED_D11) if mode == "G-0020" else float(np.mean(got[1]))]
     if mode in ("G-0018", "G-0019", "proxy-d10"):
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
@@ -320,7 +366,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "G-0014", "G-0015", "G-0016", "G-0017",
-                                    "G-0018", "G-0019", "proxy-d10", "proxy", "proxy-s8", "proxy-d8", "validity"])
+                                    "G-0018", "G-0019", "proxy-d10", "G-0020", "G-0021", "G-0022",
+                                    "proxy-d11", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
     ap.add_argument("--sha", help="validity: expected trigger config sha256")
@@ -328,7 +375,8 @@ def main(argv=None) -> int:
                     help="validity: trigger cap 1 + (frames - 1) // budget")
     ap.add_argument("--expect-seqs", nargs="+", help="validity: exact sequence set")
     a = ap.parse_args(argv)
-    if a.mode in ("G-0016", "G-0017", "G-0018", "G-0019", "proxy-d8", "proxy-d10"):
+    if a.mode in ("G-0016", "G-0017", "G-0018", "G-0019", "G-0020", "G-0021", "G-0022",
+                  "proxy-d8", "proxy-d10", "proxy-d11"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
     elif a.mode.startswith("G-") and len(a.csv) != 1:
@@ -355,6 +403,19 @@ def main(argv=None) -> int:
         print(f"proxy_d10_loo_min_lower {got[2]!r} {got[3]}")
         print(f"proxy_d10_idsw_diff {got[4]!r}")
         print(f"pin_ok {got[5]}")
+        return 0
+    if a.mode == "proxy-d11":
+        got = proxy_d11(a.csv[0], a.csv[1])
+        if got is None:
+            print("proxy-d11: invalid file (rows, phases, non-finite) or the two files "
+                  "do not have the same sequences (n >= 2)", file=sys.stderr)
+            return 1
+        print(f"proxy_d11_boot_lower {got[0]!r}")
+        print(f"proxy_d11_t_lower {got[1]!r}")
+        print(f"proxy_d11_loo_min_lower {got[2]!r} {got[3]}")
+        print(f"proxy_d11_idsw_diff {got[4]!r}")
+        print(f"proxy_d11_mota_diff {got[5]!r}")
+        print(f"pin_ok {got[6]}")
         return 0
     v = compute(a.mode, a.csv)
     if a.mode == "proxy-s8":

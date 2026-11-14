@@ -629,3 +629,12 @@ def test_resume_refused_when_gt_changed(tmp_path, make_dataset):
     with pytest.raises(SystemExit) as e:
         main(_stride_args(tmp_path, seqs, extra=["--resume"]))
     assert e.value.code == 2
+
+
+def test_summarize_timing_d11_counts():
+    from sdb.run_schedules import summarize_timing
+    s = summarize_timing({"flow_ms": [0.0, 2.0], "snap_pairs": 5, "snap_vetoed": 2,
+                          "consist_rejected": 3, "reacq_snapped": 4}, 2)
+    assert s["consist_rejected"] == 3 and s["reacq_snapped"] == 4 and s["snap_pairs"] == 5
+    s = summarize_timing({"flow_ms": [1.0]}, 1)
+    assert "consist_rejected" not in s and "reacq_snapped" not in s

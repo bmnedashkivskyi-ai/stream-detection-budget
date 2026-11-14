@@ -1043,3 +1043,101 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The margin may close D11 on dev, although an attempt at +0 to +1 could have passed on val.
 - Evidence: research/designs/2026-11-12-goal07-direction2-selection.md
 - Source: conversation 2026-11-13.
+
+## 2026-11-13 · Direction-opened · D11 (Goal 07, direction 2 of K = 2): re-acquiring light-detector carrier at stride 12 on SportsMOT
+- Decision: Open D11 as written in its Design Note: D10's light carrier plus a consistency check on snaps (consist_scale, attempt 01: 1.3) and a re-acquisition step for unpaired tracks with a wider unique gate (reacq_iou, attempt 01: 0.1); dev all 45 SportsMOT train sequences; base LK stride 8 and 12 (results/d10_dev_base.csv) and D10 (results/d10_dev_attempt01.csv); N = 10; pin rule per Ruling 2026-11-13 "Goal 07 direction 2 (D11): pin rule with a MOTA margin"; proposed gates G-0020 (HOTA CI lower > −1), G-0021 (mean IDSW difference ≤ 0), G-0022 (mean MOTA difference ≥ 0) on SportsMOT val (second use), committed with the plan before attempt 1; the LK stride-8 val arm is results/d10_val_lk.csv. Designed around D10's MOTA and DetA losses and the selection analysis.
+- Why: Ruling 2026-11-13 "Goal 07 direction 2: re-acquisition with a consistency check; DetA reported without a bar"; design calls OC-095..OC-100 under delegation after one builder-check round.
+- Cost if wrong: Goal 07's second and last direction (K = 2) spent on one carrier change.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.md; research/designs/2026-11-12-goal07-direction2-selection.md; research/decisions-log.md OC-095..OC-100
+- Source: conversation 2026-11-13.
+
+## 2026-11-13 · Gate-committed · G-0020 D11: paired bootstrap 95% CI lower bound of re-acquiring light carrier stride 12 - LK stride 8 HOTA > -1 on SportsMOT val
+- Decision: Commit G-0020 before any D11 run: per SportsMOT val sequence, mean HOTA of the 12 candidate stride12 rows (results/d11_val_gate.csv) minus mean HOTA of the 8 LK stride8 rows (results/d10_val_lk.csv); lower bound of the 95% paired bootstrap CI (seed 20261113) > −1.
+- Why: Owner Rulings 2026-11-10 "Goal 07: robust light carrier, gate on SportsMOT val, stop rules" and 2026-11-13 "Goal 07 direction 2: re-acquisition with a consistency check; DetA reported without a bar"; D11 Design Note (Proposed gates).
+- Cost if wrong: A bar that misreads the owner's intent; changing it later would be moving the bar.
+- Evidence: research/gates/G-0020.toml @ 0c8cbf4a8742 sha256:ce04e654c1f644eaecd6eda291f7611517c31404d34376acf34b0947de3ba358
+- Source: research-gate §2, 2026-11-13.
+
+## 2026-11-13 · Gate-committed · G-0021 D11: mean per-sequence IDSW difference of re-acquiring light carrier stride 12 - LK stride 8 <= 0 on SportsMOT val
+- Decision: Commit G-0021 before any D11 run: on the same two files, mean over the 45 val sequences of (candidate 12-phase mean IDSW − LK stride-8 8-phase mean IDSW) ≤ 0.
+- Why: Owner Ruling 2026-11-10 "Goal 07 D10: identity bar and robust pin rule", kept for direction 2.
+- Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
+- Evidence: research/gates/G-0021.toml @ 0c8cbf4a8742 sha256:0aedb08705e06c9eeb9cf3fb30f7d9750a1d55551ea965251e13598804e462c0
+- Source: research-gate §2, 2026-11-13.
+
+## 2026-11-13 · Gate-committed · G-0022 D11: mean per-sequence MOTA difference of re-acquiring light carrier stride 12 - LK stride 8 >= 0 on SportsMOT val
+- Decision: Commit G-0022 before any D11 run: on the same two files, mean over the 45 val sequences of (candidate 12-phase mean MOTA − LK stride-8 8-phase mean MOTA) ≥ 0.
+- Why: Owner Ruling 2026-11-12 "Goal 07 direction 2: MOTA and DetA not lower on average than LK stride 8", MOTA kept by Ruling 2026-11-13.
+- Cost if wrong: A point-estimate bar can pass or fail on noise; the dev pin margin (+1) is the guard.
+- Evidence: research/gates/G-0022.toml @ 0c8cbf4a8742 sha256:97d260d73a43e13222f5fa5d02ce43017d2ec6f17c4932b4b2b479032d4dd5d4
+- Source: research-gate §2, 2026-11-13.
+
+## 2026-11-13 · Ruling · D11 attempt 02: light_score 0.3
+- Decision: D11 attempt 02 is attempt 01 with light_score 0.5 → 0.3 (configs/d11_attempt02.json, sha256 51f319ac88eeb01558cc74c3f4f1f4364a221d7ea9caca9e90d2eefcd8049292), one change per attempt (OC-100); attempt 2 of N = 10.
+- Why: Owner's choice, asked after attempt 01 (pin_ok False) among: attempt 02 with light_score 0.3; changing the re-acquisition pools; closing D11 negative now. Owner answer: "Спроба 02: light_score 0.3".
+- Cost if wrong: About 3.5 h of CPU on one more dev attempt.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.iterations.md (attempt 01); research/decisions-log.md OC-101
+- Source: conversation 2026-11-13.
+
+## 2026-11-13 · Ruling · Owner closes D11 after attempt 2 of 10
+- Decision: D11 is closed after 2 of its 10 dev attempts; attempts 3–10 are not run; no D11 run is made on SportsMOT val; G-0020, G-0021 and G-0022 stay committed without a [result].
+- Why: Owner chose "Закрити D11 негативно (Recommended)" when shown that attempt 02 (light_score 0.3) failed the pin rule on the MOTA condition (proxy_d11_mota_diff −5.121668966471129, bar ≥ +1; attempt 01 −5.093), lower on 45 of 45 sequences, and that both attempts are within about 0.1 of D10 on HOTA and MOTA (research/designs/2026-11-13-reacquire-light-carrier.iterations.md).
+- Cost if wrong: Eight unused attempts (consist_scale, reacq_iou, or a change of the re-acquisition pools) might have met the pin rule.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.iterations.md @ 7ba7155; results/d11_dev_attempt0[12].csv
+- Source: conversation 2026-11-13, owner answer "Закрити D11 негативно (Recommended)".
+
+## 2026-11-13 · Direction-closed · D11 (Goal 07, direction 2): negative on the dev pin rule
+- Decision: Close D11 negative: 2 of 10 attempts, none met the pin rule (proxy lines per attempt in the iteration log, exploratory dev); no gate evaluated; SportsMOT val not used by D11. Goal 07 has reached K = 2; a Concept-review is due before anything else opens or runs.
+- Why: Ruling "Owner closes D11 after attempt 2 of 10".
+- Cost if wrong: Goal 07's second direction closed without a val test.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.iterations.md; results/d11_dev_attempt0[12].csv @ 7ba7155
+- Source: conversation 2026-11-13.
+
+## 2026-11-13 · Ruling · claim-audit: research/designs/2026-11-13-reacquire-light-carrier.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking (6 ORPHAN counts, all one cause: no "exploratory" label in their own clause; no numeric errors; no TOO BROAD claims)". Findings: ORPHAN (label) "449,836 of 4,319,153 non-vetoed Hungarian pairs"; ORPHAN (label) "16,411 re-acquisitions fired"; ORPHAN (label) "585,775 of 5,195,238 non-vetoed pairs"; ORPHAN (label) "39,487 re-acquisitions fired" (each verified by running research/diagnostics/d11_attempt_diag.py; values correct). Labels added in each clause; diff research/designs/2026-11-13-reacquire-light-carrier.outcome.reaudit1.diff goes to a scoped re-audit.
+- Why: Auditor: "The values are correct but ORPHAN: "exploratory" appears only on the 0.104 in the clause, not on these counts" / "The section heading label does not count as a label under the rule."
+- Cost if wrong: Unlabelled exploratory counts in the D11 outcome note.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.outcome.md @ fd12290; research/diagnostics/d11_attempt0[12]_diag_output.txt
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-13.
+
+## 2026-11-13 · Ruling · claim-audit: research/designs/2026-11-13-reacquire-light-carrier.outcome.md — clear
+- Decision: Scoped re-audit of research/designs/2026-11-13-reacquire-light-carrier.outcome.reaudit1.diff: "Verdict: clear"; all four previous findings resolved. Findings: none. Text kept as audited.
+- Why: Auditor: "each figure now carries its own "an exploratory" in its clause" / "No ORPHAN, no TOO BROAD, no unresolved finding."
+- Cost if wrong: Unlabelled exploratory counts in the D11 outcome note.
+- Evidence: research/designs/2026-11-13-reacquire-light-carrier.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-13.
+
+## 2026-11-13 · Concept-review · Goal 07 after D10 and D11 (K = 2 reached)
+- Decision: Concept review of Goal 07 at K = 2. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: D10 closed positive within its scope: G-0018 passed (value in research/gates/G-0018.toml [result]) and G-0019 passed (research/gates/G-0019.toml [result]) on SportsMOT val, outcome note research/designs/2026-11-10-gated-light-carrier.outcome.md (claim audit clear), which also reports MOTA and DetA below LK stride 8 on val. D11, opened at the owner's request for a direction that does not make MOTA worse, closed negative on the dev pin rule after 2 of 10 attempts (owner Ruling "Owner closes D11 after attempt 2 of 10"; outcome note research/designs/2026-11-13-reacquire-light-carrier.outcome.md, claim audit clear); G-0020..G-0022 have no [result]. SportsMOT val has been used once (G-0018, G-0019).
+- Cost if wrong: Continuing needs a K raise and a new direction against the same val (second use); revising spends set-up time; refuting closes the question within the tested scope (this goal's HOTA question passed in D10; the MOTA question was not met).
+- Evidence: research/goal-07-robust-light-carrier.md; research/gates/G-0018.toml, G-0019.toml; the two outcome notes above
+- Source: research-cycle step 8.
+
+## 2026-11-14 · Goal-closed · Goal 07 positive within the tested scope
+- Decision: Close Goal 07 as positive within its scope: torchvision Faster R-CNN R50-FPN v2 (COCO person) at a fixed stride of 12 (12-phase mean), with the D10 ambiguity-gated MobileNetV3-Large-FPN light carrier that only moves existing tracks (configs/d10_attempt01.json), against the LK tracker at a fixed stride of 8 (8-phase mean), SportsMOT val used once. G-0018 passed (−0.15093653766785042 > −1) and G-0019 passed (−3.7425925925925925 ≤ 0). The D10 outcome note (claim audit clear) reports, on the same val runs, MOTA −3.26 [−4.03, −2.51] and DetA −0.30 [−0.563, −0.001] against LK stride 8; these are limits of the result, not part of the Goal's question. D11 (re-acquisition, aimed at MOTA) closed negative on the dev pin rule; G-0020..G-0022 stay committed without a [result]. No new Goal is opened.
+- Why: Concept review 2026-11-13 of Goal 07; owner chose "Закрити Goal 07 позитивно (Recommended)".
+- Cost if wrong: The MOTA and DetA losses of the passing carrier stay unresolved; a later Goal would have to take them up.
+- Evidence: research/goal-07-robust-light-carrier.md; research/gates/G-0018.toml; research/gates/G-0019.toml; research/designs/2026-11-10-gated-light-carrier.outcome.md; research/designs/2026-11-13-reacquire-light-carrier.outcome.md
+- Source: conversation 2026-11-14.
+
+## 2026-11-14 · Ruling · claim-audit: research/goal-07-robust-light-carrier.md — clear
+- Decision: Whole-artifact audit @ ad41c09: "Verdict: clear (strict categories)". Findings: no ORPHAN, no TOO BROAD; one stale-status note outside those categories: the Directions line for D11 still read "open (D11)" against line 3 and the Ledger "Direction-closed · D11". Fixed with the auditor's suggested wording (research/goal-07-robust-light-carrier.reaudit1.diff), sent to a scoped re-audit because it is changed text.
+- Why: Auditor: "No ORPHANs." / "The line contradicts the Ledger and line 3. Suggested wording: "closed negative on the dev pin rule 2026-11-13 (D11; 2 of 10 attempts, no gate evaluated)"."
+- Cost if wrong: A stale direction status in the Goal Note.
+- Evidence: research/goal-07-robust-light-carrier.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-14.
+
+## 2026-11-14 · Ruling · claim-audit: research/goal-07-robust-light-carrier.md (re-audit) — clear
+- Decision: Scoped re-audit of research/goal-07-robust-light-carrier.reaudit1.diff: "Verdict: clear"; the previous stale-status note resolved. Findings: none. Text kept as audited.
+- Why: Auditor: "resolved: the line now reads "closed negative on the dev pin rule 2026-11-13 (D11; 2 of 10 attempts, no gate evaluated)". That is consistent with line 3 ("D11 closed negative on dev") and the Ledger."
+- Cost if wrong: A stale direction status in the Goal Note.
+- Evidence: research/goal-07-robust-light-carrier.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-14.
+
+## 2026-11-14 · Ruling · D11 code: hook detail is out of step with the D11 steps; the goal07 event classifier is not used on D11 configs
+- Decision: Under a D11 config (consist_scale or reacq_iou set), the `detail` passed to `snap_hook` still lists D10's snaps, including those the consistency check undid, and has no list of re-acquired snaps; research/diagnostics/goal07_dir2_events.py and its classifier are not used on D11 configs until that is fixed. Re-acquired boxes always replace (blend is not supported for re-acquisition, and the parser does not refuse blend with reacq_iou).
+- Why: Task 1 review minors, deferred, and confirmed as Minor by the final whole-branch review (opus, 2026-11-14, "Ready to merge? Yes").
+- Cost if wrong: Misclassified diagnostics if the classifier is run on a D11 config; a blend config with reacq_iou would mix blended and replaced boxes.
+- Evidence: sdb/track.py reacquire_step, run_sequence @ 5367ae9
+- Source: SDD ledger docs/superpowers/plans/2026-11-13-d11-reacquire.md: "Task 1: minor (deferred): hook detail out of step with out under D11 (snapped lists rejected snaps, no reacq list) — Ruling: do not use the goal07 event classifier on D11 attempts until fixed — cost if wrong: misclassified diagnostics only"; "Ruling: re-acquired box always replaces (plan: "snapped (replace)"); blend not supported for re-acquisition — cost if wrong: none for attempt 01 (replace)."

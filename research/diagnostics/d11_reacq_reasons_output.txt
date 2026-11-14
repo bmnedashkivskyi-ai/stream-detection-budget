@@ -1,0 +1,14 @@
+reacq_iou 0.1, 9 sequences, phase 0: eligible track-frames 265005
+  none        220268  0.831
+  paired       29457  0.111
+  inconsist    12469  0.047
+  multi          157  0.001
+  shared        2421  0.009
+  snapped        233  0.001
+reacq_iou 0.3, 9 sequences, phase 0: eligible track-frames 265213
+  none        245612  0.926
+  paired       11099  0.042
+  inconsist     6870  0.026
+  multi           48  0.000
+  shared        1195  0.005
+  snapped        389  0.001

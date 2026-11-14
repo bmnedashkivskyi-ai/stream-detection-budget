@@ -774,3 +774,237 @@ def test_snap_detail_lists():
             n_v += len(v)
             n_s += len(s)
     assert n_v > 0 and n_s > 0
+
+
+# ---- D11: consistency check (consist_scale) and re-acquisition (reacq_iou) ----
+from sdb.track import consistent, parse_light_config, reacquire_step, snap_boxes  # noqa: E402
+
+
+def _reacq(pre, light, snap_iou=0.5, amb_iou=None, consist_scale=None, reacq_iou=None):
+    """D10 snap then reacquire_step, as run_sequence does it; returns (out, d10_out, stats, detail)."""
+    pre = np.asarray(pre, np.float32).reshape(-1, 4)
+    light = np.asarray(light, np.float32).reshape(-1, 4)
+    d, st = {}, {}
+    d10 = snap_boxes(pre, light, snap_iou, "replace", amb_iou=amb_iou, detail=d)
+    out = reacquire_step(pre, d10.copy(), light, d, consist_scale, reacq_iou, stats=st)
+    return out, d10, st, d
+
+
+def test_light_config_d11_keys(tmp_path):
+    cfg, _ = parse_light_config(_write_lcfg(tmp_path, amb_iou=0.3, consist_scale=1.3, reacq_iou=0.1))
+    assert cfg == _lcfg(amb_iou=0.3, consist_scale=1.3, reacq_iou=0.1)
+    cfg, _ = parse_light_config(_write_lcfg(tmp_path, consist_scale=2))
+    assert cfg["consist_scale"] == 2 and "reacq_iou" not in cfg
+    cfg, _ = parse_light_config(_write_lcfg(tmp_path, reacq_iou=0.49))
+    assert cfg["reacq_iou"] == 0.49 and "consist_scale" not in cfg
+    # D10 and D9 configs still valid and carry no D11 key
+    assert parse_light_config(ROOT / "configs/d10_attempt01.json")[0] == _lcfg(amb_iou=0.3)
+    assert parse_light_config(ROOT / "configs/d9_attempt01.json")[0] == _lcfg()
+    assert parse_light_config(ROOT / "configs/d11_attempt01.json")[0] == \
+        _lcfg(amb_iou=0.3, consist_scale=1.3, reacq_iou=0.1)
+
+
+@pytest.mark.parametrize("bad", [dict(consist_scale=1), dict(consist_scale=1.0), dict(consist_scale=0.9),
+                                 dict(consist_scale=-2), dict(consist_scale=True),
+                                 dict(consist_scale="1.3"), dict(consist_scale=None),
+                                 dict(reacq_iou=0.5), dict(reacq_iou=0.6), dict(reacq_iou=0),
+                                 dict(reacq_iou=-0.1), dict(reacq_iou=True), dict(reacq_iou="0.1"),
+                                 dict(reacq_iou=None), dict(reacq_iou=0.3, snap_iou=0.3)])
+def test_light_config_d11_rejects(tmp_path, bad):
+    with pytest.raises(ValueError):
+        parse_light_config(_write_lcfg(tmp_path, **bad))
+
+
+def test_consistent_formula_bounds_inclusive():
+    p = np.array([0, 0, 10, 10], np.float32)
+    ok = lambda b, s: consistent(np.array(b, np.float32), p, s)  # noqa: E731
+    assert ok([0, 0, 20, 20], 2.0) and ok([0, 0, 5, 5], 2.0)          # area ratio 4 and 1/4
+    assert not ok([0, 0, 20, 21], 2.0) and not ok([0, 0, 5, 4.9], 2.0)
+    assert ok([0, 0, 20, 10], 2.0) and ok([0, 0, 10, 20], 2.0)        # aspect ratio 2 and 1/2
+    assert not ok([0, 0, 21, 10], 2.0) and not ok([0, 0, 10, 21], 2.0)
+    assert not ok([0, 0, 12, 10], 1.1) and ok([0, 0, 10.5, 10], 1.1)
+    assert not ok([0, 0, 0, 10], 2.0) and not consistent(p, np.array([5, 5, 5, 9], np.float32), 2.0)
+
+
+def test_reacquire_both_none_returns_out_unchanged():
+    rng = np.random.default_rng(5)
+    for _ in range(50):
+        pre, light = _rand_boxes(rng, 4), _rand_boxes(rng, 4)
+        d = {}
+        out = snap_boxes(pre, light, 0.4, "replace", amb_iou=0.2, detail=d)
+        st = {}
+        got = reacquire_step(pre, out, light, d, None, None, stats=st)
+        assert got is out or np.array_equal(got, out)
+        assert st == {"consist_rejected": 0, "reacq_snapped": 0}
+
+
+def test_consist_rejected_snap_keeps_pre_box_and_is_not_reacquired():
+    # track 0 pairs with A (IoU 0.556) but A's area is 1.8x track 0's: rejected at s = 1.3.
+    # C beside track 0 (IoU 0.111, same size, unique) would be a re-acquisition candidate if track 0
+    # were eligible; it is not (it has a Hungarian pair).
+    pre = _bx([0, 0, 10, 20])
+    A, C = [0, 0, 10, 36], [-8, 0, 2, 20]
+    out, d10, st, d = _reacq(pre, _bx(A, C), consist_scale=1.3, reacq_iou=0.1)
+    assert np.array_equal(d10[0], _bx(A)[0])            # D10 alone snaps it
+    assert np.array_equal(out, pre)
+    assert st == {"consist_rejected": 1, "reacq_snapped": 0}
+    # consistency check only: the same rejection
+    out2, _, st2, _ = _reacq(pre, _bx(A, C), consist_scale=1.3)
+    assert np.array_equal(out2, pre) and st2 == {"consist_rejected": 1, "reacq_snapped": 0}
+    # a consistent snap is kept
+    out3, _, st3, _ = _reacq(pre, _bx([1, 0, 11, 20]), consist_scale=1.3, reacq_iou=0.1)
+    assert np.array_equal(out3, _bx([1, 0, 11, 20])) and st3["consist_rejected"] == 0
+
+
+def test_rejected_box_is_not_a_candidate_for_another_track():
+    # track 0 pairs with A and is rejected; track 1 (no pair) overlaps A (IoU 0.17, consistent with
+    # track 1) and B (IoU 0.333, unique). A is excluded as a Hungarian-paired box, so track 1 has
+    # exactly one candidate, B, and is snapped to it.
+    pre = _bx([0, 0, 10, 20], [7, 0, 17, 34])
+    A, B = [0, 0, 10, 36], [12, 0, 22, 34]
+    out, d10, st, d = _reacq(pre, _bx(A, B), consist_scale=1.3, reacq_iou=0.1)
+    assert d["pairs"] == [(0, 0)]
+    assert np.array_equal(out[0], pre[0]) and np.array_equal(out[1], _bx(B)[0])
+    assert st == {"consist_rejected": 1, "reacq_snapped": 1}
+
+
+def test_reacquire_single_unique_candidate_snaps_threshold_inclusive():
+    pre = _bx([0, 0, 10, 20], [100, 0, 110, 20])
+    L = _bx([6, 0, 16, 20])                              # IoU 0.25 with track 0, 0 with track 1
+    out, d10, st, _ = _reacq(pre, L, reacq_iou=0.1)
+    assert np.array_equal(d10, pre)                      # below snap_iou: D10 does nothing
+    assert np.array_equal(out[0], L[0]) and np.array_equal(out[1], pre[1])
+    assert st == {"consist_rejected": 0, "reacq_snapped": 1}
+    out, _, st, _ = _reacq(pre, L, reacq_iou=0.25)       # inclusive
+    assert np.array_equal(out[0], L[0])
+    out, _, st, _ = _reacq(pre, L, reacq_iou=0.26)
+    assert np.array_equal(out, pre) and st["reacq_snapped"] == 0
+    out, _, st, _ = _reacq(pre, L, consist_scale=1.3)    # no reacq_iou: no re-acquisition
+    assert np.array_equal(out, pre) and st["reacq_snapped"] == 0
+
+
+def test_reacquire_two_tracks_near_one_box_neither_snapped():
+    pre = _bx([0, 0, 10, 20], [14, 0, 24, 20])
+    L = _bx([7, 0, 17, 20])                              # IoU 0.176 with both
+    out, _, st, _ = _reacq(pre, L, consist_scale=1.3, reacq_iou=0.1)
+    assert np.array_equal(out, pre) and st["reacq_snapped"] == 0
+    out, _, _, _ = _reacq(pre[:1], L, consist_scale=1.3, reacq_iou=0.1)   # alone it would snap
+    assert np.array_equal(out[0], L[0])
+
+
+def test_reacquire_box_overlapping_a_paired_track_is_not_unique():
+    # the box overlaps track 1 (which is D10-snapped elsewhere) at >= reacq_iou: no snap of track 0
+    pre = _bx([0, 0, 10, 20], [14, 0, 24, 20])
+    L = _bx([7, 0, 17, 20], [15, 0, 25, 20])             # box 1 snaps track 1 (IoU 0.818)
+    out, _, st, d = _reacq(pre, L, consist_scale=1.3, reacq_iou=0.1)
+    assert d["snapped"] == [(1, 1)]
+    assert np.array_equal(out[0], pre[0]) and np.array_equal(out[1], L[1])
+    assert st["reacq_snapped"] == 0
+
+
+def test_reacquire_one_track_near_two_boxes_not_snapped():
+    pre = _bx([0, 0, 10, 20])
+    L = _bx([6, 0, 16, 20], [-6, 0, 4, 20])              # IoU 0.25 each
+    out, _, st, _ = _reacq(pre, L, consist_scale=1.3, reacq_iou=0.1)
+    assert np.array_equal(out, pre) and st["reacq_snapped"] == 0
+    out, _, _, _ = _reacq(pre, L[:1], consist_scale=1.3, reacq_iou=0.1)
+    assert np.array_equal(out[0], L[0])
+
+
+def test_reacquire_inconsistent_box_is_not_a_candidate():
+    pre = _bx([0, 0, 10, 20])
+    good, big = [6, 0, 16, 20], [-12, 0, 4, 40]          # big: IoU 0.125, area 3.2x
+    out, _, st, _ = _reacq(pre, _bx(good, big), consist_scale=1.3, reacq_iou=0.1)
+    assert np.array_equal(out[0], _bx(good)[0]) and st["reacq_snapped"] == 1
+    out, _, st, _ = _reacq(pre, _bx(big), consist_scale=1.3, reacq_iou=0.1)
+    assert np.array_equal(out, pre) and st["reacq_snapped"] == 0
+    # without consist_scale the big box is a candidate: two candidates, no snap
+    out, _, st, _ = _reacq(pre, _bx(good, big), reacq_iou=0.1)
+    assert np.array_equal(out, pre) and st["reacq_snapped"] == 0
+
+
+def test_reacquire_vetoed_track_is_not_eligible():
+    # D10 pair (track 0, box 0) vetoed by amb_iou (track 1 overlaps box 0); track 0 has a pair, so
+    # it may not re-acquire box 0 or anything else
+    pre = _bx([0, 0, 10, 20], [4, 0, 14, 20])
+    L = _bx([2, 0, 12, 20])
+    out, _, st, d = _reacq(pre, L, amb_iou=0.3, consist_scale=1.3, reacq_iou=0.1)
+    assert len(d["vetoed"]) == 1 and np.array_equal(out, pre) and st["reacq_snapped"] == 0
+
+
+def test_reacquire_permuting_tracks_permutes_output():
+    rng = np.random.default_rng(13)
+    n_rej = n_re = 0
+    for _ in range(300):
+        n = int(rng.integers(1, 7))
+        pre = _rand_boxes(rng, n)
+        L = _rand_boxes(rng, int(rng.integers(0, 7)))
+        base, _, st1, _ = _reacq(pre, L, snap_iou=0.5, amb_iou=0.3, consist_scale=1.3, reacq_iou=0.1)
+        perm = rng.permutation(n)
+        out, _, st2, _ = _reacq(pre[perm], L, snap_iou=0.5, amb_iou=0.3, consist_scale=1.3,
+                                reacq_iou=0.1)
+        assert np.array_equal(out, base[perm]) and st1 == st2
+        assert out.dtype == np.float32
+        n_rej += st1["consist_rejected"]
+        n_re += st1["reacq_snapped"]
+    assert n_rej > 0 and n_re > 0
+
+
+def test_light_d11_keys_absent_or_inert_equal_d10(make_dataset, tmp_path):
+    files, dets, ld = _d10_hook_setup(make_dataset, tmp_path)
+    want = "19c93c850e50f21434dcc06e91e900ac155fec6444733c880748915412f14358"   # D10 golden
+    tm = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=ld,
+                           carrier_cfg=_lcfg(amb_iou=0.3, consist_scale=1e6), timing=tm)
+    assert hashlib.sha256(repr(rows).encode()).hexdigest() == want
+    assert tm["consist_rejected"] == 0 and tm["reacq_snapped"] == 0
+    tm = {}
+    run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=ld,
+                 carrier_cfg=_lcfg(amb_iou=0.3), timing=tm)
+    assert tm["consist_rejected"] == 0 and tm["reacq_snapped"] == 0
+
+
+def test_light_consist_rejects_every_snap_of_scaled_boxes(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    ld = _light_dets(dets, shift=0.0)
+    ld["boxes"][:, 3] += 6.0                     # 30 -> 36 px tall: area 1.2x, aspect 0.83x
+    tm = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=ld,
+                           carrier_cfg=_lcfg(consist_scale=1.1), timing=tm)
+    lk, _ = run_sequence(files, dets, stride_schedule(4))
+    assert rows == lk
+    assert tm["snap_pairs"] > 0 and tm["consist_rejected"] == tm["snap_pairs"]
+    d10, _ = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=ld,
+                          carrier_cfg=_lcfg(consist_scale=1.3))
+    assert d10 == run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=ld,
+                               carrier_cfg=_lcfg())[0] != lk
+
+
+def test_light_reacquires_below_snap_iou_and_hook_sees_result(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    ld = _light_dets(dets, shift=6.0)            # IoU about 0.4 < snap_iou: D10 never snaps
+    low = _light_dets(dets, shift=6.0)
+    low["scores"][:] = 0.4                       # below light_score: never a candidate
+    lk, _ = run_sequence(files, dets, stride_schedule(4))
+    d10, _ = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=ld,
+                          carrier_cfg=_lcfg(amb_iou=0.3))
+    assert d10 == lk
+    tm = {}
+    kw = dict(carrier="light", light_dets=ld, carrier_cfg=_lcfg(amb_iou=0.3, consist_scale=1.3,
+                                                                  reacq_iou=0.1))
+    rows, _ = run_sequence(files, dets, stride_schedule(4), timing=tm, **kw)
+    assert rows != lk and tm["reacq_snapped"] > 0
+    seen = {}
+
+    def hook(t, tids, rep, pre, la, ls, out, detail):
+        seen[t] = out.copy()
+        return out
+
+    assert run_sequence(files, dets, stride_schedule(4), snap_hook=hook, **kw)[0] == rows
+    moved = [t for t in seen if t in (2, 3, 4) and np.allclose(seen[t][:, 0], [8 + 0.5 + 0.2 * t + 6 + 28 * k
+                                                                             for k in range(3)], atol=1e-4)]
+    assert moved == [2, 3, 4]                     # the hook gets the re-acquired boxes
+    tm2 = {}
+    assert run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=low, timing=tm2,
+                        carrier_cfg=_lcfg(amb_iou=0.3, consist_scale=1.3, reacq_iou=0.1))[0] == lk
+    assert tm2.get("reacq_snapped", 0) == 0

@@ -1,0 +1,16 @@
+| arm | HOTA | DetA | AssA | MOTA | IDF1 | IDSW |
+|---|---|---|---|---|---|---|
+| LK stride 8 | 25.87 | 21.80 | 32.83 | -243.14 | 24.20 | 78.67 |
+| LK stride 12 | 24.45 | 20.83 | 30.74 | -248.93 | 23.29 | 81.27 |
+| D10 attempt 01 s12 | 25.51 | 21.34 | 32.62 | -248.36 | 23.85 | 74.56 |
+| D11 attempt 01 s12 | 25.44 | 21.26 | 32.53 | -248.24 | 23.95 | 74.84 |
+
+paired mean difference, D11 attempt 01 minus arm (sequences better / 45 on HOTA and MOTA):
+- vs LK stride 8: HOTA -0.42, DetA -0.54, AssA -0.29, MOTA -5.09, IDF1 -0.26, IDSW -3.84; HOTA better on 11/45, MOTA better on 0/45
+- vs LK stride 12: HOTA +0.99, DetA +0.43, AssA +1.79, MOTA +0.69, IDF1 +0.66, IDSW -6.43; HOTA better on 37/45, MOTA better on 28/45
+- vs D10 attempt 01 s12: HOTA -0.07, DetA -0.08, AssA -0.09, MOTA +0.13, IDF1 +0.10, IDSW +0.28; HOTA better on 19/45, MOTA better on 23/45
+
+sums over 540 jobs: {'snap_pairs': 5311232, 'snap_vetoed': 992079, 'consist_rejected': 449836, 'reacq_snapped': 16411}
+veto share: 0.187 of Hungarian pairs
+consistency-rejected share: 0.104 of non-vetoed pairs
+re-acquired snaps: 0.0038 per non-vetoed pair
