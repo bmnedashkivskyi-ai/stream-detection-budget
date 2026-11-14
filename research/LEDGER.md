@@ -1134,3 +1134,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A stale direction status in the Goal Note.
 - Evidence: research/goal-07-robust-light-carrier.md
 - Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-14.
+
+## 2026-11-14 · Ruling · D11 code: hook detail is out of step with the D11 steps; the goal07 event classifier is not used on D11 configs
+- Decision: Under a D11 config (consist_scale or reacq_iou set), the `detail` passed to `snap_hook` still lists D10's snaps, including those the consistency check undid, and has no list of re-acquired snaps; research/diagnostics/goal07_dir2_events.py and its classifier are not used on D11 configs until that is fixed. Re-acquired boxes always replace (blend is not supported for re-acquisition, and the parser does not refuse blend with reacq_iou).
+- Why: Task 1 review minors, deferred, and confirmed as Minor by the final whole-branch review (opus, 2026-11-14, "Ready to merge? Yes").
+- Cost if wrong: Misclassified diagnostics if the classifier is run on a D11 config; a blend config with reacq_iou would mix blended and replaced boxes.
+- Evidence: sdb/track.py reacquire_step, run_sequence @ 5367ae9
+- Source: SDD ledger docs/superpowers/plans/2026-11-13-d11-reacquire.md: "Task 1: minor (deferred): hook detail out of step with out under D11 (snapped lists rejected snaps, no reacq list) — Ruling: do not use the goal07 event classifier on D11 attempts until fixed — cost if wrong: misclassified diagnostics only"; "Ruling: re-acquired box always replaces (plan: "snapped (replace)"); blend not supported for re-acquisition — cost if wrong: none for attempt 01 (replace)."

@@ -7,7 +7,10 @@ arm; from the attempt's timing file: veto share = snap_vetoed / snap_pairs, cons
 share = consist_rejected / (snap_pairs - snap_vetoed) (D10 snaps undone), and re-acquired snaps
 per non-vetoed Hungarian pair (reacq_snapped / (snap_pairs - snap_vetoed)).
 """
-import csv, collections, json, statistics as st, sys
+import csv, collections, json, os, statistics as st, sys
+from pathlib import Path
+
+os.chdir(Path(__file__).resolve().parents[2])  # paths below are repository-relative
 
 NN = sys.argv[1]
 M = ["HOTA", "DetA", "AssA", "MOTA", "IDF1", "IDSW"]

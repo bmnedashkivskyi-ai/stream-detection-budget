@@ -3,8 +3,11 @@
 Replays the D11 carrier (configs/d11_attempt01.json, optionally with reacq_iou overridden) at
 stride12 phase 0 on every 5th SportsMOT train sequence (9 of 45, sorted listing), with
 sdb.track.reacquire_step wrapped by a counting copy of its step 2 (the returned boxes are the
-original function's, so the run itself is unchanged). Per non-call frame, every track with no
-Hungarian pair is "eligible"; each eligible track falls in exactly one reason:
+original function's, so the run itself is unchanged). run_sequence calls reacquire_step only on
+non-call frames with at least one light box at score >= light_score, so only those frames are
+counted: on such a frame every track with no Hungarian pair is "eligible" (non-call frames with no
+such box at all are not counted; counting them would only raise the "none" share). Each eligible
+track falls in exactly one reason:
   none      - no light box (score >= light_score) at IoU >= reacq_iou at all
   paired    - such boxes exist, but every one is Hungarian-paired with another track
   inconsist - such boxes exist, but none passes the consistency check

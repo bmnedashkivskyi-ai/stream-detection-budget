@@ -37,7 +37,9 @@ All numbers below are exploratory dev numbers.
   16,411 (0.0038 per non-vetoed pair).
 - Why re-acquisition rarely fires (research/diagnostics/d11_reacq_reasons.py, output
   research/diagnostics/d11_reacq_reasons_output.txt; 9 of 45 sequences, phase 0, no GT).
-  Shares of eligible track-frames (tracks with no Hungarian pair):
+  Shares of eligible track-frames (tracks with no Hungarian pair, on non-call frames with at
+  least one light box at score ≥ light_score; frames with no such box are not counted, which
+  could only raise the first share; final review 2026-11-14, Minor 1):
 
   | reason | reacq_iou 0.1 | reacq_iou 0.3 |
   |---|---|---|

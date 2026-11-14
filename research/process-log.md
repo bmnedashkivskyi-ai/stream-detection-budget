@@ -60,6 +60,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-13 | implementer T1 (opus) + task reviewer (opus) | D11 re-acquisition step, config keys, proxy-d11/G-0020..22 modes, scripts (5367ae9) | Approved; 7 minors deferred (one: hook detail out of step with D11, so the goal07 event classifier is not used on D11 attempts) |
 | 2026-11-13 | claim auditors ×2 (sonnet) | D11 outcome note: whole, then scoped | blocking (4 ORPHAN, labels only; values verified), clear |
 | 2026-11-14 | claim auditors ×2 (sonnet) | Goal 07 note after Goal-closed: whole, then scoped | clear (one stale D11 status line noted, fixed), clear |
+| 2026-11-14 | final reviewer (opus) | d11-reacquire whole branch 25357ef..19023c6 (code part) | Ready to merge: Yes; 0 Critical, 0 Important, 4 Minor: eligible-population wording of d11_reacq_reasons.py fixed in the docstring and iteration log (counted only frames with a light box; conservative), d11_attempt_diag.py made cwd-independent; proxy_d11 duplication and an unremoved temp dir accepted |
 
 ## Review rounds
 
