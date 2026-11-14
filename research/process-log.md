@@ -61,6 +61,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-13 | claim auditors ×2 (sonnet) | D11 outcome note: whole, then scoped | blocking (4 ORPHAN, labels only; values verified), clear |
 | 2026-11-14 | claim auditors ×2 (sonnet) | Goal 07 note after Goal-closed: whole, then scoped | clear (one stale D11 status line noted, fixed), clear |
 | 2026-11-14 | final reviewer (opus) | d11-reacquire whole branch 25357ef..19023c6 (code part) | Ready to merge: Yes; 0 Critical, 0 Important, 4 Minor: eligible-population wording of d11_reacq_reasons.py fixed in the docstring and iteration log (counted only frames with a light box; conservative), d11_attempt_diag.py made cwd-independent; proxy_d11 duplication and an unremoved temp dir accepted |
+| 2026-11-14 | claim auditors ×2 (sonnet) | Goal 08 note before its first commit: whole, then scoped | blocking (1 TOO BROAD: D8 subset restriction dropped), clear |
 
 ## Review rounds
 

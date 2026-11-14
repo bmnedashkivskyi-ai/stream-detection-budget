@@ -1,0 +1,14 @@
+--- a/research/goal-08-lk-motion-correction.md
++++ b/research/goal-08-lk-motion-correction.md
+@@ -40,8 +40,9 @@
+   GT person's centre motion, size kept, at stride 12 gives an exploratory
+   +3.66 HOTA over LK stride 8 (CI lower an exploratory +2.56); LK at
+   stride 12 gives an exploratory −1.35 (CI lower an exploratory −1.86).
+-  D8's diagnosis: the LK box covers a median of an exploratory 0.54 of the
+-  GT centre motion over 12 frames
++  D8's diagnosis: on boxes whose GT centre moved at least 0.15 of the box
++  side in 12 frames, the LK box covers a median of an exploratory 0.54 of
++  the GT centre motion
+   (research/designs/2026-11-07-raft-carrier.outcome.md). Not measured on
+   SportsMOT.
+ - D2 (Goal 02): a SORT-style Kalman tracker (research/designs/2026-11-05-kalman-appearance-trigger.outcome.md);

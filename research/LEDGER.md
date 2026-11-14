@@ -1141,3 +1141,31 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Misclassified diagnostics if the classifier is run on a D11 config; a blend config with reacq_iou would mix blended and replaced boxes.
 - Evidence: sdb/track.py reacquire_step, run_sequence @ 5367ae9
 - Source: SDD ledger docs/superpowers/plans/2026-11-13-d11-reacquire.md: "Task 1: minor (deferred): hook detail out of step with out under D11 (snapped lists rejected snaps, no reacq list) — Ruling: do not use the goal07 event classifier on D11 attempts until fixed — cost if wrong: misclassified diagnostics only"; "Ruling: re-acquired box always replaces (plan: "snapped (replace)"); blend not supported for re-acquisition — cost if wrong: none for attempt 01 (replace)."
+
+## 2026-11-14 · Ruling · claim-audit: research/goal-08-lk-motion-correction.md — blocking
+- Decision: Whole-artifact audit (working tree, before the first commit): "Verdict: blocking (one TOO BROAD claim, no ORPHAN)". Finding: TOO BROAD "D8's diagnosis: the LK box covers a median of an exploratory 0.54 of the GT centre motion over 12 frames" (the measurement was only on boxes whose GT centre moved at least 0.15 of the box side in 12 frames). Sentence narrowed with the auditor's wording; diff research/goal-08-lk-motion-correction.reaudit1.diff goes to a scoped re-audit.
+- Why: Auditor: "the sentence drops the subset restriction. Narrower wording: "on boxes whose GT centre moved at least 0.15 of the box side in 12 frames, the LK box covers a median of an exploratory 0.54 of the GT centre motion"."
+- Cost if wrong: An overstated prior-evidence line in the Goal 08 note.
+- Evidence: research/diagnostics/d8_attempt01_carrier_gain_dev.txt; research/designs/2026-11-07-raft-carrier.outcome.md
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-14.
+
+## 2026-11-14 · Ruling · claim-audit: research/goal-08-lk-motion-correction.md (re-audit) — clear
+- Decision: Scoped re-audit of research/goal-08-lk-motion-correction.reaudit1.diff: "Verdict: clear"; the previous TOO BROAD finding resolved. Findings: none. Text kept as audited.
+- Why: Auditor: "resolved: the diff inserts exactly that restriction, matching the source file's n=3939 subset" / "No ORPHAN."
+- Cost if wrong: An overstated prior-evidence line in the Goal 08 note.
+- Evidence: research/goal-08-lk-motion-correction.md; research/diagnostics/d8_attempt01_carrier_gain_dev.txt
+- Source: fresh auditor (sonnet), brief from skills/claim-audit/auditor-brief.md, 2026-11-14.
+
+## 2026-11-14 · Ruling · Goal 08: LK with motion correction at stride 12 vs LK stride 8 on SportsMOT, three gates
+- Decision: Goal 08 asks whether LK with a motion correction built from the expensive detector's own boxes (no second detector) at a fixed stride of 12 is not worse than LK at a fixed stride of 8. Gates on SportsMOT val (second use): HOTA, lower bound of the 95% paired bootstrap CI of the per-sequence difference > −1; mean IDSW difference ≤ 0; mean MOTA difference ≥ 0; DetA reported, not gated. Dev SportsMOT train. K = 2, M = 3, 2 GPU-hours, to 2026-11-21.
+- Why: Owner chose "формуй новий гоал або подивися збережені варіанти" → "LK + корекція руху (Recommended)" (Parked-finding 2026-11-09 "Goal 06 reserve: LK carrier with motion correction"), then "SportsMOT, val вдруге (Recommended)", "HOTA + IDSW + MOTA (Recommended)" and "K=2, M=3, до 2026-11-21 (Recommended)".
+- Cost if wrong: SportsMOT val is used a second time; the centre-motion evidence comes from DanceTrack and may not carry over to SportsMOT.
+- Evidence: research/goal-08-lk-motion-correction.md
+- Source: conversation 2026-11-14.
+
+## 2026-11-14 · Goal-opened · LK with motion correction at fixed stride 12 vs the LK tracker at stride 8 on SportsMOT
+- Decision: Open Goal 08 with K = 2, M = 3, 2 GPU-hours, to 2026-11-21.
+- Why: The Ruling above.
+- Cost if wrong: As in the Ruling above.
+- Evidence: research/goal-08-lk-motion-correction.md
+- Source: conversation 2026-11-14.
