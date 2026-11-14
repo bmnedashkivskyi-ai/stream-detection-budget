@@ -1,0 +1,31 @@
+--- /tmp/claude-1000/-home-consul-prjs-stream-detection-budget/b4c19069-3659-4fe9-b8e6-79f26ecc69bc/scratchpad/sel_before2.md	2026-11-13 00:43:36.488022044 +0000
++++ research/designs/2026-11-12-goal07-direction2-selection.md	2026-11-13 00:43:36.498929187 +0000
+@@ -66,8 +66,9 @@
+ - an exploratory 0.140 on the eleventh;
+ - a steady rise in between.
+ 
+-A track that has slid off stays off until the next call, so the rate
+-rises by accumulation. Whether LK drift itself grows was not isolated.
++This could be tracks that slid off staying off until the next call; that
++was not measured per track, and whether LK drift itself grows was not
++isolated.
+ 
+ ## 2. What each fix could reach at most (oracles O1–O5)
+ 
+@@ -109,11 +110,13 @@
+ 
+ ## 3. Reading
+ 
+-- **MOTA.** On dev, at 3 phases, two bounds are above LK stride 8:
++- **MOTA.** On dev, at 3 phases, three snap oracles are above LK stride 8
++  on mean MOTA:
+   - O4 at an exploratory bound of +4.80, lower on 2 of 45 sequences;
+-  - O3 at an exploratory bound of +1.36, lower on 12 of 45.
++  - O3 at an exploratory bound of +1.36, lower on 12 of 45;
++  - O2 at an exploratory bound of +0.27, lower on 17 of 45.
+   
+-  O2 alone is an exploratory bound of +0.27, lower on 17 of 45. The val
++  The val
+   gate averages 12 phases on other data, and a real fix picks boxes
+   without GT. So these bounds show room on dev, not that the bar will be
+   met.

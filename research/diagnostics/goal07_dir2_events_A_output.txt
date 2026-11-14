@@ -1,0 +1,210 @@
+p0 v_-6Os86HzwCs_c003: 350 events, 23s
+p0 v_-6Os86HzwCs_c007: 643 events, 35s
+p0 v_-6Os86HzwCs_c009: 663 events, 37s
+p0 v_1LwtoLPw2TU_c006: 159 events, 27s
+p0 v_-6Os86HzwCs_c001: 906 events, 51s
+p0 v_1LwtoLPw2TU_c012: 231 events, 25s
+p0 v_1LwtoLPw2TU_c016: 188 events, 31s
+p0 v_1LwtoLPw2TU_c014: 484 events, 56s
+p0 v_1yHWGw8DH4A_c047: 151 events, 33s
+p0 v_1yHWGw8DH4A_c029: 362 events, 51s
+p0 v_1yHWGw8DH4A_c609: 320 events, 23s
+p0 v_1yHWGw8DH4A_c601: 98 events, 38s
+p0 v_1yHWGw8DH4A_c610: 229 events, 33s
+p0 v_1yHWGw8DH4A_c077: 368 events, 77s
+p0 v_2j7kLB-vEEk_c001: 802 events, 104s
+p0 v_2j7kLB-vEEk_c007: 741 events, 86s
+p0 v_2j7kLB-vEEk_c005: 1063 events, 146s
+p0 v_2j7kLB-vEEk_c002: 1377 events, 153s
+p0 v_2j7kLB-vEEk_c010: 576 events, 83s
+p0 v_4LXTUim5anY_c003: 1020 events, 100s
+p0 v_4LXTUim5anY_c010: 576 events, 64s
+p0 v_4LXTUim5anY_c002: 991 events, 122s
+p0 v_ApPxnw_Jffg_c001: 164 events, 14s
+p0 v_ApPxnw_Jffg_c002: 302 events, 18s
+p0 v_2j7kLB-vEEk_c009: 2190 events, 231s
+p0 v_ApPxnw_Jffg_c015: 155 events, 18s
+p0 v_ApPxnw_Jffg_c009: 643 events, 41s
+p0 v_4LXTUim5anY_c013: 591 events, 94s
+p0 v_4LXTUim5anY_c012: 733 events, 103s
+p0 v_ApPxnw_Jffg_c016: 310 events, 22s
+p0 v_CW0mQbgYIF4_c006: 213 events, 27s
+p0 v_CW0mQbgYIF4_c004: 291 events, 41s
+p0 v_Dk3EpDDa3o0_c002: 186 events, 26s
+p0 v_CW0mQbgYIF4_c005: 333 events, 52s
+p0 v_Dk3EpDDa3o0_c007: 268 events, 41s
+p0 v_HdiyOtliFiw_c003: 563 events, 42s
+p0 v_HdiyOtliFiw_c008: 206 events, 29s
+p0 v_HdiyOtliFiw_c004: 382 events, 54s
+p0 v_HdiyOtliFiw_c602: 172 events, 21s
+p0 v_dChHNGIfm4Y_c003: 200 events, 24s
+p0 v_HdiyOtliFiw_c010: 681 events, 49s
+p0 v_gQNyhv8y0QY_c003: 348 events, 36s
+p0 v_iIxMOsCGH58_c013: 320 events, 14s
+p0 v_gQNyhv8y0QY_c012: 498 events, 60s
+p4 v_-6Os86HzwCs_c003: 364 events, 24s
+p0 v_gQNyhv8y0QY_c013: 191 events, 50s
+p4 v_-6Os86HzwCs_c001: 955 events, 52s
+p4 v_1LwtoLPw2TU_c006: 203 events, 30s
+p4 v_-6Os86HzwCs_c007: 635 events, 38s
+p4 v_-6Os86HzwCs_c009: 630 events, 38s
+p4 v_1LwtoLPw2TU_c012: 233 events, 27s
+p4 v_1LwtoLPw2TU_c016: 218 events, 32s
+p4 v_1yHWGw8DH4A_c047: 149 events, 35s
+p4 v_1LwtoLPw2TU_c014: 494 events, 59s
+p4 v_1yHWGw8DH4A_c029: 400 events, 52s
+p4 v_1yHWGw8DH4A_c609: 297 events, 24s
+p4 v_1yHWGw8DH4A_c601: 89 events, 39s
+p4 v_1yHWGw8DH4A_c610: 231 events, 36s
+p4 v_1yHWGw8DH4A_c077: 271 events, 82s
+p4 v_2j7kLB-vEEk_c001: 794 events, 108s
+p4 v_2j7kLB-vEEk_c007: 862 events, 87s
+p4 v_2j7kLB-vEEk_c002: 1348 events, 153s
+p4 v_2j7kLB-vEEk_c005: 1141 events, 147s
+p4 v_2j7kLB-vEEk_c010: 581 events, 86s
+p4 v_4LXTUim5anY_c003: 1000 events, 103s
+p4 v_4LXTUim5anY_c010: 572 events, 67s
+p4 v_4LXTUim5anY_c002: 996 events, 127s
+p4 v_ApPxnw_Jffg_c001: 198 events, 15s
+p4 v_ApPxnw_Jffg_c002: 294 events, 19s
+p4 v_2j7kLB-vEEk_c009: 2143 events, 237s
+p4 v_ApPxnw_Jffg_c009: 631 events, 40s
+p4 v_ApPxnw_Jffg_c015: 175 events, 18s
+p4 v_4LXTUim5anY_c012: 727 events, 106s
+p4 v_4LXTUim5anY_c013: 578 events, 98s
+p4 v_ApPxnw_Jffg_c016: 298 events, 22s
+p4 v_CW0mQbgYIF4_c006: 212 events, 27s
+p4 v_CW0mQbgYIF4_c004: 318 events, 41s
+p4 v_Dk3EpDDa3o0_c002: 192 events, 27s
+p4 v_CW0mQbgYIF4_c005: 314 events, 48s
+p4 v_Dk3EpDDa3o0_c007: 308 events, 40s
+p4 v_HdiyOtliFiw_c003: 573 events, 42s
+p4 v_HdiyOtliFiw_c008: 192 events, 29s
+p4 v_HdiyOtliFiw_c004: 399 events, 53s
+p4 v_HdiyOtliFiw_c602: 149 events, 22s
+p4 v_dChHNGIfm4Y_c003: 266 events, 26s
+p4 v_HdiyOtliFiw_c010: 625 events, 46s
+p4 v_gQNyhv8y0QY_c003: 360 events, 36s
+p4 v_iIxMOsCGH58_c013: 288 events, 17s
+p4 v_gQNyhv8y0QY_c013: 177 events, 47s
+p4 v_gQNyhv8y0QY_c012: 449 events, 55s
+p8 v_-6Os86HzwCs_c003: 422 events, 24s
+p8 v_-6Os86HzwCs_c001: 864 events, 51s
+p8 v_1LwtoLPw2TU_c006: 212 events, 26s
+p8 v_-6Os86HzwCs_c007: 663 events, 37s
+p8 v_-6Os86HzwCs_c009: 582 events, 37s
+p8 v_1LwtoLPw2TU_c012: 201 events, 28s
+p8 v_1LwtoLPw2TU_c016: 182 events, 31s
+p8 v_1yHWGw8DH4A_c047: 177 events, 33s
+p8 v_1yHWGw8DH4A_c029: 344 events, 52s
+p8 v_1LwtoLPw2TU_c014: 500 events, 59s
+p8 v_1yHWGw8DH4A_c609: 285 events, 24s
+p8 v_1yHWGw8DH4A_c601: 78 events, 39s
+p8 v_1yHWGw8DH4A_c610: 255 events, 37s
+p8 v_1yHWGw8DH4A_c077: 332 events, 81s
+p8 v_2j7kLB-vEEk_c001: 916 events, 105s
+p8 v_2j7kLB-vEEk_c007: 738 events, 91s
+p8 v_2j7kLB-vEEk_c005: 1092 events, 147s
+p8 v_2j7kLB-vEEk_c002: 1325 events, 153s
+p8 v_2j7kLB-vEEk_c010: 561 events, 84s
+p8 v_4LXTUim5anY_c003: 1025 events, 102s
+p8 v_4LXTUim5anY_c010: 668 events, 65s
+p8 v_4LXTUim5anY_c002: 1027 events, 125s
+p8 v_ApPxnw_Jffg_c001: 196 events, 14s
+p8 v_ApPxnw_Jffg_c002: 353 events, 16s
+p8 v_2j7kLB-vEEk_c009: 2237 events, 238s
+p8 v_ApPxnw_Jffg_c015: 169 events, 14s
+p8 v_ApPxnw_Jffg_c009: 757 events, 41s
+p8 v_4LXTUim5anY_c012: 709 events, 107s
+p8 v_4LXTUim5anY_c013: 606 events, 101s
+p8 v_ApPxnw_Jffg_c016: 323 events, 26s
+p8 v_CW0mQbgYIF4_c006: 188 events, 27s
+p8 v_CW0mQbgYIF4_c004: 288 events, 45s
+p8 v_Dk3EpDDa3o0_c002: 174 events, 26s
+p8 v_CW0mQbgYIF4_c005: 324 events, 47s
+p8 v_Dk3EpDDa3o0_c007: 281 events, 40s
+p8 v_HdiyOtliFiw_c003: 506 events, 41s
+p8 v_HdiyOtliFiw_c008: 242 events, 28s
+p8 v_HdiyOtliFiw_c004: 467 events, 50s
+p8 v_HdiyOtliFiw_c602: 142 events, 18s
+p8 v_dChHNGIfm4Y_c003: 219 events, 26s
+p8 v_HdiyOtliFiw_c010: 670 events, 44s
+p8 v_gQNyhv8y0QY_c003: 363 events, 35s
+p8 v_iIxMOsCGH58_c013: 284 events, 13s
+p8 v_gQNyhv8y0QY_c012: 467 events, 57s
+p8 v_gQNyhv8y0QY_c013: 246 events, 44s
+wrote research/diagnostics/goal07_dir2_events_A.csv
+
+H0: events per sequence (mean over phases) vs FN and FP excess of D10 s12 (phases 0,4,8) over LK s8 (8 phases); exploratory, dev
+| seq | events | dFN | dFP |
+| v_-6Os86HzwCs_c001 | 908.3 | 284.4 | 285.6 |
+| v_-6Os86HzwCs_c003 | 378.7 | 134.2 | 136.6 |
+| v_-6Os86HzwCs_c007 | 647.0 | 229.9 | 257.8 |
+| v_-6Os86HzwCs_c009 | 625.0 | 199.4 | 348.4 |
+| v_1LwtoLPw2TU_c006 | 191.3 | 47.9 | 157.3 |
+| v_1LwtoLPw2TU_c012 | 221.7 | 117.9 | 72.0 |
+| v_1LwtoLPw2TU_c014 | 492.7 | 216.8 | 97.3 |
+| v_1LwtoLPw2TU_c016 | 196.0 | 109.5 | 48.5 |
+| v_1yHWGw8DH4A_c029 | 368.7 | 55.9 | 21.2 |
+| v_1yHWGw8DH4A_c047 | 159.0 | 34.3 | 57.0 |
+| v_1yHWGw8DH4A_c077 | 323.7 | -50.1 | -18.1 |
+| v_1yHWGw8DH4A_c601 | 88.3 | 26.5 | 52.5 |
+| v_1yHWGw8DH4A_c609 | 300.7 | 127.1 | 85.1 |
+| v_1yHWGw8DH4A_c610 | 238.3 | 63.7 | -120.2 |
+| v_2j7kLB-vEEk_c001 | 837.3 | 320.6 | 370.8 |
+| v_2j7kLB-vEEk_c002 | 1350.0 | 566.5 | 642.4 |
+| v_2j7kLB-vEEk_c005 | 1098.7 | 350.2 | 488.5 |
+| v_2j7kLB-vEEk_c007 | 780.3 | 261.2 | 279.7 |
+| v_2j7kLB-vEEk_c009 | 2190.0 | 864.5 | 985.9 |
+| v_2j7kLB-vEEk_c010 | 572.7 | 207.0 | 308.0 |
+| v_4LXTUim5anY_c002 | 1004.7 | 328.8 | 265.0 |
+| v_4LXTUim5anY_c003 | 1015.0 | 433.5 | 151.5 |
+| v_4LXTUim5anY_c010 | 605.3 | 249.7 | 276.4 |
+| v_4LXTUim5anY_c012 | 723.0 | 162.9 | 159.8 |
+| v_4LXTUim5anY_c013 | 591.7 | 214.2 | 55.5 |
+| v_ApPxnw_Jffg_c001 | 186.0 | 69.2 | 177.8 |
+| v_ApPxnw_Jffg_c002 | 316.3 | 167.4 | 315.5 |
+| v_ApPxnw_Jffg_c009 | 677.0 | 325.0 | 566.1 |
+| v_ApPxnw_Jffg_c015 | 166.3 | 91.5 | 42.7 |
+| v_ApPxnw_Jffg_c016 | 310.3 | 140.2 | 60.4 |
+| v_CW0mQbgYIF4_c004 | 299.0 | 143.9 | 254.4 |
+| v_CW0mQbgYIF4_c005 | 323.7 | 144.8 | 25.8 |
+| v_CW0mQbgYIF4_c006 | 204.3 | 90.2 | 154.3 |
+| v_Dk3EpDDa3o0_c002 | 184.0 | 77.9 | 16.7 |
+| v_Dk3EpDDa3o0_c007 | 285.7 | 125.4 | 76.0 |
+| v_HdiyOtliFiw_c003 | 547.3 | 78.0 | 37.0 |
+| v_HdiyOtliFiw_c004 | 416.0 | 90.2 | 44.5 |
+| v_HdiyOtliFiw_c008 | 213.3 | -17.4 | -73.4 |
+| v_HdiyOtliFiw_c010 | 658.7 | 144.7 | 109.3 |
+| v_HdiyOtliFiw_c602 | 154.3 | -1.4 | -10.0 |
+| v_dChHNGIfm4Y_c003 | 228.3 | 133.0 | 159.9 |
+| v_gQNyhv8y0QY_c003 | 357.0 | 33.2 | 72.9 |
+| v_gQNyhv8y0QY_c012 | 471.3 | 4.0 | 138.1 |
+| v_gQNyhv8y0QY_c013 | 204.7 | 31.0 | 63.4 |
+| v_iIxMOsCGH58_c013 | 297.3 | -60.1 | -40.7 |
+sum over 45 sequences: events 22409.0, dFN 7367.0, dFP 7655.2; events / dFN = 3.042, events / dFP = 2.927
+
+H1-H4: shares of 67227 events (all phases and sequences)
+- H1: 4395 (6.5%)
+- H2a: 14226 (21.2%)
+- H2b: 5695 (8.5%)
+- H2c: 3684 (5.5%)
+- H2taken: 2092 (3.1%)
+- H3low: 4450 (6.6%)
+- H3vlow: 1565 (2.3%)
+- H3none: 11330 (16.9%)
+- H4: 19790 (29.4%)
+
+H5: events / reported tracks and events / reported tracks with own person present, by frames since call
+| fsc | events | reported | own_present | ev/reported | ev/own_present |
+| 1 | 1620 | 314693 | 72420 | 0.0051 | 0.0224 |
+| 2 | 2749 | 314074 | 72193 | 0.0088 | 0.0381 |
+| 3 | 3821 | 313510 | 71921 | 0.0122 | 0.0531 |
+| 4 | 4793 | 311197 | 71290 | 0.0154 | 0.0672 |
+| 5 | 5692 | 310886 | 71045 | 0.0183 | 0.0801 |
+| 6 | 6530 | 310277 | 70814 | 0.0210 | 0.0922 |
+| 7 | 7181 | 309726 | 70531 | 0.0232 | 0.1018 |
+| 8 | 7743 | 307408 | 69916 | 0.0252 | 0.1107 |
+| 9 | 8370 | 307088 | 69678 | 0.0273 | 0.1201 |
+| 10 | 9040 | 306483 | 69448 | 0.0295 | 0.1302 |
+| 11 | 9688 | 305921 | 69178 | 0.0317 | 0.1400 |

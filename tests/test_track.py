@@ -671,3 +671,106 @@ def test_light_amb_off_equals_d9_and_on_differs_and_timing(make_dataset, tmp_pat
     lk, _ = run_sequence(files, dets, stride_schedule(4))
     assert rows == lk
     assert tm2["snap_pairs"] > 0 and tm2["snap_vetoed"] == tm2["snap_pairs"]
+
+
+# ---- Goal 07 direction 2: snap_hook and snap_boxes detail ----
+def _d10_hook_setup(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    # a second light box beside track 2 on frames 3, 6, 7: the ambiguity veto fires there
+    extra = [(t, [8 + 28 + 0.2 * t + 4.5, 10.6, 8 + 28 + 0.2 * t + 18.5, 40.6], 0.8) for t in (3, 6, 7)]
+    return files, dets, _light_dets(dets, shift=2.0, extra=extra)
+
+
+def test_snap_hook_none_is_d10_identical(make_dataset, tmp_path):
+    # hash taken from the D10 code before snap_hook existed (Goal 07 dir 2 Task 1): light, amb_iou 0.3
+    files, dets, ld = _d10_hook_setup(make_dataset, tmp_path)
+    want = "19c93c850e50f21434dcc06e91e900ac155fec6444733c880748915412f14358"
+    kw = dict(carrier="light", light_dets=ld, carrier_cfg=_lcfg(amb_iou=0.3))
+    tm0, tm1, tm2 = {}, {}, {}
+    a, na = run_sequence(files, dets, stride_schedule(4), timing=tm0, **kw)
+    b, nb = run_sequence(files, dets, stride_schedule(4), timing=tm1, snap_hook=None, **kw)
+    passthrough = lambda t, tids, rep, pre, la, ls, out, detail: out  # noqa: E731
+    c, nc = run_sequence(files, dets, stride_schedule(4), timing=tm2, snap_hook=passthrough, **kw)
+    for rows in (a, b, c):
+        assert hashlib.sha256(repr(rows).encode()).hexdigest() == want
+    assert na == nb == nc == 3
+    assert tm0["snap_vetoed"] == 3
+    for k in ("snap_pairs", "snap_vetoed"):
+        assert tm0[k] == tm1[k] == tm2[k]
+
+
+def test_snap_hook_called_on_frames_without_light_boxes(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    ld = _light_dets(dets, shift=2.0, extra=[(3, [80, 40, 90, 60], 0.1)])
+    m = np.isin(ld["frame"], [3, 7])            # light boxes only on frames 3 and 7
+    ld.update(boxes=ld["boxes"][m], scores=ld["scores"][m], frame=ld["frame"][m])
+    seen = {}
+
+    def hook(t, tids, rep, pre, la, ls, out, detail):
+        seen[t] = (list(tids), list(rep), pre.copy(), la.copy(), ls.copy(), out.copy(),
+                   {k: list(v) for k, v in detail.items()})
+        res = out.copy()
+        if t == 2:
+            res[:, [0, 2]] += 5.0
+        return res
+
+    rows, _ = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=ld,
+                           carrier_cfg=_lcfg(amb_iou=0.3), snap_hook=hook)
+    assert sorted(seen) == [2, 3, 4, 6, 7, 8, 10, 11, 12]          # every non-call frame t >= 2
+    for t, (tids, rep, pre, la, ls, out, detail) in seen.items():
+        assert len(tids) == len(rep) == len(pre) == len(out) == 3
+        if t in (3, 7):
+            sel = ld["frame"] == t
+            assert np.array_equal(la, ld["boxes"][sel]) and np.array_equal(ls, ld["scores"][sel])
+            assert list(detail["light_idx"]) == list(np.flatnonzero(ld["scores"][sel] >= 0.5))
+            assert len(detail["snapped"]) == 3
+        else:
+            assert la.shape == (0, 4) and ls.shape == (0,)
+            assert np.array_equal(out, pre)
+            assert detail["pairs"] == detail["vetoed"] == detail["snapped"] == []
+    assert len(seen[3][3]) == 4 and list(seen[3][6]["light_idx"]) == [0, 1, 2]   # unfiltered
+    # the returned boxes replace the track boxes
+    tids, _, pre2, *_ = seen[2]
+    r2 = {i: (x, w) for t, i, x, y, w, h, c in rows if t == 2}
+    for k, tid in enumerate(tids):
+        assert np.isclose(r2[tid][0], pre2[k, 0] + 5.0, atol=1e-4)
+        assert np.isclose(r2[tid][1], pre2[k, 2] - pre2[k, 0], atol=1e-4)
+
+
+def test_snap_hook_needs_light_carrier(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    with pytest.raises(ValueError, match="snap_hook"):
+        run_sequence(files, dets, stride_schedule(4), snap_hook=lambda *a: a[6])
+
+
+def test_snap_detail_lists():
+    t = _bx([0, 0, 10, 20], [4, 0, 14, 20], [100, 0, 110, 20])
+    l = _bx([2, 0, 12, 20], [101, 0, 111, 20])
+    d = {}
+    r = snap_boxes(t, l, 0.5, "replace", amb_iou=0.3, detail=d)
+    assert len(d["pairs"]) == 2 and d["snapped"] == [(2, 1)] and len(d["vetoed"]) == 1
+    assert d["vetoed"][0][1] == 0
+    assert np.array_equal(r, snap_boxes(t, l, 0.5, "replace", amb_iou=0.3))
+    d = {}
+    snap_boxes(_bx(), l, 0.5, "replace", amb_iou=0.3, detail=d)
+    assert d == {"pairs": [], "vetoed": [], "snapped": []}
+    rng = np.random.default_rng(11)
+    n_v = n_s = 0
+    for _ in range(200):
+        t = _rand_boxes(rng, rng.integers(0, 7))
+        l = _rand_boxes(rng, rng.integers(0, 7))
+        for amb in (None, 0.2):
+            d, st = {}, {}
+            r = snap_boxes(t, l, 0.4, "replace", amb_iou=amb, stats=st, detail=d)
+            assert np.array_equal(r, snap_boxes(t, l, 0.4, "replace", amb_iou=amb))
+            p, v, s = set(d["pairs"]), set(d["vetoed"]), set(d["snapped"])
+            assert v | s <= p and not v & s and v | s == p
+            assert len(p) == len(d["pairs"]) == st["pairs"] and len(v) == st["vetoed"]
+            assert all(isinstance(x, int) for pr in d["pairs"] for x in pr)
+            for i, j in s:
+                assert np.array_equal(r[i], l[j])
+            if amb is None:
+                assert not v
+            n_v += len(v)
+            n_s += len(s)
+    assert n_v > 0 and n_s > 0
