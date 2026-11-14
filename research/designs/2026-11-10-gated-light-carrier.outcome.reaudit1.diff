@@ -1,0 +1,62 @@
+--- /tmp/claude-1000/-home-consul-prjs-stream-detection-budget/b4c19069-3659-4fe9-b8e6-79f26ecc69bc/scratchpad/outcome_before.md	2026-11-12 16:16:16.217387172 +0000
++++ research/designs/2026-11-10-gated-light-carrier.outcome.md	2026-11-12 16:16:24.620348789 +0000
+@@ -17,7 +17,8 @@
+   track to a matched light box (IoU ≥ 0.5, light score ≥ 0.5). D10 adds a
+   veto: a match is skipped when another track overlaps the light box, or
+   another light box overlaps the track, at IoU ≥ 0.3 (amb_iou). On val the
+-  veto skipped 853,911 of 4,466,292 matched pairs (0.191; dev 0.189).
++  veto skipped 853,911 of 4,466,292 matched pairs (0.191; an exploratory 0.189
++  on dev).
+ - The light detector only moves existing tracks. Births, removal and
+   association at calls are those of the LK tracker in `sdb/track.py`.
+ - One configuration was tried (configs/d10_attempt01.json): a single
+@@ -44,14 +45,14 @@
+ So HOTA is not worse than LK stride 8 by more than 1 point. It is not
+ shown to be better: the point estimate is +0.20 with 95% CI [−0.15,
+ +0.57], and 20 of 45 sequences are negative. On dev the same point
+-estimate was −0.36, so it should not be read as a gain.
++estimate was an exploratory −0.36, so it should not be read as a gain.
+ 
+ The margin of G-0018 is outside the noise. The checks the critic ran all
+ stay above −1 (research/diagnostics/G-0018_G-0019_critique.py, output in
+ research/diagnostics/G-0018_G-0019_critique_output.txt):
+ - t-based lower bound −0.17;
+ - dropping any one sequence: lowest bootstrap lower bound −0.20;
+-- 200 other bootstrap seeds: lower bounds −0.16 to −0.14;
++- 200 other bootstrap seeds: lower bounds −0.162 to −0.136;
+ - bootstrap over the 13 source videos: −0.32.
+ 
+ On average there are fewer identity switches per sequence: 63.2 against
+@@ -71,11 +72,15 @@
+ 
+ - The HOTA comes from association (AssA). Detection is worse: DetA on 36
+   of 45 sequences, MOTA on 42 of 45.
+-- Both arms work in a regime dominated by false positives: HOTA about 30,
++- Both arms work in a regime where the errors counted by MOTA (misses,
++  false positives and switches) outnumber the GT boxes: HOTA about 30,
+   mean MOTA about −150, MOTA below 0 on 34 of 45 sequences in each arm.
+-  The COCO detector finds many people SportsMOT does not annotate (a check
+-  on 5 train sequences: R50 recall 0.88–0.99, precision 0.13–0.51;
+-  research/diagnostics/d10_det_precision_output.txt). Both arms use the
++  A check on 5 train sequences (R50 score ≥ 0.5, IoU ≥ 0.5, detections
++  on the same frame as the GT) gave an exploratory R50 recall of 0.88–0.99
++  and precision of 0.13–0.51 against SportsMOT GT
++  (research/diagnostics/d10_det_precision_output.txt). This is consistent
++  with the COCO detector finding people SportsMOT does not annotate; that
++  cause was not tested. Both arms use the
+   same R50 detections, so the comparison is fair. But the result holds in
+   this regime only; these IDSW and MOTA values are not comparable to
+   published SportsMOT numbers, and a player-only detector could behave
+@@ -85,8 +90,10 @@
+ Mean ms per frame, frame 1 excluded, pooled over frames, batch 1, RTX
+ 4070 Ti, from the caches' timing (data_manifest/README.md, exploratory;
+ other jobs shared the host while the val caches were made):
+-- light detector: 12.39 ms on val (12.05 on train);
+-- expensive detector: 43.13 ms on val (61.77 on train), per call.
++- light detector: an exploratory 12.39 ms on val (an exploratory 12.05 on
++  train);
++- expensive detector: an exploratory 43.13 ms on val (an exploratory 61.77
++  on train), per call.
+ 
+ At stride 12 the expensive detector is called 0.67 times as often as at
+ stride 8 (2288.75 against 3410.6 calls, sums of per-sequence means). The

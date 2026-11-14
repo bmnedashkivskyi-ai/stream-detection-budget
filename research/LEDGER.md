@@ -889,3 +889,115 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in the Ruling above.
 - Evidence: research/goal-07-robust-light-carrier.md
 - Source: conversation 2026-11-10.
+
+## 2026-11-10 · Ruling · Goal 07 D10: identity bar and robust pin rule
+- Decision: (1) The identity gate G-0019 is: on SportsMOT val, mean over the 45 sequences of (mean IDSW of the candidate's 12 stride12 rows − mean IDSW of LK's 8 stride8 rows) ≤ 0. (2) A D10 dev attempt is pinned only if, on the 45 dev sequences, the bootstrap 95% CI lower bound of the HOTA difference against LK stride 8 is > −1, the t-interval lower bound is > −1, every leave-one-out bootstrap lower bound is > −1, and the identity proxy (same form as G-0019) is ≤ 0.
+- Why: Owner chose "Середній IDSW не вищий (Recommended)" and "Ще й t-інтервал > −1 (Recommended)" after the builder check asked for the identity bar and a robust pin rule (D9 passed dev by about 0.9 and val by 0.03).
+- Cost if wrong: A point-estimate identity bar can pass with noise; the stricter pin rule may close D10 on dev.
+- Evidence: research/designs/2026-11-10-gated-light-carrier.md
+- Source: conversation 2026-11-10.
+
+## 2026-11-10 · Direction-opened · D10 (Goal 07, direction 1 of K = 2): ambiguity-gated light-detector carrier at stride 12 on SportsMOT
+- Decision: Open D10 as written in its Design Note: D9's light carrier with snaps vetoed when another track overlaps the light box or another light box overlaps the track at IoU ≥ amb_iou (0.3 in attempt 01); dev all 45 SportsMOT train sequences; base LK stride 8 and 12 and D9 unchanged; N = 10; pin rule per the Ruling above; gates G-0018 (HOTA, CI lower > −1) and G-0019 (mean IDSW difference ≤ 0) on SportsMOT val, committed with the plan before attempt 1. Designed around D9's identity cost.
+- Why: Goal 07 (opened 2026-11-10); design calls OC-089..OC-092 under delegation; owner Ruling above.
+- Cost if wrong: Goal 07's first direction spent on one gating rule.
+- Evidence: research/designs/2026-11-10-gated-light-carrier.md; research/decisions-log.md OC-089..OC-092
+- Source: conversation 2026-11-10.
+
+## 2026-11-10 · Gate-committed · G-0018 D10: paired bootstrap 95% CI lower bound of gated light carrier stride 12 - LK stride 8 HOTA > -1 on SportsMOT val
+- Decision: Commit G-0018 before any D10 run: per SportsMOT val sequence, mean HOTA of the 12 candidate stride12 rows (results/d10_val_gate.csv) minus mean HOTA of the 8 LK stride8 rows (results/d10_val_lk.csv); lower bound of the 95% paired bootstrap CI (seed 20261110) > −1.
+- Why: Owner Ruling 2026-11-10 "Goal 07: robust light carrier, gate on SportsMOT val, stop rules"; Design Note research/designs/2026-11-10-gated-light-carrier.md (Proposed Gates); OC-093 (two files).
+- Cost if wrong: A bar that misreads the owner's intent; noticed at results-critique; changing it later would be moving the bar.
+- Evidence: research/gates/G-0018.toml @ 767cc18b2cdc sha256:a908e439d5aa5d042275c9aac1ec1292dd344148287d08fa0a8fb52921ed0e0c
+- Source: research-gate §2, 2026-11-10.
+
+## 2026-11-10 · Gate-committed · G-0019 D10: mean per-sequence IDSW difference of gated light carrier stride 12 - LK stride 8 <= 0 on SportsMOT val
+- Decision: Commit G-0019 before any D10 run: on the same two files, mean over the 45 val sequences of (candidate 12-phase mean IDSW − LK stride-8 8-phase mean IDSW) ≤ 0.
+- Why: Owner Ruling 2026-11-10 "Goal 07 D10: identity bar and robust pin rule".
+- Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
+- Evidence: research/gates/G-0019.toml @ 767cc18b2cdc sha256:14fd0627c3176c044b9b095a8d4ea0f94647a94e495f329bee725013269d4a0f
+- Source: research-gate §2, 2026-11-10.
+
+## 2026-11-12 · Ruling · D10 attempt 01 pinned for G-0018 and G-0019 on SportsMOT val
+- Decision: Pin configs/d10_attempt01.json (sha256 5f380186bdadfeb7af857e8496161a4f5fbc84540eb275e238eb8fb4c433f0d8; carrier light, light_model mobilenet_v3_large_fpn, light_score 0.5, snap_iou 0.5, snap replace, amb_iou 0.3) as the D10 carrier for G-0018 and G-0019. Dev attempts stop (1 of N = 10 used). SportsMOT val (45 sequences) gets both caches (twice, compared), then scripts/d10_val.sh runs the candidate (light stride12, 12 phases) and LK stride8 (8 phases), each A/B, and G-0018 and G-0019 are each evaluated once with a blind recompute. First use of SportsMOT val.
+- Why: Attempt 01 meets every condition of the owner's pin rule (Ruling 2026-11-10 "Goal 07 D10: identity bar and robust pin rule") on dev: proxy-d10 boot lower −0.7279, t lower −0.7372, min leave-one-out lower −0.7851, mean IDSW difference −4.116, pin_ok True (exploratory, dev). Owner chose "Закріпити, йти на val (Recommended)"; the question named the dev HOTA point estimate −0.36 and MOTA −5.2 against LK stride 8.
+- Cost if wrong: Val spent on a single dev attempt (best of 1); the dev HOTA point estimate is below LK stride 8, so G-0018 may fail on val.
+- Evidence: research/designs/2026-11-10-gated-light-carrier.iterations.md @ f9b5399; results/d10_dev_attempt01.csv (sha256 a90fc9f9643137ac5c028104cfbcfbd5a159b43419f8aac6f67191ae1ac95fb2)
+- Source: conversation 2026-11-12.
+
+## 2026-11-12 · Ruling · Evaluation resumable by phase before the D10 val run
+- Decision: Before the val run, sdb.run_schedules is changed so each (schedule, phase) evaluation is stored on disk when done and a re-run after a crash skips evaluated phases and finished tracking jobs. Output CSV must be byte-identical to a run without the change (test plus a check against results/d10_dev_attempt01.csv); the A/B protocol and gates are unchanged. A pass resumed after a crash counts as one finished pass only if A == B with its partner.
+- Why: Three non-reproducible host SIGSEGVs on 2026-11-10/11 (two inside TrackEval evaluation), each costing 1.5–3.5 h of re-run (process-log). Owner chose "Так, перед val (Recommended)".
+- Cost if wrong: A resume bug could mix outputs from two code states or reuse a stale phase; guarded by the byte-identity check and A == B.
+- Evidence: research/process-log.md (Lost compute, 2026-11-10 and 2026-11-11)
+- Source: conversation 2026-11-12.
+
+## 2026-11-12 · Ruling · G-0019 own and blind values differ by one ulp
+- Decision: The first own recompute of G-0019 (`.venv/bin/python -m sdb.gate_stats G-0019 results/d10_val_gate.csv results/d10_val_lk.csv`) printed −3.742592592592593; the blind recompute printed −3.7425925925925925. Cause: summation order only (np.mean's pairwise sum vs a left-to-right sum) on the same definition; IDSW are integers, so the value is the rational −2021/540, whose nearest double is −3.7425925925925925. The own recompute for the gate is re-derived in exact arithmetic (research/gates/cmds/G-0019_exact.py), which prints −2021/540 and −3.7425925925925925, equal to the blind value. Neither earlier number was chosen; no averaging.
+- Why: research-gate §3.4: on disagreement, find the cause and re-derive. The two numbers differ by 4.4e−16 against a bar of 0 at a distance of 3.74.
+- Cost if wrong: None for the verdict: both values and the exact value are ≤ 0 by 3.74.
+- Evidence: research/gates/cmds/G-0019_exact.py, research/gates/cmds/G-0019_blind.py @ 18476b3; results/d10_val_gate.csv, results/d10_val_lk.csv @ f67715b
+- Source: research-gate §3.4, 2026-11-12.
+
+## 2026-11-12 · Gate-evaluated · G-0018 D10: paired bootstrap 95% CI lower bound of gated light carrier stride 12 - LK stride 8 HOTA > -1 on SportsMOT val — passed
+- Decision: G-0018 value −0.15093653766785042 against the bar > −1: passed. Recomputed from results/d10_val_gate.csv and results/d10_val_lk.csv (committed f67715b, after the gate; one script at 33f1d1a, each file A == B) with `.venv/bin/python -m sdb.gate_stats G-0018 results/d10_val_gate.csv results/d10_val_lk.csv`; blind recompute by a fresh subagent gave −0.15093653766785042 with its own script (research/gates/cmds/G-0018_blind.py). First use of SportsMOT val.
+- Why: on_pass applies: "with G-0019: results-critique, claim audit, then report D10 (Goal 07 direction 1) within its scope; a pass of only one of G-0018/G-0019 is reported as such". Blind brief, quoted: "Compute one number from raw files, independently. … Do not use or read any code under sdb/ or scripts/ or any existing file under research/gates/ (including research/gates/cmds/); do not read research/LEDGER.md or any results summary. Write your own script at research/gates/cmds/G-0018_blind.py … Raw files: - results/d10_val_gate.csv - results/d10_val_lk.csv Metric definition (verbatim): <G-0018 metric text> Report back: the exact command you ran and the value it printed (full precision), nothing else."
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0018.toml [result]; research/gates/cmds/G-0018_blind.py @ 18476b3
+- Source: research-gate §3, 2026-11-12.
+
+## 2026-11-12 · Gate-evaluated · G-0019 D10: mean per-sequence IDSW difference of gated light carrier stride 12 - LK stride 8 <= 0 on SportsMOT val — passed
+- Decision: G-0019 value −3.7425925925925925 (exactly −2021/540) against the bar ≤ 0: passed. Recomputed from the same two files with `.venv/bin/python research/gates/cmds/G-0019_exact.py` after a one-ulp difference between the first own recompute and the blind value (Ruling above); blind recompute by a fresh subagent gave −3.7425925925925925 with its own script (research/gates/cmds/G-0019_blind.py).
+- Why: on_pass as for G-0018. Blind brief, quoted: the G-0018 brief with G-0019 in place of G-0018 and the G-0019 metric text verbatim.
+- Cost if wrong: None for the verdict: own (exact) and blind values agree to full precision; the first own value differed by 4.4e−16.
+- Evidence: research/gates/G-0019.toml [result]; research/gates/cmds/G-0019_exact.py, research/gates/cmds/G-0019_blind.py @ 18476b3
+- Source: research-gate §3, 2026-11-12.
+
+## 2026-11-12 · Ruling · Results critique of G-0018 and G-0019: blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: G-0018, G-0019 @ f67715b). Findings: 1 [noise] "G-0018 is not inside the noise … margin 0.85 … t-interval lower bound −0.1725, worst leave-one-out bootstrap lower bound −0.2049 (dropping v_i2_L4qquVg0_c007), bootstrap lower bound over 200 other seeds −0.162 to −0.136, cluster bootstrap over the 13 source videos −0.315 … point estimate +0.204 with 95% CI [−0.151, +0.574], and 20 of 45 sequences are negative … 'Better than LK stride 8' or 'higher HOTA' is not [supported], because the CI contains 0" — verified by running. 2 [noise] "G-0019 is robust as a point bar, though not per sequence … −3.743 per sequence: bootstrap 95% CI [−5.62, −2.00] … video-cluster upper bound −0.78 … 63.2 vs 66.9 switches per sequence, about 5.6% fewer … more switches than LK on 16 of 45 sequences. 'Fewer switches on average' is fine; 'fewer switches' without 'on average' is not" — verified by running. 3 [best-of-n] "Best of 1 … a claim should say 'single pre-pinned attempt (1 of 10 budgeted)' … Dev and val disagree in sign: dev HOTA point estimate −0.36 … val +0.204 … should not be presented as a gain" — read only and verified by running. 4 [disjointness] "Dev ∩ gate sequence ids = 0, and the source videos … also intersect in 0" — verified by running. 5 [confound] (4a) "The candidate's HOTA comes from association; detection and MOTA are worse … AssA +0.82 [+0.27, +1.37]; DetA −0.30 [−0.563, −0.001], 36 of 45 worse; MOTA −3.26 [−4.03, −2.51], 42 of 45 worse; IDF1 +0.19 [−0.10, +0.48] … A claim that reports HOTA and IDSW but not MOTA and DetA is selective" — verified by running. 6 [confound] (4b) "Both arms work in a false-positive-dominated regime … mean MOTA −150.0 (candidate) and −146.8 (LK) … mean HOTA about 30.5 … the comparison is fair … but the result holds only in this regime … A claim should state the absolute level (HOTA ~30, negative MOTA) or the unfiltered COCO-person detector" — verified by running. 7 [confound] (4c) "the candidate makes 0.671× the expensive-detector calls … plus the light detector on every non-call frame. No net-compute claim is licensed … Both val runs were on a dirty tree (git_dirty true) at the same commit 33f1d1a … separate invocations about 2 h apart … The candidate run was resumed after a host crash" — verified by running. 8 [scope] "The Design Note's scope sentence (lines 123-130) needs 'a measured light cost of X ms per frame'. No listed raw file holds the light-detector ms per frame … must be cited from wherever the cache timing is recorded … flow_ms must not be presented as the light cost … A claim also may not call the carrier 'better' … or 'more robust' overall" — read only. None covered by a Ruling. Gate status unchanged (both passed); the critic: "the next stage is not blocked".
+- Why: Critic, quoted: "Both gates pass. The HOTA and IDSW results hold up under every noise check I ran. What blocks is wording only: a claim made from these numbers has to state findings 4a, 4b, 4c and 5 below."
+- Cost if wrong: A claim from D10 that omits MOTA/DetA, the FP-dominated regime, best of 1, or the compute difference would mislead.
+- Evidence: research/diagnostics/G-0018_G-0019_critique.py and research/diagnostics/G-0018_G-0019_critique_output.txt (the critic's script, copied verbatim; reproduces its output); results/d10_val_gate.csv, results/d10_val_lk.csv @ f67715b
+- Source: results-critique, fresh subagent (opus), 2026-11-12.
+
+## 2026-11-12 · Ruling · Owner accepts the critic's wording for G-0018 and G-0019
+- Decision: D10 is reported positive within its scope in the critic's wording: on SportsMOT val (first use), HOTA not worse than LK stride 8 by more than 1 point (CI lower bound −0.15), not "better" (point estimate +0.20, CI contains 0; dev −0.36); on average fewer identity switches per sequence (−3.74, about 5.6% fewer; more on 16 of 45 sequences); MOTA worse by 3.26 and DetA worse by 0.30, the HOTA comes from association (AssA +0.82); both arms in a false-positive-dominated regime (HOTA about 30, mean MOTA about −150, unfiltered COCO-person detector, OC-092); single pre-pinned attempt (1 of 10 budgeted); no compute claim (0.67× the R50 calls plus the light detector on every non-call frame), the light cost cited from data_manifest/README.md, never flow_ms.
+- Why: Owner chose "Прийняти формулювання критика (Recommended)" for "2026-11-12 · Ruling · Results critique of G-0018 and G-0019: blocking (claims)".
+- Cost if wrong: The report could still be read as a stronger result; the claim audit checks the wording.
+- Evidence: research/gates/G-0018.toml, research/gates/G-0019.toml; research/diagnostics/G-0018_G-0019_critique_output.txt
+- Source: conversation 2026-11-12.
+
+## 2026-11-12 · Ruling · claim-audit: research/designs/2026-11-10-gated-light-carrier.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). Findings: (1) ORPHAN as labelled: "dev 0.189" — "research/diagnostics/d10_attempt01_diag_output.txt (1014911/5375364, a dev, exploratory result) … it appears as 'dev 0.189' and not as exploratory" — verified by running; (2) ORPHAN as labelled: "On dev the same point estimate was −0.36" — "'On dev' is not 'exploratory'; the label sits in the Ledger, not in the clause" — verified by running; (3) TOO BROAD: "The COCO detector finds many people SportsMOT does not annotate" — "tested: R50 recall/precision against SportsMOT GT on 5 train sequences; the cause (unannotated people) was not tested … The sentence 'false-positive-dominated regime' relies on the same inference" — read only; (4) minor: "the recall range 0.88–0.99 omits that it covers offset 0 only"; also noted: the 200-seed range "−0.16 to −0.14" is rounded from "−0.162 to −0.136", and the ms-per-frame bullets "repeat the figures unlabelled, so tighten if the 'own clause' rule is read strictly". Fixed in the note (diff research/designs/2026-11-10-gated-light-carrier.outcome.reaudit1.diff): "an exploratory" in each of those clauses, the cause stated as consistent with the check and untested, the check's threshold, IoU and same-frame matching named, the regime described by MOTA's error count, the seed range exact.
+- Why: Auditor, quoted: "Blocking reasons: (1) 'dev 0.189' and 'On dev … −0.36' are exploratory dev results not labelled 'exploratory' in their own clause (ORPHAN as labelled); (2) the 'people SportsMOT does not annotate' explanation is stated as fact (TOO BROAD); (3) minor: the recall range 0.88–0.99 omits that it covers offset 0 only."
+- Cost if wrong: Exploratory dev figures read as evaluated; an untested cause read as a finding.
+- Evidence: research/designs/2026-11-10-gated-light-carrier.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-11-12.
+
+## 2026-11-12 · Ruling · claim-audit: research/designs/2026-11-10-gated-light-carrier.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/designs/2026-11-10-gated-light-carrier.outcome.reaudit1.diff; previous findings: "2026-11-12 · Ruling · claim-audit: research/designs/2026-11-10-gated-light-carrier.outcome.md — blocking"). Every previous finding "resolved". Minor notes, not blocking: the precision check's frame subsampling (every 10th frame of every 9th sorted train sequence) is not named in the note; "the val veto count 853,911/4,466,292 has no stored command in the note or Ledger; it is reproducible from the tracked results/d10_val_gate.csv.timing.json by summing jobs' snap_vetoed and snap_pairs". The command is recorded here: `jq '[.jobs[]|.snap_vetoed]|add, ([.jobs[]|.snap_pairs]|add)' results/d10_val_gate.csv.timing.json` (prints 853911 and 4466292).
+- Why: Auditor, quoted: "Verdict: clear (Residual minor notes under Claims; none is an ORPHAN or TOO BROAD.)"
+- Cost if wrong: None beyond the minor notes.
+- Evidence: research/designs/2026-11-10-gated-light-carrier.outcome.md, research/designs/2026-11-10-gated-light-carrier.outcome.reaudit1.diff
+- Source: claim-audit re-audit, fresh subagent (sonnet), 2026-11-12.
+
+## 2026-11-12 · Direction-closed · D10 (Goal 07, direction 1): positive within its scope, G-0018 and G-0019 passed
+- Decision: Close D10 positive within the scope of its Design Note: on SportsMOT val (first use), G-0018 passed (−0.15093653766785042 > −1) and G-0019 passed (−3.7425925925925925 ≤ 0) with configs/d10_attempt01.json (single pre-pinned attempt, 1 of 10 dev attempts used). Reported in the critic's wording (Ruling 2026-11-12 "Owner accepts the critic's wording for G-0018 and G-0019"): HOTA not worse than LK stride 8 by more than 1 point, not shown better; fewer identity switches on average, not on every sequence; MOTA and DetA worse; MOTA's error count above the GT box count in both arms; no compute claim.
+- Why: research-cycle step 7 (pass); G-0018 and G-0019 on_pass; claim audit clear.
+- Cost if wrong: The MOTA and DetA losses could be overlooked; the outcome note states them.
+- Evidence: research/gates/G-0018.toml, research/gates/G-0019.toml; research/designs/2026-11-10-gated-light-carrier.outcome.md; research/diagnostics/G-0018_G-0019_critique_output.txt
+- Source: 2026-11-12.
+
+## 2026-11-12 · Ruling · Goal 07 direction 2: MOTA and DetA not lower on average than LK stride 8
+- Decision: Goal 07 direction 2 targets the MOTA and DetA losses of D10 with the same light detector (MobileNetV3-Large-FPN) and the same expensive detector schedule (R50 at stride 12). Its gates add MOTA and DetA bars in the form of G-0019: on SportsMOT val, the mean over sequences of the per-sequence difference (candidate 12-phase mean − LK stride-8 8-phase mean) ≥ 0, a point estimate without a CI, one gate per metric. The HOTA and identity bars of the Goal stay (as G-0018, G-0019).
+- Why: Owner, on what direction 2 should fix: "погані MOTA і DetA: хочу напрям, який їх не погіршує"; on the light detector: "так" to keeping the same light detector (my reading, stated back to the owner); on the bar: "у середньому не нижчі, як IDSW".
+- Cost if wrong: Point-estimate bars can pass or fail on noise; on val D10 was −3.26 MOTA (CI [−4.03, −2.51]) and −0.30 DetA, so the bar asks for the whole gap to close.
+- Evidence: research/diagnostics/d10_error_decomp_output.txt (exploratory, dev); research/diagnostics/G-0018_G-0019_critique_output.txt
+- Source: conversation 2026-11-12.
+
+## 2026-11-12 · Ruling · Goal 07 direction 2: selection analysis on dev before the Design Note
+- Decision: Before Goal 07 direction 2's Design Note, a selection analysis on SportsMOT train (dev only) checks hypotheses H0–H5 in order on the closed D10 carrier, unchanged, and bounds five oracle fixes O1–O5 that read dev GT. The plan is docs/superpowers/plans/2026-11-12-goal07-dir2-selection.md. No direction-2 candidate is run, and val is not touched. The owner then picks direction 2 from the selection note.
+- Why: Owner: "побудуй план перевірки всіх гіпотез по черзі, та після цього виберемо напрямок що найбільше перспективно дозволяє підійти до отримання результату". Precedent: research/designs/2026-11-09-goal06-direction2-selection.md.
+- Cost if wrong: About 5 h of CPU replays on dev; oracle bounds can overstate what a real fix reaches.
+- Evidence: docs/superpowers/plans/2026-11-12-goal07-dir2-selection.md; research/diagnostics/d10_error_decomp_output.txt
+- Source: conversation 2026-11-12.

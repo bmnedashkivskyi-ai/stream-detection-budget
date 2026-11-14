@@ -133,17 +133,21 @@ def parse_carrier_config(path: Path) -> tuple[dict, str]:
 
 
 LIGHT_KEYS = ("carrier", "light_model", "light_score", "snap_iou", "snap")
+LIGHT_OPTIONAL_KEYS = ("amb_iou",)   # D10: absent means D9 behaviour
 
 
 def parse_light_config(path: Path) -> tuple[dict, str]:
     """Parse and validate a D9 light-carrier config JSON; returns (cfg, sha256 of the bytes).
 
     Keys (all required, unknown keys rejected): carrier "light", light_model str (the light
-    cache's model name), light_score 0 <= x <= 1, snap_iou 0 < x <= 1, snap "replace" | "blend"."""
+    cache's model name), light_score 0 <= x <= 1, snap_iou 0 < x <= 1, snap "replace" | "blend".
+    Optional (D10): amb_iou 0 < x <= 1, the ambiguity veto of snap_boxes; absent = D9 behaviour."""
     raw = Path(path).read_bytes()
     cfg = json.loads(raw)
-    if not isinstance(cfg, dict) or set(cfg) != set(LIGHT_KEYS):
-        raise ValueError(f"{path}: keys must be exactly {list(LIGHT_KEYS)}, got "
+    if (not isinstance(cfg, dict) or not set(LIGHT_KEYS) <= set(cfg)
+            or set(cfg) - set(LIGHT_KEYS) - set(LIGHT_OPTIONAL_KEYS)):
+        raise ValueError(f"{path}: keys must be exactly {list(LIGHT_KEYS)} plus optionally "
+                         f"{list(LIGHT_OPTIONAL_KEYS)}, got "
                          f"{sorted(cfg) if isinstance(cfg, dict) else type(cfg).__name__}")
     num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
     if cfg["carrier"] != "light":
@@ -156,20 +160,40 @@ def parse_light_config(path: Path) -> tuple[dict, str]:
         raise ValueError(f"{path}: snap_iou must satisfy 0 < snap_iou <= 1")
     if cfg["snap"] not in ("replace", "blend"):
         raise ValueError(f"{path}: snap must be 'replace' or 'blend'")
+    if "amb_iou" in cfg and (not num(cfg["amb_iou"]) or not 0 < cfg["amb_iou"] <= 1):
+        raise ValueError(f"{path}: amb_iou must satisfy 0 < amb_iou <= 1")
     return cfg, hashlib.sha256(raw).hexdigest()
 
 
 def snap_boxes(track_boxes: np.ndarray, light_boxes: np.ndarray, snap_iou: float,
-               snap: str) -> np.ndarray:
+               snap: str, amb_iou: float | None = None, stats: dict | None = None) -> np.ndarray:
     """Snap tracks (N,4) onto light-detector boxes (M,4): Hungarian IoU matching, pairs with
     IoU >= snap_iou. A matched track's box becomes the light box ("replace") or the mean of
     the two ("blend"); unmatched tracks are unchanged. Each light box goes to at most one
-    track. Returns a new (N,4) float32 array."""
+    track. Returns a new (N,4) float32 array.
+
+    amb_iou (D10; None = D9 behaviour, identical output): a pair (i, j) is vetoed, and track i
+    keeps its box, if any other track i' has IoU(i', j) >= amb_iou or any other light box j'
+    has IoU(i, j') >= amb_iou. All decisions use the boxes as passed in (before any snap), so
+    the order of tracks does not matter. If stats is a dict, stats["pairs"] (Hungarian pairs
+    with IoU >= snap_iou) and stats["vetoed"] are incremented."""
     out = np.array(track_boxes, np.float32).reshape(-1, 4)
+    if stats is not None:
+        stats.setdefault("pairs", 0)
+        stats.setdefault("vetoed", 0)
     if len(out) == 0 or len(light_boxes) == 0:
         return out
-    pairs, _, _ = match(out, np.asarray(light_boxes, np.float32), snap_iou)
+    light_boxes = np.asarray(light_boxes, np.float32)
+    pairs, _, _ = match(out, light_boxes, snap_iou)
+    iou = iou_matrix(out, light_boxes) if amb_iou is not None else None  # pre-snap state
     for i, j in pairs:
+        if stats is not None:
+            stats["pairs"] += 1
+        if iou is not None and ((np.delete(iou[:, j], i) >= amb_iou).any()
+                                or (np.delete(iou[i], j) >= amb_iou).any()):
+            if stats is not None:
+                stats["vetoed"] += 1
+            continue
         out[i] = light_boxes[j] if snap == "replace" else (out[i] + light_boxes[j]) / 2
     return out
 
@@ -294,7 +318,9 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     carrier "light": the LK step, then on frames t >= 2 that are not detector calls the boxes
     of light_dets (cache dict like dets, frame count must equal len(frame_files)) with score >=
     carrier_cfg["light_score"] are matched to all tracks (misses included) and snapped by
-    snap_boxes (carrier_cfg's snap_iou, snap). Light boxes never start, end or revive
+    snap_boxes (carrier_cfg's snap_iou, snap, optional amb_iou veto). With timing a dict,
+    timing["snap_pairs"] / ["snap_vetoed"] accumulate the Hungarian pairs and vetoed pairs.
+    Light boxes never start, end or revive
     tracks, and are not used at call frames."""
     dense = carrier == "raft"
     if carrier not in ("lk", "raft", "light"):
@@ -382,8 +408,13 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
         else:
             since += 1
             if carrier == "light" and t >= 2 and tracks and t in light_by_frame:
+                st = {} if timing is not None else None
                 snapped = snap_boxes(np.array([tr.box for tr in tracks], np.float32),
-                                     light_by_frame[t], carrier_cfg["snap_iou"], carrier_cfg["snap"])
+                                     light_by_frame[t], carrier_cfg["snap_iou"], carrier_cfg["snap"],
+                                     amb_iou=carrier_cfg.get("amb_iou"), stats=st)
+                if st is not None:
+                    timing["snap_pairs"] = timing.get("snap_pairs", 0) + st["pairs"]
+                    timing["snap_vetoed"] = timing.get("snap_vetoed", 0) + st["vetoed"]
                 for tr, b in zip(tracks, snapped):
                     tr.box = b
         if signal is not None and pairs_sig:

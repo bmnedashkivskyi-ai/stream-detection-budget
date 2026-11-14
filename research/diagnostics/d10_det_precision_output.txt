@@ -1,0 +1,5 @@
+v_-6Os86HzwCs_c001 | offset 0: recall 0.937 precision 0.254 | offset 1: recall 0.919 precision 0.251 | GT per frame 9.8
+v_1yHWGw8DH4A_c047 | offset 0: recall 0.994 precision 0.385 | offset 1: recall 0.790 precision 0.315 | GT per frame 11.4
+v_2j7kLB-vEEk_c009 | offset 0: recall 0.890 precision 0.126 | offset 1: recall 0.867 precision 0.123 | GT per frame 8.3
+v_ApPxnw_Jffg_c009 | offset 0: recall 0.879 precision 0.291 | offset 1: recall 0.841 precision 0.283 | GT per frame 11.9
+v_HdiyOtliFiw_c004 | offset 0: recall 0.983 precision 0.505 | offset 1: recall 0.905 precision 0.468 | GT per frame 12.9

@@ -431,3 +431,204 @@ def test_g0017_bad_when_phase_or_sequence_missing_and_cli(tmp_path, capsys):
     assert capsys.readouterr().out.strip().splitlines()[-1] == repr(_expected_ci(r12, r8))
     with pytest.raises(SystemExit):
         main(["G-0017", str(a)])
+
+
+# ---- D10: proxy-d10, G-0018, G-0019 ----
+from scipy import stats as _st  # noqa: E402
+
+
+def _d10_rows(h12, h8, i12, i8, seqs=None, extra=True):
+    """Per-sequence constant HOTA/IDSW over phases (so phase means are the given values)."""
+    seqs = seqs or [f"v_{k:03d}" for k in range(len(h12))]
+    r12, r8 = [], []
+    for q, a, b, c, d in zip(seqs, h12, h8, i12, i8):
+        def row(s, p, h, i):
+            return dict(schedule=s, phase=p, seq=q, calls=1, frames=100, HOTA=h,
+                        DetA=0, AssA=0, MOTA=0, IDF1=0, IDSW=i, config_sha256="")
+        r12 += [row("stride12", p, a + (1 if p % 2 else -1), c + (2 if p % 2 else -2)) for p in range(12)]
+        r8 += [row("stride8", p, b + (1 if p % 2 else -1), d + (2 if p % 2 else -2)) for p in range(8)]
+        if extra:   # other schedules and the wrong-schedule rows must not enter
+            r12 += [row("stride8", p, 1.0, 999) for p in range(8)] + [row("every", -1, 99.0, 999)]
+            r8 += [row("stride12", p, 1.0, 999) for p in range(12)]
+    return r12, r8
+
+
+def _boot(d, seed=20261110):
+    n = len(d)
+    idx = np.random.default_rng(seed).integers(0, n, size=(10000, n))
+    return float(np.percentile(d[idx].mean(axis=1), 2.5))
+
+
+def _vals(n=12, dh=0.5, di=-1.0, seed=1):
+    rng = np.random.default_rng(seed)
+    h8 = rng.uniform(30, 60, n)
+    h12 = h8 + dh + rng.normal(0, 1.0, n)
+    i8 = rng.uniform(10, 50, n).round()
+    i12 = i8 + di + rng.normal(0, 3.0, n).round()
+    return h12, h8, i12, i8
+
+
+def _expected_d10(h12, h8, i12, i8):
+    d = np.asarray(h12) - np.asarray(h8)
+    n = len(d)
+    boot = _boot(d)
+    t = float(d.mean() - _st.t.ppf(0.975, n - 1) * d.std(ddof=1) / np.sqrt(n))
+    loos = [_boot(np.delete(d, k)) for k in range(n)]
+    k = int(np.argmin(loos))
+    idsw = float(np.mean(np.asarray(i12) - np.asarray(i8)))
+    return boot, t, loos[k], k, idsw
+
+
+def _d10_files(tmp_path, vals, tag="", **kw):
+    r12, r8 = _d10_rows(*vals, **kw)
+    return write(tmp_path / f"base{tag}.csv", r8), write(tmp_path / f"att{tag}.csv", r12)
+
+
+def test_proxy_d10_statistics_equal_formulas(tmp_path):
+    vals = _vals()
+    base, att = _d10_files(tmp_path, vals)
+    boot, t, loo, k, idsw = _expected_d10(*vals)
+    got = compute("proxy-d10", [base, att])
+    assert got[0] == pytest.approx(boot, abs=1e-9) and got[1] == pytest.approx(t, abs=1e-9)
+    assert got[2] == pytest.approx(loo, abs=1e-9) and got[3] == pytest.approx(idsw)
+
+
+def test_proxy_d10_cli_prints_four_stats_and_pin_ok_last(tmp_path, capsys):
+    vals = _vals()
+    base, att = _d10_files(tmp_path, vals)
+    boot, t, loo, k, idsw = _expected_d10(*vals)
+    assert main(["proxy-d10", str(base), str(att)]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert lines[-1] == f"pin_ok {boot > -1 and t > -1 and loo > -1 and idsw <= 0}"
+    assert float(lines[0].split()[1]) == pytest.approx(boot, abs=1e-9) and lines[0].startswith("proxy_d10_boot_lower ")
+    assert float(lines[1].split()[1]) == pytest.approx(t, abs=1e-9) and lines[1].startswith("proxy_d10_t_lower ")
+    name, v, seq = lines[2].split()
+    assert name == "proxy_d10_loo_min_lower" and float(v) == pytest.approx(loo, abs=1e-9)
+    assert seq == sorted(f"v_{q:03d}" for q in range(12))[k]
+    assert lines[3].startswith("proxy_d10_idsw_diff ") and float(lines[3].split()[1]) == pytest.approx(idsw)
+    assert len(lines) == 5
+
+
+def _d10_vals_from_d(d):
+    """(h12, h8, i12, i8) with the given per-sequence HOTA differences and IDSW difference -1."""
+    d = np.asarray(d, float)
+    h8 = np.full(len(d), 40.0)
+    return h8 + d, h8, np.full(len(d), 9.0), np.full(len(d), 10.0)
+
+
+def _pin(tmp_path, vals, tag=""):
+    base, att = _d10_files(tmp_path, vals, tag)
+    return main(["proxy-d10", str(base), str(att)])
+
+
+def _last(capsys):
+    return capsys.readouterr().out.strip().splitlines()[-1]
+
+
+def test_proxy_d10_pin_ok_true_when_all_hold(tmp_path, capsys):
+    vals = _vals(n=20, dh=2.0, di=-3.0)
+    boot, t, loo, k, idsw = _expected_d10(*vals)
+    assert boot > -1 and t > -1 and loo > -1 and idsw <= 0
+    assert _pin(tmp_path, vals) == 0
+    assert _last(capsys) == "pin_ok True"
+
+
+def test_proxy_d10_pin_ok_false_if_idsw_positive_only(tmp_path, capsys):
+    h12, h8, i12, i8 = _vals(n=20, dh=2.0)
+    i12 = np.asarray(i8) + 0.5
+    boot, t, loo, k, idsw = _expected_d10(h12, h8, i12, i8)
+    assert boot > -1 and t > -1 and loo > -1 and idsw > 0
+    _pin(tmp_path, (h12, h8, i12, i8))
+    assert _last(capsys) == "pin_ok False"
+
+
+def test_proxy_d10_pin_ok_false_if_t_bound_fails_only(tmp_path, capsys):
+    vals = _d10_vals_from_d([1.7, -1.0, 3.6, 0.4, -0.8, 5.2, -0.7])
+    boot, t, loo, k, idsw = _expected_d10(*vals)
+    assert boot > -1 and t <= -1 and loo > -1 and idsw <= 0
+    assert _pin(tmp_path, vals) == 0
+    assert _last(capsys) == "pin_ok False"
+
+
+def test_proxy_d10_pin_ok_false_if_loo_bound_fails_only(tmp_path, capsys):
+    vals = _d10_vals_from_d([-1.6, 0.0, -0.4, 0.5, 0.1, 0.1])
+    boot, t, loo, k, idsw = _expected_d10(*vals)
+    assert boot > -1 and t > -1 and loo <= -1 and idsw <= 0
+    assert _pin(tmp_path, vals) == 0
+    assert _last(capsys) == "pin_ok False"
+
+
+def test_proxy_d10_pin_ok_false_if_boot_bound_fails(tmp_path, capsys):
+    vals = _d10_vals_from_d([-2.0, -1.5, -1.2, -3.0, -1.1])      # boot, t and loo all fail
+    assert _expected_d10(*vals)[0] <= -1
+    assert _pin(tmp_path, vals) == 0
+    assert _last(capsys) == "pin_ok False"
+
+
+@pytest.mark.parametrize("args,want", [((0.0, 0.0, 0.0, 0.0), True), ((-1.0, 0, 0, 0), False),
+                                       ((0, -1.0, 0, 0), False), ((0, 0, -1.0, 0), False),
+                                       ((0, 0, 0, 1e-9), False), ((-0.99, -0.99, -0.99, 0.0), True)])
+def test_pin_ok_d10_each_condition(args, want):
+    from sdb.gate_stats import pin_ok_d10
+    assert pin_ok_d10(*args) is want    # boot, t, loo must be > -1 (strict), idsw <= 0
+
+
+def test_proxy_d10_ignores_other_schedules_and_needs_same_sequences(tmp_path, capsys):
+    vals = _vals()
+    b1, a1 = _d10_files(tmp_path, vals, "x", extra=True)
+    b2, a2 = _d10_files(tmp_path, vals, "y", extra=False)
+    assert compute("proxy-d10", [b1, a1]) == compute("proxy-d10", [b2, a2])
+    # different sequence sets -> exit 1, no pin_ok line
+    r12, r8 = _d10_rows(*vals)
+    r8 = [r for r in r8 if r["seq"] != "v_003"]
+    assert main(["proxy-d10", str(write(tmp_path / "b.csv", r8)), str(write(tmp_path / "a.csv", r12))]) == 1
+    assert "pin_ok" not in capsys.readouterr().out
+    # missing phase
+    r12, r8 = _d10_rows(*vals)
+    r12 = [r for r in r12 if not (r["schedule"] == "stride12" and r["phase"] == 11 and r["seq"] == "v_002")]
+    assert main(["proxy-d10", str(write(tmp_path / "b2.csv", r8)), str(write(tmp_path / "a2.csv", r12))]) == 1
+    assert "pin_ok" not in capsys.readouterr().out
+
+
+def test_g0018_equals_formula_seed_20261110(tmp_path):
+    vals = _vals(n=45)
+    lk, cand = _d10_files(tmp_path, vals)      # _d10_files returns (stride8 file, stride12 file)
+    d = np.asarray(vals[0]) - np.asarray(vals[1])
+    assert compute("G-0018", [cand, lk]) == [pytest.approx(_boot(d), abs=1e-9)]
+    assert _boot(d) != _boot(d, seed=20261107)
+
+
+def test_g0019_equals_formula(tmp_path):
+    vals = _vals(n=45)
+    lk, cand = _d10_files(tmp_path, vals)
+    want = float(np.mean(np.asarray(vals[2]) - np.asarray(vals[3])))
+    assert compute("G-0019", [cand, lk]) == [pytest.approx(want)]
+
+
+@pytest.mark.parametrize("mode,bad", [("G-0018", BAD), ("G-0019", -BAD)])
+def test_g0018_g0019_bad_when_phase_or_sequence_missing(tmp_path, mode, bad):
+    vals = _vals(n=45)
+    r12, r8 = _d10_rows(*vals)
+    ok = compute(mode, [write(tmp_path / "a.csv", r12), write(tmp_path / "b.csv", r8)])
+    assert ok != [bad]
+    miss12 = [r for r in r12 if not (r["schedule"] == "stride12" and r["phase"] == 11 and r["seq"] == "v_003")]
+    assert compute(mode, [write(tmp_path / "c.csv", miss12), write(tmp_path / "d.csv", r8)]) == [bad]
+    miss8 = [r for r in r8 if not (r["schedule"] == "stride8" and r["phase"] == 7 and r["seq"] == "v_004")]
+    assert compute(mode, [write(tmp_path / "e.csv", r12), write(tmp_path / "f.csv", miss8)]) == [bad]
+    no_seq = [r for r in r8 if r["seq"] != "v_007"]
+    assert compute(mode, [write(tmp_path / "g.csv", r12), write(tmp_path / "h.csv", no_seq)]) == [bad]
+    r12s, r8s = _d10_rows(*_vals(n=44))
+    assert compute(mode, [write(tmp_path / "i.csv", r12s), write(tmp_path / "j.csv", r8s)]) == [bad]
+    assert compute(mode, [write(tmp_path / "k.csv", r12 + [r12[0]]), write(tmp_path / "l.csv", r8)]) == [bad]
+
+
+def test_cli_g0018_g0019(tmp_path, capsys):
+    vals = _vals(n=45)
+    lk, cand = _d10_files(tmp_path, vals)
+    assert main(["G-0018", str(cand), str(lk)]) == 0
+    assert _last(capsys) == repr(compute("G-0018", [cand, lk])[0])
+    assert main(["G-0019", str(cand), str(lk)]) == 0
+    assert _last(capsys) == repr(compute("G-0019", [cand, lk])[0])
+    for m in ("G-0018", "G-0019", "proxy-d10"):
+        with pytest.raises(SystemExit):
+            main([m, str(cand)])

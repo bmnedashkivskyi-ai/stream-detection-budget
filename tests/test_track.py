@@ -502,7 +502,7 @@ def test_light_snaps_unconfirmed_tracks_too(make_dataset, tmp_path, monkeypatch)
     import sdb.track as tr
     seen = []
     real = tr.snap_boxes
-    monkeypatch.setattr(tr, "snap_boxes", lambda t, l, i, m: _spy(seen, real, t, l, i, m))
+    monkeypatch.setattr(tr, "snap_boxes", lambda t, l, i, m, **k: _spy(seen, real, t, l, i, m))
     run_sequence(files, d2, stride_schedule(4), carrier="light", light_dets=ld, carrier_cfg=_lcfg())
     assert [len(t) for t, _ in seen] == [3] * 9          # frames 2-4, 6-8, 10-12
     for (t, out), f in zip(seen[3:], (6, 7, 8)):
@@ -519,3 +519,155 @@ def test_lk_golden_unchanged_by_light_carrier(make_dataset, tmp_path):
     assert n_calls == 3 and len(rows) == 36
     assert hashlib.sha256(repr(rows).encode()).hexdigest() == \
         "f6756e84cdad214ea0e1473a292f947bc1317704bf41a3a0a96cfcb9ce8a3b3a"
+
+
+# ---- D10: ambiguity veto (amb_iou) ----
+def _naive_d9_snap(track_boxes, light_boxes, snap_iou, snap):
+    """The D9 snap_boxes, verbatim (frozen copy for the byte-identity test)."""
+    from sdb.track import match
+    out = np.array(track_boxes, np.float32).reshape(-1, 4)
+    if len(out) == 0 or len(light_boxes) == 0:
+        return out
+    pairs, _, _ = match(out, np.asarray(light_boxes, np.float32), snap_iou)
+    for i, j in pairs:
+        out[i] = light_boxes[j] if snap == "replace" else (out[i] + light_boxes[j]) / 2
+    return out
+
+
+def _rand_boxes(rng, n):
+    xy = rng.uniform(0, 60, (n, 2))
+    wh = rng.uniform(15, 40, (n, 2))
+    return np.concatenate([xy, xy + wh], axis=1).astype(np.float32)
+
+
+def test_snap_amb_none_equals_d9_on_random_inputs():
+    rng = np.random.default_rng(7)
+    for _ in range(200):
+        t = _rand_boxes(rng, rng.integers(0, 7))
+        l = _rand_boxes(rng, rng.integers(0, 7))
+        for mode in ("replace", "blend"):
+            for thr in (0.3, 0.5):
+                a = snap_boxes(t, l, thr, mode)
+                assert a.dtype == np.float32
+                assert np.array_equal(a, _naive_d9_snap(t, l, thr, mode))
+                assert np.array_equal(snap_boxes(t, l, thr, mode, amb_iou=None), a)
+
+
+def test_snap_amb_veto_two_tracks_one_light_box_neither_snapped():
+    t = _bx([0, 0, 10, 20], [4, 0, 14, 20])
+    l = _bx([2, 0, 12, 20])                  # IoU 2/3 with both tracks
+    for mode in ("replace", "blend"):
+        assert np.array_equal(snap_boxes(t, l, 0.5, mode, amb_iou=0.3), t)
+    assert not np.array_equal(snap_boxes(t, l, 0.5, "replace"), t)     # D9 would snap one
+
+
+def test_snap_amb_veto_one_track_two_light_boxes_not_snapped():
+    t = _bx([0, 0, 10, 20])
+    l = _bx([1, 0, 11, 20], [3, 0, 13, 20])  # IoU 9/11 and 7/13 with the track
+    assert np.array_equal(snap_boxes(t, l, 0.5, "replace", amb_iou=0.3), t)
+    assert not np.array_equal(snap_boxes(t, l, 0.5, "replace"), t)
+
+
+def test_snap_amb_unambiguous_pair_snaps_and_threshold_is_inclusive():
+    t = _bx([0, 0, 10, 20], [100, 0, 110, 20])
+    l = _bx([1, 0, 11, 20], [300, 0, 310, 20])
+    r = snap_boxes(t, l, 0.5, "replace", amb_iou=0.3)
+    assert np.array_equal(r[0], l[0]) and np.array_equal(r[1], t[1])
+    # threshold is inclusive: another track with IoU exactly 0.5 vetoes at amb_iou 0.5, not at 0.51
+    t2 = _bx([0, 0, 10, 20], [0, 0, 4, 20])
+    l2 = _bx([0, 0, 8, 20])                  # IoU 0.8 with t2[0], exactly 0.5 with t2[1]
+    assert np.array_equal(snap_boxes(t2, l2, 0.5, "replace", amb_iou=0.5), t2)
+    assert np.array_equal(snap_boxes(t2, l2, 0.5, "replace", amb_iou=0.51)[0], l2[0])
+
+
+def test_snap_amb_ignores_overlap_below_amb_iou():
+    t = _bx([0, 0, 10, 20], [8, 0, 18, 20])  # IoU(t1, l) = 0.18 < amb_iou 0.3
+    l = _bx([1, 0, 11, 20])
+    r = snap_boxes(t, l, 0.5, "replace", amb_iou=0.3)
+    assert np.array_equal(r[0], l[0]) and np.array_equal(r[1], t[1])
+
+
+def test_snap_amb_permuting_tracks_permutes_output():
+    # chain: the veto uses pre-snap boxes, so the order of tracks does not matter
+    rng = np.random.default_rng(3)
+    n_vetoed = 0
+    for _ in range(100):
+        t = _rand_boxes(rng, 5)
+        l = _rand_boxes(rng, 5)
+        st1, st2 = {}, {}
+        base = snap_boxes(t, l, 0.4, "replace", amb_iou=0.2, stats=st1)
+        perm = rng.permutation(5)
+        out = snap_boxes(t[perm], l, 0.4, "replace", amb_iou=0.2, stats=st2)
+        assert np.array_equal(out, base[perm])
+        assert st1 == st2
+        n_vetoed += st1["vetoed"]
+    assert n_vetoed > 0
+
+
+def test_snap_stats_counts_pairs_and_vetoed():
+    st = {}
+    t = _bx([0, 0, 10, 20], [4, 0, 14, 20], [100, 0, 110, 20])
+    l = _bx([2, 0, 12, 20], [101, 0, 111, 20])
+    snap_boxes(t, l, 0.5, "replace", amb_iou=0.3, stats=st)
+    assert st == {"pairs": 2, "vetoed": 1}
+    snap_boxes(t, l, 0.5, "replace", amb_iou=0.3, stats=st)     # accumulates
+    assert st == {"pairs": 4, "vetoed": 2}
+    st = {}
+    snap_boxes(t, l, 0.5, "replace", stats=st)                  # no veto without amb_iou
+    assert st == {"pairs": 2, "vetoed": 0}
+    st = {}
+    snap_boxes(_bx(), l, 0.5, "replace", amb_iou=0.3, stats=st)
+    assert st == {"pairs": 0, "vetoed": 0}
+
+
+def test_light_config_amb_iou(tmp_path):
+    cfg, sha = parse_light_config(_write_lcfg(tmp_path, amb_iou=0.3))
+    assert cfg == _lcfg(amb_iou=0.3)
+    cfg, _ = parse_light_config(_write_lcfg(tmp_path, amb_iou=1))
+    assert cfg["amb_iou"] == 1
+    cfg, _ = parse_light_config(_write_lcfg(tmp_path))          # D9 config still valid
+    assert "amb_iou" not in cfg
+    for f in (ROOT / "configs/d9_attempt01.json", ROOT / "configs/d10_d9ref.json"):
+        assert "amb_iou" not in parse_light_config(f)[0]
+    assert parse_light_config(ROOT / "configs/d10_attempt01.json")[0] == _lcfg(amb_iou=0.3)
+
+
+@pytest.mark.parametrize("bad", [0, 0.0, -0.1, 1.1, True, "0.3", None])
+def test_light_config_amb_iou_rejects(tmp_path, bad):
+    with pytest.raises(ValueError):
+        parse_light_config(_write_lcfg(tmp_path, amb_iou=bad))
+
+
+def test_light_d9_output_unchanged_golden(make_dataset, tmp_path):
+    # hash taken from the D9 code before amb_iou existed (D10 Task 1), light carrier, no amb_iou
+    files, dets = _light_setup(make_dataset, tmp_path)
+    ld = _light_dets(dets, shift=2.0)
+    rows, n_calls = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=ld,
+                                 carrier_cfg=_lcfg())
+    assert n_calls == 3
+    assert hashlib.sha256(repr(rows).encode()).hexdigest() == "4ab0d8d4ce39e14a45696274ac91235b42880631afcf2da2e7cb0ac57ffcbdf5"
+
+
+def test_light_amb_off_equals_d9_and_on_differs_and_timing(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    ld = _light_dets(dets, shift=2.0)
+    d9, _ = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=ld, carrier_cfg=_lcfg())
+    tm = {}
+    off, _ = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=ld,
+                          carrier_cfg=_lcfg(), timing=tm)
+    assert off == d9
+    assert tm["snap_pairs"] > 0 and tm["snap_vetoed"] == 0
+    # amb_iou = 1.0 vetoes a pair only if another box has IoU 1 with it: rows equal D9 here
+    one, _ = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=ld,
+                          carrier_cfg=_lcfg(amb_iou=1.0))
+    assert one == d9
+    # a second light box on top of every light box makes every pair ambiguous: nothing is snapped
+    dup = dict(boxes=np.concatenate([ld["boxes"], ld["boxes"]]),
+               scores=np.concatenate([ld["scores"], ld["scores"]]),
+               frame=np.concatenate([ld["frame"], ld["frame"]]), n_frames=ld["n_frames"])
+    tm2 = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=dup,
+                           carrier_cfg=_lcfg(amb_iou=0.3), timing=tm2)
+    lk, _ = run_sequence(files, dets, stride_schedule(4))
+    assert rows == lk
+    assert tm2["snap_pairs"] > 0 and tm2["snap_vetoed"] == tm2["snap_pairs"]

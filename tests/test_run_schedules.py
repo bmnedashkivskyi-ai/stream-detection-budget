@@ -1,4 +1,5 @@
 import hashlib
+from pathlib import Path
 import json
 
 import pytest
@@ -187,7 +188,11 @@ def test_cap_violation_exit_2_budget12(tmp_path, monkeypatch, capsys):
         def __init__(self, n): pass
         def __enter__(self): return self
         def __exit__(self, *a): return False
-        def map(self, fn, jobs, chunksize=1):
+        def imap_unordered(self, fn, jobs, chunksize=1):
+            for s, p, q, _d, _dd, runs, *_ in jobs:   # a tracker file per job, as _job writes
+                f = rs.run_dir(Path(runs), s, p) / f"{q}.txt"
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text("")
             return [(s, p, q, 5 if s == "trigger" else 1, 40, None)
                     for s, p, q, *_ in jobs]
 
@@ -197,6 +202,7 @@ def test_cap_violation_exit_2_budget12(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(rs.mp, "get_context", lambda name: FakeCtx())
     cfg = tmp_path / "c.json"
     cfg.write_text(json.dumps(D5_CFG))
+    (tmp_path / "a.npz").write_bytes(b"x")  # hashed for the resume fingerprint only
     assert main(_args(tmp_path, ["a"], cfg)) == 2
     assert "CAP VIOLATION a: 5 calls > 4" in capsys.readouterr().err
     assert not (tmp_path / "o.csv").exists()
@@ -335,12 +341,14 @@ def test_build_meta_carrier_sha_only_when_given(tmp_path):
 
 
 # ---- D9: --tracker light ----
-def _light_setup(tmp_path, make_dataset, n_cache=None, model="mobilenet_v3_large_fpn", cfg_model=None):
+def _light_setup(tmp_path, make_dataset, n_cache=None, model="mobilenet_v3_large_fpn", cfg_model=None,
+                 extra_cfg=None):
     import numpy as np
     seqs = make_dataset(tmp_path, n_seq=2, n_frames=40)
     cfg = tmp_path / "light.json"
     cfg.write_text(json.dumps({"carrier": "light", "light_model": cfg_model or model,
-                               "light_score": 0.5, "snap_iou": 0.5, "snap": "replace"}))
+                               "light_score": 0.5, "snap_iou": 0.5, "snap": "replace",
+                               **(extra_cfg or {})}))
     cache = tmp_path / "light"
     cache.mkdir()
     for i, q in enumerate(seqs):
@@ -424,3 +432,200 @@ def test_light_runner_argument_errors(tmp_path, make_dataset):
         raftcfg.write_text(json.dumps({"carrier": "raft", "flow_scale": 0.5, "num_flow_updates": 12,
                                        "inner": 0.8, "scale_est": True, "agg": "median"}))
         main(_light_args(tmp_path, seqs, raftcfg, cache))
+
+
+def test_light_runner_amb_iou_passthrough_and_timing_counts(tmp_path, make_dataset):
+    import csv
+    seqs, cfg, cache = _light_setup(tmp_path, make_dataset, extra_cfg={"amb_iou": 0.3})
+    assert main(_light_args(tmp_path, seqs, cfg, cache)) == 0
+    m = json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+    tm = json.loads((tmp_path / "o.csv.timing.json").read_text())
+    assert tm["tracker"] == "light" and len(tm["jobs"]) == 2 * 12
+    for j in tm["jobs"]:
+        assert j["snap_pairs"] >= 0 and 0 <= j["snap_vetoed"] <= j["snap_pairs"]
+    assert sum(j["snap_pairs"] for j in tm["jobs"]) > 0
+    with open(tmp_path / "o.csv", newline="") as fh:
+        assert len(list(csv.DictReader(fh))) == 24      # timing never enters the CSV
+
+
+def test_light_runner_amb_iou_changes_output_when_everything_is_ambiguous(tmp_path, make_dataset):
+    import csv
+    import numpy as np
+    seqs, cfg, cache = _light_setup(tmp_path, make_dataset, extra_cfg={"amb_iou": 0.3})
+    # every light box duplicated: every pair is ambiguous, so all pairs are vetoed
+    for q in seqs:
+        d = dict(np.load(cache / f"{q}.npz"))
+        for k in ("boxes", "scores", "frame"):
+            d[k] = np.concatenate([d[k], d[k]])
+        np.savez(cache / f"{q}.npz", **d)
+    assert main(_light_args(tmp_path, seqs, cfg, cache)) == 0
+    tm = json.loads((tmp_path / "o.csv.timing.json").read_text())
+    tot = sum(j["snap_pairs"] for j in tm["jobs"])
+    assert tot > 0 and sum(j["snap_vetoed"] for j in tm["jobs"]) == tot
+
+
+def test_summarize_timing_snap_counts():
+    from sdb.run_schedules import summarize_timing
+    s = summarize_timing({"flow_ms": [0.0, 2.0], "snap_pairs": 5, "snap_vetoed": 2}, 2)
+    assert s["snap_pairs"] == 5 and s["snap_vetoed"] == 2
+    assert "snap_pairs" not in summarize_timing({"flow_ms": [1.0]}, 1)
+
+
+# --- resumable runs (Ledger Ruling 2026-11-12 "Evaluation resumable by phase") ---
+
+def _stride_args(tmp_path, seqs, out_name="o.csv", schedules=("stride8",), extra=()):
+    return ["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+            "--schedules", *schedules, "--runs", str(tmp_path / "runs"),
+            "--out", str(tmp_path / out_name), "--workers", "2", *extra]
+
+
+def _mot_mtimes(runs):
+    return {p.relative_to(runs): p.stat().st_mtime_ns for p in sorted(runs.rglob("*.txt"))}
+
+
+def test_resume_after_eval_crash_gives_identical_csv(tmp_path, make_dataset, monkeypatch):
+    import shutil
+    import sdb.evaluate as ev
+    seqs = make_dataset(tmp_path, n_seq=2)
+    assert main(_stride_args(tmp_path, seqs, "ref.csv")) == 0
+    ref = (tmp_path / "ref.csv").read_bytes()
+    shutil.rmtree(tmp_path / "runs")
+    shutil.rmtree(tmp_path / "runs.state")
+
+    real, n = ev.evaluate, {"k": 0}
+
+    def crash_on_fourth(*a, **k):
+        n["k"] += 1
+        if n["k"] == 4:
+            raise RuntimeError("simulated crash")
+        return real(*a, **k)
+    monkeypatch.setattr(ev, "evaluate", crash_on_fourth)
+    with pytest.raises(RuntimeError, match="simulated crash"):
+        main(_stride_args(tmp_path, seqs))
+    assert not (tmp_path / "o.csv").exists()
+    before = _mot_mtimes(tmp_path / "runs")
+
+    calls = []
+
+    def counting(*a, **k):
+        calls.append(Path(a[1]).name)
+        return real(*a, **k)
+    monkeypatch.setattr(ev, "evaluate", counting)
+    assert main(_stride_args(tmp_path, seqs, extra=["--resume"])) == 0
+    assert (tmp_path / "o.csv").read_bytes() == ref
+    assert calls == [f"stride8_p{p}" for p in range(3, 8)]   # phases 0..2 were stored
+    assert _mot_mtimes(tmp_path / "runs") == before          # no tracking job re-run
+    assert json.loads(meta_path(tmp_path / "o.csv").read_text())["resumed"] is True
+
+
+def test_resume_reruns_only_unfinished_tracking_jobs(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=2)
+    assert main(_stride_args(tmp_path, seqs, "ref.csv")) == 0
+    ref = (tmp_path / "ref.csv").read_bytes()
+    state = tmp_path / "runs.state"
+    # simulate a crash during tracking: one job unfinished, no evaluation done
+    for p in state.glob("eval/*.json"):
+        p.unlink()
+    (state / "jobs" / f"stride8_p5__{seqs[1]}.json").unlink()
+    (tmp_path / "runs" / "stride8_p5" / f"{seqs[1]}.txt").write_text("partial")
+    before = _mot_mtimes(tmp_path / "runs")
+    assert main(_stride_args(tmp_path, seqs, extra=["--resume"])) == 0
+    after = _mot_mtimes(tmp_path / "runs")
+    changed = {k for k in after if after[k] != before[k]}
+    assert changed == {Path("stride8_p5") / f"{seqs[1]}.txt"}
+    assert (tmp_path / "o.csv").read_bytes() == ref
+
+
+def test_no_resume_clears_state_and_reruns_everything(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    assert main(_stride_args(tmp_path, seqs)) == 0
+    first = (tmp_path / "o.csv").read_bytes()
+    before = _mot_mtimes(tmp_path / "runs")
+    (tmp_path / "runs.state" / "stray.json").write_text("{}")
+    assert main(_stride_args(tmp_path, seqs)) == 0
+    after = _mot_mtimes(tmp_path / "runs")
+    assert all(after[k] != before[k] for k in before)
+    assert not (tmp_path / "runs.state" / "stray.json").exists()
+    assert (tmp_path / "o.csv").read_bytes() == first
+    assert "resumed" not in json.loads(meta_path(tmp_path / "o.csv").read_text())
+
+
+@pytest.mark.parametrize("change", ["schedules", "dets"])
+def test_resume_refused_when_inputs_differ(tmp_path, make_dataset, change):
+    import numpy as np
+    seqs = make_dataset(tmp_path, n_seq=1)
+    assert main(_stride_args(tmp_path, seqs)) == 0
+    sch = ("stride8",)
+    if change == "schedules":
+        sch = ("stride12",)
+    else:
+        d = dict(np.load(tmp_path / f"{seqs[0]}.npz"))
+        d["scores"] = d["scores"] * 0.5
+        np.savez(tmp_path / f"{seqs[0]}.npz", **d)
+    with pytest.raises(SystemExit) as e:
+        main(_stride_args(tmp_path, seqs, schedules=sch, extra=["--resume"]))
+    assert e.value.code == 2
+
+
+def test_resume_without_state_is_refused(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    with pytest.raises(SystemExit) as e:
+        main(_stride_args(tmp_path, seqs, extra=["--resume"]))
+    assert e.value.code == 2
+
+
+# --- review round 1 of the resume change: host-crash leftovers ---
+
+def test_resume_reruns_job_whose_tracker_file_does_not_match_its_marker(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=2)
+    assert main(_stride_args(tmp_path, seqs, "ref.csv")) == 0
+    ref = (tmp_path / "ref.csv").read_bytes()
+    mot = tmp_path / "runs" / "stride8_p2" / f"{seqs[0]}.txt"
+    mot.write_text("")   # marker kept, data lost (ext4 after a host crash)
+    assert main(_stride_args(tmp_path, seqs, extra=["--resume"])) == 0
+    assert mot.stat().st_size > 0
+    assert (tmp_path / "o.csv").read_bytes() == ref
+
+
+def test_resume_reevaluates_when_a_tracker_file_changed_after_evaluation(tmp_path, make_dataset, monkeypatch):
+    import sdb.evaluate as ev
+    seqs = make_dataset(tmp_path, n_seq=1)
+    assert main(_stride_args(tmp_path, seqs)) == 0
+    state = tmp_path / "runs.state"
+    mot = tmp_path / "runs" / "stride8_p4" / f"{seqs[0]}.txt"
+    lines = mot.read_text().splitlines(keepends=True)   # stale against the stored evaluation:
+    f0, i0, x0, *rest = lines[0].split(",")              # move one box by 1 px
+    lines[0] = ",".join([f0, i0, f"{float(x0) + 1:.2f}", *rest])
+    mot.write_text("".join(lines))
+    marker = state / "jobs" / f"stride8_p4__{seqs[0]}.json"
+    m = json.loads(marker.read_text())
+    import hashlib as h
+    m["mot_sha256"] = h.sha256(mot.read_bytes()).hexdigest()   # job marker agrees, eval does not
+    marker.write_text(json.dumps(m))
+    calls, real = [], ev.evaluate
+    monkeypatch.setattr(ev, "evaluate", lambda *a, **k: calls.append(Path(a[1]).name) or real(*a, **k))
+    assert main(_stride_args(tmp_path, seqs, extra=["--resume"])) == 0
+    assert calls == ["stride8_p4"]
+
+
+@pytest.mark.parametrize("which", ["job", "eval"])
+def test_resume_treats_unreadable_state_files_as_absent(tmp_path, make_dataset, which):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    assert main(_stride_args(tmp_path, seqs, "ref.csv")) == 0
+    ref = (tmp_path / "ref.csv").read_bytes()
+    state = tmp_path / "runs.state"
+    f = (state / "jobs" / f"stride8_p1__{seqs[0]}.json") if which == "job" else (state / "eval" / "stride8_p1.json")
+    f.write_text("")
+    assert main(_stride_args(tmp_path, seqs, extra=["--resume"])) == 0
+    assert (tmp_path / "o.csv").read_bytes() == ref
+
+
+def test_resume_refused_when_gt_changed(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    assert main(_stride_args(tmp_path, seqs)) == 0
+    gt = tmp_path / seqs[0] / "gt" / "gt.txt"
+    gt.write_text(gt.read_text() + "\n")
+    with pytest.raises(SystemExit) as e:
+        main(_stride_args(tmp_path, seqs, extra=["--resume"]))
+    assert e.value.code == 2

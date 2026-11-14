@@ -51,6 +51,9 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-09 | blind recompute (sonnet) | G-0017 | equal to full precision (−0.9691300907283805) |
 | 2026-11-09 | results critic (opus) | G-0017 | blocking (claims): margin 0.03 inside noise, MOTA/IDSW worse, compute differs; owner accepted the critic's wording |
 | 2026-11-10 | claim auditors ×2 (sonnet) | D9 outcome note: whole, then scoped | blocking (2 unlabelled dev timings, 1 loose decomposition), then clear |
+| 2026-11-10 | builder check (sonnet) | D10 Design Note | 6 questions; 2 to the owner (identity bar, pin rule), 4 settled OC-089..OC-092 |
+| 2026-11-10 | implementer T1 (sonnet) + reviewer/final (opus) + fix round + re-review (sonnet) | D10 amb_iou veto, proxy-d10, G-0018/G-0019 modes, scripts | Approved; 6 Minor fixed in cd1373a (val pin guard in d10_caches.sh, config sha and clean tree in d10_val.sh, env overrides visible, d9ref tied to base). The implementer's dry run wrote 5-frame junk caches into runs/dets/sportsmot_train(_check) and deleted them. |
+| 2026-11-12 | none (orchestrator inline, TDD) + reviewer (opus) | resumable evaluation: run_schedules --resume, d10_val.sh D10_RESUME=1 (Ruling 2026-11-12) | 0 Critical; 1 Important (no fsync: after a host crash a job marker could vouch for an empty tracker file; A == B would catch it) fixed with tests: tracker sha256 in job markers and evaluations, fsync, unreadable state treated as absent; Minor fixed: GT/seqinfo/frame list and untracked code in the fingerprint, fingerprint removed first on a fresh start, log tail on failure in d10_val.sh; Minor accepted: venv not fingerprinted, flow cache by path (raft only), a hard worker death hangs mp.Pool (as before) |
 
 ## Review rounds
 
@@ -74,6 +77,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-06 | D5 Design Note | builder check (sonnet) | 1 | val download/cost, attempt base, gate_stats wiring; all settled as orchestrator calls OC-044..OC-046 |
 | 2026-11-06 | Goal 04 note | claim audit (sonnet) | 1 (whole) + scoped re-audit | 1 ORPHAN: my "25% fewer" (1/12 vs 1/8 is a third fewer); the wrong figure had been in the owner's option text, owner re-confirmed 1/12; 1 minor TOO BROAD |
 | 2026-11-09 | D8 outcome note | claim audit | 1 (whole) + 2 (scoped) | 1 ORPHAN ("within 0.1" was 0.103), 1 wording (CI gap called a mean); re-audit clear |
+| 2026-11-12 | resume change (sdb/run_schedules.py, scripts/d10_val.sh) | code review (opus) | 1 | none Critical; 1 Important (marker without fsync after a host crash), fixed before the val run |
 
 ## Lost compute
 
@@ -84,6 +88,10 @@ compute, and where a skipped practice would have caught something.
 
 | 2026-11-05 | D2 code branch c362f1d..5a5f925 | final review (opus) | 1 | 1 Critical: scripts/d1_attempt.sh and d2_attempt.sh used `cmp A B && echo` under `set -e`, which does not stop on A != B; D1 acceptance re-checked by the orchestrator with cmp on all three attempts: identical, so no D1 number is affected |
 | 2026-11-07 | D8 train1 flow cache, pass A (scripts/d8_flow.sh) | about 20 min GPU (19 of 20 sequences written, last file 12:23; estimate from the log's ms per pair) | process ended while writing dancetrack0049 (a .tmp.npy left, no exit line in the log, pass B never started); the session ended with it, cause not recorded. Partial cache not used: whole job re-run 2026-11-09 (A, B, compare). |
+| 2026-11-10 | D10 d9ref_A (scripts/d10_base.sh, light stride12, D9 config) | about 12 min CPU (phase 0 done, phase 1 partway; log ends 16:58) | the process ended with the session; no exit line; the host was up again at 2026-11-11 09:32, cause not recorded. LK base A and B had finished and A == B was re-checked on 2026-11-11. Partial d9ref output not used: the d9ref part re-run with D10_RESUME=d9ref (A and B). |
+| 2026-11-11 | D10 attempt 01, pass A (scripts/d10_attempt.sh 01) | 1 h 41 min 48 s CPU (all 12 phases tracked; evaluation died at phase 2) | SIGSEGV (exit 139), faulthandler: TrackEval clear.py:100 (numpy fancy-index add `gt_id_count[gt_ids_t] += 1`) inside sdb.evaluate. Phase 2 re-evaluated alone on a copy of the same tracker files 3/3 ok with identical output: not reproducible, treated as a host event as in D1 (i9-14900K). No CSV written; partial output not used; the whole attempt re-run (A and B). |
+| 2026-11-11 | D10 attempt 01 re-run, pass B | about 1 h 40 min CPU (tracking done; evaluation died after phase 4) | SIGSEGV (exit 139), faulthandler: TrackEval mot_challenge_2d_box.py:239 (_load_raw_file), a different site from the morning crash: host event. Pass A of this re-run finished (540 rows, meta checks passed) and is kept (OC-094); only pass B re-run with D10_RESUME=B. |
+| 2026-11-12 | D10 val run (scripts/d10_val.sh), candidate pass B | about 25 min CPU (127 of 540 tracking jobs done) | Python ValueError in a worker inside sdb/track.py:97 flow_box (`np.median(db[valid] / da[valid])`: "input operand has more dimensions than allowed by the axis remapping", on 1-D arrays); pass A had run every job of the same input without error: a non-deterministic failure of deterministic code, host (as D1's hota.py exception). Resumed with D10_RESUME=1 (Ruling 2026-11-12): the 127 stored jobs kept, A == B still decides. |
 
 ## Where a skipped practice would have caught something
 

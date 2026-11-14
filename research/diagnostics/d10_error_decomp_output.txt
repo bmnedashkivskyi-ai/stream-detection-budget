@@ -1,0 +1,23 @@
+Error importing BURST due to missing underlying dependency: No module named 'pycocotools'
+Error importing BURST due to missing underlying dependency: No module named 'pycocotools'
+Error importing BURST due to missing underlying dependency: No module named 'pycocotools'
+Error importing BURST due to missing underlying dependency: No module named 'pycocotools'
+means over 45 dev sequences of per-sequence phase means (exploratory, dev)
+| arm | HOTA | DetA | DetRe | DetPr | LocA | AssA | MOTA | CLR_TP | CLR_FN | CLR_FP | IDSW | GT |
+| LK s8 | 25.87 | 21.80 | 71.23 | 23.03 | 80.85 | 32.83 | -243.14 | 6075.45 | 870.75 | 21520.11 | 78.67 | 6946.20 |
+| LK s12 | 24.45 | 20.83 | 68.17 | 22.12 | 79.32 | 30.74 | -248.93 | 5875.70 | 1070.50 | 21721.23 | 81.27 | 6946.20 |
+| D9 s12 | 24.80 | 21.11 | 68.41 | 22.37 | 79.42 | 31.09 | -249.81 | 5877.76 | 1068.44 | 21719.17 | 86.93 | 6946.20 |
+| D10 s12 | 25.51 | 21.34 | 69.03 | 22.57 | 79.71 | 32.62 | -248.36 | 5915.04 | 1031.16 | 21681.88 | 74.56 | 6946.20 |
+paired mean differences against LK s8 (and sequences where the arm is lower)
+- LK s12: HOTA -1.42 (45/45 lower); DetA -0.97 (45/45 lower); DetRe -3.06 (45/45 lower); DetPr -0.91 (45/45 lower); LocA -1.53 (45/45 lower); AssA -2.08 (43/45 lower); MOTA -5.78 (45/45 lower); CLR_TP -199.75 (45/45 lower); CLR_FN +199.75 (0/45 lower); CLR_FP +201.12 (0/45 lower); IDSW +2.60 (23/45 lower); GT +0.00 (0/45 lower)
+- D9 s12: HOTA -1.06 (34/45 lower); DetA -0.69 (37/45 lower); DetRe -2.82 (37/45 lower); DetPr -0.66 (37/45 lower); LocA -1.43 (37/45 lower); AssA -1.74 (27/45 lower); MOTA -6.66 (45/45 lower); CLR_TP -197.70 (45/45 lower); CLR_FN +197.70 (0/45 lower); CLR_FP +199.07 (1/45 lower); IDSW +8.25 (11/45 lower); GT +0.00 (0/45 lower)
+- D10 s12: HOTA -0.36 (32/45 lower); DetA -0.46 (35/45 lower); DetRe -2.19 (35/45 lower); DetPr -0.45 (36/45 lower); LocA -1.14 (34/45 lower); AssA -0.20 (24/45 lower); MOTA -5.22 (40/45 lower); CLR_TP -160.41 (41/45 lower); CLR_FN +160.41 (4/45 lower); CLR_FP +161.78 (3/45 lower); IDSW -4.12 (33/45 lower); GT +0.00 (0/45 lower)
+shares of the MOTA gap against LK s8, per arm: (dFN, dFP, dIDSW) / GT, summed over sequences
+- LK s12: CLR_FN +2.88 pts of MOTA-equivalent, CLR_FP +2.90 pts of MOTA-equivalent, IDSW +0.04 pts of MOTA-equivalent
+- D9 s12: CLR_FN +2.85 pts of MOTA-equivalent, CLR_FP +2.87 pts of MOTA-equivalent, IDSW +0.12 pts of MOTA-equivalent
+- D10 s12: CLR_FN +2.31 pts of MOTA-equivalent, CLR_FP +2.33 pts of MOTA-equivalent, IDSW -0.06 pts of MOTA-equivalent
+output boxes per sequence (CLR_TP + CLR_FP), mean over sequences of phase means
+- LK s8: 27595.56
+- LK s12: 27596.93
+- D9 s12: 27596.93
+- D10 s12: 27596.93
