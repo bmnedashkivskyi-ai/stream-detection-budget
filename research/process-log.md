@@ -89,6 +89,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-16 | D12 Design Note | builder check (sonnet) | 1 | nothing important left; three design calls logged as OC-104..OC-106 |
 | 2026-11-16 | D12 code branch (d12-gated-velocity) | task review (sonnet), final review (opus), scoped re-review (sonnet) | 1 + 1 fix wave | task review clean (4 Minor); final review 0 Critical/Important, caught a 1–3-frame first velocity span in phases ≥ 1 (fixed before any run, OC-107) and val not bound to the pinned code (OC-108); re-review clear, 2 Minor parked |
 | 2026-11-16 | D12 outcome note | claim audit (sonnet) | 1 (whole) + 2 (scoped) | 3 TOO BROAD in the grounding paragraph (0.962 without the moved-interval filter; ICC named "under-following"; confidence-bin range 25–33% for 24.9–33.1%), fixed; re-audit 2 clear |
+| 2026-11-16 | D13 code branch (d13-background-masked-lk) | task review (sonnet), final review (opus), scoped re-review (sonnet) | 1 + 1 fix wave | task review clean (5 Minor); final review 0 Critical, 2 Important: masked_steps counted all-foreground steps (24.5% on one sequence; dropped_steps added) and d13_attempt.sh did not refuse a dirty sdb/ (guard added); re-review clear, 2 Minor parked. TDD order kept this time (RED first). |
 
 ## Lost compute
 
