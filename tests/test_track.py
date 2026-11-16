@@ -1197,3 +1197,346 @@ def test_lkv_phase3_velocity_only_after_second_12_frame_span(make_dataset, tmp_p
     assert all(seen[t] is None for t in range(2, 17))  # 1 and 4 are 3 apart; 4 and 16 only after 16
     for t in range(17, 31):                            # boxes 4 and 16: 6 / 12
         assert np.allclose(seen[t], [0.5, 0.0]), t
+
+
+# ---- D13: carrier "lkb" (background-masked LK) ----
+import cv2  # noqa: E402
+
+from sdb.track import (FB_MAX, FLOW_SCALE, GRID, LKB_KEYS, MIN_POINTS, background_motion,  # noqa: E402
+                       flow_box, masked_flow_box, parse_lkb_config)
+
+
+def _lkb_cfg(**kw):
+    return {"carrier": "lkb", "bg_tol": 1.0, "fg_min": 0.25, **kw}
+
+
+def _write_lkb(tmp_path, cfg=None, **kw):
+    p = tmp_path / "lkb.json"
+    p.write_text(json.dumps(cfg if cfg is not None else _lkb_cfg(**kw)))
+    return p
+
+
+def test_lkb_config_parses(tmp_path):
+    cfg, sha = parse_lkb_config(_write_lkb(tmp_path))
+    assert cfg == _lkb_cfg()
+    assert sha == hashlib.sha256((tmp_path / "lkb.json").read_bytes()).hexdigest()
+    assert parse_lkb_config(ROOT / "configs/d13_attempt01.json")[0] == _lkb_cfg()
+    assert parse_lkb_config(_write_lkb(tmp_path, bg_tol=2, fg_min=1))[0]["fg_min"] == 1
+    assert set(LKB_KEYS) == {"carrier", "bg_tol", "fg_min"}
+
+
+@pytest.mark.parametrize("bad", [dict(bg_tol=0), dict(bg_tol=-1.0), dict(bg_tol=float("inf")),
+                                 dict(bg_tol=True), dict(bg_tol="1"), dict(fg_min=0),
+                                 dict(fg_min=1.5), dict(fg_min=True), dict(fg_min="0.25"),
+                                 dict(carrier="lkv"), dict(extra=1)])
+def test_lkb_config_rejects(tmp_path, bad):
+    with pytest.raises(ValueError):
+        parse_lkb_config(_write_lkb(tmp_path, **bad))
+
+
+def test_lkb_config_missing_key_rejected(tmp_path):
+    cfg = _lkb_cfg()
+    del cfg["fg_min"]
+    with pytest.raises(ValueError, match="keys"):
+        parse_lkb_config(_write_lkb(tmp_path, cfg=cfg))
+
+
+def _texture(seed, h=120, w=160):
+    rng = np.random.default_rng(seed)
+    img = cv2.GaussianBlur(rng.random((h, w)).astype(np.float32), (0, 0), 1.5)
+    img = (img - img.min()) / (img.max() - img.min())
+    return (img * 255).astype(np.uint8)
+
+
+# A box whose grid is exactly representable (flow-scale w = h = 35, grid step 4).
+EXACT = np.array([20, 20, 90, 90], np.float32)
+
+
+def _fake_lk(monkeypatch, disp):
+    """calcOpticalFlowPyrLK stub: forward call moves point i by disp[i], backward undoes it."""
+    calls = {"n": 0}
+
+    def fake(prev, cur, p0, nxt, **kw):
+        calls["n"] += 1
+        n = len(p0)
+        d = np.asarray(disp, np.float32).reshape(-1, 2)
+        assert len(d) == n
+        sign = 1 if calls["n"] % 2 == 1 else -1
+        p1 = (p0.reshape(-1, 2) + sign * d).reshape(-1, 1, 2).astype(np.float32)
+        return p1, np.ones((n, 1), np.uint8), np.zeros((n, 1), np.float32)
+    monkeypatch.setattr("sdb.track.cv2.calcOpticalFlowPyrLK", fake)
+
+
+def _disp(n_moved, d_moved, d_rest=(0.0, 0.0), n=GRID * GRID):
+    out = np.tile(np.array(d_rest, np.float32), (n, 1))
+    out[:n_moved] = d_moved
+    return out
+
+
+IMG = np.zeros((120, 160), np.uint8)
+
+
+def test_masked_step_bg_none_equals_flow_box_exactly():
+    prev, cur = _texture(1), np.roll(_texture(1), 2, axis=1)
+    box = np.array([40, 30, 120, 150], np.float32)
+    want = flow_box(prev, cur, box)
+    got = masked_flow_box(prev, cur, box, None, 1.0, 0.25)
+    assert got[3] is False
+    assert np.array_equal(got[0], want[0]) and got[1] == want[1] and np.array_equal(got[2], want[2])
+
+
+def test_background_motion_none_when_boxes_cover_frame():
+    prev, cur = _texture(1), np.roll(_texture(1), 2, axis=1)
+    full = np.array([[0, 0, 320, 240]], np.float32)       # full-res frame is twice the flow frame
+    assert background_motion(prev, cur, full) is None
+    assert background_motion(prev, cur, np.zeros((0, 4), np.float32)) is not None
+
+
+def test_background_motion_median_of_static_and_shifted_frames():
+    prev = _texture(2)
+    assert np.allclose(background_motion(prev, prev.copy(), np.array([[100, 80, 160, 200]],
+                                                                    np.float32)), [0, 0], atol=0.05)
+    cur = np.roll(prev, 3, axis=1)                        # camera pan: everything moves +3 px
+    bg = background_motion(prev, cur, np.array([[100, 80, 160, 200]], np.float32))
+    assert bg is not None and bg.shape == (2,) and np.allclose(bg, [3, 0], atol=0.3)
+
+
+def test_background_motion_ignores_points_inside_boxes_inclusive(monkeypatch):
+    seen = {}
+
+    def fake(prev, cur, p0, nxt, **kw):
+        seen.setdefault("p", p0.reshape(-1, 2).copy())
+        n = len(p0)
+        return p0.copy(), np.ones((n, 1), np.uint8), np.zeros((n, 1), np.float32)
+    monkeypatch.setattr("sdb.track.cv2.calcOpticalFlowPyrLK", fake)
+    bg = background_motion(IMG, IMG, np.zeros((0, 4), np.float32))
+    p = seen["p"]
+    assert p.shape == (24 * 14, 2) and np.allclose(bg, 0)
+    assert p[:, 0].min() == pytest.approx(0.03 * 160, abs=1e-3)
+    assert p[:, 0].max() == pytest.approx(0.97 * 160, abs=1e-3)
+    assert p[:, 1].min() == pytest.approx(0.03 * 120, abs=1e-3)
+    assert p[:, 1].max() == pytest.approx(0.97 * 120, abs=1e-3)
+    x0, x_last = float(p[:, 0].min()), float(p[:, 0].max())
+    seen.clear()
+    # a box whose scaled right edge is exactly the first grid column drops that column (inclusive)
+    box = np.array([0, 0, x0 / FLOW_SCALE, 240], np.float32)
+    background_motion(IMG, IMG, box)
+    assert seen["p"][:, 0].min() > x0 + 1e-3
+    assert len(seen["p"]) == 24 * 14 - 14
+
+
+@pytest.mark.parametrize("n_ok,want_none", [(7, True), (8, False)])
+def test_background_motion_needs_eight_kept_points(monkeypatch, n_ok, want_none):
+    calls = {"n": 0}
+
+    def fake(prev, cur, p0, nxt, **kw):
+        calls["n"] += 1
+        n = len(p0)
+        ok = np.zeros((n, 1), np.uint8)
+        ok[:n_ok] = 1
+        sign = 1 if calls["n"] % 2 == 1 else -1
+        return p0 + sign * 2.0, ok, np.zeros((n, 1), np.float32)
+    monkeypatch.setattr("sdb.track.cv2.calcOpticalFlowPyrLK", fake)
+    out = background_motion(IMG, IMG, np.zeros((0, 4), np.float32))
+    if want_none:
+        assert out is None
+    else:
+        assert np.allclose(out, [2.0, 2.0])
+
+
+def test_background_motion_fb_check_drops_inconsistent_points(monkeypatch):
+    calls = {"n": 0}
+
+    def fake(prev, cur, p0, nxt, **kw):
+        calls["n"] += 1
+        n = len(p0)
+        sign = 1 if calls["n"] % 2 == 1 else -1
+        d = np.zeros((n, 2), np.float32)
+        d[:, 0] = 3.0
+        d[:50, 0] = 40.0 if sign == 1 else -3.0           # 50 points: backward does not return
+        return (p0.reshape(-1, 2) + sign * d).reshape(-1, 1, 2), np.ones((n, 1), np.uint8), \
+            np.zeros((n, 1), np.float32)
+    monkeypatch.setattr("sdb.track.cv2.calcOpticalFlowPyrLK", fake)
+    bg = background_motion(IMG, IMG, np.zeros((0, 4), np.float32))
+    assert np.allclose(bg, [3.0, 0.0])                    # the 40-px points were dropped (fb 37)
+    assert FB_MAX == 1.0
+
+
+def test_masked_step_person_against_static_background():
+    base = _texture(3)
+    prev = base.copy()
+    cur = base.copy()
+    cur[30:90, 34:64] = prev[30:90, 30:60]                # patch moves +4 px (flow scale)
+    cur[30:90, 30:34] = _texture(4)[30:90, 30:34]
+    box = np.array([60, 60, 220, 180], np.float32)        # flow scale x 30..110, y 30..90
+    plain = flow_box(prev, cur, box)[0]
+    bg = background_motion(prev, cur, box[None])
+    assert np.allclose(bg, [0, 0], atol=0.3)
+    nb, conf, fb, masked = masked_flow_box(prev, cur, box, bg, 1.0, 0.25)
+    assert masked
+    dx_plain = (plain[0] + plain[2]) / 2 - (box[0] + box[2]) / 2
+    dx_mask = (nb[0] + nb[2]) / 2 - (box[0] + box[2]) / 2
+    assert abs(dx_plain) < 2.0                            # full-res px: LK's median stays near 0
+    assert dx_mask == pytest.approx(8.0, abs=1.5)         # 4 flow px = 8 full-res px
+    assert conf == flow_box(prev, cur, box)[1]
+
+
+def test_masked_step_camera_following_all_points_move_with_bg_is_flow_box(monkeypatch):
+    prev = _texture(5)
+    cur = np.roll(prev, 3, axis=1)
+    box = np.array([60, 60, 220, 180], np.float32)
+    want = flow_box(prev, cur, box)
+    bg = background_motion(prev, cur, box[None])
+    got = masked_flow_box(prev, cur, box, bg, 1.0, 0.25)
+    assert got[3] is False
+    assert np.array_equal(got[0], want[0]) and got[1] == want[1]
+    # stubbed: every point moves exactly like bg
+    _fake_lk(monkeypatch, _disp(0, (0, 0), d_rest=(3.0, 1.0)))
+    got = masked_flow_box(IMG, IMG, EXACT, np.array([3.0, 1.0]), 1.0, 0.25)
+    assert got[3] is False
+    assert np.array_equal(got[0], flow_box(IMG, IMG, EXACT)[0])
+
+
+@pytest.mark.parametrize("n_fg,masked", [(16, True), (15, False)])
+def test_masked_step_fg_share_threshold_is_inclusive(monkeypatch, n_fg, masked):
+    _fake_lk(monkeypatch, _disp(n_fg, (5.0, 0.0)))        # 64 kept, fg_min * 64 = 16
+    nb, conf, fb, m = masked_flow_box(IMG, IMG, EXACT, np.zeros(2), 1.0, 0.25)
+    assert m is masked
+    cx = (nb[0] + nb[2]) / 2 - (EXACT[0] + EXACT[2]) / 2
+    assert cx == pytest.approx(10.0 if masked else 0.0)   # median of fg = 5 flow px = 10 full-res
+    assert conf == 1.0
+
+
+@pytest.mark.parametrize("n_fg,masked", [(MIN_POINTS, True), (MIN_POINTS - 1, False)])
+def test_masked_step_fg_min_points_floor_is_inclusive(monkeypatch, n_fg, masked):
+    _fake_lk(monkeypatch, _disp(n_fg, (5.0, 0.0)))
+    assert masked_flow_box(IMG, IMG, EXACT, np.zeros(2), 1.0, 0.01)[3] is masked
+
+
+def test_masked_step_point_at_bg_tol_is_not_foreground(monkeypatch):
+    _fake_lk(monkeypatch, _disp(64, (1.0, 0.0)))          # |d - bg| == bg_tol everywhere
+    assert masked_flow_box(IMG, IMG, EXACT, np.zeros(2), 1.0, 0.25)[3] is False
+    _fake_lk(monkeypatch, _disp(64, (1.25, 0.0)))
+    nb, _, _, m = masked_flow_box(IMG, IMG, EXACT, np.zeros(2), 1.0, 0.25)
+    assert m and (nb[0] + nb[2]) / 2 - (EXACT[0] + EXACT[2]) / 2 == pytest.approx(2.5)
+
+
+def test_masked_step_share_denominator_is_kept_points(monkeypatch):
+    calls = {"n": 0}
+    fwd = np.zeros((64, 2), np.float32)
+    fwd[:10, 0] = 5.0                                     # 10 moving points
+    fwd[24:, 0] = 7.0                                     # 40 points whose backward flow is wrong
+
+    def fake(prev, cur, p0, nxt, **kw):
+        calls["n"] += 1
+        p = p0.reshape(-1, 2).copy()
+        if calls["n"] % 2 == 1:
+            p += fwd
+        else:
+            p -= np.where(np.arange(64)[:, None] >= 24, 0.0, fwd)   # 40 points: fb error 7
+        return p.reshape(-1, 1, 2).astype(np.float32), np.ones((64, 1), np.uint8), \
+            np.zeros((64, 1), np.float32)
+    monkeypatch.setattr("sdb.track.cv2.calcOpticalFlowPyrLK", fake)
+    nb, conf, fb, m = masked_flow_box(IMG, IMG, EXACT, np.zeros(2), 1.0, 0.25)
+    assert conf == pytest.approx(24 / 64)                 # kept = 24; 10 >= 0.25 * 24 = 6
+    assert m is True
+    assert (nb[0] + nb[2]) / 2 - (EXACT[0] + EXACT[2]) / 2 == pytest.approx(10.0)
+
+
+def test_masked_step_scale_from_foreground_points_clipped(monkeypatch):
+    # fg points spread out by factor 2 (clipped to 1.25), background points still
+    calls = {"n": 0}
+    xy = np.stack(np.meshgrid(np.linspace(13.5, 41.5, 8), np.linspace(13.5, 41.5, 8)), -1
+                  ).reshape(-1, 2).astype(np.float32)
+    mv = xy[:, 0] < 22                                    # first 2 columns = 16 points
+    fwd = np.zeros((64, 2), np.float32)
+    c = xy[mv].mean(axis=0)
+    fwd[mv] = (xy[mv] - c) * 1.0                          # about the fg centre: x2 distances
+
+    def fake(prev, cur, p0, nxt, **kw):
+        calls["n"] += 1
+        sign = 1 if calls["n"] % 2 == 1 else -1
+        return (p0.reshape(-1, 2) + sign * fwd).reshape(-1, 1, 2).astype(np.float32), \
+            np.ones((64, 1), np.uint8), np.zeros((64, 1), np.float32)
+    monkeypatch.setattr("sdb.track.cv2.calcOpticalFlowPyrLK", fake)
+    nb, _, _, m = masked_flow_box(IMG, IMG, EXACT, np.zeros(2), 0.5, 0.25)
+    assert m
+    assert (nb[2] - nb[0]) == pytest.approx((EXACT[2] - EXACT[0]) * 1.25, rel=1e-4)
+
+
+def _lkb_files(make_dataset, tmp_path, n_frames):
+    names = make_dataset(tmp_path, n_seq=1, n_frames=n_frames)
+    return sorted((tmp_path / names[0] / "img1").glob("*.jpg")), dict(np.load(tmp_path / f"{names[0]}.npz"))
+
+
+def test_lkb_requires_cfg(make_dataset, tmp_path):
+    files, dets = _lkb_files(make_dataset, tmp_path, 12)
+    with pytest.raises(ValueError):
+        run_sequence(files, dets, stride_schedule(4), carrier="lkb")
+
+
+def test_lkb_huge_bg_tol_equals_lk_output_and_counts_no_masked(make_dataset, tmp_path):
+    files, dets = _lkb_files(make_dataset, tmp_path, 30)
+    base, _ = run_sequence(files, dets, stride_schedule(12), carrier="lk")
+    timing = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(12), carrier="lkb",
+                           carrier_cfg=_lkb_cfg(bg_tol=1e9), timing=timing)
+    assert rows == base
+    assert timing["masked_steps"] == 0 and timing["lk_steps"] == 3 * 29
+
+
+def test_lkb_counters_and_background_computed_once_per_frame_from_all_boxes(
+        make_dataset, tmp_path, monkeypatch):
+    files, dets = _lkb_files(make_dataset, tmp_path, 30)
+    # keep only frames 1: the three tracks miss every later call and drop out after call 37
+    keep = dets["frame"] == 1
+    dets = {**dets, "boxes": dets["boxes"][keep], "scores": dets["scores"][keep],
+            "frame": dets["frame"][keep]}
+    import sdb.track as trk
+    seen = []
+
+    def fake_bg(prev, cur, boxes):
+        seen.append(np.array(boxes))
+        return None if len(seen) % 2 == 0 else np.zeros(2)
+    stepped = []
+
+    def fake_step(prev, cur, box, bg, bg_tol, fg_min):
+        stepped.append((bg is None, bg_tol, fg_min))
+        return box.copy(), 1.0, np.zeros(64, np.float32), (bg is not None and len(stepped) % 2 == 0)
+    monkeypatch.setattr(trk, "background_motion", fake_bg)
+    monkeypatch.setattr(trk, "masked_flow_box", fake_step)
+    timing = {}
+    run_sequence(files, dets, stride_schedule(12), carrier="lkb",
+                 carrier_cfg=_lkb_cfg(bg_tol=0.7, fg_min=0.4), timing=timing)
+    assert len(seen) == 29                                # once per frame t >= 2
+    assert all(b.shape == (3, 4) for b in seen)           # all tracks, misses included (calls 13, 25)
+    assert len(stepped) == 3 * 29 and all(s[1:] == (0.7, 0.4) for s in stepped)
+    assert timing["lk_steps"] == 87
+    assert timing["bg_frames"] == 15                      # bg exists on the odd calls 1, 3, ... 29
+    assert timing["masked_steps"] == sum(1 for i, s in enumerate(stepped, 1) if not s[0] and i % 2 == 0)
+    assert 0 < timing["masked_steps"] < timing["lk_steps"]
+
+
+def test_lkb_no_tracks_no_background_and_zero_counters(make_dataset, tmp_path, monkeypatch):
+    files, dets = _lkb_files(make_dataset, tmp_path, 12)
+    dets = {**dets, "boxes": dets["boxes"][:0], "scores": dets["scores"][:0],
+            "frame": dets["frame"][:0]}
+    import sdb.track as trk
+    monkeypatch.setattr(trk, "background_motion", lambda *a: pytest.fail("no tracks"))
+    timing = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(12), carrier="lkb",
+                           carrier_cfg=_lkb_cfg(), timing=timing)
+    assert rows == []
+    assert (timing["lk_steps"], timing["bg_frames"], timing["masked_steps"]) == (0, 0, 0)
+
+
+def test_lkb_step_uses_boxes_before_this_frames_step(make_dataset, tmp_path, monkeypatch):
+    files, dets = _lkb_files(make_dataset, tmp_path, 4)
+    import sdb.track as trk
+    seen = []
+    monkeypatch.setattr(trk, "background_motion", lambda p, c, boxes: seen.append(np.array(boxes)))
+    monkeypatch.setattr(trk, "masked_flow_box", lambda p, c, box, bg, bt, fm: (
+        box + 1.0, 1.0, np.zeros(64, np.float32), False))
+    run_sequence(files, dets, stride_schedule(12), carrier="lkb", carrier_cfg=_lkb_cfg())
+    assert np.allclose(seen[1], seen[0] + 1.0)            # frame 3 sees frame 2's stepped boxes
+    assert np.allclose(seen[0], dets["boxes"][dets["frame"] == 1])
