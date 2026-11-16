@@ -87,6 +87,7 @@ compute, and where a skipped practice would have caught something.
 | 2026-11-09 | D8 outcome note | claim audit | 1 (whole) + 2 (scoped) | 1 ORPHAN ("within 0.1" was 0.103), 1 wording (CI gap called a mean); re-audit clear |
 | 2026-11-12 | resume change (sdb/run_schedules.py, scripts/d10_val.sh) | code review (opus) | 1 | none Critical; 1 Important (marker without fsync after a host crash), fixed before the val run |
 | 2026-11-16 | D12 Design Note | builder check (sonnet) | 1 | nothing important left; three design calls logged as OC-104..OC-106 |
+| 2026-11-16 | D12 code branch (d12-gated-velocity) | task review (sonnet), final review (opus), scoped re-review (sonnet) | 1 + 1 fix wave | task review clean (4 Minor); final review 0 Critical/Important, caught a 1–3-frame first velocity span in phases ≥ 1 (fixed before any run, OC-107) and val not bound to the pinned code (OC-108); re-review clear, 2 Minor parked |
 
 ## Lost compute
 
@@ -145,3 +146,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-13: own slip again (as D5, D9): the D11 outcome note was committed (draft, fd12290) before its claim audit; the verdict and any fixes follow in later commits.
 - 2026-11-16: host stress test (owner chose option 1 of 4 after four consecutive Goal 08 oracle failures): scripts/host_stress_eval.py, 20 min, one pinned worker per WSL vCPU (12 of 32 host threads), the failing evaluation on pass-A output: 891 OK, 0 MISMATCH, 1 EXC ("input operand has more dimensions than allowed by the axis remapping", TrackEval hota matching), on vCPU 7; the kernel-logged SIGSEGV of the same day was also on CPU 7. Output: research/diagnostics/host_stress_2026-11-16.txt. A Windows-side test covering every core (Intel Processor Diagnostic Tool or OCCT) is the owner's. Pass B re-run pinned off vCPU 7 (OC-103).
 - 2026-11-16: Goal 08 grounding oracle done: pass B pinned off vCPU 7 (OC-103) finished, exit 0, 1080 rows, A == B (cmp and diff -r), 8 min 18 s; results/goal08_ceiling_dev.csv sha256 24847a7f53222b91070e9c8872c7af1a13d36c123996de8c71db744c86b11d55. Summary: research/diagnostics/goal08_ceiling_summary_dev.txt.
+- 2026-11-16: D12 implementer wrote code before tests again (TDD order deviation, as D4; RED shown afterwards by stashing sdb/).
