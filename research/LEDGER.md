@@ -1169,3 +1169,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in the Ruling above.
 - Evidence: research/goal-08-lk-motion-correction.md
 - Source: conversation 2026-11-14.
+
+## 2026-11-16 · Ruling · Goal 08 direction 1 (D12): confidence-gated detector-box velocity; N = 10 and D11's pin rule
+- Decision: D12 corrects LK only on steps where LK keeps few grid points: the centre moves by a blend of the LK displacement and the track's velocity from its last two matched detector boxes (vel_conf, vel_weight). A per-track gain on LK's displacement is dropped before any code. Iteration budget N = 10 on the 45 SportsMOT train sequences; pin rule as D11 (Ruling 2026-11-13 "Goal 07 direction 2 (D11): pin rule with a MOTA margin": bootstrap, t and every leave-one-out lower bound of the HOTA difference > −1, mean IDSW difference ≤ 0, mean MOTA difference ≥ +1 against LK stride 8, seed 20261113).
+- Why: Owner described the failure as a player's own burst ("ривок гравця"), allowed any correction built from detector boxes ("будь-яку корекцію, підсилення підходить"), said "так" to N = 10 and D11's pin rule, then, after the grounding showed under-following is episodic (ICC(1) an exploratory 0.058) and flagged by low LK confidence, chose the gated velocity ("так беремо даний варіант") and approved the Design Note ("так").
+- Cost if wrong: A 12-frame average velocity cannot follow a burst from standing (the owner's picture); D12 may close on dev with the gated share high and MOTA unchanged.
+- Evidence: research/designs/2026-11-16-gated-velocity-lk.md; research/diagnostics/d12_lk_gain_consistency_output.txt; research/diagnostics/goal08_ceiling_summary_dev.txt
+- Source: conversation 2026-11-16.
+
+## 2026-11-16 · Direction-opened · D12 (Goal 08, direction 1 of K = 2): LK with a confidence-gated detector-box velocity at stride 12 on SportsMOT
+- Decision: Open D12 as written in its Design Note: carrier "lkv" (vel_conf, vel_weight; attempt 01: 0.75, 0.5); dev all 45 SportsMOT train sequences, base results/d10_dev_base.csv; N = 10; pin rule per Ruling 2026-11-16 "Goal 08 direction 1 (D12): confidence-gated detector-box velocity; N = 10 and D11's pin rule"; proposed gates G-0023 (HOTA CI lower > −1), G-0024 (mean IDSW difference ≤ 0), G-0025 (mean MOTA difference ≥ 0) on SportsMOT val (second use), committed with the plan before attempt 1; the LK stride-8 val arm is results/d10_val_lk.csv.
+- Why: Ruling above; design calls OC-104..OC-106 under delegation; builder check clear in one round.
+- Cost if wrong: Goal 08's first of two directions (K = 2) spent on one motion prior.
+- Evidence: research/designs/2026-11-16-gated-velocity-lk.md; research/decisions-log.md OC-104..OC-106
+- Source: conversation 2026-11-16.
