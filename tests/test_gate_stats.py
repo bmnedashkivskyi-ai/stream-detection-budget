@@ -827,3 +827,37 @@ def test_cli_g0020_g0021_g0022_print_value_last(tmp_path, capsys):
         assert _last(capsys) == repr(compute(m, [cand, lk])[0])
         with pytest.raises(SystemExit):
             main([m, str(cand)])
+
+
+# ---- D12: G-0023, G-0024, G-0025 ----
+PAIRS12 = [("G-0023", "G-0020"), ("G-0024", "G-0021"), ("G-0025", "G-0022")]
+
+
+@pytest.mark.parametrize("new,old", PAIRS12)
+def test_g0023_g0025_equal_g0020_g0022(tmp_path, new, old):
+    lk, cand = _d11_files(tmp_path, _vals11(n=45))
+    assert compute(new, [cand, lk]) == compute(old, [cand, lk])
+    assert main([new, str(cand), str(lk)]) == 0
+
+
+@pytest.mark.parametrize("new,old", PAIRS12)
+def test_g0023_g0025_bad_when_phase_or_sequence_missing(tmp_path, new, old):
+    r12, r8 = _d11_rows(*_vals11(n=45))
+    bad = compute(old, [write(tmp_path / "x.csv", [r for r in r12 if not (
+        r["schedule"] == "stride12" and r["phase"] == 11 and r["seq"] == "v_003")]),
+        write(tmp_path / "y.csv", r8)])
+    assert bad[0] in (-1e9, 1e9)
+    assert compute(new, [write(tmp_path / "a.csv", [r for r in r12 if not (
+        r["schedule"] == "stride12" and r["phase"] == 11 and r["seq"] == "v_003")]),
+        write(tmp_path / "b.csv", r8)]) == bad
+    assert compute(new, [write(tmp_path / "c.csv", r12),
+                         write(tmp_path / "d.csv", [r for r in r8 if r["seq"] != "v_007"])]) == bad
+
+
+def test_cli_g0023_g0025_print_value_last(tmp_path, capsys):
+    lk, cand = _d11_files(tmp_path, _vals11(n=45))
+    for m in ("G-0023", "G-0024", "G-0025"):
+        assert main([m, str(cand), str(lk)]) == 0
+        assert _last(capsys) == repr(compute(m, [cand, lk])[0])
+        with pytest.raises(SystemExit):
+            main([m, str(cand)])

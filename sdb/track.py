@@ -332,6 +332,47 @@ def flow_box_dense(flow_t: np.ndarray, box: np.ndarray, s: float, inner: float,
     return nb.astype(np.float32), 1.0, empty
 
 
+LKV_KEYS = ("carrier", "vel_conf", "vel_weight")
+
+
+def parse_lkv_config(path: Path) -> tuple[dict, str]:
+    """Parse and validate a D12 lkv carrier config JSON; returns (cfg, sha256 of the bytes).
+
+    Keys (all required, unknown keys rejected): carrier "lkv", vel_conf 0 < x <= 1,
+    vel_weight 0 < x <= 1."""
+    raw = Path(path).read_bytes()
+    cfg = json.loads(raw)
+    if not isinstance(cfg, dict) or set(cfg) != set(LKV_KEYS):
+        raise ValueError(f"{path}: keys must be exactly {list(LKV_KEYS)}, got "
+                         f"{sorted(cfg) if isinstance(cfg, dict) else type(cfg).__name__}")
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    if cfg["carrier"] != "lkv":
+        raise ValueError(f"{path}: carrier must be 'lkv'")
+    for k in ("vel_conf", "vel_weight"):
+        if not num(cfg[k]) or not 0 < cfg[k] <= 1:
+            raise ValueError(f"{path}: {k} must satisfy 0 < {k} <= 1")
+    return cfg, hashlib.sha256(raw).hexdigest()
+
+
+def velocity_step(lk_box: np.ndarray, old_box: np.ndarray, conf: float,
+                  vel: np.ndarray | None, vel_conf: float, vel_weight: float
+                  ) -> tuple[np.ndarray, bool]:
+    """D12 lkv step on one track: lk_box is flow_box's output for old_box, conf its confidence,
+    vel the track's detector-box velocity (px per frame) or None. If conf < vel_conf (strict) and
+    vel is not None, the new centre is centre(old) + vel_weight * vel + (1 - vel_weight) * d_LK
+    with d_LK = centre(lk) - centre(old), and the size is the LK box's. Returns (box, blended);
+    otherwise (lk_box, False)."""
+    if vel is None or not conf < vel_conf:
+        return lk_box, False
+    lk = np.asarray(lk_box, np.float64)
+    old = np.asarray(old_box, np.float64)
+    c_old = (old[:2] + old[2:]) / 2
+    d_lk = (lk[:2] + lk[2:]) / 2 - c_old
+    c_new = c_old + vel_weight * np.asarray(vel, np.float64) + (1 - vel_weight) * d_lk
+    half = (lk[2:] - lk[:2]) / 2
+    return np.concatenate([c_new - half, c_new + half]).astype(np.float32), True
+
+
 @dataclass
 class Track:
     tid: int
@@ -339,6 +380,20 @@ class Track:
     conf: float = 1.0
     misses: int = 0
     fb: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    # D12: (frame, centre) of the last two matched detector boxes (births included)
+    det_hist: list = field(default_factory=list)
+
+    def note_det(self, frame: int, box: np.ndarray) -> None:
+        b = np.asarray(box, np.float64)
+        self.det_hist = (self.det_hist + [(frame, (b[:2] + b[2:]) / 2)])[-2:]
+
+    def velocity(self) -> np.ndarray | None:
+        """Centre velocity (full-res px per frame) between the last two matched detector boxes,
+        or None with fewer than two."""
+        if len(self.det_hist) < 2:
+            return None
+        (f0, c0), (f1, c1) = self.det_hist
+        return (c1 - c0) / (f1 - f0)
 
 
 @dataclass
@@ -411,6 +466,11 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     Light boxes never start, end or revive
     tracks, and are not used at call frames.
 
+    carrier "lkv" (D12): per track on every frame t >= 2 (before association), the LK step, then
+    velocity_step with carrier_cfg's vel_conf / vel_weight and the track's detector-box
+    velocity. With timing a dict, timing["lk_steps"] counts the track LK steps and
+    timing["vel_steps"] those where the velocity was blended in. Track conf stays the LK conf.
+
     snap_hook (carrier "light" only; Goal 07 dir 2 diagnostics; None = the output above,
     unchanged): on every non-call frame t >= 2 with tracks (frames without light boxes too) it
     is called as snap_hook(t, tids, reported, pre, light_all, light_scores, out, detail) with
@@ -422,8 +482,10 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     light box out equals pre and the lists are empty. The returned (N,4) boxes replace the
     track boxes."""
     dense = carrier == "raft"
-    if carrier not in ("lk", "raft", "light"):
+    if carrier not in ("lk", "raft", "light", "lkv"):
         raise ValueError(f"unknown carrier {carrier!r}")
+    if carrier == "lkv" and carrier_cfg is None:
+        raise ValueError("carrier lkv needs carrier_cfg")
     if snap_hook is not None and carrier != "light":
         raise ValueError("snap_hook needs carrier 'light'")
     light_by_frame: dict[int, np.ndarray] = {}
@@ -480,7 +542,15 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                         carrier_cfg["agg"])
         elif prev is not None:
             for tr in tracks:
-                tr.box, tr.conf, tr.fb = flow_box(prev, cur, tr.box)
+                old = tr.box
+                tr.box, tr.conf, tr.fb = flow_box(prev, cur, old)
+                if carrier == "lkv":
+                    tr.box, blended = velocity_step(
+                        tr.box, old, tr.conf, tr.velocity(), carrier_cfg["vel_conf"],
+                        carrier_cfg["vel_weight"])
+                    if timing is not None:
+                        timing["lk_steps"] = timing.get("lk_steps", 0) + 1
+                        timing["vel_steps"] = timing.get("vel_steps", 0) + int(blended)
         if flow_ms is not None:
             flow_ms.append((time.perf_counter() - t0) * 1000.0)
         rep = [tr for tr in tracks if tr.misses == 0]
@@ -505,12 +575,14 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                 tracks[i].box = d[j].copy()
                 tracks[i].conf = 1.0
                 tracks[i].misses = 0
+                tracks[i].note_det(t, d[j])
                 pairs_sig.append((tracks[i], d[j]))
             for i in ut:
                 tracks[i].misses += 1
             tracks = [tr for tr in tracks if tr.misses <= MAX_MISSES]
             for j in ud:
                 tracks.append(Track(next_id, d[j].copy()))
+                tracks[-1].note_det(t, d[j])
                 pairs_sig.append((tracks[-1], d[j]))
                 next_id += 1
         else:

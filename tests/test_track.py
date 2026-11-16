@@ -1008,3 +1008,159 @@ def test_light_reacquires_below_snap_iou_and_hook_sees_result(make_dataset, tmp_
     assert run_sequence(files, dets, stride_schedule(4), carrier="light", light_dets=low, timing=tm2,
                         carrier_cfg=_lcfg(amb_iou=0.3, consist_scale=1.3, reacq_iou=0.1))[0] == lk
     assert tm2.get("reacq_snapped", 0) == 0
+
+
+# ---- D12: carrier "lkv" ----
+from sdb.track import LKV_KEYS, Track, parse_lkv_config, velocity_step  # noqa: E402
+
+
+def _lkv_cfg(**kw):
+    return {"carrier": "lkv", "vel_conf": 0.75, "vel_weight": 0.5, **kw}
+
+
+def _write_lkv(tmp_path, cfg=None, **kw):
+    p = tmp_path / "lkv.json"
+    p.write_text(json.dumps(cfg if cfg is not None else _lkv_cfg(**kw)))
+    return p
+
+
+def test_lkv_config_parses(tmp_path):
+    cfg, sha = parse_lkv_config(_write_lkv(tmp_path))
+    assert cfg == _lkv_cfg()
+    assert sha == hashlib.sha256((tmp_path / "lkv.json").read_bytes()).hexdigest()
+    assert parse_lkv_config(ROOT / "configs/d12_attempt01.json")[0] == _lkv_cfg()
+    assert parse_lkv_config(_write_lkv(tmp_path, vel_conf=1, vel_weight=1))[0]["vel_conf"] == 1
+
+
+@pytest.mark.parametrize("bad", [dict(vel_conf=0), dict(vel_weight=1.5), dict(vel_conf=1.5),
+                                 dict(vel_weight=0), dict(vel_conf=True), dict(vel_weight="0.5"),
+                                 dict(carrier="light"), dict(extra=1)])
+def test_lkv_config_rejects(tmp_path, bad):
+    with pytest.raises(ValueError):
+        parse_lkv_config(_write_lkv(tmp_path, **bad))
+
+
+def test_lkv_config_missing_key_rejected(tmp_path):
+    cfg = _lkv_cfg()
+    del cfg["vel_weight"]
+    with pytest.raises(ValueError, match="keys"):
+        parse_lkv_config(_write_lkv(tmp_path, cfg=cfg))
+    assert set(LKV_KEYS) == {"carrier", "vel_conf", "vel_weight"}
+
+
+OLD = np.array([10, 10, 30, 50], np.float32)      # centre (20, 30), 20 x 40
+LKB = np.array([12, 11, 34, 51], np.float32)      # centre (23, 31), 22 x 40
+
+
+def test_velocity_step_weight_one_moves_by_v_with_lk_size():
+    box, blended = velocity_step(LKB, OLD, 0.5, np.array([4.0, -2.0]), 0.75, 1.0)
+    assert blended
+    assert np.allclose((box[:2] + box[2:]) / 2, [24.0, 28.0])
+    assert np.allclose(box[2:] - box[:2], LKB[2:] - LKB[:2])
+
+
+def test_velocity_step_blends_with_lk_displacement():
+    box, blended = velocity_step(LKB, OLD, 0.0, np.array([4.0, -2.0]), 0.75, 0.5)
+    assert blended
+    # 20 + 0.5 * 4 + 0.5 * 3, 30 + 0.5 * -2 + 0.5 * 1
+    assert np.allclose((box[:2] + box[2:]) / 2, [23.5, 29.5])
+
+
+def test_velocity_step_conf_at_or_above_threshold_is_flow_box_exactly():
+    for c in (0.75, 0.9, 1.0):
+        box, blended = velocity_step(LKB, OLD, c, np.array([4.0, -2.0]), 0.75, 0.5)
+        assert not blended and np.array_equal(box, LKB)
+
+
+def test_velocity_step_without_velocity_is_lk_box_even_at_zero_conf():
+    box, blended = velocity_step(LKB, OLD, 0.0, None, 0.75, 0.5)
+    assert not blended and np.array_equal(box, LKB)
+
+
+def test_track_velocity_from_last_two_matched_boxes():
+    tr = Track(1, np.array([0, 0, 10, 10], np.float32))
+    assert tr.velocity() is None
+    tr.note_det(1, np.array([0, 0, 10, 10]))
+    assert tr.velocity() is None                       # the birth box alone: no velocity
+    tr.note_det(13, np.array([12, 24, 22, 34]))
+    assert np.allclose(tr.velocity(), [1.0, 2.0])
+    tr.note_det(37, np.array([36, 24, 46, 34]))        # call 25 was missed: nothing noted
+    assert len(tr.det_hist) == 2 and [f for f, _ in tr.det_hist] == [13, 37]
+    assert np.allclose(tr.velocity(), [1.0, 0.0])      # (c37 - c13) / 24
+
+
+def _flow_stub(monkeypatch, conf=0.0):
+    """flow_box that leaves the box where it is, with confidence conf."""
+    monkeypatch.setattr("sdb.track.flow_box", lambda prev, cur, box, *a: (
+        box.copy(), conf, np.zeros(64, np.float32)))
+
+
+def _moving_dets(frames, vx=1.0, n=40):
+    b = np.array([[10 + vx * (f - 1), 10, 30 + vx * (f - 1), 40] for f in frames], np.float32)
+    return {"boxes": b, "scores": np.full(len(frames), 0.9, np.float32),
+            "frame": np.array(frames, np.int32), "n_frames": np.int32(n)}
+
+
+def test_lkv_missed_call_keeps_boxes_and_matched_call_shifts_them(make_dataset, tmp_path,
+                                                                    monkeypatch):
+    names = make_dataset(tmp_path, n_seq=1, n_frames=40)
+    files = sorted((tmp_path / names[0] / "img1").glob("*.jpg"))
+    _flow_stub(monkeypatch)
+    import sdb.track as trk
+    seen = {}                 # frame t -> velocity the step saw (velocity_step runs once per t >= 2)
+    n = {"t": 1}
+
+    def spy(lk, old, conf, vel, vc, vw):
+        n["t"] += 1
+        seen[n["t"]] = None if vel is None else vel.copy()
+        return lk, False      # never move: the track stays where the detections are
+    monkeypatch.setattr(trk, "velocity_step", spy)
+    x1 = {1: 10.0, 13: 16.0, 37: 18.0}      # call 25 sees nothing
+    dets = {"boxes": np.array([[x, 10, x + 20, 40] for x in x1.values()], np.float32),
+            "scores": np.full(3, 0.9, np.float32), "frame": np.array(list(x1), np.int32),
+            "n_frames": np.int32(40)}
+    rows, _ = run_sequence(files, dets, stride_schedule(12), carrier="lkv",
+                           carrier_cfg=_lkv_cfg())
+    assert all(seen[t] is None for t in range(2, 14))            # frame 13: only the birth box
+    for t in range(14, 38):                                      # boxes 1 and 13: 6 / 12
+        assert np.allclose(seen[t], [0.5, 0.0]), t               # incl. frames 26..37 after miss
+    for t in range(38, 41):                                      # boxes 13 and 37: 2 / 24
+        assert np.allclose(seen[t], [2 / 24, 0.0]), t
+    assert {r[1] for r in rows} == {1}                           # one track, never dropped
+
+
+def test_lkv_new_track_with_failed_lk_stays_at_lk_box(make_dataset, tmp_path, monkeypatch):
+    names = make_dataset(tmp_path, n_seq=1, n_frames=12)
+    files = sorted((tmp_path / names[0] / "img1").glob("*.jpg"))
+    _flow_stub(monkeypatch, conf=0.0)
+    dets = _moving_dets([1], n=12)
+    timing = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(12), carrier="lkv",
+                           carrier_cfg=_lkv_cfg(vel_conf=1.0, vel_weight=1.0), timing=timing)
+    assert {tuple(r[2:6]) for r in rows} == {(10.0, 10.0, 20.0, 30.0)}
+    assert timing == {"flow_ms": timing["flow_ms"], "lk_steps": 11, "vel_steps": 0}
+
+
+def test_lkv_blends_when_velocity_known_and_conf_low(make_dataset, tmp_path, monkeypatch):
+    names = make_dataset(tmp_path, n_seq=1, n_frames=20)
+    files = sorted((tmp_path / names[0] / "img1").glob("*.jpg"))
+    _flow_stub(monkeypatch, conf=0.0)
+    dets = _moving_dets([1, 13], vx=0.5, n=20)
+    timing = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(12), carrier="lkv",
+                           carrier_cfg=_lkv_cfg(vel_weight=1.0), timing=timing)
+    x = {r[0]: r[2] for r in rows if r[1] == 1}
+    assert x[12] == pytest.approx(10.0)                    # no velocity yet
+    assert x[14] == pytest.approx(16.5)                    # det at 13 (x1 = 16), then + v = 0.5
+    assert x[19] == pytest.approx(19.0)
+    assert timing["vel_steps"] == 7 and timing["lk_steps"] == 19
+
+
+def test_lkv_requires_cfg_and_unknown_carrier_still_rejected(make_dataset, tmp_path):
+    names = make_dataset(tmp_path, n_seq=1, n_frames=12)
+    files = sorted((tmp_path / names[0] / "img1").glob("*.jpg"))
+    dets = dict(np.load(tmp_path / f"{names[0]}.npz"))
+    with pytest.raises(ValueError):
+        run_sequence(files, dets, stride_schedule(4), carrier="lkv")
+    with pytest.raises(ValueError):
+        run_sequence(files, dets, stride_schedule(4), carrier="nope")

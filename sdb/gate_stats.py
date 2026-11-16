@@ -44,6 +44,7 @@ mean over the 45 sequences of (mean MOTA of the 12 CAND stride12 rows - mean MOT
 stride8 rows), else -1000000000.0. proxy-d11 BASE ATTEMPT is proxy-d10 with seed 20261113 plus
 proxy_d11_mota_diff (mean of the MOTA differences) before "pin_ok True|False" (last; all of boot,
 t, loo > -1, idsw <= 0 and mota >= 1; owner Ruling 2026-11-13, OC-099).
+D12: G-0023, G-0024, G-0025 CAND LK are G-0020, G-0021, G-0022 (same statistics, same seed).
 """
 from __future__ import annotations
 
@@ -250,12 +251,15 @@ def proxy_d11(base_path, att_path):
 
 
 D11_GATES = {"G-0020": ("HOTA", BAD), "G-0021": ("IDSW", BAD_HI), "G-0022": ("MOTA", BAD)}
+# D12 (research/gates/G-0023.toml..G-0025.toml): the same statistics as G-0020..G-0022
+D11_GATES.update({"G-0023": D11_GATES["G-0020"], "G-0024": D11_GATES["G-0021"],
+                  "G-0025": D11_GATES["G-0022"]})
 
 
 def compute(mode: str, paths) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
     and proxy-d8 (mean diff, CI lower bound)."""
-    if mode in ("G-0020", "G-0021", "G-0022", "proxy-d11"):
+    if mode in ("G-0020", "G-0021", "G-0022", "G-0023", "G-0024", "G-0025", "proxy-d11"):
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
         if mode == "proxy-d11":
@@ -265,7 +269,7 @@ def compute(mode: str, paths) -> list[float]:
         got = _d10_diffs(paths[0], paths[1], col)
         if got is None or len(got[0]) != 45:
             return [bad]
-        return [_ci_lower(got[1], SEED_D11) if mode == "G-0020" else float(np.mean(got[1]))]
+        return [_ci_lower(got[1], SEED_D11) if mode in ("G-0020", "G-0023") else float(np.mean(got[1]))]
     if mode in ("G-0018", "G-0019", "proxy-d10"):
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
@@ -367,7 +371,7 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "G-0014", "G-0015", "G-0016", "G-0017",
                                     "G-0018", "G-0019", "proxy-d10", "G-0020", "G-0021", "G-0022",
-                                    "proxy-d11", "proxy", "proxy-s8", "proxy-d8", "validity"])
+                                    "G-0023", "G-0024", "G-0025", "proxy-d11", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
     ap.add_argument("--sha", help="validity: expected trigger config sha256")
@@ -376,7 +380,7 @@ def main(argv=None) -> int:
     ap.add_argument("--expect-seqs", nargs="+", help="validity: exact sequence set")
     a = ap.parse_args(argv)
     if a.mode in ("G-0016", "G-0017", "G-0018", "G-0019", "G-0020", "G-0021", "G-0022",
-                  "proxy-d8", "proxy-d10", "proxy-d11"):
+                  "G-0023", "G-0024", "G-0025", "proxy-d8", "proxy-d10", "proxy-d11"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
     elif a.mode.startswith("G-") and len(a.csv) != 1:
