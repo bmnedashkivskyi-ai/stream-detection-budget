@@ -139,7 +139,8 @@ def _job(job):
         timing = {}  # D10: snap_pairs / snap_vetoed per job
         rows, n_calls = run_sequence(files, dets, sch, carrier="light", light_dets=light_dets,
                                      carrier_cfg=carrier_cfg, timing=timing)
-    elif tracker == "lkv":  # D12: LK plus the gated detector-box velocity
+    elif tracker == "lkv":  # D12: LK plus the gated detector-box velocity; the lkv config
+        # travels in the `light` slot as (None, cfg)
         timing = {}
         rows, n_calls = run_sequence(files, dets, sch, carrier="lkv", carrier_cfg=light[1],
                                      timing=timing)

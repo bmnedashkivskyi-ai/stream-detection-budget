@@ -36,6 +36,7 @@ MAX_MISSES = 2
 GRID = 8            # GRID x GRID points per box
 FB_MAX = 1.0        # px, at flow resolution
 FLOW_SCALE = 0.5    # frames are downscaled by this factor for flow
+VEL_MIN_DF = 12     # D12 (OC-107): a velocity needs matched detector boxes >= this many frames apart
 MIN_POINTS = 4      # fewer surviving points: the box is not moved
 LK_PARAMS = dict(winSize=(15, 15), maxLevel=3,
                  criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 20, 0.03))
@@ -389,10 +390,12 @@ class Track:
 
     def velocity(self) -> np.ndarray | None:
         """Centre velocity (full-res px per frame) between the last two matched detector boxes,
-        or None with fewer than two."""
+        or None with fewer than two or less than VEL_MIN_DF frames apart."""
         if len(self.det_hist) < 2:
             return None
         (f0, c0), (f1, c1) = self.det_hist
+        if f1 - f0 < VEL_MIN_DF:
+            return None
         return (c1 - c0) / (f1 - f0)
 
 

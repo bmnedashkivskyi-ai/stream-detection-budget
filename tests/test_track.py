@@ -1164,3 +1164,36 @@ def test_lkv_requires_cfg_and_unknown_carrier_still_rejected(make_dataset, tmp_p
         run_sequence(files, dets, stride_schedule(4), carrier="lkv")
     with pytest.raises(ValueError):
         run_sequence(files, dets, stride_schedule(4), carrier="nope")
+
+
+def test_track_velocity_needs_boxes_at_least_12_frames_apart():
+    tr = Track(1, np.array([0, 0, 10, 10], np.float32))
+    tr.note_det(1, np.array([0, 0, 10, 10]))
+    tr.note_det(12, np.array([11, 0, 21, 10]))         # Δf = 11
+    assert tr.velocity() is None
+    tr.det_hist = []
+    tr.note_det(1, np.array([0, 0, 10, 10]))
+    tr.note_det(13, np.array([12, 0, 22, 10]))         # Δf = 12
+    assert np.allclose(tr.velocity(), [1.0, 0.0])
+
+
+def test_lkv_phase3_velocity_only_after_second_12_frame_span(make_dataset, tmp_path, monkeypatch):
+    names = make_dataset(tmp_path, n_seq=1, n_frames=30)
+    files = sorted((tmp_path / names[0] / "img1").glob("*.jpg"))
+    _flow_stub(monkeypatch)
+    import sdb.track as trk
+    seen, n = {}, {"t": 1}
+
+    def spy(lk, old, conf, vel, vc, vw):
+        n["t"] += 1
+        seen[n["t"]] = None if vel is None else vel.copy()
+        return lk, False
+    monkeypatch.setattr(trk, "velocity_step", spy)
+    x1 = {1: 10.0, 4: 11.0, 16: 17.0}                  # calls at 1, 4, 16, 28
+    dets = {"boxes": np.array([[x, 10, x + 20, 40] for x in x1.values()], np.float32),
+            "scores": np.full(3, 0.9, np.float32), "frame": np.array(list(x1), np.int32),
+            "n_frames": np.int32(30)}
+    run_sequence(files, dets, stride_schedule(12, 3), carrier="lkv", carrier_cfg=_lkv_cfg(vel_conf=1.0))
+    assert all(seen[t] is None for t in range(2, 17))  # 1 and 4 are 3 apart; 4 and 16 only after 16
+    for t in range(17, 31):                            # boxes 4 and 16: 6 / 12
+        assert np.allclose(seen[t], [0.5, 0.0]), t

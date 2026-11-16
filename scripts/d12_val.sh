@@ -2,7 +2,7 @@
 # D12 val gate run (G-0023, G-0024, G-0025): the candidate only, run twice (A, B) with A == B
 # required, on the 45 SportsMOT val sequences (second use). The LK arm is results/d10_val_lk.csv,
 # unchanged (sha256 checked below). Refuses to run unless research/LEDGER.md has a line starting
-# "## " containing "pinned for G-0023" whose entry quotes the config's sha256 (the pin Ruling;
+# "## ... · Ruling · ...pinned for G-0023" whose entry quotes the config's sha256 (the pin Ruling;
 # val is untouched before it).
 #   results/d12_val_gate.csv  candidate: lkv stride12 (12 phases) with CONFIG   45 x 12 = 540 rows
 # Usage: scripts/d12_val.sh CONFIG   (the pinned config, e.g. configs/d12_attempt01.json)
@@ -12,14 +12,27 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CFG=${1:?usage: scripts/d12_val.sh CONFIG}
-grep -qE '^## .*pinned for G-0023' research/LEDGER.md \
-  || { echo "no pin Ruling ('## ... pinned for G-0023') in research/LEDGER.md; refusing to touch val" >&2; exit 5; }
+LEDGER=${D12_LEDGER:-research/LEDGER.md}   # D12_LEDGER only for testing this guard
+PIN='^## .* · Ruling · .*pinned for G-0023'
+grep -qE "$PIN" "$LEDGER" \
+  || { echo "no pin Ruling ('## ... · Ruling · ...pinned for G-0023') in $LEDGER; refusing to touch val" >&2; exit 5; }
 test -f "$CFG" || { echo "config $CFG missing" >&2; exit 2; }
 CSHA=$(sha256sum "$CFG" | cut -d' ' -f1)
-# the pin Ruling entry must quote the config's sha256 (any line from the pin heading to the next "## ")
-awk '/^## /{p=($0 ~ /pinned for G-0023/)} p' research/LEDGER.md | grep -q "$CSHA" \
-  || { echo "sha256 $CSHA of $CFG is not quoted in the pin Ruling entry of research/LEDGER.md" >&2; exit 5; }
-echo "config $CFG sha256 $CSHA (quoted in the pin Ruling)"
+# the pin Ruling entry (pin heading to the next "## ") must quote the config's sha256 ...
+ENTRY=$(awk -v pin="$PIN" '/^## /{p=($0 ~ pin)} p' "$LEDGER")
+echo "$ENTRY" | grep -q "$CSHA" \
+  || { echo "sha256 $CSHA of $CFG is not quoted in the pin Ruling entry of $LEDGER" >&2; exit 5; }
+# ... and a 40-hex git commit (the dev attempt meta's git_commit) whose sdb/ tree is HEAD's (OC-108)
+PINC=$(echo "$ENTRY" | sed "s/$CSHA//g" | grep -oE '(^|[^0-9a-f])[0-9a-f]{40}($|[^0-9a-f])' | head -1 | grep -oE '[0-9a-f]{40}' || true)
+[ -n "$PINC" ] \
+  || { echo "the pin Ruling entry quotes no 40-hex git commit (the dev attempt's git_commit)" >&2; exit 5; }
+PIN_TREE=$(git rev-parse "$PINC:sdb" 2>/dev/null) \
+  || { echo "pinned commit $PINC not found or has no sdb/" >&2; exit 5; }
+HEAD_TREE=$(git rev-parse HEAD:sdb)
+[ "$PIN_TREE" = "$HEAD_TREE" ] \
+  || { echo "sdb/ differs from the pinned commit: $PINC:sdb = $PIN_TREE, HEAD:sdb = $HEAD_TREE" >&2; exit 5; }
+echo "config $CFG sha256 $CSHA (quoted in the pin Ruling), pinned commit $PINC (same sdb/ tree as HEAD)"
+[ "${D12_PIN_CHECK_ONLY:-}" = 1 ] && exit 0   # testing the guard above only; never set for a real run
 git diff --quiet HEAD -- sdb scripts configs \
   || { echo "tracked changes in sdb/ scripts/ configs/ vs HEAD; commit first" >&2; exit 5; }
 echo "HEAD $(git rev-parse HEAD)"
