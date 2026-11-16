@@ -70,7 +70,7 @@ stride of 8 (8-phase mean):
   is results/d10_val_lk.csv. D11's gates G-0020..G-0022 were never
   evaluated.
 
-## The carrier — my calls (decisions-log OC-104..OC-106)
+## The carrier — my calls (decisions-log OC-104..OC-108)
 New carrier `"lkv"` in `run_sequence`, with `carrier_cfg` keys `vel_conf`
 (0 < x ≤ 1) and `vel_weight` (0 < x ≤ 1), both required, unknown keys
 rejected; the config file and its sha256 are recorded with each run as for
@@ -80,6 +80,9 @@ the D8/D10 configs.
   stored, v = (c_last − c_prev) / (f_last − f_prev) in full-resolution px
   per frame; with fewer, the track has no velocity. A missed call does not
   clear the stored boxes.
+  The two boxes must be at least 12 frames apart, else no velocity (OC-107,
+  added after the final code review, before any run: in phases 1–11 the
+  first interval after frame 1 is shorter than 12).
 - Step on a frame t ≥ 2 (call frames too, as the LK step runs before the
   call's association; misses included): run `flow_box` as now, giving the
   LK box, its displacement d_LK (zero when fewer than 4 points survived)
