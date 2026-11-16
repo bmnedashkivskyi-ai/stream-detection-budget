@@ -1,0 +1,16 @@
+diff --git a/research/designs/2026-11-16-gated-velocity-lk.outcome.md b/research/designs/2026-11-16-gated-velocity-lk.outcome.md
+index 48d4445..9287c44 100644
+--- a/research/designs/2026-11-16-gated-velocity-lk.outcome.md
++++ b/research/designs/2026-11-16-gated-velocity-lk.outcome.md
+@@ -54,8 +54,9 @@ per-sequence quartiles of an exploratory 0.068, 0.084 and 0.109.
+ 
+ ## Grounding behind the design (exploratory, existing LK, no D12 code)
+ `research/diagnostics/d12_lk_gain_consistency_output.txt`: with GT boxes
+-carried by LK over 12-frame intervals on the same 45 sequences, LK followed a
+-median of an exploratory 0.962 of the GT centre motion; under-following was
++carried by LK over 12-frame intervals on the same 45 sequences, on intervals
++where the GT centre moved at least 0.15 of the box side, LK's median
++projection gain on the GT centre motion was an exploratory 0.962; under-following was
+ not stable per person (ICC(1) an exploratory 0.058); intervals whose lowest
+ LK confidence was below 0.75 had a GT-motion share below 0.5 in an
+ exploratory 25–33% of cases, against an exploratory 3.2% at confidence ≥ 0.9.

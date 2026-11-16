@@ -33,7 +33,8 @@ from pathlib import Path
 
 import numpy as np
 
-from sdb.track import parse_carrier_config, parse_light_config, run_sequence, stride_schedule, write_mot
+from sdb.track import (parse_carrier_config, parse_light_config, parse_lkv_config,
+                       run_sequence, stride_schedule, write_mot)
 
 FIELDS = ["schedule", "phase", "seq", "calls", "frames", "HOTA", "DetA", "AssA",
           "MOTA", "IDF1", "IDSW", "config_sha256"]
@@ -91,7 +92,8 @@ def summarize_timing(tm: dict, frames: int) -> dict:
     if "embed_ms" in tm:
         out["frames_embedded"] = len(set(ts))
     for name in ("snap_pairs", "snap_vetoed",    # D10 light carrier
-                 "consist_rejected", "reacq_snapped"):   # D11
+                 "consist_rejected", "reacq_snapped",   # D11
+                 "lk_steps", "vel_steps"):              # D12 lkv carrier
         if name in tm:
             out[name] = int(tm[name])
     for name in ("kalman_ms", "flow_ms"):
@@ -137,6 +139,11 @@ def _job(job):
         timing = {}  # D10: snap_pairs / snap_vetoed per job
         rows, n_calls = run_sequence(files, dets, sch, carrier="light", light_dets=light_dets,
                                      carrier_cfg=carrier_cfg, timing=timing)
+    elif tracker == "lkv":  # D12: LK plus the gated detector-box velocity; the lkv config
+        # travels in the `light` slot as (None, cfg)
+        timing = {}
+        rows, n_calls = run_sequence(files, dets, sch, carrier="lkv", carrier_cfg=light[1],
+                                     timing=timing)
     elif tracker == "kalman":
         from sdb.kalman import run_sequence_kf
         timing = {}
@@ -268,7 +275,7 @@ def main(argv=None) -> int:
     ap.add_argument("--trigger-config", type=Path)
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV")
-    ap.add_argument("--tracker", choices=["lk", "kalman", "raft", "light"], default="lk")
+    ap.add_argument("--tracker", choices=["lk", "kalman", "raft", "light", "lkv"], default="lk")
     ap.add_argument("--flow-cache", type=Path,
                     help="raft: directory <flow>/<split>/s<scale>_u<updates> of <seq>.npy caches")
     ap.add_argument("--carrier-config", type=Path, help="raft: D8 carrier config JSON; light: D9 config JSON")
@@ -312,8 +319,20 @@ def main(argv=None) -> int:
         except (ValueError, OSError) as e:
             ap.error(str(e))
         light = (str(a.light_dets), carrier_cfg)
+    elif a.tracker == "lkv":
+        if a.carrier_config is None:
+            ap.error("--tracker lkv needs --carrier-config")
+        if "trigger" in a.schedules:
+            ap.error("--tracker lkv supports every/stride8/stride12/stride16 only")
+        if a.flow_cache is not None:
+            ap.error("--flow-cache is only for --tracker raft")
+        try:
+            carrier_cfg, carrier_sha = parse_lkv_config(a.carrier_config)
+        except (ValueError, OSError) as e:
+            ap.error(str(e))
+        light = (None, carrier_cfg)   # job slot shared with light; no light cache for lkv
     elif a.flow_cache is not None or a.carrier_config is not None:
-        ap.error("--flow-cache/--carrier-config are only for --tracker raft or light")
+        ap.error("--flow-cache/--carrier-config are only for --tracker raft, light or lkv")
     if a.light_dets is not None and a.tracker != "light":
         ap.error("--light-dets is only for --tracker light")
 
@@ -347,7 +366,7 @@ def main(argv=None) -> int:
             shp = np.load(fp, mmap_mode="r").shape
             if len(shp) != 4 or shp[0] != n - 1 or shp[1] != 2:
                 raise RuntimeError(f"flow cache {fp} has shape {shp}, want ({n - 1}, 2, H, W)")
-    if light is not None:  # every light cache must match its sequence and the config's model
+    if light is not None and a.tracker == "light":  # every light cache must match its sequence and the config's model
         for q in a.seqs:
             n = len(list((a.data / q / "img1").glob("*.jpg")))
             fp = a.light_dets / f"{q}.npz"
@@ -366,7 +385,7 @@ def main(argv=None) -> int:
         stale.unlink(missing_ok=True)
     st = state_dir(a.runs)
     fp = _fingerprint(a, {q: _sha_file(a.dets / f"{q}.npz") for q in a.seqs},
-                      None if light is None else
+                      None if light is None or a.tracker != "light" else
                       {q: _sha_file(a.light_dets / f"{q}.npz") for q in a.seqs},
                       sha, carrier_sha)
     if a.resume:
@@ -454,7 +473,7 @@ def main(argv=None) -> int:
         w.writerows(rows_out)
     mtmp = meta_path(a.out).with_suffix(".tmp")
     meta = build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker, carrier_sha,
-                      a.light_dets if light is not None else None)
+                      a.light_dets if a.tracker == "light" else None)
     if a.resume:
         meta["resumed"] = True
     mtmp.write_text(json.dumps(meta, indent=2) + "\n")

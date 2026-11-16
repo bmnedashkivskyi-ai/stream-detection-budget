@@ -638,3 +638,50 @@ def test_summarize_timing_d11_counts():
     assert s["consist_rejected"] == 3 and s["reacq_snapped"] == 4 and s["snap_pairs"] == 5
     s = summarize_timing({"flow_ms": [1.0]}, 1)
     assert "consist_rejected" not in s and "reacq_snapped" not in s
+
+
+# ---- D12: --tracker lkv ----
+def _lkv_args(tmp_path, seqs, cfg, schedules=("stride12",), extra=()):
+    return ["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+            "--tracker", "lkv", "--schedules", *schedules, "--carrier-config", str(cfg),
+            "--runs", str(tmp_path / "runs"), "--out", str(tmp_path / "o.csv"),
+            "--workers", "2", *extra]
+
+
+def test_lkv_runner_smoke_meta_and_timing(tmp_path, make_dataset):
+    import csv
+    seqs = make_dataset(tmp_path, n_seq=2, n_frames=40)
+    cfg = tmp_path / "lkv.json"
+    cfg.write_text(json.dumps({"carrier": "lkv", "vel_conf": 0.75, "vel_weight": 0.5}))
+    assert main(_lkv_args(tmp_path, seqs, cfg)) == 0
+    with open(tmp_path / "o.csv", newline="") as fh:
+        assert len(list(csv.DictReader(fh))) == 2 * 12
+    m = json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert m["tracker"] == "lkv"
+    assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+    assert "light_dets_sha256" not in m
+    from sdb.run_schedules import timing_path
+    jobs = json.loads(timing_path(tmp_path / "o.csv").read_text())["jobs"]
+    assert len(jobs) == 2 * 12
+    assert all(j["lk_steps"] > 0 and 0 <= j["vel_steps"] <= j["lk_steps"] for j in jobs)
+
+
+def test_lkv_runner_argument_errors(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1, n_frames=20)
+    cfg = tmp_path / "lkv.json"
+    cfg.write_text(json.dumps({"carrier": "lkv", "vel_conf": 0, "vel_weight": 0.5}))
+    with pytest.raises(SystemExit):
+        main(_lkv_args(tmp_path, seqs, cfg))                  # vel_conf 0 rejected
+    cfg.write_text(json.dumps({"carrier": "lkv", "vel_conf": 0.5, "vel_weight": 0.5}))
+    base = _lkv_args(tmp_path, seqs, cfg)
+    with pytest.raises(SystemExit):
+        main(base[:base.index("--carrier-config")] + base[base.index("--carrier-config") + 2:])
+    with pytest.raises(SystemExit):
+        main(_lkv_args(tmp_path, seqs, cfg, extra=("--light-dets", str(tmp_path))))
+
+
+def test_summarize_timing_copies_lkv_counts():
+    from sdb.run_schedules import summarize_timing
+    out = summarize_timing({"lk_steps": 10, "vel_steps": 3}, 5)
+    assert out["lk_steps"] == 10 and out["vel_steps"] == 3
+    assert "lk_steps" not in summarize_timing({}, 5)
