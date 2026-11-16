@@ -1183,3 +1183,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 08's first of two directions (K = 2) spent on one motion prior.
 - Evidence: research/designs/2026-11-16-gated-velocity-lk.md; research/decisions-log.md OC-104..OC-106
 - Source: conversation 2026-11-16.
+
+## 2026-11-16 · Gate-committed · G-0023 D12: paired bootstrap 95% CI lower bound of confidence-gated velocity LK stride 12 - LK stride 8 HOTA > -1 on SportsMOT val
+- Decision: Commit G-0023 before any D12 run: per SportsMOT val sequence, mean HOTA of the 12 candidate stride12 rows (results/d12_val_gate.csv) minus mean HOTA of the 8 LK stride8 rows (results/d10_val_lk.csv); lower bound of the 95% paired bootstrap CI (seed 20261113) > −1.
+- Why: Owner Ruling 2026-11-14 "Goal 08: LK with motion correction at stride 12 vs LK stride 8 on SportsMOT, three gates", kept for D12.
+- Cost if wrong: The second use of SportsMOT val spent on a carrier that only just passes; noticed at results-critique.
+- Evidence: research/gates/G-0023.toml @ 5c40c337ce38 sha256:664fbd7c2c8a9adca33806201a8c4572dbba38337f1bd644a6e2e3c8ad5d86bb
+- Source: research-gate §2, 2026-11-16.
+
+## 2026-11-16 · Gate-committed · G-0024 D12: mean per-sequence IDSW difference of confidence-gated velocity LK stride 12 - LK stride 8 <= 0 on SportsMOT val
+- Decision: Commit G-0024 before any D12 run: on the same two files, mean over the 45 val sequences of (candidate 12-phase mean IDSW − LK stride-8 8-phase mean IDSW) ≤ 0.
+- Why: Owner Ruling 2026-11-14 "Goal 08: LK with motion correction at stride 12 vs LK stride 8 on SportsMOT, three gates", kept for D12.
+- Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
+- Evidence: research/gates/G-0024.toml @ 5c40c337ce38 sha256:9d2efc4ae3ed8974e9a35e123eae18363ebd010722fe0f70e3945cb423c2921b
+- Source: research-gate §2, 2026-11-16.
+
+## 2026-11-16 · Gate-committed · G-0025 D12: mean per-sequence MOTA difference of confidence-gated velocity LK stride 12 - LK stride 8 >= 0 on SportsMOT val
+- Decision: Commit G-0025 before any D12 run: on the same two files, mean over the 45 val sequences of (candidate 12-phase mean MOTA − LK stride-8 8-phase mean MOTA) ≥ 0.
+- Why: Owner Ruling 2026-11-14 "Goal 08: LK with motion correction at stride 12 vs LK stride 8 on SportsMOT, three gates", kept for D12.
+- Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
+- Evidence: research/gates/G-0025.toml @ 5c40c337ce38 sha256:2590fe6fbf0da0bc52f110ed286428fce82b0f38b450d0bcaf60a8cbc4f3aae7
+- Source: research-gate §2, 2026-11-16.
