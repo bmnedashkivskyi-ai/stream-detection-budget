@@ -1204,3 +1204,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
 - Evidence: research/gates/G-0025.toml @ 5c40c337ce38 sha256:2590fe6fbf0da0bc52f110ed286428fce82b0f38b450d0bcaf60a8cbc4f3aae7
 - Source: research-gate §2, 2026-11-16.
+
+## 2026-11-16 · Ruling · Owner closes D12 after attempt 1 of 10
+- Decision: D12 is closed after 1 of its 10 dev attempts; attempts 2–10 are not run; no D12 run is made on SportsMOT val; G-0023, G-0024 and G-0025 stay committed without a [result].
+- Why: Owner chose option 1 ("Закрити D12 зараз (рекомендую)") when shown that attempt 01 failed all five pin conditions (proxy_d11_mota_diff −6.158483766843687, bar ≥ +1; proxy_d11_idsw_diff +4.552777777777778, bar ≤ 0; boot lower −1.8693332895030372, bar > −1), was below LK stride 12 on HOTA, MOTA and IDSW, and that a smaller dose of the same blend would move towards LK stride 12 rather than past it, at about 3.5 h per attempt.
+- Cost if wrong: Nine unused attempts (lower vel_conf or vel_weight) might have changed the sign of the effect and met the pin rule.
+- Evidence: research/designs/2026-11-16-gated-velocity-lk.iterations.md @ d43df44; results/d12_dev_attempt01.csv
+- Source: conversation 2026-11-16, owner answer "1".
+
+## 2026-11-16 · Direction-closed · D12 (Goal 08, direction 1): negative on the dev pin rule
+- Decision: Close D12 negative: 1 of 10 attempts, pin rule not met (proxy lines in the iteration log, exploratory dev); no gate evaluated; SportsMOT val not used by D12. Goal 08 has one direction left (K = 2), one negative so far (M = 3).
+- Why: Ruling "Owner closes D12 after attempt 1 of 10".
+- Cost if wrong: Goal 08's first direction closed without a val test.
+- Evidence: research/designs/2026-11-16-gated-velocity-lk.iterations.md; research/designs/2026-11-16-gated-velocity-lk.outcome.md; results/d12_dev_attempt01.csv @ d43df44
+- Source: conversation 2026-11-16.
