@@ -1239,3 +1239,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None beyond the audit's scope (numbers checked against the tracked output file, script not re-run).
 - Evidence: research/designs/2026-11-16-gated-velocity-lk.outcome.reaudit2.diff; research/diagnostics/d12_lk_gain_consistency_output.txt
 - Source: claim-audit (fresh auditor, scoped re-audit 2), 2026-11-16.
+
+## 2026-11-16 · Ruling · D12 code: a velocity needs detector boxes at least 12 frames apart
+- Decision: In carrier "lkv", a track's velocity exists only if its last two matched detector boxes are ≥ 12 frames apart (VEL_MIN_DF = 12, OC-107); D12 attempt 01 ran with this rule. The val-binding rules of OC-108 were never exercised (D12 closed on dev).
+- Why: The final code review found that in phases 1–11 the first interval after frame 1 is shorter than 12 frames, so detector jitter over 1–3 frames would have been extrapolated; OC-105's rationale assumes a 12-frame average.
+- Cost if wrong: Tracks born at frame 1 in phases 1–11 got no velocity for one extra interval; claims about D12 name this rule.
+- Evidence: research/decisions-log.md OC-107, OC-108; research/designs/2026-11-16-gated-velocity-lk.md; commit 3431998
+- Source: plan docs/superpowers/plans/2026-11-16-d12-gated-velocity.md, SDD ledger line "Ruling: Δf = p velocity → VEL_MIN_DF = 12 (OC-107) — the 12-frame-average rationale (OC-105) is false for 1–3 frame spans; fixed before any run — costs: tracks born at frame 1 in phases 1–11 get no velocity for one extra interval."
