@@ -35,7 +35,7 @@ def repo(tmp_path):
 
 
 def _guard(repo, ledger, cfg="configs/c.json"):
-    p = subprocess.run(["bash", "-c", f'source "{GUARD}"; pin_guard "$1" "$2"', "x", str(ledger), cfg],
+    p = subprocess.run(["bash", "-c", f'set -euo pipefail; source "{GUARD}"; pin_guard "$1" "$2"', "x", str(ledger), cfg],
                        cwd=repo, capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
 
@@ -132,3 +132,10 @@ def test_val_script_hardcodes_the_ledger_and_has_no_env_override():
     assert "pinned for G-0026" in GUARD.read_text()
     assert "--tracker lkb" in VAL.read_text()
     assert (ROOT / "scripts/d13_attempt.sh").read_text().count("--tracker lkb") == 1
+
+
+def test_attempt_script_refuses_dirty_sdb_before_the_first_run():
+    src = (ROOT / "scripts/d13_attempt.sh").read_text()
+    g = src.index('git status --porcelain -- sdb')
+    assert "git diff --quiet HEAD -- sdb" in src[:g + 60] and "exit 5" in src[g:g + 120]
+    assert g < src.index("run runs/") and g < src.index("run() {") and g < src.index("PY=")

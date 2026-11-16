@@ -94,7 +94,7 @@ def summarize_timing(tm: dict, frames: int) -> dict:
     for name in ("snap_pairs", "snap_vetoed",    # D10 light carrier
                  "consist_rejected", "reacq_snapped",   # D11
                  "lk_steps", "vel_steps",               # D12 lkv carrier
-                 "bg_frames", "masked_steps"):          # D13 lkb carrier
+                 "bg_frames", "masked_steps", "dropped_steps"):          # D13 lkb carrier
         if name in tm:
             out[name] = int(tm[name])
     for name in ("kalman_ms", "flow_ms"):

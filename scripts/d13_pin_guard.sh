@@ -14,9 +14,9 @@ pin_guard() {
   local csha entry pinc pin_tree head_tree
   csha=$(sha256sum "$cfg" | cut -d' ' -f1)
   entry=$(awk -v pin="$pin" '/^## /{p=($0 ~ pin)} p' "$ledger")
-  echo "$entry" | grep -q "$csha" \
+  grep -q "$csha" <<<"$entry" \
     || { echo "sha256 $csha of $cfg is not quoted in the pin Ruling entry of $ledger" >&2; return 5; }
-  pinc=$(echo "$entry" | sed "s/$csha//g" | grep -oE '(^|[^0-9a-f])[0-9a-f]{40}($|[^0-9a-f])' | head -1 | grep -oE '[0-9a-f]{40}' || true)
+  pinc=$(sed "s/$csha//g" <<<"$entry" | grep -oE '(^|[^0-9a-f])[0-9a-f]{40}($|[^0-9a-f])' | head -1 | grep -oE '[0-9a-f]{40}' || true)
   [ -n "$pinc" ] \
     || { echo "the pin Ruling entry quotes no 40-hex git commit (the dev attempt's git_commit)" >&2; return 5; }
   pin_tree=$(git rev-parse "$pinc:sdb" 2>/dev/null) \

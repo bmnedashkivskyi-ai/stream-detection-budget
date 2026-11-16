@@ -432,17 +432,18 @@ def background_motion(prev: np.ndarray, cur: np.ndarray, boxes: np.ndarray,
 
 def masked_flow_box(prev: np.ndarray, cur: np.ndarray, box: np.ndarray, bg: np.ndarray | None,
                     bg_tol: float, fg_min: float, s: float = FLOW_SCALE
-                    ) -> tuple[np.ndarray, float, np.ndarray, bool]:
+                    ) -> tuple[np.ndarray, float, np.ndarray, bool, bool]:
     """D13: flow_box with the background points dropped. The grid, forward-backward check and
     confidence are flow_box's. Among the kept points, fg = those with |d - bg| > bg_tol (strict,
     Euclidean, flow-scale px). If bg is not None and len(fg) >= max(MIN_POINTS, fg_min * len(kept)):
     the centre moves by the median displacement of fg and the scale is the median pairwise
-    distance ratio over fg clipped to [0.8, 1.25]; returns (box, conf, fb, True). Otherwise
-    flow_box's own output and False."""
+    distance ratio over fg clipped to [0.8, 1.25]; returns (box, conf, fb, True, dropped) with dropped =
+    len(fg) < len(kept) (at least one kept point was dropped as background; if not, the box equals
+    flow_box's). Otherwise flow_box's own output, False, False."""
     x1, y1, x2, y2 = box * s
     w, h = x2 - x1, y2 - y1
     if w < 2 or h < 2:
-        return box.copy(), 0.0, np.full(GRID * GRID, np.inf, np.float32), False
+        return box.copy(), 0.0, np.full(GRID * GRID, np.inf, np.float32), False, False
     gx = np.linspace(x1 + 0.1 * w, x2 - 0.1 * w, GRID)
     gy = np.linspace(y1 + 0.1 * h, y2 - 0.1 * h, GRID)
     p0 = np.stack(np.meshgrid(gx, gy), -1).reshape(-1, 1, 2).astype(np.float32)
@@ -452,13 +453,13 @@ def masked_flow_box(prev: np.ndarray, cur: np.ndarray, box: np.ndarray, bg: np.n
     ok = (st1.ravel() == 1) & (st2.ravel() == 1) & (fb < FB_MAX)
     conf = float(ok.mean())
     if ok.sum() < MIN_POINTS:
-        return box.copy(), conf, fb, False
+        return box.copy(), conf, fb, False, False
     a, b = p0.reshape(-1, 2)[ok], p1.reshape(-1, 2)[ok]
     if bg is not None:
         fg = np.linalg.norm((b - a) - np.asarray(bg, np.float64), axis=1) > bg_tol
         if int(fg.sum()) >= max(MIN_POINTS, fg_min * len(a)):
-            return _move_box(box, a[fg], b[fg], s), conf, fb, True
-    return _move_box(box, a, b, s), conf, fb, False
+            return _move_box(box, a[fg], b[fg], s), conf, fb, True, int(fg.sum()) < len(a)
+    return _move_box(box, a, b, s), conf, fb, False, False
 
 
 @dataclass
@@ -564,7 +565,8 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     carrier "lkb" (D13): per frame t >= 2 with tracks, background_motion from all track boxes (misses
     included, before this frame's step), then masked_flow_box per track with carrier_cfg's bg_tol /
     fg_min. With timing a dict, timing["lk_steps"] counts the track steps, ["bg_frames"] the frames
-    where bg exists and ["masked_steps"] the steps that took the foreground rule (all start at 0).
+    where bg exists and ["masked_steps"] the steps that took the foreground rule, ["dropped_steps"] those of them
+    where at least one kept point was dropped as background (all start at 0).
 
     snap_hook (carrier "light" only; Goal 07 dir 2 diagnostics; None = the output above,
     unchanged): on every non-call frame t >= 2 with tracks (frames without light boxes too) it
@@ -625,7 +627,7 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     prev = None
     flow_ms = timing.setdefault("flow_ms", []) if timing is not None else None
     if carrier == "lkb" and timing is not None:
-        for k in ("lk_steps", "bg_frames", "masked_steps"):
+        for k in ("lk_steps", "bg_frames", "masked_steps", "dropped_steps"):
             timing.setdefault(k, 0)
     for t, path in enumerate(frame_files, start=1):
         if dense:
@@ -646,11 +648,12 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                 if timing is not None:
                     timing["bg_frames"] += int(bg is not None)
                 for tr in tracks:
-                    tr.box, tr.conf, tr.fb, masked = masked_flow_box(
+                    tr.box, tr.conf, tr.fb, masked, dropped = masked_flow_box(
                         prev, cur, tr.box, bg, carrier_cfg["bg_tol"], carrier_cfg["fg_min"])
                     if timing is not None:
                         timing["lk_steps"] += 1
                         timing["masked_steps"] += int(masked)
+                        timing["dropped_steps"] += int(dropped)
         elif prev is not None:
             for tr in tracks:
                 old = tr.box

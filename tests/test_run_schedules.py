@@ -711,6 +711,7 @@ def test_lkb_runner_smoke_meta_and_timing(tmp_path, make_dataset):
     jobs = json.loads(timing_path(tmp_path / "o.csv").read_text())["jobs"]
     assert len(jobs) == 2 * 12
     assert all(j["lk_steps"] > 0 and 0 <= j["masked_steps"] <= j["lk_steps"]
+               and 0 <= j["dropped_steps"] <= j["masked_steps"]
                and 0 < j["bg_frames"] <= 39 for j in jobs)
 
 
@@ -732,6 +733,6 @@ def test_lkb_runner_argument_errors(tmp_path, make_dataset):
 
 def test_summarize_timing_copies_lkb_counts():
     from sdb.run_schedules import summarize_timing
-    out = summarize_timing({"lk_steps": 10, "bg_frames": 7, "masked_steps": 3}, 5)
-    assert (out["lk_steps"], out["bg_frames"], out["masked_steps"]) == (10, 7, 3)
+    out = summarize_timing({"lk_steps": 10, "bg_frames": 7, "masked_steps": 3, "dropped_steps": 2}, 5)
+    assert (out["lk_steps"], out["bg_frames"], out["masked_steps"], out["dropped_steps"]) == (10, 7, 3, 2)
     assert "bg_frames" not in summarize_timing({}, 5)

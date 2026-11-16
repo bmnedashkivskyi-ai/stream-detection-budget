@@ -8,6 +8,8 @@
 #   Ruling 2026-11-12 "Evaluation resumable by phase"); a pass without state starts fresh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+git diff --quiet HEAD -- sdb && [ -z "$(git status --porcelain -- sdb)" ] \
+  || { echo "sdb/ dirty; commit first" >&2; exit 5; }
 NN=${1:?usage: scripts/d13_attempt.sh NN}; CFG=configs/d13_attempt$NN.json
 test -f "$CFG" || { echo "config $CFG missing" >&2; exit 2; }
 PY=".venv/bin/python -X faulthandler"
