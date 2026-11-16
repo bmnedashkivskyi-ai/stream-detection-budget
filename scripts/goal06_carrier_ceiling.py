@@ -2,7 +2,8 @@
 
 How much HOTA can any box carrier add at fixed stride 12? The LK tracker of sdb/track.py
 is run unchanged (detector calls, IoU matching, births, removal), except that between
-calls each box is moved by an ORACLE carrier that reads DanceTrack GT:
+calls each box is moved by an ORACLE carrier that reads the dev GT (DanceTrack; SportsMOT
+train for Goal 08 via ORACLE_DATA / ORACLE_DETS):
   for a box b at frame t-1, take the GT box g of frame t-1 with the largest IoU with b
   (IoU >= 0.3) whose id is also present at frame t; then
   mode "full":  b is mapped by the per-axis affine map taking g(t-1) to g(t)
@@ -24,8 +25,11 @@ from pathlib import Path
 
 import numpy as np
 
-DATA = Path("data/dancetrack/train1")
-DETS = Path("runs/dets/train1")
+import os
+
+# Goal 08 reuses this script on SportsMOT train: ORACLE_DATA / ORACLE_DETS (defaults: Goal 06).
+DATA = Path(os.environ.get("ORACLE_DATA", "data/dancetrack/train1"))
+DETS = Path(os.environ.get("ORACLE_DETS", "runs/dets/train1"))
 MODES = ("full", "trans")
 
 

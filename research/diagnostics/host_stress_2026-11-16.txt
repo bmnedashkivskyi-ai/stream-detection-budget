@@ -1,0 +1,14 @@
+cpu0: OK=75 MISMATCH=0 EXC=0 SIG=0
+cpu1: OK=75 MISMATCH=0 EXC=0 SIG=0
+cpu2: OK=74 MISMATCH=0 EXC=0 SIG=0
+cpu3: OK=74 MISMATCH=0 EXC=0 SIG=0
+cpu4: OK=74 MISMATCH=0 EXC=0 SIG=0
+cpu5: OK=74 MISMATCH=0 EXC=0 SIG=0
+cpu6: OK=74 MISMATCH=0 EXC=0 SIG=0
+cpu7: OK=74 MISMATCH=0 EXC=1 SIG=0
+cpu8: OK=74 MISMATCH=0 EXC=0 SIG=0
+cpu9: OK=74 MISMATCH=0 EXC=0 SIG=0
+cpu10: OK=75 MISMATCH=0 EXC=0 SIG=0
+cpu11: OK=74 MISMATCH=0 EXC=0 SIG=0
+total: OK=891 MISMATCH=0 EXC=1 SIG=0
+07:59:32 cpu7 oracle_full_stride12_p9 EXC rc=1 input operand has more dimensions than allowed by the axis remapping     actually_matched_mask = similarity[match_rows, match_cols] >= alpha - np.finfo('float').eps |                             ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^ | ValueError: input operand has more dimensions than allowed by the axis remapping
