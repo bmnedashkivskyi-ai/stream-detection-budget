@@ -1,0 +1,4 @@
+SportsMOT train, 45 sequences; K 12; moved >= 0.15 side; background grid 24x14 outside GT boxes
+all moved intervals: n 22581; LK motion closer to background than to GT: 0.178; median |bg|/|G| 1.012; median projection of bg on G 0.806
+lagging (gain < 0.5): n 2663; LK motion closer to background than to GT: 0.679; median |bg|/|G| 0.619; median projection of bg on G -0.158
+following (gain >= 0.8): n 16809; LK motion closer to background than to GT: 0.090; median |bg|/|G| 1.074; median projection of bg on G 0.999

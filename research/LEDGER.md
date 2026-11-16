@@ -1246,3 +1246,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Tracks born at frame 1 in phases 1–11 got no velocity for one extra interval; claims about D12 name this rule.
 - Evidence: research/decisions-log.md OC-107, OC-108; research/designs/2026-11-16-gated-velocity-lk.md; commit 3431998
 - Source: plan docs/superpowers/plans/2026-11-16-d12-gated-velocity.md, SDD ledger line "Ruling: Δf = p velocity → VEL_MIN_DF = 12 (OC-107) — the 12-frame-average rationale (OC-105) is false for 1–3 frame spans; fixed before any run — costs: tracks born at frame 1 in phases 1–11 get no velocity for one extra interval."
+
+## 2026-11-16 · Ruling · Goal 08 direction 2 (D13): background-masked LK; Goal reading; N = 10 and D11's pin rule
+- Decision: D13 masks out, in each track's LK step, grid points that move like the background (median LK motion of a frame grid outside all track boxes); a correction that uses the expensive detector's track boxes as a person/background mask and image motion outside them, with no second detector and nothing learned, counts as inside Goal 08 (OC-109). N = 10 dev attempts on the 45 SportsMOT train sequences; pin rule as D11 (Ruling 2026-11-13 "Goal 07 direction 2 (D11): pin rule with a MOTA margin"; seed 20261113).
+- Why: Owner asked for the design without questions ("починай"), then answered "так" to: "Do you approve D13 with this reading of the Goal and N = 10 under D11's selection rule?" (asked in Ukrainian), after being shown the grounding (MOTA loss of LK stride 12 is localisation, FN and FP up by about 9 thousand each; when LK lags, its motion is closer to the background's in an exploratory 67.9% of moved intervals).
+- Cost if wrong: Goal 08's last direction (K = 2) spent on a correction the Goal did not mean, or on a mask that drops the person's own points when the camera follows them.
+- Evidence: research/designs/2026-11-16-background-masked-lk.md; research/diagnostics/goal08_mota_decomp_output.txt; research/diagnostics/goal08_lk_background_pull_output.txt; research/decisions-log.md OC-109..OC-111
+- Source: conversation 2026-11-16.
+
+## 2026-11-16 · Direction-opened · D13 (Goal 08, direction 2 of K = 2): LK with background-motion masking at stride 12 on SportsMOT
+- Decision: Open D13 as written in its Design Note: carrier "lkb" (bg_tol, fg_min; attempt 01: 1.0, 0.25, after a counters-only pre-flight, OC-110); dev all 45 SportsMOT train sequences, base results/d10_dev_base.csv; N = 10; pin rule per the Ruling above; proposed gates G-0026 (HOTA CI lower > −1), G-0027 (mean IDSW difference ≤ 0), G-0028 (mean MOTA difference ≥ 0) on SportsMOT val (second use), committed with the plan before attempt 1; LK stride-8 val arm results/d10_val_lk.csv. Designed around D12's negative.
+- Why: Ruling above; design calls OC-109..OC-111; builder check one round.
+- Cost if wrong: Goal 08's last direction (K = 2); a negative leads to a Concept-review.
+- Evidence: research/designs/2026-11-16-background-masked-lk.md; research/designs/2026-11-16-gated-velocity-lk.outcome.md
+- Source: conversation 2026-11-16.

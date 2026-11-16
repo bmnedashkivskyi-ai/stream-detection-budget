@@ -1,0 +1,13 @@
+SportsMOT train, 45 sequences; per sequence the mean over phases, then the sum over sequences
+| arm | GT | CLR_TP | CLR_FN | CLR_FP | IDSW | Frag | MOTA (pooled) |
+|---|---|---|---|---|---|---|---|
+| LK stride8 | 312579.0 | 273395.4 | 39183.6 | 968404.8 | 3540.4 | 6665.4 | -223.48 |
+| LK stride12 | 312579.0 | 264406.5 | 48172.5 | 977455.2 | 3657.2 | 7000.5 | -229.29 |
+stride12 - stride8, summed over sequences (share of GT boxes in MOTA points):
+  CLR_FN: +8988.9 (-2.876 MOTA points)
+  CLR_FP: +9050.5 (-2.895 MOTA points)
+  IDSW: +116.8 (-0.037 MOTA points)
+  Frag: +335.1
+  per-sequence MOTA contribution of CLR_FN: mean -2.892, lower on 45/45
+  per-sequence MOTA contribution of CLR_FP: mean -2.867, lower on 45/45
+  per-sequence MOTA contribution of IDSW: mean -0.023, lower on 22/45
