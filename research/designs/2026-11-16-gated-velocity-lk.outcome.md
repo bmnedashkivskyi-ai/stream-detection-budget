@@ -54,11 +54,14 @@ per-sequence quartiles of an exploratory 0.068, 0.084 and 0.109.
 
 ## Grounding behind the design (exploratory, existing LK, no D12 code)
 `research/diagnostics/d12_lk_gain_consistency_output.txt`: with GT boxes
-carried by LK over 12-frame intervals on the same 45 sequences, LK followed a
-median of an exploratory 0.962 of the GT centre motion; under-following was
-not stable per person (ICC(1) an exploratory 0.058); intervals whose lowest
-LK confidence was below 0.75 had a GT-motion share below 0.5 in an
-exploratory 25–33% of cases, against an exploratory 3.2% at confidence ≥ 0.9.
+carried by LK over 12-frame intervals on the same 45 sequences, on intervals
+where the GT centre moved at least 0.15 of the box side, LK's median
+projection gain on the GT centre motion was an exploratory 0.962; the
+projection gain on moved intervals was not stable per person (ICC(1) an
+exploratory 0.058, over ids with at least 3 moved intervals); among moved
+intervals, those whose lowest LK confidence was below 0.75 had a projection
+gain below 0.5 in an exploratory 24.9–33.1% of cases (three confidence bins),
+against an exploratory 3.2% at confidence ≥ 0.9.
 
 ## What this does not show
 Which blended steps helped and which hurt (a per-step GT analysis was not

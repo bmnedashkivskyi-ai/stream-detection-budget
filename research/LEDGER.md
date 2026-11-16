@@ -1218,3 +1218,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 08's first direction closed without a val test.
 - Evidence: research/designs/2026-11-16-gated-velocity-lk.iterations.md; research/designs/2026-11-16-gated-velocity-lk.outcome.md; results/d12_dev_attempt01.csv @ d43df44
 - Source: conversation 2026-11-16.
+
+## 2026-11-16 · Ruling · claim-audit: research/designs/2026-11-16-gated-velocity-lk.outcome.md — blocking
+- Decision: Verdict "Verdict: blocking". Findings: TOO BROAD: "LK followed a median of an exploratory 0.962 of the GT centre motion" → "on 12-frame intervals where the GT centre moved at least 0.15 of the box side, LK's median projection gain on the GT centre motion was an exploratory 0.962". No ORPHAN.
+- Why: Auditor: "The filter is omitted".
+- Cost if wrong: The sentence would state LK's following over all intervals, not the moving ones measured.
+- Evidence: research/designs/2026-11-16-gated-velocity-lk.outcome.md @ 5482320; research/diagnostics/d12_lk_gain_consistency_output.txt
+- Source: claim-audit (fresh auditor, whole artifact), 2026-11-16.
+
+## 2026-11-16 · Ruling · claim-audit: research/designs/2026-11-16-gated-velocity-lk.outcome.md (re-audit 1) — blocking
+- Decision: Verdict "Verdict: blocking". Previous finding (0.962 sentence) resolved. New findings in the changed paragraph: TOO BROAD: "under-following was not stable per person (ICC(1) an exploratory 0.058)" → "the projection gain on moved intervals was not stable per person (ICC(1) an exploratory 0.058, over ids with at least 3 moved intervals)"; TOO BROAD: "intervals whose lowest LK confidence was below 0.75 had a GT-motion share below 0.5 in an exploratory 25–33% of cases, against an exploratory 3.2% at confidence ≥ 0.9" → "among moved intervals, those whose lowest LK confidence was below 0.75 had a projection gain below 0.5 in an exploratory 25–33% of cases (three bins: 24.9%, 29.5%, 33.1%), against an exploratory 3.2% at confidence ≥ 0.9". No ORPHAN.
+- Why: Auditor: "it was computed on the gain itself, not on under-following"; "'intervals' here is unfiltered after the semicolon and 'GT-motion share' is not the measured quantity".
+- Cost if wrong: The paragraph would name a broader quantity and population than measured.
+- Evidence: research/designs/2026-11-16-gated-velocity-lk.outcome.reaudit1.diff; research/diagnostics/d12_lk_gain_consistency_output.txt
+- Source: claim-audit (fresh auditor, scoped re-audit 1), 2026-11-16.
+
+## 2026-11-16 · Ruling · claim-audit: research/designs/2026-11-16-gated-velocity-lk.outcome.md (re-audit 2) — clear
+- Decision: Verdict "Verdict: clear". Previous findings: the 0.962 sentence (audit 1), the ICC(1) sentence and the confidence-bin sentence (re-audit 1) "resolved". No ORPHAN, no TOO BROAD.
+- Why: Auditor: "the quantity, population and filter all match what was measured".
+- Cost if wrong: None beyond the audit's scope (numbers checked against the tracked output file, script not re-run).
+- Evidence: research/designs/2026-11-16-gated-velocity-lk.outcome.reaudit2.diff; research/diagnostics/d12_lk_gain_consistency_output.txt
+- Source: claim-audit (fresh auditor, scoped re-audit 2), 2026-11-16.
