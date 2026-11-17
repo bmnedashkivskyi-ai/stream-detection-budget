@@ -1,0 +1,13 @@
+--- a/research/goal-09-masked-lk-vs-lk12.md
++++ b/research/goal-09-masked-lk-vs-lk12.md
+@@ -46,8 +46,8 @@
+   −8.15], fewer on an exploratory 31 of 45). The configuration was chosen on these
+   sequences, so the dev numbers are optimistic.
+ - D13 attempt 02 (bg_tol 0.5) on the same sequences also had exploratory
+-  mean per-sequence differences above LK stride 12 on HOTA, MOTA and IDSW
+-  (12-phase means; D13 outcome note).
++  mean per-sequence differences against LK stride 12 of higher HOTA and
++  MOTA and fewer IDSW (12-phase means; D13 outcome note).
+ 
+ ## Stop rules
+ - Max directions K: 1

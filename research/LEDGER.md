@@ -1330,3 +1330,38 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The Goal note's status would state more than the two dev-only directions support.
 - Evidence: research/goal-08-lk-motion-correction.md; research/goal-08-lk-motion-correction.closure.diff
 - Source: claim-audit, fresh auditor, 2026-11-17.
+
+## 2026-11-17 · Ruling · Goal 09: background-masked LK vs LK at the same stride 12 on SportsMOT, three gates, D13 attempt 01 configuration
+- Decision: Goal 09 asks whether D13's background-masked LK (configs/d13_attempt01.json, fixed; no new dev attempts) carries boxes better than plain LK at the same fixed stride of 12. Gates on SportsMOT val (second use), per-sequence 12-phase mean lkb − 12-phase mean LK: HOTA, lower bound of the 95% paired bootstrap CI > 0; mean MOTA difference > 0; mean IDSW difference ≤ 0; DetA reported, not gated. K = 1, M = 3, no GPU, to 2026-11-21.
+- Why: Owner chose hypothesis "2" from the list of remaining hypotheses, then "HOTA+MOTA+IDSW (Recommended)", "Спроба 01 без нових (Recommended)", "K=1, до 2026-11-21 (Recommended)" and "Так, SportsMOT val вдруге (Recommended)".
+- Cost if wrong: SportsMOT val is used a second time on a configuration chosen as the best of 2 on dev; a pass answers a carrier question at equal calls, not a call-savings question.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md; research/diagnostics/goal09_dev_vs_lk12_output.txt
+- Source: conversation 2026-11-17.
+
+## 2026-11-17 · Goal-opened · Background-masked LK vs plain LK at the same fixed stride 12 on SportsMOT
+- Decision: Open Goal 09 with K = 1, M = 3, no GPU, to 2026-11-21.
+- Why: The Ruling above.
+- Cost if wrong: As in the Ruling above.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md
+- Source: conversation 2026-11-17.
+
+## 2026-11-17 · Ruling · claim-audit: research/goal-09-masked-lk-vs-lk12.md — blocking
+- Decision: Verdict "Verdict: blocking (two TOO BROAD, no ORPHAN)". Findings: "D13 (Goal 08, direction 2), closed negative against LK stride 8 (…)" → TOO BROAD (closed on the dev pin rule after 2 of 10 dev attempts, no gate, no val); "D13 attempt 02 (bg_tol 0.5) on the same sequences was also above LK stride 12 on HOTA, MOTA and IDSW (D13 outcome note)." → TOO BROAD (exploratory dev only, label in another sentence). All numbers sourced.
+- Why: Auditor: "The sentence states this as an unqualified finding, and the nearest caveat is in another sentence."
+- Cost if wrong: The Goal note would state dev-only results as findings.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md (working tree); fix in research/goal-09-masked-lk-vs-lk12.reaudit1.diff (also labels the "of 45" counts)
+- Source: claim-audit, fresh auditor, 2026-11-17.
+
+## 2026-11-17 · Ruling · claim-audit: research/goal-09-masked-lk-vs-lk12.md (re-audit 1) — blocking
+- Decision: Verdict "Verdict: blocking". First finding resolved; second "not resolved: the "exploratory" label and the 12-phase-mean scoping were added, but "above ... on IDSW" is false in direction (the difference is −10.89)".
+- Why: Auditor narrower wording: "had exploratory mean per-sequence differences against LK stride 12 of higher HOTA and MOTA and fewer IDSW (12-phase means; D13 outcome note)."
+- Cost if wrong: The note would misstate the direction of the IDSW difference.
+- Evidence: research/goal-09-masked-lk-vs-lk12.reaudit1.diff; fix in research/goal-09-masked-lk-vs-lk12.reaudit2.diff
+- Source: claim-audit, fresh auditor, 2026-11-17.
+
+## 2026-11-17 · Ruling · claim-audit: research/goal-09-masked-lk-vs-lk12.md (re-audit 2) — clear
+- Decision: Verdict "Verdict: clear" on the scoped re-audit of research/goal-09-masked-lk-vs-lk12.reaudit2.diff; previous finding (IDSW direction) → "resolved".
+- Why: Auditor: "the new wording says "higher HOTA and MOTA and fewer IDSW", and this matches the outcome note's signs."
+- Cost if wrong: The Goal note would misstate a dev result.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md; research/goal-09-masked-lk-vs-lk12.reaudit1.diff; research/goal-09-masked-lk-vs-lk12.reaudit2.diff
+- Source: claim-audit, fresh auditor, 2026-11-17.
