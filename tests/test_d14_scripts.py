@@ -146,7 +146,7 @@ def test_guard_refuses_gate_stats_plus_other_sdb_change(repo):
 
 def test_val_script_hardcodes_the_ledger_and_has_no_env_override():
     src = VAL.read_text()
-    assert re.search(r"pin_guard14\s+research/LEDGER\.md\s", src)
+    assert re.search(r"^pin_guard14 research/LEDGER\.md configs/d13_attempt01\.json \|\|", src, re.M)
     assert re.search(r"^\. scripts/d14_pin_guard\.sh", src, re.M)
     env = set(re.findall(r"\$\{?(D14_[A-Z_]+)", src)) | set(re.findall(r"\b(D14_[A-Z_]+)=", src))
     assert env == {"D14_RESUME"}

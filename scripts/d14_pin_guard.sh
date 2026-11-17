@@ -20,7 +20,8 @@ pin_guard14() {
   entry=$(awk -v pin="$pin" '/^## /{p=($0 ~ pin)} p' "$ledger")
   grep -q "$csha" <<<"$entry" \
     || { echo "sha256 $csha of $cfg is not quoted in the pin Ruling entry of $ledger" >&2; return 5; }
-  sed "s/$csha//g" <<<"$entry" | grep -qE "(^|[^0-9a-f])$pinc($|[^0-9a-f])" \
+  local rest; rest=$(sed "s/$csha//g" <<<"$entry")
+  grep -qE "(^|[^0-9a-f])$pinc($|[^0-9a-f])" <<<"$rest" \
     || { echo "the pin Ruling entry does not quote the pinned 40-hex git commit $pinc" >&2; return 5; }
   git rev-parse --verify -q "$pinc^{commit}" >/dev/null \
     || { echo "pinned commit $pinc not found" >&2; return 5; }

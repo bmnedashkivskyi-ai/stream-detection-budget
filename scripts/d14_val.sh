@@ -40,7 +40,8 @@ run_arm() { # $1 runs dir, $2 out csv, $3... tracker arguments
   taskset -c 0-6,8-11 $PY -m sdb.run_schedules --data data/sportsmot/val --dets $DETS --seqs $SEQS \
     "$@" --schedules stride12 --runs "$runs" --out "$out" --workers 4 $R >> "$runs.log" 2>&1 \
     || { tail -20 "$runs.log" >&2; exit 1; }
-  test "$(($(wc -l < "$out")-1))" -eq 540   # 45 sequences x 12 phases
+  test "$(($(wc -l < "$out")-1))" -eq 540 \
+    || { echo "$out: expected 540 rows (45 sequences x 12 phases)" >&2; exit 1; }
 }
 LK=results/d14_val_lk12.csv; LKB=results/d14_val_lkb.csv
 run_arm runs/d14_val/lk12_A $LK --tracker lk
