@@ -1,0 +1,10 @@
+| arm | HOTA | DetA | AssA | MOTA | IDF1 | IDSW |
+|---|---|---|---|---|---|---|
+| LK stride 8 | 25.87 | 21.80 | 32.83 | -243.14 | 24.20 | 78.67 |
+| LK stride 12 | 24.45 | 20.83 | 30.74 | -248.93 | 23.29 | 81.27 |
+| D13 attempt 02 s12 | 24.94 | 20.89 | 31.84 | -246.97 | 23.90 | 70.38 |
+vs LK stride 8: HOTA -0.93 (better on 6/45); DetA -0.91 (better on 0/45); AssA -0.99 (better on 13/45); MOTA -3.82 (better on 0/45); IDF1 -0.30 (better on 18/45); IDSW -8.30 (better on 40/45)
+vs LK stride 12: HOTA +0.49 (better on 37/45); DetA +0.06 (better on 25/45); AssA +1.10 (better on 37/45); MOTA +1.96 (better on 37/45); IDF1 +0.62 (better on 41/45); IDSW -10.89 (better on 40/45)
+masked_steps / carried track steps (all tracks, misses included): 9193781 / 21509560 = 0.4274; per-sequence quartiles 0.3338 0.4185 0.4888
+dropped_steps / carried track steps (all tracks, misses included): 5629107 / 21509560 = 0.2617; per-sequence quartiles 0.2044 0.2446 0.2868
+frames with a background estimate (sum over jobs): 342348
