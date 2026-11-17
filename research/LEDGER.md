@@ -1309,3 +1309,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A grounding sentence in the outcome note would still describe a wider population than was measured.
 - Evidence: research/designs/2026-11-16-background-masked-lk.outcome.md; research/designs/2026-11-16-background-masked-lk.outcome.reaudit1.diff
 - Source: claim-audit, fresh auditor, 2026-11-17.
+
+## 2026-11-17 · Concept-review · Goal 08 after D12 and D13 (K = 2 reached)
+- Decision: Concept review of Goal 08 at K = 2. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: Both directions closed negative on the dev pin rule, neither reached val. D12 (confidence-gated detector-box velocity) failed all five pin conditions after 1 of 10 attempts and was below LK stride 12 (outcome note research/designs/2026-11-16-gated-velocity-lk.outcome.md, claim audit clear). D13 (background-masked LK) held the IDSW condition and failed the HOTA and MOTA conditions after 2 of 10 attempts; it was above LK stride 12 on HOTA, MOTA and IDSW but below LK stride 8 on MOTA and DetA (outcome note research/designs/2026-11-16-background-masked-lk.outcome.md, claim audit clear). G-0023..G-0028 have no [result]; SportsMOT val has been used once (G-0018, G-0019). Calendar budget runs to 2026-11-21.
+- Cost if wrong: Continuing needs a K raise and a new direction against the same val (second use) within four days; revising spends set-up time; refuting closes the question within the tested scope (two correction rules, dev only).
+- Evidence: research/goal-08-lk-motion-correction.md; the two outcome notes above; research/designs/2026-11-16-background-masked-lk.iterations.md; research/diagnostics/goal08_ceiling_summary_dev.txt
+- Source: research-cycle step 8.
