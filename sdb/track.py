@@ -38,6 +38,8 @@ FB_MAX = 1.0        # px, at flow resolution
 FLOW_SCALE = 0.5    # frames are downscaled by this factor for flow
 VEL_MIN_DF = 12     # D12 (OC-107): a velocity needs matched detector boxes >= this many frames apart
 MIN_POINTS = 4      # fewer surviving points: the box is not moved
+BG_GRID = (24, 14)  # D13: background grid points (x, y) over 3%..97% of the flow-scale frame
+BG_MIN_POINTS = 8   # D13: fewer kept background points: no background motion on this frame
 LK_PARAMS = dict(winSize=(15, 15), maxLevel=3,
                  criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 20, 0.03))
 
@@ -70,6 +72,23 @@ def match(tracks: np.ndarray, dets: np.ndarray, thr: float = IOU_MATCH):
             [j for j in range(len(dets)) if j not in md])
 
 
+def _move_box(box: np.ndarray, a: np.ndarray, b: np.ndarray, s: float) -> np.ndarray:
+    """The box (full-res) moved by the median displacement of the point pairs a -> b (flow-scale
+    px) and scaled by their median pairwise distance ratio clipped to [0.8, 1.25]."""
+    x1, y1, x2, y2 = box * s
+    w, h = x2 - x1, y2 - y1
+    d = np.median(b - a, axis=0)
+    i, j = np.triu_indices(len(a), 1)
+    da = np.linalg.norm(a[i] - a[j], axis=1)
+    db = np.linalg.norm(b[i] - b[j], axis=1)
+    valid = da > 1e-3
+    scale = float(np.median(db[valid] / da[valid])) if valid.any() else 1.0
+    scale = float(np.clip(scale, 0.8, 1.25))
+    cx, cy = (x1 + x2) / 2 + d[0], (y1 + y2) / 2 + d[1]
+    return np.array([cx - w * scale / 2, cy - h * scale / 2,
+                     cx + w * scale / 2, cy + h * scale / 2], np.float32) / s
+
+
 def flow_box(prev: np.ndarray, cur: np.ndarray, box: np.ndarray, s: float = FLOW_SCALE
              ) -> tuple[np.ndarray, float, np.ndarray]:
     """Move one box (full-res coords) from gray frame prev to cur (both at scale s).
@@ -90,17 +109,7 @@ def flow_box(prev: np.ndarray, cur: np.ndarray, box: np.ndarray, s: float = FLOW
     if ok.sum() < MIN_POINTS:
         return box.copy(), conf, fb
     a, b = p0.reshape(-1, 2)[ok], p1.reshape(-1, 2)[ok]
-    d = np.median(b - a, axis=0)
-    i, j = np.triu_indices(len(a), 1)
-    da = np.linalg.norm(a[i] - a[j], axis=1)
-    db = np.linalg.norm(b[i] - b[j], axis=1)
-    valid = da > 1e-3
-    scale = float(np.median(db[valid] / da[valid])) if valid.any() else 1.0
-    scale = float(np.clip(scale, 0.8, 1.25))
-    cx, cy = (x1 + x2) / 2 + d[0], (y1 + y2) / 2 + d[1]
-    nb = np.array([cx - w * scale / 2, cy - h * scale / 2,
-                   cx + w * scale / 2, cy + h * scale / 2], np.float32) / s
-    return nb, conf, fb
+    return _move_box(box, a, b, s), conf, fb
 
 
 CARRIER_KEYS = ("carrier", "flow_scale", "num_flow_updates", "inner", "scale_est", "agg")
@@ -374,6 +383,85 @@ def velocity_step(lk_box: np.ndarray, old_box: np.ndarray, conf: float,
     return np.concatenate([c_new - half, c_new + half]).astype(np.float32), True
 
 
+LKB_KEYS = ("carrier", "bg_tol", "fg_min")
+
+
+def parse_lkb_config(path: Path) -> tuple[dict, str]:
+    """Parse and validate a D13 lkb carrier config JSON; returns (cfg, sha256 of the bytes).
+
+    Keys (all required, unknown keys rejected): carrier "lkb", bg_tol > 0 and finite (px per frame
+    at flow scale), fg_min 0 < x <= 1. Bools are rejected."""
+    raw = Path(path).read_bytes()
+    cfg = json.loads(raw)
+    if not isinstance(cfg, dict) or set(cfg) != set(LKB_KEYS):
+        raise ValueError(f"{path}: keys must be exactly {list(LKB_KEYS)}, got "
+                         f"{sorted(cfg) if isinstance(cfg, dict) else type(cfg).__name__}")
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    if cfg["carrier"] != "lkb":
+        raise ValueError(f"{path}: carrier must be 'lkb'")
+    if not num(cfg["bg_tol"]) or not np.isfinite(cfg["bg_tol"]) or not cfg["bg_tol"] > 0:
+        raise ValueError(f"{path}: bg_tol must be a finite number > 0")
+    if not num(cfg["fg_min"]) or not 0 < cfg["fg_min"] <= 1:
+        raise ValueError(f"{path}: fg_min must satisfy 0 < fg_min <= 1")
+    return cfg, hashlib.sha256(raw).hexdigest()
+
+
+def background_motion(prev: np.ndarray, cur: np.ndarray, boxes: np.ndarray,
+                      s: float = FLOW_SCALE) -> np.ndarray | None:
+    """D13: median forward-backward-checked LK displacement (flow-scale px, shape (2,)) of a frame
+    grid outside all boxes (N,4 full-res; boundary inclusive), or None with fewer than
+    BG_MIN_POINTS kept points. prev and cur are gray frames at scale s."""
+    h, w = prev.shape[:2]
+    gx = np.linspace(0.03 * w, 0.97 * w, BG_GRID[0])
+    gy = np.linspace(0.03 * h, 0.97 * h, BG_GRID[1])
+    pts = np.stack(np.meshgrid(gx, gy), -1).reshape(-1, 2)
+    inside = np.zeros(len(pts), bool)
+    for x1, y1, x2, y2 in np.asarray(boxes, np.float64).reshape(-1, 4) * s:
+        inside |= (pts[:, 0] >= x1) & (pts[:, 0] <= x2) & (pts[:, 1] >= y1) & (pts[:, 1] <= y2)
+    p0 = pts[~inside].reshape(-1, 1, 2).astype(np.float32)
+    if len(p0) < BG_MIN_POINTS:
+        return None
+    p1, st1, _ = cv2.calcOpticalFlowPyrLK(prev, cur, p0, None, **LK_PARAMS)
+    p0b, st2, _ = cv2.calcOpticalFlowPyrLK(cur, prev, p1, None, **LK_PARAMS)
+    fb = np.linalg.norm((p0 - p0b).reshape(-1, 2), axis=1)
+    ok = (st1.ravel() == 1) & (st2.ravel() == 1) & (fb < FB_MAX)
+    if ok.sum() < BG_MIN_POINTS:
+        return None
+    return np.median((p1 - p0).reshape(-1, 2)[ok], axis=0)
+
+
+def masked_flow_box(prev: np.ndarray, cur: np.ndarray, box: np.ndarray, bg: np.ndarray | None,
+                    bg_tol: float, fg_min: float, s: float = FLOW_SCALE
+                    ) -> tuple[np.ndarray, float, np.ndarray, bool, bool]:
+    """D13: flow_box with the background points dropped. The grid, forward-backward check and
+    confidence are flow_box's. Among the kept points, fg = those with |d - bg| > bg_tol (strict,
+    Euclidean, flow-scale px). If bg is not None and len(fg) >= max(MIN_POINTS, fg_min * len(kept)):
+    the centre moves by the median displacement of fg and the scale is the median pairwise
+    distance ratio over fg clipped to [0.8, 1.25]; returns (box, conf, fb, True, dropped) with dropped =
+    len(fg) < len(kept) (at least one kept point was dropped as background; if not, the box equals
+    flow_box's). Otherwise flow_box's own output, False, False."""
+    x1, y1, x2, y2 = box * s
+    w, h = x2 - x1, y2 - y1
+    if w < 2 or h < 2:
+        return box.copy(), 0.0, np.full(GRID * GRID, np.inf, np.float32), False, False
+    gx = np.linspace(x1 + 0.1 * w, x2 - 0.1 * w, GRID)
+    gy = np.linspace(y1 + 0.1 * h, y2 - 0.1 * h, GRID)
+    p0 = np.stack(np.meshgrid(gx, gy), -1).reshape(-1, 1, 2).astype(np.float32)
+    p1, st1, _ = cv2.calcOpticalFlowPyrLK(prev, cur, p0, None, **LK_PARAMS)
+    p0b, st2, _ = cv2.calcOpticalFlowPyrLK(cur, prev, p1, None, **LK_PARAMS)
+    fb = np.linalg.norm((p0 - p0b).reshape(-1, 2), axis=1).astype(np.float32)
+    ok = (st1.ravel() == 1) & (st2.ravel() == 1) & (fb < FB_MAX)
+    conf = float(ok.mean())
+    if ok.sum() < MIN_POINTS:
+        return box.copy(), conf, fb, False, False
+    a, b = p0.reshape(-1, 2)[ok], p1.reshape(-1, 2)[ok]
+    if bg is not None:
+        fg = np.linalg.norm((b - a) - np.asarray(bg, np.float64), axis=1) > bg_tol
+        if int(fg.sum()) >= max(MIN_POINTS, fg_min * len(a)):
+            return _move_box(box, a[fg], b[fg], s), conf, fb, True, int(fg.sum()) < len(a)
+    return _move_box(box, a, b, s), conf, fb, False, False
+
+
 @dataclass
 class Track:
     tid: int
@@ -474,6 +562,12 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     velocity. With timing a dict, timing["lk_steps"] counts the track LK steps and
     timing["vel_steps"] those where the velocity was blended in. Track conf stays the LK conf.
 
+    carrier "lkb" (D13): per frame t >= 2 with tracks, background_motion from all track boxes (misses
+    included, before this frame's step), then masked_flow_box per track with carrier_cfg's bg_tol /
+    fg_min. With timing a dict, timing["lk_steps"] counts the track steps, ["bg_frames"] the frames
+    where bg exists and ["masked_steps"] the steps that took the foreground rule, ["dropped_steps"] those of them
+    where at least one kept point was dropped as background (all start at 0).
+
     snap_hook (carrier "light" only; Goal 07 dir 2 diagnostics; None = the output above,
     unchanged): on every non-call frame t >= 2 with tracks (frames without light boxes too) it
     is called as snap_hook(t, tids, reported, pre, light_all, light_scores, out, detail) with
@@ -485,10 +579,12 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     light box out equals pre and the lists are empty. The returned (N,4) boxes replace the
     track boxes."""
     dense = carrier == "raft"
-    if carrier not in ("lk", "raft", "light", "lkv"):
+    if carrier not in ("lk", "raft", "light", "lkv", "lkb"):
         raise ValueError(f"unknown carrier {carrier!r}")
     if carrier == "lkv" and carrier_cfg is None:
         raise ValueError("carrier lkv needs carrier_cfg")
+    if carrier == "lkb" and carrier_cfg is None:
+        raise ValueError("carrier lkb needs carrier_cfg")
     if snap_hook is not None and carrier != "light":
         raise ValueError("snap_hook needs carrier 'light'")
     light_by_frame: dict[int, np.ndarray] = {}
@@ -530,6 +626,9 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     since = 0
     prev = None
     flow_ms = timing.setdefault("flow_ms", []) if timing is not None else None
+    if carrier == "lkb" and timing is not None:
+        for k in ("lk_steps", "bg_frames", "masked_steps", "dropped_steps"):
+            timing.setdefault(k, 0)
     for t, path in enumerate(frame_files, start=1):
         if dense:
             cur = None
@@ -543,6 +642,18 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                     tr.box, tr.conf, tr.fb = flow_box_dense(
                         ft, tr.box, fs, carrier_cfg["inner"], carrier_cfg["scale_est"],
                         carrier_cfg["agg"])
+        elif prev is not None and carrier == "lkb":
+            if tracks:
+                bg = background_motion(prev, cur, np.array([tr.box for tr in tracks], np.float32))
+                if timing is not None:
+                    timing["bg_frames"] += int(bg is not None)
+                for tr in tracks:
+                    tr.box, tr.conf, tr.fb, masked, dropped = masked_flow_box(
+                        prev, cur, tr.box, bg, carrier_cfg["bg_tol"], carrier_cfg["fg_min"])
+                    if timing is not None:
+                        timing["lk_steps"] += 1
+                        timing["masked_steps"] += int(masked)
+                        timing["dropped_steps"] += int(dropped)
         elif prev is not None:
             for tr in tracks:
                 old = tr.box

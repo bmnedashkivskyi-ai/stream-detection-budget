@@ -33,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-from sdb.track import (parse_carrier_config, parse_light_config, parse_lkv_config,
+from sdb.track import (parse_carrier_config, parse_light_config, parse_lkb_config, parse_lkv_config,
                        run_sequence, stride_schedule, write_mot)
 
 FIELDS = ["schedule", "phase", "seq", "calls", "frames", "HOTA", "DetA", "AssA",
@@ -93,7 +93,8 @@ def summarize_timing(tm: dict, frames: int) -> dict:
         out["frames_embedded"] = len(set(ts))
     for name in ("snap_pairs", "snap_vetoed",    # D10 light carrier
                  "consist_rejected", "reacq_snapped",   # D11
-                 "lk_steps", "vel_steps"):              # D12 lkv carrier
+                 "lk_steps", "vel_steps",               # D12 lkv carrier
+                 "bg_frames", "masked_steps", "dropped_steps"):          # D13 lkb carrier
         if name in tm:
             out[name] = int(tm[name])
     for name in ("kalman_ms", "flow_ms"):
@@ -143,6 +144,10 @@ def _job(job):
         # travels in the `light` slot as (None, cfg)
         timing = {}
         rows, n_calls = run_sequence(files, dets, sch, carrier="lkv", carrier_cfg=light[1],
+                                     timing=timing)
+    elif tracker == "lkb":  # D13: LK with background-motion masking; config in the `light` slot
+        timing = {}
+        rows, n_calls = run_sequence(files, dets, sch, carrier="lkb", carrier_cfg=light[1],
                                      timing=timing)
     elif tracker == "kalman":
         from sdb.kalman import run_sequence_kf
@@ -275,7 +280,7 @@ def main(argv=None) -> int:
     ap.add_argument("--trigger-config", type=Path)
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV")
-    ap.add_argument("--tracker", choices=["lk", "kalman", "raft", "light", "lkv"], default="lk")
+    ap.add_argument("--tracker", choices=["lk", "kalman", "raft", "light", "lkv", "lkb"], default="lk")
     ap.add_argument("--flow-cache", type=Path,
                     help="raft: directory <flow>/<split>/s<scale>_u<updates> of <seq>.npy caches")
     ap.add_argument("--carrier-config", type=Path, help="raft: D8 carrier config JSON; light: D9 config JSON")
@@ -331,8 +336,20 @@ def main(argv=None) -> int:
         except (ValueError, OSError) as e:
             ap.error(str(e))
         light = (None, carrier_cfg)   # job slot shared with light; no light cache for lkv
+    elif a.tracker == "lkb":
+        if a.carrier_config is None:
+            ap.error("--tracker lkb needs --carrier-config")
+        if "trigger" in a.schedules:
+            ap.error("--tracker lkb supports every/stride8/stride12/stride16 only")
+        if a.flow_cache is not None:
+            ap.error("--flow-cache is only for --tracker raft")
+        try:
+            carrier_cfg, carrier_sha = parse_lkb_config(a.carrier_config)
+        except (ValueError, OSError) as e:
+            ap.error(str(e))
+        light = (None, carrier_cfg)   # job slot shared with light; no light cache for lkb
     elif a.flow_cache is not None or a.carrier_config is not None:
-        ap.error("--flow-cache/--carrier-config are only for --tracker raft, light or lkv")
+        ap.error("--flow-cache/--carrier-config are only for --tracker raft, light, lkv or lkb")
     if a.light_dets is not None and a.tracker != "light":
         ap.error("--light-dets is only for --tracker light")
 

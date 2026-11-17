@@ -685,3 +685,54 @@ def test_summarize_timing_copies_lkv_counts():
     out = summarize_timing({"lk_steps": 10, "vel_steps": 3}, 5)
     assert out["lk_steps"] == 10 and out["vel_steps"] == 3
     assert "lk_steps" not in summarize_timing({}, 5)
+
+
+# ---- D13: --tracker lkb ----
+def _lkb_args(tmp_path, seqs, cfg, schedules=("stride12",), extra=()):
+    return ["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+            "--tracker", "lkb", "--schedules", *schedules, "--carrier-config", str(cfg),
+            "--runs", str(tmp_path / "runs"), "--out", str(tmp_path / "o.csv"),
+            "--workers", "2", *extra]
+
+
+def test_lkb_runner_smoke_meta_and_timing(tmp_path, make_dataset):
+    import csv
+    seqs = make_dataset(tmp_path, n_seq=2, n_frames=40)
+    cfg = tmp_path / "lkb.json"
+    cfg.write_text(json.dumps({"carrier": "lkb", "bg_tol": 1.0, "fg_min": 0.25}))
+    assert main(_lkb_args(tmp_path, seqs, cfg)) == 0
+    with open(tmp_path / "o.csv", newline="") as fh:
+        assert len(list(csv.DictReader(fh))) == 2 * 12
+    m = json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert m["tracker"] == "lkb"
+    assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+    assert "light_dets_sha256" not in m
+    from sdb.run_schedules import timing_path
+    jobs = json.loads(timing_path(tmp_path / "o.csv").read_text())["jobs"]
+    assert len(jobs) == 2 * 12
+    assert all(j["lk_steps"] > 0 and 0 <= j["masked_steps"] <= j["lk_steps"]
+               and 0 <= j["dropped_steps"] <= j["masked_steps"]
+               and 0 < j["bg_frames"] <= 39 for j in jobs)
+
+
+def test_lkb_runner_argument_errors(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1, n_frames=20)
+    cfg = tmp_path / "lkb.json"
+    cfg.write_text(json.dumps({"carrier": "lkb", "bg_tol": 0, "fg_min": 0.25}))
+    with pytest.raises(SystemExit):
+        main(_lkb_args(tmp_path, seqs, cfg))                  # bg_tol 0 rejected
+    cfg.write_text(json.dumps({"carrier": "lkb", "bg_tol": 1.0, "fg_min": 0.25}))
+    base = _lkb_args(tmp_path, seqs, cfg)
+    with pytest.raises(SystemExit):
+        main(base[:base.index("--carrier-config")] + base[base.index("--carrier-config") + 2:])
+    with pytest.raises(SystemExit):
+        main(_lkb_args(tmp_path, seqs, cfg, extra=("--light-dets", str(tmp_path))))
+    with pytest.raises(SystemExit):
+        main(_lkb_args(tmp_path, seqs, cfg, schedules=("trigger",)))   # fixed strides only
+
+
+def test_summarize_timing_copies_lkb_counts():
+    from sdb.run_schedules import summarize_timing
+    out = summarize_timing({"lk_steps": 10, "bg_frames": 7, "masked_steps": 3, "dropped_steps": 2}, 5)
+    assert (out["lk_steps"], out["bg_frames"], out["masked_steps"], out["dropped_steps"]) == (10, 7, 3, 2)
+    assert "bg_frames" not in summarize_timing({}, 5)
