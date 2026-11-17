@@ -1,0 +1,18 @@
+id = "G-0029"
+title = "D14: paired bootstrap 95% CI lower bound of background-masked LK stride 12 - LK stride 12 HOTA > 0 on SportsMOT val"
+status = "committed"
+plan = "docs/superpowers/plans/2026-11-17-d14-masked-lk-vs-lk12.md"
+design_note = "research/designs/2026-11-17-masked-lk-vs-lk12.md"
+
+stage = "no dev iteration (configuration fixed by the owner: D13 attempt 01, best of 2 on SportsMOT train) -> SportsMOT val (45 sequences, second use)"
+metric = """
+Raw files: (1) results/d14_val_lkb.csv, written by sdb.run_schedules with the lkb carrier (LK whose step drops grid points that move like the background outside the track boxes) and configs/d13_attempt01.json (sha256 3733d9533811f55ef2b95ba98a8deed19ae8c621c54cff40b9ce0c3320c7444c) on SportsMOT val; (2) results/d14_val_lk12.csv, written by sdb.run_schedules with the LK tracker of sdb/track.py on SportsMOT val; both one row per (schedule, phase, seq) with columns schedule, phase, seq, calls, frames, HOTA, DetA, AssA, MOTA, IDF1, IDSW (TrackEval). Per SportsMOT val sequence: C = mean of HOTA over the 12 rows of file (1) with schedule stride12 (phases 0..11); L = mean of HOTA over the 12 rows of file (2) with schedule stride12 (phases 0..11). Rows of other schedules do not enter the value. If either file does not have exactly 45 sequences with exactly 12 stride12 rows (phases 0..11) each, or the two sequence sets differ, the value is -1000000000.0.
+Order sequences by seq name ascending; d = array of (C - L) per sequence in that order (length 45). idx = numpy.random.default_rng(20261117).integers(0, 45, size=(10000, 45)); m = d[idx].mean(axis=1); Value = numpy.percentile(m, 2.5) (numpy default linear interpolation), in HOTA points.
+"""
+comparison = ">"
+threshold = 0.0
+threshold_derivation = """
+Owner Ruling 2026-11-17 "Goal 09: background-masked LK vs LK at the same stride 12 on SportsMOT, three gates, D13 attempt 01 configuration" (owner chose "HOTA+MOTA+IDSW (Recommended)": HOTA, lower bound of the 95% paired bootstrap CI of the per-sequence difference > 0); seed 20261117 (OC-113).
+"""
+on_pass = "with the other two of G-0029/G-0030/G-0031: results-critique, claim audit, then report D14 (Goal 09 direction 1) within its scope; a pass of only some is reported as such"
+on_fail = "close D14 (Goal 09 direction 1) negative; document as negative result"
