@@ -1400,3 +1400,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
 - Evidence: research/gates/G-0031.toml @ 2d39776d1ead sha256:881ccdb0fb40bbfc1408e027d722cb6cfffab4a15d167c5356f997a6e77500a1
 - Source: research-gate §2, 2026-11-17.
+
+## 2026-11-17 · Ruling · D14: configs/d13_attempt01.json pinned for G-0029, G-0030 and G-0031
+- Decision: Pin configs/d13_attempt01.json (sha256 3733d9533811f55ef2b95ba98a8deed19ae8c621c54cff40b9ce0c3320c7444c; carrier lkb, bg_tol 1.0, fg_min 0.25) with the sdb/ of commit ac681d10e803004711d53dd950a0dd6f86cd168e (the D13 attempt 01 run; sdb/ at HEAD differs only in sdb/gate_stats.py) for the SportsMOT val run of G-0029, G-0030 and G-0031 (scripts/d14_val.sh).
+- Why: Owner Rulings 2026-11-17 "Goal 09: background-masked LK vs LK at the same stride 12 on SportsMOT, three gates, D13 attempt 01 configuration" ("Спроба 01 без нових (Recommended)") and "Goal 09 direction 1 (D14): D13 attempt 01 configuration against LK stride 12 on SportsMOT val, no dev iteration"; no dev iteration (design note).
+- Cost if wrong: The configuration was chosen as the best of 2 on SportsMOT train; val is spent on it.
+- Evidence: results/d13_dev_attempt01.csv.meta.json (git_commit ac681d10e803004711d53dd950a0dd6f86cd168e, carrier_config_sha256 as above); research/designs/2026-11-17-masked-lk-vs-lk12.md
+- Source: plan docs/superpowers/plans/2026-11-17-d14-masked-lk-vs-lk12.md Task 2.
