@@ -1,6 +1,6 @@
 # Goal Note: LK with motion correction at fixed stride 12 vs the LK tracker at stride 8 (SportsMOT)
 
-Date: 2026-11-14 · Status: open
+Date: 2026-11-14 · Status: closed negative within the tested scope, 2026-11-17 (Ledger Goal-closed; D12 and D13 closed negative on the dev pin rule, no gate evaluated, SportsMOT val not used by either)
 
 Commit this note and record a `Goal-opened` Ledger entry before the
 first direction under it (spec §4.6, ADR-0006). The numbers below are
@@ -65,3 +65,5 @@ within the tested scope).
 
 ## Directions
 <Appended as they open.>
+- 2026-11-16 · research/designs/2026-11-16-gated-velocity-lk.md · closed negative on the dev pin rule 2026-11-16 (D12; 1 of 10 attempts, no gate evaluated)
+- 2026-11-16 · research/designs/2026-11-16-background-masked-lk.md · closed negative on the dev pin rule 2026-11-17 (D13; 2 of 10 attempts, no gate evaluated)

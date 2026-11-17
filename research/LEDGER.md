@@ -1316,3 +1316,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing needs a K raise and a new direction against the same val (second use) within four days; revising spends set-up time; refuting closes the question within the tested scope (two correction rules, dev only).
 - Evidence: research/goal-08-lk-motion-correction.md; the two outcome notes above; research/designs/2026-11-16-background-masked-lk.iterations.md; research/diagnostics/goal08_ceiling_summary_dev.txt
 - Source: research-cycle step 8.
+
+## 2026-11-17 · Goal-closed · Goal 08 negative within the tested scope
+- Decision: Close Goal 08 as refuted (negative) within its scope: the torchvision Faster R-CNN R50-FPN v2 detector (COCO person) at a fixed stride of 12 with the LK tracker corrected by D12's confidence-gated detector-box velocity (1 of 10 dev attempts) or D13's background-motion mask (2 of 10 dev attempts), against LK at a fixed stride of 8, on SportsMOT. Neither direction met the dev pin rule; G-0023..G-0028 stay committed without a [result]; SportsMOT val was not used by Goal 08. Other correction rules, settings not tried, other detectors, strides and datasets are outside the scope. The D13 outcome note (claim audit clear) reports, as exploratory dev numbers, that the mask was above LK stride 12 on HOTA, MOTA and IDSW; this is not a gated finding. No new Goal is opened.
+- Why: Concept review 2026-11-17 of Goal 08; owner answered "1" to "Закрити Goal 08 як спростований у перевіреному обсязі (рекомендую)".
+- Cost if wrong: A correction of LK at stride 12 that meets the bars may exist (eight unused D13 attempts, other rules); a later Goal would have to take it up.
+- Evidence: research/goal-08-lk-motion-correction.md; research/designs/2026-11-16-gated-velocity-lk.outcome.md; research/designs/2026-11-16-background-masked-lk.outcome.md
+- Source: conversation 2026-11-17.
+
+## 2026-11-17 · Ruling · claim-audit: research/goal-08-lk-motion-correction.md (closure re-audit) — clear
+- Decision: Verdict "Verdict: clear" on the scoped re-audit of research/goal-08-lk-motion-correction.closure.diff (status line and two Directions lines). Previous finding of 2026-11-14 → "resolved".
+- Why: Auditor: "the sentence says "within the tested scope" and no gate or val result is claimed; OK".
+- Cost if wrong: The Goal note's status would state more than the two dev-only directions support.
+- Evidence: research/goal-08-lk-motion-correction.md; research/goal-08-lk-motion-correction.closure.diff
+- Source: claim-audit, fresh auditor, 2026-11-17.
