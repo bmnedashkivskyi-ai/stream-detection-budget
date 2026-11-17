@@ -1365,3 +1365,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The Goal note would misstate a dev result.
 - Evidence: research/goal-09-masked-lk-vs-lk12.md; research/goal-09-masked-lk-vs-lk12.reaudit1.diff; research/goal-09-masked-lk-vs-lk12.reaudit2.diff
 - Source: claim-audit, fresh auditor, 2026-11-17.
+
+## 2026-11-17 · Ruling · Goal 09 direction 1 (D14): D13 attempt 01 configuration against LK stride 12 on SportsMOT val, no dev iteration
+- Decision: D14 runs the lkb carrier with configs/d13_attempt01.json (sha256 3733d9533811f55ef2b95ba98a8deed19ae8c621c54cff40b9ce0c3320c7444c) and the plain LK tracker, both stride 12 (12 phases), on the 45 SportsMOT val sequences, each A/B; no dev attempt; gates G-0029 (HOTA CI lower > 0, seed 20261117), G-0030 (mean MOTA difference > 0), G-0031 (mean IDSW difference ≤ 0); val script bound to the sdb/ of commit ac681d10e803004711d53dd950a0dd6f86cd168e except sdb/gate_stats.py (OC-113, OC-114).
+- Why: Owner answered "так" to "Затверджуєте дизайн D14?" after being shown its summary and the builder-check calls.
+- Cost if wrong: SportsMOT val second use on a best-of-2 dev configuration; about 7–8 h of CPU.
+- Evidence: research/designs/2026-11-17-masked-lk-vs-lk12.md; research/decisions-log.md OC-113, OC-114
+- Source: conversation 2026-11-17.
+
+## 2026-11-17 · Direction-opened · D14 (Goal 09, direction 1 of K = 1): D13's background-masked LK, fixed configuration, against LK stride 12 on SportsMOT val
+- Decision: Open D14 as written in its Design Note; iteration budget none; gates G-0029..G-0031 committed with the plan before any val run.
+- Why: Ruling above.
+- Cost if wrong: Goal 09's only direction (K = 1).
+- Evidence: research/designs/2026-11-17-masked-lk-vs-lk12.md
+- Source: conversation 2026-11-17.

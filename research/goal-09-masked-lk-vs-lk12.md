@@ -62,3 +62,4 @@ within the tested scope).
 
 ## Directions
 <Appended as they open. Each line: date · Design Note path · outcome.>
+- 2026-11-17 · research/designs/2026-11-17-masked-lk-vs-lk12.md · open (D14)
