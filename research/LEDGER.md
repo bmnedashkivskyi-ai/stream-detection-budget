@@ -1281,3 +1281,31 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
 - Evidence: research/gates/G-0028.toml @ 6cff01a19331 sha256:dabf101a8f0d9e957151f9b830e9541711e16cb1049fd8471b08a2789a63a412
 - Source: research-gate §2, 2026-11-16.
+
+## 2026-11-17 · Ruling · Owner closes D13 after attempt 2 of 10
+- Decision: D13 is closed after 2 of its 10 dev attempts; attempts 3–10 are not run; no D13 run is made on SportsMOT val; G-0026, G-0027 and G-0028 stay committed without a [result].
+- Why: Owner answered "1" to the choice "Закрити D13 (рекомендую)" or attempt 03 with bg_tol 2.0, when shown that both attempts failed the pin rule (attempt 01: proxy_d11_mota_diff −3.464965256907539, bar ≥ +1; proxy_d11_boot_lower −1.026560081190163, bar > −1; proxy_d11_idsw_diff −11.150925925925925, bar ≤ 0, held; attempt 02: proxy_d11_mota_diff −3.823295065331396; proxy_d11_boot_lower −1.1434491261305326; proxy_d11_idsw_diff −8.295370370370371), that the one parameter change moved MOTA by about 0.4 while the MOTA bar needs about 4.5 more than attempt 01, at about 4 h per attempt.
+- Cost if wrong: Eight unused attempts (bg_tol above 1.0, other fg_min) might have met the pin rule.
+- Evidence: research/designs/2026-11-16-background-masked-lk.iterations.md @ 6e8fa5f; results/d13_dev_attempt01.csv; results/d13_dev_attempt02.csv
+- Source: conversation 2026-11-17, owner answer "1".
+
+## 2026-11-17 · Direction-closed · D13 (Goal 08, direction 2): negative on the dev pin rule
+- Decision: Close D13 negative: 2 of 10 attempts, pin rule not met (proxy lines in the iteration log, exploratory dev); no gate evaluated; SportsMOT val not used by D13. Goal 08 has reached K = 2 with two negative directions (D12, D13).
+- Why: Ruling "Owner closes D13 after attempt 2 of 10".
+- Cost if wrong: Goal 08's last direction closed without a val test.
+- Evidence: research/designs/2026-11-16-background-masked-lk.iterations.md; research/designs/2026-11-16-background-masked-lk.outcome.md; results/d13_dev_attempt01.csv; results/d13_dev_attempt02.csv @ 6e8fa5f
+- Source: conversation 2026-11-17.
+
+## 2026-11-17 · Ruling · claim-audit: research/designs/2026-11-16-background-masked-lk.outcome.md — blocking
+- Decision: Verdict "Verdict: blocking (one TOO BROAD, no ORPHAN)". Finding: "with GT boxes carried by LK over 12-frame intervals, on intervals where LK's projection gain on the GT centre motion was below 0.5, LK's motion was closer to the background motion than to the GT motion in an exploratory 67.9% of 2,663 intervals." → TOO BROAD: the sentence drops the moved-interval restriction. All 123 numbers sourced; no ORPHAN.
+- Why: Auditor: "tested: only intervals where the GT centre moved at least 0.15 of the box side ("moved >= 0.15 side", n 22581, of which 2,663 lag)".
+- Cost if wrong: The grounding sentence would describe a wider population than was measured.
+- Evidence: research/designs/2026-11-16-background-masked-lk.outcome.md (working tree); fix in research/designs/2026-11-16-background-masked-lk.outcome.reaudit1.diff
+- Source: claim-audit, fresh auditor, 2026-11-17.
+
+## 2026-11-17 · Ruling · claim-audit: research/designs/2026-11-16-background-masked-lk.outcome.md (re-audit 1) — clear
+- Decision: Verdict "Verdict: clear" on the scoped re-audit of research/designs/2026-11-16-background-masked-lk.outcome.reaudit1.diff. Previous finding (the background-pull sentence, TOO BROAD) → "resolved for the lines the diff touches".
+- Why: Auditor: "The sentence now states the population, the filters and the exploratory status. It claims no mechanism beyond the measured closeness, so it is not too broad."
+- Cost if wrong: A grounding sentence in the outcome note would still describe a wider population than was measured.
+- Evidence: research/designs/2026-11-16-background-masked-lk.outcome.md; research/designs/2026-11-16-background-masked-lk.outcome.reaudit1.diff
+- Source: claim-audit, fresh auditor, 2026-11-17.

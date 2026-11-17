@@ -1,0 +1,17 @@
+--- a/research/designs/2026-11-16-background-masked-lk.outcome.md
++++ b/research/designs/2026-11-16-background-masked-lk.outcome.md
+@@ -71,9 +71,11 @@
+ sequences, LK stride 12 against LK stride 8 had an exploratory +8,988.9 FN
+ and an exploratory +9,050.5 FP (summed per-sequence phase means) and an
+ exploratory +116.8 IDSW. `research/diagnostics/goal08_lk_background_pull_output.txt`:
+-with GT boxes carried by LK over 12-frame intervals, on intervals where LK's
+-projection gain on the GT centre motion was below 0.5, LK's motion was
+-closer to the background motion than to the GT motion in an exploratory
++with GT boxes carried by LK over 12-frame intervals on the 45 train
++sequences, among intervals where the GT centre moved at least 0.15 of the
++box side and LK's projection gain on the GT centre motion was below 0.5,
++LK's motion was closer to the background motion (median LK motion of a
++24 × 14 grid outside the GT boxes) than to the GT motion in an exploratory
+ 67.9% of 2,663 intervals.
+ 
+ ## What this does not show
