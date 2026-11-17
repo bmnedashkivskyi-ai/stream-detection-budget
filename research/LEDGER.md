@@ -1379,3 +1379,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 09's only direction (K = 1).
 - Evidence: research/designs/2026-11-17-masked-lk-vs-lk12.md
 - Source: conversation 2026-11-17.
+
+## 2026-11-17 · Gate-committed · G-0029 D14: paired bootstrap 95% CI lower bound of background-masked LK stride 12 - LK stride 12 HOTA > 0 on SportsMOT val
+- Decision: Commit G-0029 before any D14 run: per SportsMOT val sequence, mean HOTA of the 12 stride12 rows of results/d14_val_lkb.csv minus mean HOTA of the 12 stride12 rows of results/d14_val_lk12.csv; lower bound of the 95% paired bootstrap CI (seed 20261117) > 0.
+- Why: Owner Ruling 2026-11-17 "Goal 09: background-masked LK vs LK at the same stride 12 on SportsMOT, three gates, D13 attempt 01 configuration".
+- Cost if wrong: The second use of SportsMOT val spent on a carrier whose gain is real but too small for the CI bound; noticed at results-critique.
+- Evidence: research/gates/G-0029.toml @ 2d39776d1ead sha256:2b7e290a81f661dd6196d50d1ac007b93aeba68ffe31bb394064e73368e56a9a
+- Source: research-gate §2, 2026-11-17.
+
+## 2026-11-17 · Gate-committed · G-0030 D14: mean per-sequence MOTA difference of background-masked LK stride 12 - LK stride 12 > 0 on SportsMOT val
+- Decision: Commit G-0030 before any D14 run: on the same two files, mean over the 45 val sequences of (lkb 12-phase mean MOTA − LK 12-phase mean MOTA) > 0.
+- Why: Owner Ruling 2026-11-17 "Goal 09: background-masked LK vs LK at the same stride 12 on SportsMOT, three gates, D13 attempt 01 configuration".
+- Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
+- Evidence: research/gates/G-0030.toml @ 2d39776d1ead sha256:6dc94c7d1426bf3275943965e77dbaecb92078e38fc1d2ad6751b4a6987894f2
+- Source: research-gate §2, 2026-11-17.
+
+## 2026-11-17 · Gate-committed · G-0031 D14: mean per-sequence IDSW difference of background-masked LK stride 12 - LK stride 12 <= 0 on SportsMOT val
+- Decision: Commit G-0031 before any D14 run: on the same two files, mean over the 45 val sequences of (lkb 12-phase mean IDSW − LK 12-phase mean IDSW) ≤ 0.
+- Why: Owner Ruling 2026-11-17 "Goal 09: background-masked LK vs LK at the same stride 12 on SportsMOT, three gates, D13 attempt 01 configuration".
+- Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
+- Evidence: research/gates/G-0031.toml @ 2d39776d1ead sha256:881ccdb0fb40bbfc1408e027d722cb6cfffab4a15d167c5356f997a6e77500a1
+- Source: research-gate §2, 2026-11-17.
