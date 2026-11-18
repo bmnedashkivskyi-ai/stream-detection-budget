@@ -1,6 +1,6 @@
 id = "G-0029"
 title = "D14: paired bootstrap 95% CI lower bound of background-masked LK stride 12 - LK stride 12 HOTA > 0 on SportsMOT val"
-status = "committed"
+status = "passed"
 plan = "docs/superpowers/plans/2026-11-17-d14-masked-lk-vs-lk12.md"
 design_note = "research/designs/2026-11-17-masked-lk-vs-lk12.md"
 
@@ -16,3 +16,13 @@ Owner Ruling 2026-11-17 "Goal 09: background-masked LK vs LK at the same stride 
 """
 on_pass = "with the other two of G-0029/G-0030/G-0031: results-critique, claim audit, then report D14 (Goal 09 direction 1) within its scope; a pass of only some is reported as such"
 on_fail = "close D14 (Goal 09 direction 1) negative; document as negative result"
+
+[result]
+value = 0.3547681334601786
+recomputed_from = "results/d14_val_lkb.csv"
+recompute_cmd = ".venv/bin/python -m sdb.gate_stats G-0029 results/d14_val_lkb.csv results/d14_val_lk12.csv"
+verdict = "passed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0029_blind.py"
+blind_value = 0.3547681334601786
+date = 2026-11-18

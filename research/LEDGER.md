@@ -1407,3 +1407,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The configuration was chosen as the best of 2 on SportsMOT train; val is spent on it.
 - Evidence: results/d13_dev_attempt01.csv.meta.json (git_commit ac681d10e803004711d53dd950a0dd6f86cd168e, carrier_config_sha256 as above); research/designs/2026-11-17-masked-lk-vs-lk12.md
 - Source: plan docs/superpowers/plans/2026-11-17-d14-masked-lk-vs-lk12.md Task 2.
+
+## 2026-11-18 · Gate-evaluated · G-0029 D14: paired bootstrap 95% CI lower bound of background-masked LK stride 12 - LK stride 12 HOTA > 0 on SportsMOT val — passed
+- Decision: G-0029 value 0.3547681334601786 against the bar > 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0029 results/d14_val_lkb.csv results/d14_val_lk12.csv`; blind recompute by a fresh subagent gave 0.3547681334601786 with its own script (research/gates/cmds/G-0029_blind.py).
+- Why: on_pass: "with the other two of G-0029/G-0030/G-0031: results-critique, claim audit, then report D14 (Goal 09 direction 1) within its scope". Blind brief, quoted: "You are recomputing three pre-registered metric values from raw files, independently. … Do not read or run any code from the repository (no sdb/, no scripts/, no research/ files other than those named below); do not read any gate .toml files. Write your own code." with the G-0029 metric text verbatim (extracted from the gate file) and raw files results/d14_val_lkb.csv and results/d14_val_lk12.csv; no value or command given.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0029.toml [result]; results/d14_val_lkb.csv, results/d14_val_lk12.csv @ 16525eb; research/gates/cmds/G-0029_blind.py @ 883cd38
+- Source: research-gate §3, 2026-11-18.
+
+## 2026-11-18 · Gate-evaluated · G-0030 D14: mean per-sequence MOTA difference of background-masked LK stride 12 - LK stride 12 > 0 on SportsMOT val — passed
+- Decision: G-0030 value 1.373733188504682 against the bar > 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0030 results/d14_val_lkb.csv results/d14_val_lk12.csv`; blind recompute (same subagent and brief as G-0029) gave 1.373733188504682 (research/gates/cmds/G-0030_blind.py).
+- Why: on_pass as for G-0029. Blind brief, quoted: the G-0029 brief, with the G-0030 metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0030.toml [result]; research/gates/cmds/G-0030_blind.py @ 883cd38
+- Source: research-gate §3, 2026-11-18.
+
+## 2026-11-18 · Gate-evaluated · G-0031 D14: mean per-sequence IDSW difference of background-masked LK stride 12 - LK stride 12 <= 0 on SportsMOT val — passed
+- Decision: G-0031 value -7.35925925925926 against the bar <= 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0031 results/d14_val_lkb.csv results/d14_val_lk12.csv`; blind recompute (same subagent and brief) gave -7.35925925925926 (research/gates/cmds/G-0031_blind.py).
+- Why: on_pass as for G-0029. Blind brief, quoted: the G-0029 brief, with the G-0031 metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0031.toml [result]; research/gates/cmds/G-0031_blind.py @ 883cd38
+- Source: research-gate §3, 2026-11-18.
