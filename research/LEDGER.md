@@ -1435,3 +1435,31 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A D14 claim that omits best of 2 on dev, the second use of val, DetA unchanged, or the absolute (negative) MOTA levels would overstate the result; the outcome note includes them and the claim audit checks it.
 - Evidence: research/diagnostics/G-0029_G-0031_critique.py and research/diagnostics/G-0029_G-0031_critique_output.txt (the critic's script, copied verbatim; reproduces its output); results/d14_val_lkb.csv, results/d14_val_lk12.csv @ 16525eb. On finding 5: scripts/d14_val.sh lines 18-19 refuse to start when `git status --porcelain -- sdb scripts configs` is non-empty, so the dirty files were outside sdb/, scripts/ and configs/.
 - Source: results-critique, fresh subagent (opus), 2026-11-18.
+
+## 2026-11-18 · Ruling · claim-audit: research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, working tree). No ORPHAN, no TOO BROAD. Non-blocking notes: (1) "The untracked logs show 4 masked-pass failures, not five" — read only; (2) "'on every frame' could read 'on every frame with tracks from the second frame on'" (sdb/track.py:565) — read only. Note 2 is applied (diff research/designs/2026-11-17-masked-lk-vs-lk12.outcome.reaudit1.diff) and goes to a scoped re-audit. Note 1 is kept: research/process-log.md records five stops (three SIGSEGV and two ValueError in TrackEval, lines dated 2026-11-18), and resume_flag clears the log of a pass without state, as the auditor noted.
+- Why: Auditor, quoted: "It matches the design note's 'Scope of claim' and includes the critic's required qualifiers: best of 2, second use, absolute levels, DetA."
+- Cost if wrong: None for the claims; the wording change narrows a non-result sentence.
+- Evidence: research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md; research/diagnostics/G-0029_G-0031_critique_output.txt; research/gates/G-0029.toml, G-0030.toml, G-0031.toml
+- Source: claim-audit, fresh subagent (opus), 2026-11-18.
+
+## 2026-11-18 · Ruling · claim-audit: research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md (re-audit 1) — clear
+- Decision: Verdict "Verdict: clear" on the scoped re-audit of research/designs/2026-11-17-masked-lk-vs-lk12.outcome.reaudit1.diff (one sentence). No ORPHAN, no TOO BROAD.
+- Why: Auditor, quoted: "The sentence says 'computes', not 'obtains', so it is accurate. OK."
+- Cost if wrong: None for the claims; the sentence is about compute, which the note does not claim.
+- Evidence: research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md; research/designs/2026-11-17-masked-lk-vs-lk12.outcome.reaudit1.diff; sdb/track.py
+- Source: claim-audit, fresh subagent (sonnet), 2026-11-18.
+
+## 2026-11-18 · Direction-closed · D14 (Goal 09, direction 1): positive within its scope, G-0029, G-0030 and G-0031 passed
+- Decision: Close D14 positive within the scope of its Design Note: on SportsMOT val (second use), G-0029 passed (0.3547681334601786 > 0), G-0030 passed (1.373733188504682 > 0) and G-0031 passed (−7.35925925925926 ≤ 0), with configs/d13_attempt01.json (best of 2 D13 dev attempts on SportsMOT train; no D14 dev attempt). The outcome note also reports DetA unchanged within its CI (+0.032 [−0.0045, +0.069]), the gain from association (AssA +1.336 [+0.758, +1.870]), the absolute levels (HOTA 29.2 vs 28.6, MOTA −151.1 vs −152.5, IDSW 62.2 vs 69.5 per sequence) and no compute claim.
+- Why: research-cycle step 7 (pass); G-0029, G-0030 and G-0031 on_pass; results critique clear; claim audit clear (whole artifact and re-audit 1).
+- Cost if wrong: The MOTA gain could be read as large; the note gives it against the level (under 1% of |MOTA|).
+- Evidence: research/gates/G-0029.toml, G-0030.toml, G-0031.toml; research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md; research/diagnostics/G-0029_G-0031_critique_output.txt
+- Source: 2026-11-18.
+
+## 2026-11-18 · Concept-review · Goal 09 after D14 (K = 1 reached)
+- Decision: Concept review of Goal 09 at K = 1. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: D14 closed positive within its scope: G-0029, G-0030 and G-0031 passed on SportsMOT val (values in the gate files' [result]); outcome note research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md (results critique clear, claim audit clear). SportsMOT val has now been used twice (G-0018, G-0019; G-0029..G-0031).
+- Cost if wrong: Continuing needs a K raise and a third use of SportsMOT val; closing positive answers the Goal's question within this detector, this configuration, SportsMOT val and stride 12.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md; research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md
+- Source: research-cycle step 8.

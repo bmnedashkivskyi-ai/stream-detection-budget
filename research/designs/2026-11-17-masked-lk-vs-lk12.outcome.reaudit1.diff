@@ -1,0 +1,8 @@
+--- /tmp/claude-1000/-home-consul-prjs-stream-detection-budget/f7193df7-1211-43c1-8a97-753c4404768b/scratchpad/d14_outcome_before.md	2026-11-18 02:42:08.929707563 +0000
++++ research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md	2026-11-18 02:42:21.192347891 +0000
+@@ -83,4 +83,4 @@
+ It does not license claims about call savings, other strides,
+ other configurations, detectors or datasets, or camera motion compensation
+ in general. It makes no compute claim: the masked arm computes background
+-motion on every frame, and no timing of the plain LK arm was recorded.
++motion on every frame with tracks from the second frame on, and no timing of the plain LK arm was recorded.
