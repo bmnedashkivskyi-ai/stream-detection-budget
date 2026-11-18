@@ -1330,3 +1330,164 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The Goal note's status would state more than the two dev-only directions support.
 - Evidence: research/goal-08-lk-motion-correction.md; research/goal-08-lk-motion-correction.closure.diff
 - Source: claim-audit, fresh auditor, 2026-11-17.
+
+## 2026-11-17 · Ruling · Goal 09: background-masked LK vs LK at the same stride 12 on SportsMOT, three gates, D13 attempt 01 configuration
+- Decision: Goal 09 asks whether D13's background-masked LK (configs/d13_attempt01.json, fixed; no new dev attempts) carries boxes better than plain LK at the same fixed stride of 12. Gates on SportsMOT val (second use), per-sequence 12-phase mean lkb − 12-phase mean LK: HOTA, lower bound of the 95% paired bootstrap CI > 0; mean MOTA difference > 0; mean IDSW difference ≤ 0; DetA reported, not gated. K = 1, M = 3, no GPU, to 2026-11-21.
+- Why: Owner chose hypothesis "2" from the list of remaining hypotheses, then "HOTA+MOTA+IDSW (Recommended)", "Спроба 01 без нових (Recommended)", "K=1, до 2026-11-21 (Recommended)" and "Так, SportsMOT val вдруге (Recommended)".
+- Cost if wrong: SportsMOT val is used a second time on a configuration chosen as the best of 2 on dev; a pass answers a carrier question at equal calls, not a call-savings question.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md; research/diagnostics/goal09_dev_vs_lk12_output.txt
+- Source: conversation 2026-11-17.
+
+## 2026-11-17 · Goal-opened · Background-masked LK vs plain LK at the same fixed stride 12 on SportsMOT
+- Decision: Open Goal 09 with K = 1, M = 3, no GPU, to 2026-11-21.
+- Why: The Ruling above.
+- Cost if wrong: As in the Ruling above.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md
+- Source: conversation 2026-11-17.
+
+## 2026-11-17 · Ruling · claim-audit: research/goal-09-masked-lk-vs-lk12.md — blocking
+- Decision: Verdict "Verdict: blocking (two TOO BROAD, no ORPHAN)". Findings: "D13 (Goal 08, direction 2), closed negative against LK stride 8 (…)" → TOO BROAD (closed on the dev pin rule after 2 of 10 dev attempts, no gate, no val); "D13 attempt 02 (bg_tol 0.5) on the same sequences was also above LK stride 12 on HOTA, MOTA and IDSW (D13 outcome note)." → TOO BROAD (exploratory dev only, label in another sentence). All numbers sourced.
+- Why: Auditor: "The sentence states this as an unqualified finding, and the nearest caveat is in another sentence."
+- Cost if wrong: The Goal note would state dev-only results as findings.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md (working tree); fix in research/goal-09-masked-lk-vs-lk12.reaudit1.diff (also labels the "of 45" counts)
+- Source: claim-audit, fresh auditor, 2026-11-17.
+
+## 2026-11-17 · Ruling · claim-audit: research/goal-09-masked-lk-vs-lk12.md (re-audit 1) — blocking
+- Decision: Verdict "Verdict: blocking". First finding resolved; second "not resolved: the "exploratory" label and the 12-phase-mean scoping were added, but "above ... on IDSW" is false in direction (the difference is −10.89)".
+- Why: Auditor narrower wording: "had exploratory mean per-sequence differences against LK stride 12 of higher HOTA and MOTA and fewer IDSW (12-phase means; D13 outcome note)."
+- Cost if wrong: The note would misstate the direction of the IDSW difference.
+- Evidence: research/goal-09-masked-lk-vs-lk12.reaudit1.diff; fix in research/goal-09-masked-lk-vs-lk12.reaudit2.diff
+- Source: claim-audit, fresh auditor, 2026-11-17.
+
+## 2026-11-17 · Ruling · claim-audit: research/goal-09-masked-lk-vs-lk12.md (re-audit 2) — clear
+- Decision: Verdict "Verdict: clear" on the scoped re-audit of research/goal-09-masked-lk-vs-lk12.reaudit2.diff; previous finding (IDSW direction) → "resolved".
+- Why: Auditor: "the new wording says "higher HOTA and MOTA and fewer IDSW", and this matches the outcome note's signs."
+- Cost if wrong: The Goal note would misstate a dev result.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md; research/goal-09-masked-lk-vs-lk12.reaudit1.diff; research/goal-09-masked-lk-vs-lk12.reaudit2.diff
+- Source: claim-audit, fresh auditor, 2026-11-17.
+
+## 2026-11-17 · Ruling · Goal 09 direction 1 (D14): D13 attempt 01 configuration against LK stride 12 on SportsMOT val, no dev iteration
+- Decision: D14 runs the lkb carrier with configs/d13_attempt01.json (sha256 3733d9533811f55ef2b95ba98a8deed19ae8c621c54cff40b9ce0c3320c7444c) and the plain LK tracker, both stride 12 (12 phases), on the 45 SportsMOT val sequences, each A/B; no dev attempt; gates G-0029 (HOTA CI lower > 0, seed 20261117), G-0030 (mean MOTA difference > 0), G-0031 (mean IDSW difference ≤ 0); val script bound to the sdb/ of commit ac681d10e803004711d53dd950a0dd6f86cd168e except sdb/gate_stats.py (OC-113, OC-114).
+- Why: Owner answered "так" to "Затверджуєте дизайн D14?" after being shown its summary and the builder-check calls.
+- Cost if wrong: SportsMOT val second use on a best-of-2 dev configuration; about 7–8 h of CPU.
+- Evidence: research/designs/2026-11-17-masked-lk-vs-lk12.md; research/decisions-log.md OC-113, OC-114
+- Source: conversation 2026-11-17.
+
+## 2026-11-17 · Direction-opened · D14 (Goal 09, direction 1 of K = 1): D13's background-masked LK, fixed configuration, against LK stride 12 on SportsMOT val
+- Decision: Open D14 as written in its Design Note; iteration budget none; gates G-0029..G-0031 committed with the plan before any val run.
+- Why: Ruling above.
+- Cost if wrong: Goal 09's only direction (K = 1).
+- Evidence: research/designs/2026-11-17-masked-lk-vs-lk12.md
+- Source: conversation 2026-11-17.
+
+## 2026-11-17 · Gate-committed · G-0029 D14: paired bootstrap 95% CI lower bound of background-masked LK stride 12 - LK stride 12 HOTA > 0 on SportsMOT val
+- Decision: Commit G-0029 before any D14 run: per SportsMOT val sequence, mean HOTA of the 12 stride12 rows of results/d14_val_lkb.csv minus mean HOTA of the 12 stride12 rows of results/d14_val_lk12.csv; lower bound of the 95% paired bootstrap CI (seed 20261117) > 0.
+- Why: Owner Ruling 2026-11-17 "Goal 09: background-masked LK vs LK at the same stride 12 on SportsMOT, three gates, D13 attempt 01 configuration".
+- Cost if wrong: The second use of SportsMOT val spent on a carrier whose gain is real but too small for the CI bound; noticed at results-critique.
+- Evidence: research/gates/G-0029.toml @ 2d39776d1ead sha256:2b7e290a81f661dd6196d50d1ac007b93aeba68ffe31bb394064e73368e56a9a
+- Source: research-gate §2, 2026-11-17.
+
+## 2026-11-17 · Gate-committed · G-0030 D14: mean per-sequence MOTA difference of background-masked LK stride 12 - LK stride 12 > 0 on SportsMOT val
+- Decision: Commit G-0030 before any D14 run: on the same two files, mean over the 45 val sequences of (lkb 12-phase mean MOTA − LK 12-phase mean MOTA) > 0.
+- Why: Owner Ruling 2026-11-17 "Goal 09: background-masked LK vs LK at the same stride 12 on SportsMOT, three gates, D13 attempt 01 configuration".
+- Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
+- Evidence: research/gates/G-0030.toml @ 2d39776d1ead sha256:6dc94c7d1426bf3275943965e77dbaecb92078e38fc1d2ad6751b4a6987894f2
+- Source: research-gate §2, 2026-11-17.
+
+## 2026-11-17 · Gate-committed · G-0031 D14: mean per-sequence IDSW difference of background-masked LK stride 12 - LK stride 12 <= 0 on SportsMOT val
+- Decision: Commit G-0031 before any D14 run: on the same two files, mean over the 45 val sequences of (lkb 12-phase mean IDSW − LK 12-phase mean IDSW) ≤ 0.
+- Why: Owner Ruling 2026-11-17 "Goal 09: background-masked LK vs LK at the same stride 12 on SportsMOT, three gates, D13 attempt 01 configuration".
+- Cost if wrong: A point-estimate bar can pass or fail on noise; noticed at results-critique.
+- Evidence: research/gates/G-0031.toml @ 2d39776d1ead sha256:881ccdb0fb40bbfc1408e027d722cb6cfffab4a15d167c5356f997a6e77500a1
+- Source: research-gate §2, 2026-11-17.
+
+## 2026-11-17 · Ruling · D14: configs/d13_attempt01.json pinned for G-0029, G-0030 and G-0031
+- Decision: Pin configs/d13_attempt01.json (sha256 3733d9533811f55ef2b95ba98a8deed19ae8c621c54cff40b9ce0c3320c7444c; carrier lkb, bg_tol 1.0, fg_min 0.25) with the sdb/ of commit ac681d10e803004711d53dd950a0dd6f86cd168e (the D13 attempt 01 run; sdb/ at HEAD differs only in sdb/gate_stats.py) for the SportsMOT val run of G-0029, G-0030 and G-0031 (scripts/d14_val.sh).
+- Why: Owner Rulings 2026-11-17 "Goal 09: background-masked LK vs LK at the same stride 12 on SportsMOT, three gates, D13 attempt 01 configuration" ("Спроба 01 без нових (Recommended)") and "Goal 09 direction 1 (D14): D13 attempt 01 configuration against LK stride 12 on SportsMOT val, no dev iteration"; no dev iteration (design note).
+- Cost if wrong: The configuration was chosen as the best of 2 on SportsMOT train; val is spent on it.
+- Evidence: results/d13_dev_attempt01.csv.meta.json (git_commit ac681d10e803004711d53dd950a0dd6f86cd168e, carrier_config_sha256 as above); research/designs/2026-11-17-masked-lk-vs-lk12.md
+- Source: plan docs/superpowers/plans/2026-11-17-d14-masked-lk-vs-lk12.md Task 2.
+
+## 2026-11-18 · Gate-evaluated · G-0029 D14: paired bootstrap 95% CI lower bound of background-masked LK stride 12 - LK stride 12 HOTA > 0 on SportsMOT val — passed
+- Decision: G-0029 value 0.3547681334601786 against the bar > 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0029 results/d14_val_lkb.csv results/d14_val_lk12.csv`; blind recompute by a fresh subagent gave 0.3547681334601786 with its own script (research/gates/cmds/G-0029_blind.py).
+- Why: on_pass: "with the other two of G-0029/G-0030/G-0031: results-critique, claim audit, then report D14 (Goal 09 direction 1) within its scope". Blind brief, quoted: "You are recomputing three pre-registered metric values from raw files, independently. … Do not read or run any code from the repository (no sdb/, no scripts/, no research/ files other than those named below); do not read any gate .toml files. Write your own code." with the G-0029 metric text verbatim (extracted from the gate file) and raw files results/d14_val_lkb.csv and results/d14_val_lk12.csv; no value or command given.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0029.toml [result]; results/d14_val_lkb.csv, results/d14_val_lk12.csv @ 16525eb; research/gates/cmds/G-0029_blind.py @ 883cd38
+- Source: research-gate §3, 2026-11-18.
+
+## 2026-11-18 · Gate-evaluated · G-0030 D14: mean per-sequence MOTA difference of background-masked LK stride 12 - LK stride 12 > 0 on SportsMOT val — passed
+- Decision: G-0030 value 1.373733188504682 against the bar > 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0030 results/d14_val_lkb.csv results/d14_val_lk12.csv`; blind recompute (same subagent and brief as G-0029) gave 1.373733188504682 (research/gates/cmds/G-0030_blind.py).
+- Why: on_pass as for G-0029. Blind brief, quoted: the G-0029 brief, with the G-0030 metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0030.toml [result]; research/gates/cmds/G-0030_blind.py @ 883cd38
+- Source: research-gate §3, 2026-11-18.
+
+## 2026-11-18 · Gate-evaluated · G-0031 D14: mean per-sequence IDSW difference of background-masked LK stride 12 - LK stride 12 <= 0 on SportsMOT val — passed
+- Decision: G-0031 value -7.35925925925926 against the bar <= 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0031 results/d14_val_lkb.csv results/d14_val_lk12.csv`; blind recompute (same subagent and brief) gave -7.35925925925926 (research/gates/cmds/G-0031_blind.py).
+- Why: on_pass as for G-0029. Blind brief, quoted: the G-0029 brief, with the G-0031 metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0031.toml [result]; research/gates/cmds/G-0031_blind.py @ 883cd38
+- Source: research-gate §3, 2026-11-18.
+
+## 2026-11-18 · Ruling · Results critique of G-0029, G-0030 and G-0031: clear
+- Decision: Verdict line: "Verdict: clear" (results-critique: G-0029, G-0030, G-0031 @ 16525eb). Findings: 1 [noise] "The HOTA margin is not inside the noise … mean HOTA difference is +0.630 (median +0.812), with 36 sequences up and 9 down … paired bootstrap CI (gate seed) is [0.3548, 0.8868] … 13 source videos … video-cluster CI [0.275, 0.952] … The 12 phases each have a positive mean difference (range 0.30 to 1.04) … A == B is byte-identical" — verified by running. 2 [noise] "MOTA: mean difference +1.374, 38 of 45 sequences up. Sequence bootstrap CI [0.889, 1.900]; video-cluster CI [0.380, 2.381] … IDSW: mean difference −7.36, 39 of 45 sequences down … CI [−10.11, −4.89]; video-cluster CI [−12.59, −2.44] … DetA (reported, not gated): +0.032 with CI [−0.0045, 0.069] … The HOTA gain comes from association: AssA is +1.336, CI [0.758, 1.870]" — verified by running. 3 [best-of-n] "The configuration is the best of 2 dev attempts on SportsMOT train … Val was evaluated once per arm … val MOTA (+1.37) and val IDSW (−7.36) are smaller than on dev … Any claim should add [best of 2 on SportsMOT train], together with 'SportsMOT val, second use'. This does not block" — verified by running and read only. 4 [disjointness] "Dev and gate data share no sequences and no source videos" — verified by running. 5 [confound] "Apart from the tracker, the two arms are matched … Same calls and frames in every one of the 540 (seq, phase) rows: 0 mismatches … Residual: all four D14 metas record git_dirty: true. Which files were dirty is not recorded … the pairing holds, but provenance is not fully pinned" — verified by running and read only. 6 [scope] "mean 12-phase MOTA is −151.1 (lkb) vs −152.5 (LK12), and LK12 MOTA is negative on 34 of 45 sequences … A claim should give both absolute levels next to the difference. HOTA (29.2 vs 28.6) and IDSW (62.2 vs 69.5 per sequence) should also be reported as levels … the lkb arm does extra background-flow work per frame" — verified by running. No finding covered by a Ruling; none blocks.
+- Why: Critic, quoted: "None of them makes the Design Note's licensed sentence misleading if the claim also says 'configuration best of 2 on SportsMOT train, SportsMOT val second use' and gives the absolute MOTA levels."
+- Cost if wrong: A D14 claim that omits best of 2 on dev, the second use of val, DetA unchanged, or the absolute (negative) MOTA levels would overstate the result; the outcome note includes them and the claim audit checks it.
+- Evidence: research/diagnostics/G-0029_G-0031_critique.py and research/diagnostics/G-0029_G-0031_critique_output.txt (the critic's script, copied verbatim; reproduces its output); results/d14_val_lkb.csv, results/d14_val_lk12.csv @ 16525eb. On finding 5: scripts/d14_val.sh lines 18-19 refuse to start when `git status --porcelain -- sdb scripts configs` is non-empty, so the dirty files were outside sdb/, scripts/ and configs/.
+- Source: results-critique, fresh subagent (opus), 2026-11-18.
+
+## 2026-11-18 · Ruling · claim-audit: research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, working tree). No ORPHAN, no TOO BROAD. Non-blocking notes: (1) "The untracked logs show 4 masked-pass failures, not five" — read only; (2) "'on every frame' could read 'on every frame with tracks from the second frame on'" (sdb/track.py:565) — read only. Note 2 is applied (diff research/designs/2026-11-17-masked-lk-vs-lk12.outcome.reaudit1.diff) and goes to a scoped re-audit. Note 1 is kept: research/process-log.md records five stops (three SIGSEGV and two ValueError in TrackEval, lines dated 2026-11-18), and resume_flag clears the log of a pass without state, as the auditor noted.
+- Why: Auditor, quoted: "It matches the design note's 'Scope of claim' and includes the critic's required qualifiers: best of 2, second use, absolute levels, DetA."
+- Cost if wrong: None for the claims; the wording change narrows a non-result sentence.
+- Evidence: research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md; research/diagnostics/G-0029_G-0031_critique_output.txt; research/gates/G-0029.toml, G-0030.toml, G-0031.toml
+- Source: claim-audit, fresh subagent (opus), 2026-11-18.
+
+## 2026-11-18 · Ruling · claim-audit: research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md (re-audit 1) — clear
+- Decision: Verdict "Verdict: clear" on the scoped re-audit of research/designs/2026-11-17-masked-lk-vs-lk12.outcome.reaudit1.diff (one sentence). No ORPHAN, no TOO BROAD.
+- Why: Auditor, quoted: "The sentence says 'computes', not 'obtains', so it is accurate. OK."
+- Cost if wrong: None for the claims; the sentence is about compute, which the note does not claim.
+- Evidence: research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md; research/designs/2026-11-17-masked-lk-vs-lk12.outcome.reaudit1.diff; sdb/track.py
+- Source: claim-audit, fresh subagent (sonnet), 2026-11-18.
+
+## 2026-11-18 · Direction-closed · D14 (Goal 09, direction 1): positive within its scope, G-0029, G-0030 and G-0031 passed
+- Decision: Close D14 positive within the scope of its Design Note: on SportsMOT val (second use), G-0029 passed (0.3547681334601786 > 0), G-0030 passed (1.373733188504682 > 0) and G-0031 passed (−7.35925925925926 ≤ 0), with configs/d13_attempt01.json (best of 2 D13 dev attempts on SportsMOT train; no D14 dev attempt). The outcome note also reports DetA unchanged within its CI (+0.032 [−0.0045, +0.069]), the gain from association (AssA +1.336 [+0.758, +1.870]), the absolute levels (HOTA 29.2 vs 28.6, MOTA −151.1 vs −152.5, IDSW 62.2 vs 69.5 per sequence) and no compute claim.
+- Why: research-cycle step 7 (pass); G-0029, G-0030 and G-0031 on_pass; results critique clear; claim audit clear (whole artifact and re-audit 1).
+- Cost if wrong: The MOTA gain could be read as large; the note gives it against the level (under 1% of |MOTA|).
+- Evidence: research/gates/G-0029.toml, G-0030.toml, G-0031.toml; research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md; research/diagnostics/G-0029_G-0031_critique_output.txt
+- Source: 2026-11-18.
+
+## 2026-11-18 · Concept-review · Goal 09 after D14 (K = 1 reached)
+- Decision: Concept review of Goal 09 at K = 1. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: D14 closed positive within its scope: G-0029, G-0030 and G-0031 passed on SportsMOT val (values in the gate files' [result]); outcome note research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md (results critique clear, claim audit clear). SportsMOT val has now been used twice (G-0018, G-0019; G-0029..G-0031).
+- Cost if wrong: Continuing needs a K raise and a third use of SportsMOT val; closing positive answers the Goal's question within this detector, this configuration, SportsMOT val and stride 12.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md; research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md
+- Source: research-cycle step 8.
+
+## 2026-11-18 · Goal-closed · Goal 09 positive within the tested scope
+- Decision: Close Goal 09 as positive within its scope: the torchvision Faster R-CNN R50-FPN v2 detector (COCO person) at a fixed stride of 12 (12-phase mean, the same calls for both arms), the LK tracker with D13's background mask (configs/d13_attempt01.json, best of 2 D13 dev attempts on SportsMOT train) against the same LK tracker without the mask, on SportsMOT val (second use). G-0029 passed (0.3547681334601786 > 0), G-0030 passed (1.373733188504682 > 0), G-0031 passed (−7.35925925925926 ≤ 0). The outcome note (claim audit clear) reports DetA unchanged within its CI, the gain from association, and both arms' MOTA levels around −151 to −152; it makes no compute or call-savings claim.
+- Why: Concept review 2026-11-18 of Goal 09; owner chose "Закрити позитивно (Recommended)".
+- Cost if wrong: The val set is now used twice; a later Goal on SportsMOT val would weaken its independence further.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md; research/goal-09-masked-lk-vs-lk12.closure.diff; research/gates/G-0029.toml, G-0030.toml, G-0031.toml; research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md
+- Source: conversation 2026-11-18.
+
+## 2026-11-18 · Ruling · D14 SDD: gate code for G-0029..G-0031 kept as a separate copy of the D10 diff helper
+- Decision: `_d14_diffs` in sdb/gate_stats.py stays a near-copy of `_d10_diffs` instead of a shared refactor.
+- Why: refactoring `_d10_diffs` would change gate code used by the evaluated gates G-0018 and G-0019.
+- Cost if wrong: one more small copy of the per-sequence diff code.
+- Evidence: sdb/gate_stats.py @ 2fb0388
+- Source: plan docs/superpowers/plans/2026-11-17-d14-masked-lk-vs-lk12.md, SDD ledger line: "Task 1: parked — minor 1 (_d14_diffs near-copy of _d10_diffs) — Ruling: keep; refactoring _d10_diffs would change gate code used by evaluated gates G-0018/G-0019 — costs: one more small copy."
+
+## 2026-11-18 · Ruling · D14 SDD: smoke run on 1 train sequence accepted (plan asked for 2)
+- Decision: The Task 1 smoke run of both arms on 1 SportsMOT train sequence (not 2, one the largest) was accepted.
+- Why: it checked the arguments; both arms exited 0, and a failure on the largest val sequence would show in the resumable long job.
+- Cost if wrong: none observed: the D14 val run completed with 540 rows per arm and A == B (results/d14_val_*.csv @ 16525eb).
+- Evidence: scripts/d14_val.sh @ 9d9ae63; results/d14_val_lkb.csv, results/d14_val_lk12.csv @ 16525eb
+- Source: plan docs/superpowers/plans/2026-11-17-d14-masked-lk-vs-lk12.md, SDD ledger line: "Task 1: parked — minor 5 (smoke on 1 sequence) — Ruling: accept; arguments checked, both arms exit 0 — costs: a failure on the largest val sequence would show in the long job (resumable)."
+
+## 2026-11-18 · Ruling · claim-audit: research/goal-09-masked-lk-vs-lk12.md (closure re-audit) — clear
+- Decision: Verdict "Verdict: clear" on the scoped re-audit of research/goal-09-masked-lk-vs-lk12.closure.diff (status line and the D14 Directions line). Previous findings of 2026-11-17 → "resolved".
+- Why: Auditor, quoted: "The sentence states 'within the tested scope', names the second use, and the outcome note file exists."
+- Cost if wrong: The Goal note's status would state more than D14's three gates support.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md; research/goal-09-masked-lk-vs-lk12.closure.diff; research/gates/G-0029.toml, G-0030.toml, G-0031.toml
+- Source: claim-audit, fresh subagent (sonnet), 2026-11-18.

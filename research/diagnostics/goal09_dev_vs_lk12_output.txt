@@ -1,0 +1,4 @@
+results/d13_dev_attempt01.csv stride12 - results/d10_dev_base.csv stride12, 45 sequences, 12-phase means; bootstrap seed 20261117
+HOTA: mean +0.6589; better on 32/45; boot 95% CI [+0.4040, +0.9181]; t lower +0.3893
+MOTA: mean +2.3177; better on 27/45; boot 95% CI [+1.3594, +3.3424]; t lower +1.2707
+IDSW: mean -13.7463; better on 31/45; boot 95% CI [-19.9557, -8.1481]; t lower -19.9593

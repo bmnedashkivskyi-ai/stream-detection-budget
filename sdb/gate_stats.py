@@ -46,6 +46,11 @@ proxy_d11_mota_diff (mean of the MOTA differences) before "pin_ok True|False" (l
 t, loo > -1, idsw <= 0 and mota >= 1; owner Ruling 2026-11-13, OC-099).
 D12: G-0023, G-0024, G-0025 CAND LK are G-0020, G-0021, G-0022 (same statistics, same seed).
 D13: G-0026, G-0027, G-0028 CAND LK are G-0020, G-0021, G-0022 (same statistics, same seed).
+D14 (research/gates/G-0029.toml..G-0031.toml): G-0029, G-0030, G-0031 CAND LK12 take per sequence
+the mean of HOTA, MOTA, IDSW over the 12 stride12 rows (phases 0..11) of CAND minus that of LK12
+(other schedules ignored); exactly 45 sequences, the same set, else -1000000000.0 (G-0029, G-0030)
+or +1000000000.0 (G-0031). G-0029 = 2.5th percentile of 10000 bootstrap means (seed 20261117);
+G-0030 and G-0031 = the mean difference.
 """
 from __future__ import annotations
 
@@ -259,10 +264,33 @@ D11_GATES.update({"G-0023": D11_GATES["G-0020"], "G-0024": D11_GATES["G-0021"],
 D11_GATES.update({"G-0026": D11_GATES["G-0020"], "G-0027": D11_GATES["G-0021"],
                   "G-0028": D11_GATES["G-0022"]})
 
+# D14 (research/gates/G-0029.toml..G-0031.toml): stride12 vs stride12 (cand - LK12), seed 20261117
+SEED_D14 = 20261117
+D14_GATES = {"G-0029": ("HOTA", BAD), "G-0030": ("MOTA", BAD), "G-0031": ("IDSW", BAD_HI)}
+
+
+def _d14_diffs(cand_path, lk_path, col: str):
+    """Sorted seqs and d = mean `col` of the 12 stride12 rows (cand) - mean of the 12 stride12 rows
+    (lk) per sequence; None if either file is invalid or the sequence sets differ."""
+    t = _hota_by_phase(cand_path, "stride12", 12, col)
+    b = _hota_by_phase(lk_path, "stride12", 12, col)
+    if t is None or b is None or set(t) != set(b):
+        return None
+    seqs = sorted(t)
+    return seqs, np.array([np.mean(t[q]) - np.mean(b[q]) for q in seqs])
+
 
 def compute(mode: str, paths) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
     and proxy-d8 (mean diff, CI lower bound)."""
+    if mode in D14_GATES:
+        if len(paths) != 2:
+            raise ValueError(f"{mode} needs two CSVs")
+        col, bad = D14_GATES[mode]
+        got = _d14_diffs(paths[0], paths[1], col)
+        if got is None or len(got[0]) != 45:
+            return [bad]
+        return [_ci_lower(got[1], SEED_D14) if mode == "G-0029" else float(np.mean(got[1]))]
     if mode in ("G-0020", "G-0021", "G-0022", "G-0023", "G-0024", "G-0025",
                 "G-0026", "G-0027", "G-0028", "proxy-d11"):
         if len(paths) != 2:
@@ -377,7 +405,7 @@ def main(argv=None) -> int:
     ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "G-0014", "G-0015", "G-0016", "G-0017",
                                     "G-0018", "G-0019", "proxy-d10", "G-0020", "G-0021", "G-0022",
                                     "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
-                                    "proxy-d11", "proxy", "proxy-s8", "proxy-d8", "validity"])
+                                    "G-0029", "G-0030", "G-0031", "proxy-d11", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
     ap.add_argument("--sha", help="validity: expected trigger config sha256")
@@ -387,7 +415,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.mode in ("G-0016", "G-0017", "G-0018", "G-0019", "G-0020", "G-0021", "G-0022",
                   "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
-                  "proxy-d8", "proxy-d10", "proxy-d11"):
+                  "G-0029", "G-0030", "G-0031", "proxy-d8", "proxy-d10", "proxy-d11"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
     elif a.mode.startswith("G-") and len(a.csv) != 1:

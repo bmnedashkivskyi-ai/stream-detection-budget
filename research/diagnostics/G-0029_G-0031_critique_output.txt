@@ -1,0 +1,20 @@
+rows 540 540 schedules {'stride12'}
+keys equal True
+calls/frames mismatches 0
+nseq 45
+videos 13
+HOTA: C=29.224 L=28.594 mean d=0.6302 median d=0.8119 pos=36 neg=9 zero=0 CI95=[0.3548,0.8868] clusterCI95=[0.2751,0.9524] min=-2.533(v_i2_L4qquVg0_c009) max=2.513(v_i2_L4qquVg0_c006)
+  top|d| [('v_i2_L4qquVg0_c009', -2.53, 52.4), ('v_i2_L4qquVg0_c006', 2.51, 44.6), ('v_ITo3sCnpw_k_c007', 2.25, 32.5), ('v_9MHDmAMxO5I_c006', 2.07, 29.6), ('v_9MHDmAMxO5I_c009', 1.68, 31.5)]
+  mean without top3 positive 0.5125511797566096
+DetA: C=26.760 L=26.729 mean d=0.0318 median d=0.0249 pos=28 neg=17 zero=0 CI95=[-0.0045,0.0691] clusterCI95=[-0.0250,0.0900] min=-0.301(v_G-vNjfx1GGc_c601) max=0.284(v_5ekaksddqrc_c002)
+AssA: C=33.295 L=31.960 mean d=1.3359 median d=1.6785 pos=36 neg=9 zero=0 CI95=[0.7579,1.8702] clusterCI95=[0.5265,2.1182] min=-4.617(v_i2_L4qquVg0_c009) max=4.706(v_9MHDmAMxO5I_c006)
+MOTA: C=-151.116 L=-152.490 mean d=1.3737 median d=0.5941 pos=38 neg=7 zero=0 CI95=[0.8891,1.9003] clusterCI95=[0.3801,2.3808] min=-0.750(v_0kUtTtmLaJA_c010) max=5.723(v_5ekaksddqrc_c004)
+  top|d| [('v_5ekaksddqrc_c004', 5.72, -224.8), ('v_00HRwkvvjtQ_c007', 4.64, -495.4), ('v_5ekaksddqrc_c005', 4.28, -233.4), ('v_5ekaksddqrc_c001', 3.97, -241.7), ('v_00HRwkvvjtQ_c005', 3.94, -393.1)]
+  mean without top3 positive 1.1232318299521826
+IDF1: C=29.839 L=28.900 mean d=0.9388 median d=0.9101 pos=37 neg=8 zero=0 CI95=[0.5230,1.3300] clusterCI95=[0.4352,1.4626] min=-3.791(v_i2_L4qquVg0_c009) max=3.532(v_i2_L4qquVg0_c006)
+IDSW: C=62.152 L=69.511 mean d=-7.3593 median d=-3.5833 pos=6 neg=39 zero=0 CI95=[-10.1076,-4.8888] clusterCI95=[-12.5919,-2.4422] min=-30.833(v_5ekaksddqrc_c004) max=3.833(v_i2_L4qquVg0_c009)
+LK MOTA <0 seqs 34 min -495.36492206049337
+HOTA per-phase mean d [0.3   0.556 0.327 0.572 0.643 0.633 0.793 0.795 1.04  0.572 0.701 0.63 ]
+MOTA per-phase mean d [1.396 1.313 1.285 1.399 1.496 1.474 1.309 1.306 1.381 1.359 1.435 1.332]
+IDSW per-phase mean d [-6.356 -7.133 -7.022 -6.844 -7.267 -7.422 -7.022 -7.933 -8.8   -6.422
+ -7.689 -8.4  ]

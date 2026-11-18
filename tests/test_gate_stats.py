@@ -893,3 +893,82 @@ def test_cli_g0026_g0028_print_value_last(tmp_path, capsys):
         assert _last(capsys) == repr(compute(m, [cand, lk])[0])
         with pytest.raises(SystemExit):
             main([m, str(cand)])
+
+
+# ---- D14: G-0029, G-0030, G-0031 (stride12 vs stride12, seed 20261117) ----
+def _rows12(vals, drop=None, extra8=None):
+    """vals: {seq: {col: 12 values}}; stride12 rows (+ optional bogus stride8 rows)."""
+    rows = []
+    for q, cols in vals.items():
+        for p in range(12):
+            if drop == (q, p):
+                continue
+            rows.append(dict(schedule="stride12", phase=p, seq=q, calls=1, frames=100,
+                             HOTA=cols["HOTA"][p], DetA=0, AssA=0, MOTA=cols["MOTA"][p], IDF1=0,
+                             IDSW=cols["IDSW"][p], config_sha256=""))
+        if extra8:
+            for p in range(8):
+                rows.append(dict(schedule="stride8", phase=p, seq=q, calls=1, frames=100,
+                                 HOTA=extra8, DetA=0, AssA=0, MOTA=extra8, IDF1=0, IDSW=extra8,
+                                 config_sha256=""))
+    return rows
+
+
+def _vals14(seed, n=45):
+    rng = np.random.default_rng(seed)
+    return {f"v_{i:03d}": {"HOTA": list(rng.normal(50, 5, 12)), "MOTA": list(rng.normal(60, 5, 12)),
+                           "IDSW": list(rng.integers(0, 30, 12).astype(float))} for i in range(n)}
+
+
+def _d14_files(tmp_path, n=45):
+    a, b = _vals14(1, n), _vals14(2, n)
+    return a, b, write(tmp_path / "cand.csv", _rows12(a)), write(tmp_path / "lk12.csv", _rows12(b))
+
+
+def _direct14(a, b, col):
+    seqs = sorted(a)
+    return np.array([np.mean(a[q][col]) - np.mean(b[q][col]) for q in seqs])
+
+
+def test_g0029_g0030_g0031_equal_direct_numpy(tmp_path):
+    a, b, cand, lk = _d14_files(tmp_path)
+    d = _direct14(a, b, "HOTA")
+    idx = np.random.default_rng(20261117).integers(0, 45, size=(10000, 45))
+    assert compute("G-0029", [cand, lk]) == [pytest.approx(float(np.percentile(d[idx].mean(axis=1), 2.5)), abs=1e-12)]
+    idx13 = np.random.default_rng(20261113).integers(0, 45, size=(10000, 45))
+    assert compute("G-0029", [cand, lk])[0] != float(np.percentile(d[idx13].mean(axis=1), 2.5))
+    assert compute("G-0030", [cand, lk]) == [pytest.approx(float(np.mean(_direct14(a, b, "MOTA"))))]
+    assert compute("G-0031", [cand, lk]) == [pytest.approx(float(np.mean(_direct14(a, b, "IDSW"))))]
+
+
+def test_d14_ignores_stride8_rows_in_either_file(tmp_path):
+    a, b, cand, lk = _d14_files(tmp_path)
+    cand8 = write(tmp_path / "c8.csv", _rows12(a, extra8=-777.0))
+    lk8 = write(tmp_path / "l8.csv", _rows12(b, extra8=999.0))
+    for m in ("G-0029", "G-0030", "G-0031"):
+        assert compute(m, [cand8, lk8]) == compute(m, [cand, lk])
+
+
+@pytest.mark.parametrize("mode,bad", [("G-0029", -1e9), ("G-0030", -1e9), ("G-0031", 1e9)])
+def test_d14_sentinels(tmp_path, mode, bad):
+    a, b, cand, lk = _d14_files(tmp_path)
+    assert compute(mode, [cand, lk]) != [bad]
+    miss_c = write(tmp_path / "mc.csv", _rows12(a, drop=("v_003", 11)))
+    miss_l = write(tmp_path / "ml.csv", _rows12(b, drop=("v_004", 11)))
+    assert compute(mode, [miss_c, lk]) == [bad]
+    assert compute(mode, [cand, miss_l]) == [bad]
+    b44 = {q: v for q, v in b.items() if q != "v_007"}
+    assert compute(mode, [cand, write(tmp_path / "l44.csv", _rows12(b44))]) == [bad]
+    other = dict(b44); other["w_999"] = b["v_007"]          # 45 sequences, different set
+    assert compute(mode, [cand, write(tmp_path / "lo.csv", _rows12(other))]) == [bad]
+    a44 = {q: v for q, v in a.items() if q != "v_007"}
+    assert compute(mode, [write(tmp_path / "c44.csv", _rows12(a44)), write(tmp_path / "l44b.csv", _rows12(b44))]) == [bad]
+
+
+def test_cli_g0029_g0031_print_value_last(tmp_path, capsys):
+    _, _, cand, lk = _d14_files(tmp_path)
+    for m in ("G-0029", "G-0030", "G-0031"):
+        assert main([m, str(cand), str(lk)]) == 0
+        assert _last(capsys) == repr(compute(m, [cand, lk])[0])
+        with pytest.raises(SystemExit):
+            main([m, str(cand)])

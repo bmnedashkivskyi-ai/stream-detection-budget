@@ -1,0 +1,18 @@
+diff --git a/research/goal-09-masked-lk-vs-lk12.md b/research/goal-09-masked-lk-vs-lk12.md
+index 7f73852..396a7e8 100644
+--- a/research/goal-09-masked-lk-vs-lk12.md
++++ b/research/goal-09-masked-lk-vs-lk12.md
+@@ -1,6 +1,6 @@
+ # Goal Note: Background-masked LK vs plain LK at the same fixed stride 12 (SportsMOT)
+ 
+-Date: 2026-11-17 · Status: open
++Date: 2026-11-17 · Status: closed positive within the tested scope, 2026-11-18 (Ledger Goal-closed; D14 passed G-0029, G-0030 and G-0031 on SportsMOT val, second use; outcome note research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md)
+ 
+ Commit this note and record a `Goal-opened` Ledger entry before the
+ first direction under it (spec §4.6, ADR-0006). The numbers below are
+@@ -62,4 +62,4 @@ within the tested scope).
+ 
+ ## Directions
+ <Appended as they open. Each line: date · Design Note path · outcome.>
+-- 2026-11-17 · research/designs/2026-11-17-masked-lk-vs-lk12.md · open (D14)
++- 2026-11-17 · research/designs/2026-11-17-masked-lk-vs-lk12.md · closed positive within its scope 2026-11-18 (D14; G-0029, G-0030 and G-0031 passed; configuration best of 2 on SportsMOT train)

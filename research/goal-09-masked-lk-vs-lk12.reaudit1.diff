@@ -1,0 +1,33 @@
+--- a/research/goal-09-masked-lk-vs-lk12.md
++++ b/research/goal-09-masked-lk-vs-lk12.md
+@@ -31,21 +31,23 @@
+   are run on val, each twice (A == B).
+ 
+ ## Prior evidence
+-- D13 (Goal 08, direction 2), closed negative against LK stride 8
+-  (research/designs/2026-11-16-background-masked-lk.outcome.md, claim
++- D13 (Goal 08, direction 2) closed negative on the dev pin rule against
++  LK stride 8 after 2 of 10 dev attempts, with no gate evaluated and no val
++  run (research/designs/2026-11-16-background-masked-lk.outcome.md, claim
+   audit clear; Ledger 2026-11-17 "Goal 08 negative within the tested
+   scope").
+ - research/diagnostics/goal09_dev_vs_lk12_output.txt (script
+   research/diagnostics/goal09_dev_vs_lk12.py): D13 attempt 01 (the best of
+   2 D13 dev attempts) against LK stride 12, 45 SportsMOT train sequences,
+   12-phase means, bootstrap seed 20261117: HOTA mean difference an
+-  exploratory +0.66 (95% CI an exploratory [+0.40, +0.92], higher on 32 of
++  exploratory +0.66 (95% CI an exploratory [+0.40, +0.92], higher on an exploratory 32 of
+   45); MOTA an exploratory +2.32 (CI an exploratory [+1.36, +3.34], higher
+-  on 27 of 45); IDSW an exploratory −13.75 (CI an exploratory [−19.96,
+-  −8.15], fewer on 31 of 45). The configuration was chosen on these
++  on an exploratory 27 of 45); IDSW an exploratory −13.75 (CI an exploratory [−19.96,
++  −8.15], fewer on an exploratory 31 of 45). The configuration was chosen on these
+   sequences, so the dev numbers are optimistic.
+-- D13 attempt 02 (bg_tol 0.5) on the same sequences was also above LK
+-  stride 12 on HOTA, MOTA and IDSW (D13 outcome note).
++- D13 attempt 02 (bg_tol 0.5) on the same sequences also had exploratory
++  mean per-sequence differences above LK stride 12 on HOTA, MOTA and IDSW
++  (12-phase means; D13 outcome note).
+ 
+ ## Stop rules
+ - Max directions K: 1
