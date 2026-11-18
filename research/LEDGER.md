@@ -1463,3 +1463,31 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing needs a K raise and a third use of SportsMOT val; closing positive answers the Goal's question within this detector, this configuration, SportsMOT val and stride 12.
 - Evidence: research/goal-09-masked-lk-vs-lk12.md; research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md
 - Source: research-cycle step 8.
+
+## 2026-11-18 · Goal-closed · Goal 09 positive within the tested scope
+- Decision: Close Goal 09 as positive within its scope: the torchvision Faster R-CNN R50-FPN v2 detector (COCO person) at a fixed stride of 12 (12-phase mean, the same calls for both arms), the LK tracker with D13's background mask (configs/d13_attempt01.json, best of 2 D13 dev attempts on SportsMOT train) against the same LK tracker without the mask, on SportsMOT val (second use). G-0029 passed (0.3547681334601786 > 0), G-0030 passed (1.373733188504682 > 0), G-0031 passed (−7.35925925925926 ≤ 0). The outcome note (claim audit clear) reports DetA unchanged within its CI, the gain from association, and both arms' MOTA levels around −151 to −152; it makes no compute or call-savings claim.
+- Why: Concept review 2026-11-18 of Goal 09; owner chose "Закрити позитивно (Recommended)".
+- Cost if wrong: The val set is now used twice; a later Goal on SportsMOT val would weaken its independence further.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md; research/goal-09-masked-lk-vs-lk12.closure.diff; research/gates/G-0029.toml, G-0030.toml, G-0031.toml; research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md
+- Source: conversation 2026-11-18.
+
+## 2026-11-18 · Ruling · D14 SDD: gate code for G-0029..G-0031 kept as a separate copy of the D10 diff helper
+- Decision: `_d14_diffs` in sdb/gate_stats.py stays a near-copy of `_d10_diffs` instead of a shared refactor.
+- Why: refactoring `_d10_diffs` would change gate code used by the evaluated gates G-0018 and G-0019.
+- Cost if wrong: one more small copy of the per-sequence diff code.
+- Evidence: sdb/gate_stats.py @ 2fb0388
+- Source: plan docs/superpowers/plans/2026-11-17-d14-masked-lk-vs-lk12.md, SDD ledger line: "Task 1: parked — minor 1 (_d14_diffs near-copy of _d10_diffs) — Ruling: keep; refactoring _d10_diffs would change gate code used by evaluated gates G-0018/G-0019 — costs: one more small copy."
+
+## 2026-11-18 · Ruling · D14 SDD: smoke run on 1 train sequence accepted (plan asked for 2)
+- Decision: The Task 1 smoke run of both arms on 1 SportsMOT train sequence (not 2, one the largest) was accepted.
+- Why: it checked the arguments; both arms exited 0, and a failure on the largest val sequence would show in the resumable long job.
+- Cost if wrong: none observed: the D14 val run completed with 540 rows per arm and A == B (results/d14_val_*.csv @ 16525eb).
+- Evidence: scripts/d14_val.sh @ 9d9ae63; results/d14_val_lkb.csv, results/d14_val_lk12.csv @ 16525eb
+- Source: plan docs/superpowers/plans/2026-11-17-d14-masked-lk-vs-lk12.md, SDD ledger line: "Task 1: parked — minor 5 (smoke on 1 sequence) — Ruling: accept; arguments checked, both arms exit 0 — costs: a failure on the largest val sequence would show in the long job (resumable)."
+
+## 2026-11-18 · Ruling · claim-audit: research/goal-09-masked-lk-vs-lk12.md (closure re-audit) — clear
+- Decision: Verdict "Verdict: clear" on the scoped re-audit of research/goal-09-masked-lk-vs-lk12.closure.diff (status line and the D14 Directions line). Previous findings of 2026-11-17 → "resolved".
+- Why: Auditor, quoted: "The sentence states 'within the tested scope', names the second use, and the outcome note file exists."
+- Cost if wrong: The Goal note's status would state more than D14's three gates support.
+- Evidence: research/goal-09-masked-lk-vs-lk12.md; research/goal-09-masked-lk-vs-lk12.closure.diff; research/gates/G-0029.toml, G-0030.toml, G-0031.toml
+- Source: claim-audit, fresh subagent (sonnet), 2026-11-18.
