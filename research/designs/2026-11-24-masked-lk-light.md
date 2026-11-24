@@ -1,6 +1,6 @@
 # Design Note: D10 light carrier with the background-masked LK step at fixed stride 12 on SportsMOT
 
-Date: 2026-11-24 · Status: draft after one builder-check round (calls OC-115..OC-119)
+Date: 2026-11-24 · Status: approved by the owner after one builder-check round (calls OC-115..OC-119)
 Goal: research/goal-10-masked-lk-light.md (direction 1 of K = 1, "D15")
 
 ## Hypothesis

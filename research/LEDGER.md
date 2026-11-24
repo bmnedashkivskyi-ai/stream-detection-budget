@@ -1519,3 +1519,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The Goal note would carry an untested mechanism or an untracked figure as a finding.
 - Evidence: research/goal-10-masked-lk-light.md; research/goal-10-masked-lk-light.reaudit1.diff
 - Source: claim-audit, fresh subagent (sonnet), 2026-11-24.
+
+## 2026-11-24 · Ruling · Goal 10 direction 1 (D15): D10 light carrier with the background-masked LK step, up to 3 dev attempts, against D10 at stride 12
+- Decision: D15 as in research/designs/2026-11-24-masked-lk-light.md: carrier "lightb" ("lkb" step, then "light" snap with the D10 keys); dev base D10 attempt 01 re-run at the D15 commit; attempt 01 = D10 keys + bg_tol 1.0, fg_min 0.25; at most 3 attempts, each later one changing one of bg_tol or fg_min; pin the first attempt meeting the dev pin rule (the three gate conditions on SportsMOT train against the dev base, seed 20261124); gates G-0032 (HOTA CI lower bound > 0), G-0033 (mean MOTA difference > 0), G-0034 (mean IDSW difference ≤ 0) on SportsMOT val; overrun of 2026-11-30 waits for an owner Ruling.
+- Why: Owner answered "так" to "Затверджуєте дизайн?" after the builder check (calls OC-115..OC-119 listed to the owner).
+- Cost if wrong: Goal 10's only direction (K = 1); SportsMOT val third use.
+- Evidence: research/designs/2026-11-24-masked-lk-light.md; research/decisions-log.md OC-115..OC-119
+- Source: conversation 2026-11-24.
+
+## 2026-11-24 · Direction-opened · D15 (Goal 10, direction 1 of K = 1): D10 light carrier with the background-masked LK step against D10 at stride 12 on SportsMOT
+- Decision: Open D15 as written in its Design Note; iteration budget up to 3 dev attempts on SportsMOT train; gates G-0032..G-0034 committed with the plan before any dev or val run.
+- Why: Ruling above.
+- Cost if wrong: Goal 10's only direction (K = 1).
+- Evidence: research/designs/2026-11-24-masked-lk-light.md
+- Source: conversation 2026-11-24.
