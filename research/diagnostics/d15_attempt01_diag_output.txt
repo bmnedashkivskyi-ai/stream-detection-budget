@@ -1,0 +1,15 @@
+n sequences 45
+| arm | HOTA | DetA | AssA | MOTA | IDF1 | IDSW |
+| D10 (dev base) | 25.51 | 21.34 | 32.62 | -248.36 | 23.85 | 74.56 |
+| lightb attempt 01 | 25.76 | 21.36 | 33.22 | -247.61 | 24.10 | 68.71 |
+diff HOTA mean +0.255 median +0.318 better on 28/45
+diff DetA mean +0.017 median +0.009 better on 25/45
+diff AssA mean +0.599 median +0.626 better on 29/45
+diff MOTA mean +0.749 median +0.128 better on 23/45
+diff IDF1 mean +0.256 median +0.416 better on 29/45
+diff IDSW mean -5.850 median -0.667 better on 26/45
+snap_pairs base 5375364 attempt 5374636 ratio 0.9999
+snap_vetoed base 1014911 attempt 1030622
+lk_steps 21409805 masked 5857119 (0.274) dropped 4153851 (0.194)
+masked share per-sequence quartiles 0.197 / 0.270 / 0.318
+flow_ms_mean mean: base 68.05 attempt 72.20

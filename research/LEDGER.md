@@ -1554,3 +1554,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As for G-0032.
 - Evidence: research/gates/G-0034.toml @ 1a51a51074ee sha256:d6287d12d9ee13d1112a5d6e38a247e90c844dbec48072e61d8441950f3b0207
 - Source: research-gate §2, 2026-11-24.
+
+## 2026-11-24 · Ruling · D15: configs/d15_attempt01.json pinned for G-0032, G-0033 and G-0034
+- Decision: Pin configs/d15_attempt01.json (sha256 b26d75ad587660f17fa4b6a21f8754da9733d024649b5f336dfff1cd237a9422; carrier lightb, D10 keys of configs/d10_attempt01.json, bg_tol 1.0, fg_min 0.25) with the sdb/ of commit 2767968e3d4c18aa6340c36d401c74804c3f69c7 (the D15 attempt 01 run) for the SportsMOT val run of G-0032, G-0033 and G-0034 (scripts/d15_val.sh 01). Attempts 02 and 03 are not run.
+- Why: The Design Note's pin rule (research/designs/2026-11-24-masked-lk-light.md, "the first attempt that meets all three is pinned"): `python -m sdb.gate_stats proxy-d15 results/d15_dev_d10.csv results/d15_dev_attempt01.csv` printed "pin_ok True" on SportsMOT train (dev).
+- Cost if wrong: Val (third use) is spent on this configuration; it was the first of up to 3 attempts, fixed before any run (D14's configuration).
+- Evidence: results/d15_dev_attempt01.csv.meta.json (git_commit 2767968e3d4c18aa6340c36d401c74804c3f69c7, carrier_config_sha256 as above); research/designs/2026-11-24-masked-lk-light.iterations.md
+- Source: plan docs/superpowers/plans/2026-11-24-d15-masked-lk-light.md Task 3.
