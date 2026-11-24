@@ -51,6 +51,11 @@ the mean of HOTA, MOTA, IDSW over the 12 stride12 rows (phases 0..11) of CAND mi
 (other schedules ignored); exactly 45 sequences, the same set, else -1000000000.0 (G-0029, G-0030)
 or +1000000000.0 (G-0031). G-0029 = 2.5th percentile of 10000 bootstrap means (seed 20261117);
 G-0030 and G-0031 = the mean difference.
+D15 (research/gates/G-0032.toml..G-0034.toml): G-0032, G-0033, G-0034 CAND BASE are G-0029, G-0030,
+G-0031 with seed 20261124 (CAND = the lightb file, BASE = the D10 light-carrier file).
+proxy-d15 BASE CAND (dev; note the order) prints "hota_ci_lower", "mota_mean", "idsw_mean" (the
+G-0032, G-0033, G-0034 values of CAND against BASE, sentinels on invalid files) and
+"pin_ok True|False" last: hota_ci_lower > 0 and mota_mean > 0 and idsw_mean <= 0 (OC-118).
 """
 from __future__ import annotations
 
@@ -280,9 +285,34 @@ def _d14_diffs(cand_path, lk_path, col: str):
     return seqs, np.array([np.mean(t[q]) - np.mean(b[q]) for q in seqs])
 
 
+# D15 (research/gates/G-0032.toml..G-0034.toml): the D14 statistics (lightb - D10 light carrier),
+# seed 20261124
+SEED_D15 = 20261124
+D15_GATES = {"G-0032": ("HOTA", BAD), "G-0033": ("MOTA", BAD), "G-0034": ("IDSW", BAD_HI)}
+
+
+def proxy_d15(base_path, cand_path) -> list:
+    """[hota_ci_lower, mota_mean, idsw_mean, pin_ok] on dev: G-0032, G-0033, G-0034 of CAND against
+    BASE (sentinels on invalid files, so pin_ok False), pin_ok = all three gate conditions."""
+    h, m, i = (compute(g, [cand_path, base_path])[0] for g in D15_GATES)
+    return [h, m, i, bool(h > 0 and m > 0 and i <= 0)]
+
+
 def compute(mode: str, paths) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
-    and proxy-d8 (mean diff, CI lower bound)."""
+    and proxy-d8 (mean diff, CI lower bound); proxy-d15: three floats and pin_ok."""
+    if mode in D15_GATES:
+        if len(paths) != 2:
+            raise ValueError(f"{mode} needs two CSVs")
+        col, bad = D15_GATES[mode]
+        got = _d14_diffs(paths[0], paths[1], col)
+        if got is None or len(got[0]) != 45:
+            return [bad]
+        return [_ci_lower(got[1], SEED_D15) if mode == "G-0032" else float(np.mean(got[1]))]
+    if mode == "proxy-d15":
+        if len(paths) != 2:
+            raise ValueError(f"{mode} needs two CSVs")
+        return proxy_d15(paths[0], paths[1])
     if mode in D14_GATES:
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
@@ -405,7 +435,8 @@ def main(argv=None) -> int:
     ap.add_argument("mode", choices=["G-0001", "G-0002", "G-0003", "G-0013", "G-0014", "G-0015", "G-0016", "G-0017",
                                     "G-0018", "G-0019", "proxy-d10", "G-0020", "G-0021", "G-0022",
                                     "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
-                                    "G-0029", "G-0030", "G-0031", "proxy-d11", "proxy", "proxy-s8", "proxy-d8", "validity"])
+                                    "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
+                                    "proxy-d11", "proxy-d15", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
     ap.add_argument("--sha", help="validity: expected trigger config sha256")
@@ -415,7 +446,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.mode in ("G-0016", "G-0017", "G-0018", "G-0019", "G-0020", "G-0021", "G-0022",
                   "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
-                  "G-0029", "G-0030", "G-0031", "proxy-d8", "proxy-d10", "proxy-d11"):
+                  "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
+                  "proxy-d8", "proxy-d10", "proxy-d11", "proxy-d15"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
     elif a.mode.startswith("G-") and len(a.csv) != 1:
@@ -457,7 +489,12 @@ def main(argv=None) -> int:
         print(f"pin_ok {got[6]}")
         return 0
     v = compute(a.mode, a.csv)
-    if a.mode == "proxy-s8":
+    if a.mode == "proxy-d15":
+        print(f"hota_ci_lower {v[0]!r}")
+        print(f"mota_mean {v[1]!r}")
+        print(f"idsw_mean {v[2]!r}")
+        print(f"pin_ok {v[3]}")
+    elif a.mode == "proxy-s8":
         print(f"proxy_s8_diff {v[0]!r}")
     elif a.mode == "proxy-d8":
         print(f"proxy_d8_mean_diff {v[0]!r}")

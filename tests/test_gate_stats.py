@@ -972,3 +972,86 @@ def test_cli_g0029_g0031_print_value_last(tmp_path, capsys):
         assert _last(capsys) == repr(compute(m, [cand, lk])[0])
         with pytest.raises(SystemExit):
             main([m, str(cand)])
+
+
+# ---- D15: G-0032, G-0033, G-0034 (CAND BASE) and proxy-d15 BASE CAND, seed 20261124 ----
+def test_g0032_g0033_g0034_equal_direct_numpy_with_seed_20261124(tmp_path):
+    a, b, cand, base = _d14_files(tmp_path)
+    d = _direct14(a, b, "HOTA")
+    idx = np.random.default_rng(20261124).integers(0, 45, size=(10000, 45))
+    want = float(np.percentile(d[idx].mean(axis=1), 2.5))
+    assert compute("G-0032", [cand, base]) == [pytest.approx(want, abs=1e-12)]
+    idx17 = np.random.default_rng(20261117).integers(0, 45, size=(10000, 45))
+    assert compute("G-0032", [cand, base])[0] != float(np.percentile(d[idx17].mean(axis=1), 2.5))
+    assert compute("G-0033", [cand, base]) == [pytest.approx(float(np.mean(_direct14(a, b, "MOTA"))))]
+    assert compute("G-0034", [cand, base]) == [pytest.approx(float(np.mean(_direct14(a, b, "IDSW"))))]
+
+
+def test_d15_ignores_stride8_rows_in_either_file(tmp_path):
+    a, b, cand, base = _d14_files(tmp_path)
+    cand8 = write(tmp_path / "c8.csv", _rows12(a, extra8=-777.0))
+    base8 = write(tmp_path / "b8.csv", _rows12(b, extra8=999.0))
+    for m in ("G-0032", "G-0033", "G-0034"):
+        assert compute(m, [cand8, base8]) == compute(m, [cand, base])
+    assert compute("proxy-d15", [base8, cand8]) == compute("proxy-d15", [base, cand])
+
+
+@pytest.mark.parametrize("mode,bad", [("G-0032", -1e9), ("G-0033", -1e9), ("G-0034", 1e9)])
+def test_d15_sentinels(tmp_path, mode, bad):
+    a, b, cand, base = _d14_files(tmp_path)
+    assert compute(mode, [cand, base]) != [bad]
+    miss = write(tmp_path / "mc.csv", _rows12(a, drop=("v_003", 11)))
+    assert compute(mode, [miss, base]) == [bad]
+    assert compute(mode, [cand, write(tmp_path / "mb.csv", _rows12(b, drop=("v_004", 0)))]) == [bad]
+    b44 = {q: v for q, v in b.items() if q != "v_007"}
+    other = dict(b44); other["w_999"] = b["v_007"]          # 45 sequences, different set
+    assert compute(mode, [cand, write(tmp_path / "bo.csv", _rows12(other))]) == [bad]
+    assert compute(mode, [cand, write(tmp_path / "b44.csv", _rows12(b44))]) == [bad]
+
+
+def _shifted(b, dh, dm, di):
+    return {q: {"HOTA": [x + dh for x in v["HOTA"]], "MOTA": [x + dm for x in v["MOTA"]],
+                "IDSW": [x + di for x in v["IDSW"]]} for q, v in b.items()}
+
+
+def test_proxy_d15_values_are_the_gate_values_and_pin_ok(tmp_path, capsys):
+    a, b, cand, base = _d14_files(tmp_path)
+    got = compute("proxy-d15", [base, cand])                 # BASE first
+    assert got[:3] == [compute(m, [cand, base])[0] for m in ("G-0032", "G-0033", "G-0034")]
+    b = _vals14(2)
+    base = write(tmp_path / "base.csv", _rows12(b))
+    for (dh, dm, di), ok in (((1.0, 0.5, 0.0), True), ((1.0, 0.5, -2.0), True),
+                             ((1.0, 0.5, 0.5), False), ((1.0, 0.0, 0.0), False),
+                             ((-0.01, 0.5, 0.0), False)):
+        c = write(tmp_path / "c.csv", _rows12(_shifted(b, dh, dm, di)))
+        v = compute("proxy-d15", [base, c])
+        assert v[3] is ok, (dh, dm, di, v)
+        assert main(["proxy-d15", str(base), str(c)]) == 0
+        lines = capsys.readouterr().out.strip().splitlines()
+        assert [ln.split()[0] for ln in lines] == ["hota_ci_lower", "mota_mean", "idsw_mean", "pin_ok"]
+        assert [float(ln.split()[1]) for ln in lines[:3]] == v[:3]
+        assert lines[3] == f"pin_ok {ok}"
+
+
+def test_proxy_d15_invalid_files_give_sentinels_and_pin_ok_false(tmp_path, capsys):
+    a, b, cand, base = _d14_files(tmp_path)
+    miss = write(tmp_path / "mc.csv", _rows12(a, drop=("v_003", 5)))
+    other = {(q if q != "v_007" else "w_999"): v for q, v in b.items()}
+    for bp, cp in ((base, miss), (write(tmp_path / "bo.csv", _rows12(other)), cand),
+                   (tmp_path / "none.csv", cand)):
+        assert compute("proxy-d15", [bp, cp]) == [-1e9, -1e9, 1e9, False]
+        assert main(["proxy-d15", str(bp), str(cp)]) == 0
+        assert capsys.readouterr().out.strip().splitlines() == [
+            "hota_ci_lower -1000000000.0", "mota_mean -1000000000.0", "idsw_mean 1000000000.0",
+            "pin_ok False"]
+
+
+def test_cli_g0032_g0034_print_value_last(tmp_path, capsys):
+    _, _, cand, base = _d14_files(tmp_path)
+    for m in ("G-0032", "G-0033", "G-0034"):
+        assert main([m, str(cand), str(base)]) == 0
+        assert _last(capsys) == repr(compute(m, [cand, base])[0])
+        with pytest.raises(SystemExit):
+            main([m, str(cand)])
+    with pytest.raises(SystemExit):
+        main(["proxy-d15", str(base)])
