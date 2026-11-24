@@ -1533,3 +1533,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 10's only direction (K = 1).
 - Evidence: research/designs/2026-11-24-masked-lk-light.md
 - Source: conversation 2026-11-24.
+
+## 2026-11-24 · Gate-committed · G-0032 D15: paired bootstrap 95% CI lower bound of lightb stride 12 - D10 light carrier stride 12 HOTA > 0 on SportsMOT val
+- Decision: Commit G-0032 before any D15 run: per SportsMOT val sequence, mean HOTA of the 12 stride12 rows of results/d15_val_lightb.csv minus mean HOTA of the 12 stride12 rows of results/d15_val_d10.csv; lower bound of the 95% paired bootstrap CI (seed 20261124) > 0.
+- Why: Owner Ruling 2026-11-24 "Goal 10: background-masked LK under the D10 light carrier vs the D10 carrier alone at stride 12 on SportsMOT, three gates, SportsMOT val third use".
+- Cost if wrong: The third use of SportsMOT val spent on a combination whose gain is real but too small for the CI bound; noticed at results-critique.
+- Evidence: research/gates/G-0032.toml @ 1a51a51074ee sha256:c0c4be96a4b28e5809ac77d328e4ee2a84cc2a777b7644a2bdb045903d97346d
+- Source: research-gate §2, 2026-11-24.
+
+## 2026-11-24 · Gate-committed · G-0033 D15: mean per-sequence MOTA difference of lightb stride 12 - D10 light carrier stride 12 > 0 on SportsMOT val
+- Decision: Commit G-0033 before any D15 run: the same per-sequence 12-phase means of MOTA; mean difference > 0.
+- Why: Owner Ruling 2026-11-24 as for G-0032.
+- Cost if wrong: As for G-0032.
+- Evidence: research/gates/G-0033.toml @ 1a51a51074ee sha256:10fb80204bb904b4b3bc4c2afa89d4d4c991c8ce6936db3cd2cb059c2b84b092
+- Source: research-gate §2, 2026-11-24.
+
+## 2026-11-24 · Gate-committed · G-0034 D15: mean per-sequence IDSW difference of lightb stride 12 - D10 light carrier stride 12 <= 0 on SportsMOT val
+- Decision: Commit G-0034 before any D15 run: the same per-sequence 12-phase means of IDSW; mean difference <= 0.
+- Why: Owner Ruling 2026-11-24 as for G-0032.
+- Cost if wrong: As for G-0032.
+- Evidence: research/gates/G-0034.toml @ 1a51a51074ee sha256:d6287d12d9ee13d1112a5d6e38a247e90c844dbec48072e61d8441950f3b0207
+- Source: research-gate §2, 2026-11-24.
