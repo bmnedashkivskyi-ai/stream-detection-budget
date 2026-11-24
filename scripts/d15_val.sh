@@ -33,6 +33,9 @@ SEQS=$(ls data/sportsmot/val | LC_ALL=C sort | tr '\n' ' ')
 DETS=runs/dets/sportsmot_val; LIGHT=runs/dets_light/sportsmot_val
 test -d "$DETS" || { echo "$DETS missing (scripts/d10_caches.sh val)" >&2; exit 9; }
 test -d "$LIGHT" || { echo "$LIGHT missing (scripts/d10_caches.sh val)" >&2; exit 9; }
+$PY -c 'import hashlib,json,sys; ref=json.load(open(sys.argv[1]+".meta.json")); seqs=sys.argv[4:]; sha=lambda d,q: hashlib.sha256(open(f"{d}/{q}.npz","rb").read()).hexdigest(); ok=ref["dets_sha256"]=={q: sha(sys.argv[2], q) for q in seqs} and ref["light_dets_sha256"]=={q: sha(sys.argv[3], q) for q in seqs}; sys.exit(0 if ok else 1)' \
+  $REF $DETS $LIGHT $SEQS \
+  || { echo "cache files in $DETS / $LIGHT do not match dets_sha256 / light_dets_sha256 of $REF.meta.json (before any run)" >&2; exit 7; }
 C=runs/d15_val/check; mkdir -p $C
 resume_flag() { # $1 runs dir; prints --resume (and keeps the dir) or clears the dir
   if [ "${D15_RESUME:-}" = 1 ] && [ -f "$1.state/fingerprint.json" ]; then

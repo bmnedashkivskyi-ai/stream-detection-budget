@@ -265,3 +265,51 @@ def test_attempt_and_base_scripts():
     assert json.loads((ROOT / "configs/d15_attempt01.json").read_text()) == {
         "carrier": "lightb", "light_model": "mobilenet_v3_large_fpn", "light_score": 0.5,
         "snap_iou": 0.5, "snap": "replace", "amb_iou": 0.3, "bg_tol": 1.0, "fg_min": 0.25}
+
+
+# ---- fix round 1 ----
+def test_guard_refuses_two_pin_rulings(repo):
+    c = _c(repo)
+    other = _git(repo, "rev-parse", "HEAD^{tree}")
+    # sha in one matching entry, the commit in another: refused, not concatenated
+    led = _ledger(repo, f"{HEAD}{_sha(repo)} {other}\n## x\ny\n{HEAD}commit {c}\n")
+    rc, out = _guard(repo, led)
+    assert rc == 5 and "exactly one" in out
+    led = _ledger(repo, f"{HEAD}{_sha(repo)} {c}\n{HEAD}{_sha(repo)} {c}\n")
+    assert _guard(repo, led)[0] == 5
+
+
+def _cache_check_code():
+    line = next(ln for ln in VAL.read_text().splitlines() if "hashlib" in ln and ln.startswith("$PY -c '"))
+    return line[len("$PY -c '"):line.rindex("' \\")]
+
+
+def test_val_script_checks_cache_shas_against_the_reference_meta_before_any_run():
+    src = VAL.read_text()
+    i = src.index("light_dets_sha256 of $REF.meta.json (before any run)")
+    assert src.index("$REF $DETS $LIGHT $SEQS") < i < src.index("run_arm runs/d15_val/d10_A")
+    assert src.index("REF=results/d10_val_gate.csv") < src.index("$REF $DETS $LIGHT $SEQS")
+    assert src.index("pin_guard15 research/LEDGER.md") < src.index("$REF $DETS $LIGHT $SEQS")
+    assert src.count("light_dets_sha256") >= 3                # post-run meta check kept
+
+
+def test_val_cache_check_code_on_fixtures(tmp_path):
+    code = _cache_check_code()
+    d, l = tmp_path / "d", tmp_path / "l"
+    d.mkdir(); l.mkdir()
+    seqs = ["s1", "s2"]
+    for q in seqs:
+        (d / f"{q}.npz").write_bytes(b"d" + q.encode())
+        (l / f"{q}.npz").write_bytes(b"l" + q.encode())
+    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()  # noqa: E731
+    meta = {"dets_sha256": {q: sha(d / f"{q}.npz") for q in seqs},
+            "light_dets_sha256": {q: sha(l / f"{q}.npz") for q in seqs}}
+    ref = tmp_path / "ref.csv"
+
+    def run(m):
+        (tmp_path / "ref.csv.meta.json").write_text(json.dumps(m))
+        return subprocess.run([str(ROOT / ".venv/bin/python"), "-c", code, str(ref), str(d), str(l), *seqs],
+                              capture_output=True).returncode
+    assert run(meta) == 0
+    assert run({**meta, "light_dets_sha256": {**meta["light_dets_sha256"], "s2": "0" * 64}}) == 1
+    assert run({**meta, "dets_sha256": {"s1": meta["dets_sha256"]["s1"]}}) == 1

@@ -1,7 +1,7 @@
 # Sourced by scripts/d15_val.sh (and by tests/test_d15_scripts.py). Defines pin_guard15 only.
 # pin_guard15 LEDGER CONFIG ATTEMPT_CSV: succeeds (0, prints one line) only if
 #   - CONFIG and ATTEMPT_CSV.meta.json exist (else returns 2),
-#   - LEDGER has a heading line "## ... · Ruling · ...pinned for G-0032" (the pin Ruling),
+#   - LEDGER has exactly one heading line "## ... · Ruling · ...pinned for G-0032" (the pin Ruling),
 #   - that entry (heading to the next "## ") quotes CONFIG's sha256 and the attempt meta's
 #     git_commit (a 40-hex run not inside a longer hex run),
 #   - the attempt meta's carrier_config_sha256 equals CONFIG's sha256,
@@ -16,6 +16,9 @@ pin_guard15() {
   test -f "$att.meta.json" || { echo "attempt meta $att.meta.json missing" >&2; return 2; }
   grep -qE "$pin" "$ledger" \
     || { echo "no pin Ruling ('## ... · Ruling · ...pinned for G-0032') in $ledger; refusing to touch val" >&2; return 5; }
+  local npin; npin=$(grep -cE "$pin" "$ledger")
+  [ "$npin" -eq 1 ] \
+    || { echo "$npin pin Ruling headings ('## ... · Ruling · ...pinned for G-0032') in $ledger; exactly one required" >&2; return 5; }
   local csha entry pinc msha
   csha=$(sha256sum "$cfg" | cut -d' ' -f1)
   pinc=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("git_commit", ""))' "$att.meta.json") \
