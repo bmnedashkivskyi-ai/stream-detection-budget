@@ -1491,3 +1491,31 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The Goal note's status would state more than D14's three gates support.
 - Evidence: research/goal-09-masked-lk-vs-lk12.md; research/goal-09-masked-lk-vs-lk12.closure.diff; research/gates/G-0029.toml, G-0030.toml, G-0031.toml
 - Source: claim-audit, fresh subagent (sonnet), 2026-11-18.
+
+## 2026-11-24 · Ruling · Goal 10: background-masked LK under the D10 light carrier vs the D10 carrier alone at stride 12 on SportsMOT, three gates, SportsMOT val third use
+- Decision: Goal 10 asks whether the D10 carrier (configs/d10_attempt01.json) carries boxes better at the same fixed stride of 12 when its between-call LK step is D13's background-masked LK step. Baseline: the D10 carrier alone at stride 12, re-run on val at the same commit. Gates on SportsMOT val (third use), per-sequence 12-phase mean combined − 12-phase mean D10: HOTA, lower bound of the 95% paired bootstrap CI > 0; mean MOTA difference > 0; mean IDSW difference ≤ 0; DetA reported, not gated. K = 1, M = 3, up to 3 dev attempts on SportsMOT train, no GPU training, to 2026-11-30.
+- Why: Owner chose "Так давай використаємо запропонований варіант" (combine the masked LK with the D10 light carrier), then "D10 сам, крок 12 (Recommended)", "SportsMOT val утретє (Recommended)", "HOTA CI>0, MOTA>0, IDSW≤0 (Recommended)" and "K=1, 3 спроби dev, до 2026-11-30 (Recommended)".
+- Cost if wrong: SportsMOT val is used a third time, on a Goal chosen after both components' val results were seen; a pass answers a carrier question at equal calls, not a call-savings question.
+- Evidence: research/goal-10-masked-lk-light.md
+- Source: conversation 2026-11-24.
+
+## 2026-11-24 · Goal-opened · Background-masked LK under the D10 light carrier vs the D10 carrier alone at fixed stride 12 on SportsMOT
+- Decision: Open Goal 10 with K = 1, M = 3, up to 3 dev attempts, no GPU training, to 2026-11-30.
+- Why: The Ruling above.
+- Cost if wrong: As in the Ruling above.
+- Evidence: research/goal-10-masked-lk-light.md
+- Source: conversation 2026-11-24.
+
+## 2026-11-24 · Ruling · claim-audit: research/goal-10-masked-lk-light.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). Findings: (1) ORPHAN: "a stress test with XMP off had no failure in 60 min (process-log 2026-11-24)" — "Its only sources are research/process-log.md:167 (the author's log, not an allowed source …) and runs/host_stress_xmpoff.out, which is gitignored … Fix: either label it in its own clause as a host diagnosis that is not a research result, or record it in the Ledger or a tracked file" — verified by running; (2) TOO BROAD: "the light carrier moves a track to a matched light box after the LK step, so a better LK step could change only the tracks it does not re-anchor" — "This is an untested mechanism, and the code contradicts it: … snap_boxes matches and vetoes on `pre`, the boxes after the LK step … So the LK step also decides which tracks are re-anchored" — read only; non-blocking note: the D10 sentence "leaves out that D10 ran at stride 12". All three fixed in the note with the auditor's wording (diff research/goal-10-masked-lk-light.reaudit1.diff), sent to a scoped re-audit.
+- Why: Auditor, quoted: "Blocking items: 1 ORPHAN ('60 min' XMP-off stress test) and 1 TOO BROAD (the claim that the LK step changes 'only the tracks it does not re-anchor', lines 53–55)."
+- Cost if wrong: The Goal note would state an untested mechanism as fact and cite an untracked figure.
+- Evidence: research/goal-10-masked-lk-light.md; research/goal-10-masked-lk-light.reaudit1.diff; sdb/track.py
+- Source: claim-audit, fresh subagent (opus), 2026-11-24.
+
+## 2026-11-24 · Ruling · claim-audit: research/goal-10-masked-lk-light.md (re-audit 1) — clear
+- Decision: Verdict "Verdict: clear" on the scoped re-audit of research/goal-10-masked-lk-light.reaudit1.diff (D10 stride wording, the mechanism sentence, the host-stress sentence). Previous finding → "resolved".
+- Why: Auditor, quoted: "a mechanism stated as a possibility, with an explicit 'untested' for the size; it is not stated as a finding. OK" and, on the stress test, "labelled in its own clause as 'a host diagnosis that is not a research result, an untracked stress test', so I treat it as non-orphan".
+- Cost if wrong: The Goal note would carry an untested mechanism or an untracked figure as a finding.
+- Evidence: research/goal-10-masked-lk-light.md; research/goal-10-masked-lk-light.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-11-24.

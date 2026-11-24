@@ -1,0 +1,36 @@
+--- /tmp/claude-1000/-home-consul-prjs-stream-detection-budget/f7193df7-1211-43c1-8a97-753c4404768b/scratchpad/g10_before.md	2026-11-24 10:26:00.136879288 +0000
++++ research/goal-10-masked-lk-light.md	2026-11-24 10:26:19.902078565 +0000
+@@ -39,7 +39,8 @@
+   before the gates: that would be a look at gate data.
+ 
+ ## Prior evidence
+-- D10 (Goal 07, direction 1): against LK at stride 8 on SportsMOT val,
++- D10 (Goal 07, direction 1): the D10 carrier at stride 12 against LK at
++  stride 8 on SportsMOT val,
+   G-0018 passed (HOTA CI lower bound −0.15093653766785042 > −1) and G-0019
+   passed (IDSW −3.7425925925925925 ≤ 0); the outcome note
+   (research/designs/2026-11-10-gated-light-carrier.outcome.md, claim audit
+@@ -50,9 +51,10 @@
+   outcome note (research/designs/2026-11-17-masked-lk-vs-lk12.outcome.md,
+   claim audit clear) reports DetA unchanged within its CI and the HOTA
+   gain coming from association.
+-- Neither result tests the two together; the light carrier moves a track
+-  to a matched light box after the LK step, so a better LK step could
+-  change only the tracks it does not re-anchor.
++- Neither result tests the two together. The light carrier matches light
++  boxes to the boxes after the LK step (sdb/track.py, run_sequence), so a
++  different LK step can change both which tracks are re-anchored and where
++  the remaining tracks go; how much margin this leaves is untested.
+ 
+ ## Risks
+ - Val is used a third time, and this Goal was chosen after both
+@@ -60,7 +62,8 @@
+ - The D10 carrier may already fix most of what the mask fixes, leaving no
+   margin.
+ - Host instability: the D14 val run stopped five times (process-log
+-  2026-11-18); a stress test with XMP off had no failure in 60 min
++  2026-11-18); a host diagnosis that is not a research result, an
++  untracked stress test with XMP off, had no failure in 60 min
+   (process-log 2026-11-24). Runs keep A == B and resume.
+ 
+ ## Stop rules
