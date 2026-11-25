@@ -1,0 +1,3 @@
+mean dMOTA 0.23431565104007326 mean MOTA change from IDSW alone 0.02398202169413154 share 0.10234920965663567
+mean dMOTA excluding IDSW term (FN+FP part) 0.21033362934594177
+GT boxes per seq: min 2441 median 6265.0
