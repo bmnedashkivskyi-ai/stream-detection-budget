@@ -1631,3 +1631,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record; the note is committed as audited.
 - Evidence: research/designs/2026-11-24-masked-lk-light.outcome.md; research/designs/2026-11-24-masked-lk-light.outcome.reaudit1.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-25.
+
+## 2026-11-25 · Goal-closed · Goal 10 negative within the tested scope
+- Decision: Close Goal 10 as refuted (negative) within its scope: the torchvision Faster R-CNN R50-FPN v2 detector (COCO person) at a fixed stride of 12 (12-phase mean, the same calls for both arms) and the MobileNetV3-Large-FPN light detector, the D10 light carrier with D13's background-masked LK step (configs/d15_attempt01.json, the first of up to 3 D15 dev attempts, 1 run) against the D10 carrier with the plain LK step, on SportsMOT val (third use). G-0032 failed (−0.15643362483118833, bar > 0); G-0033 passed (0.23431565104007326 > 0); G-0034 passed (−1.9425925925925924 ≤ 0). The outcome note (claim audit clear) reports no detected HOTA difference (95% CI [−0.156, +0.232]) and MOTA and IDSW gate passes whose video-clustered CIs contain 0. Other configurations, strides, detectors and datasets are outside the scope. No new Goal is opened.
+- Why: Ruling 2026-11-25 "Goal 10 concept review: refuted"; owner chose "Спростовано (Recommended)".
+- Cost if wrong: SportsMOT val is now used three times; a later Goal on it would weaken its independence further.
+- Evidence: research/goal-10-masked-lk-light.md; research/goal-10-masked-lk-light.closure.diff; research/gates/G-0032.toml, G-0033.toml, G-0034.toml; research/designs/2026-11-24-masked-lk-light.outcome.md
+- Source: conversation 2026-11-25.
+
+## 2026-11-25 · Ruling · claim-audit: research/goal-10-masked-lk-light.md (closure) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-10-masked-lk-light.closure.diff; previous findings: 2026-11-24 · Ruling · claim-audit: research/goal-10-masked-lk-light.md (re-audit 1) — clear). Both touched lines (Status, Directions) OK; previous findings resolved. No finding.
+- Why: Auditor, quoted: "It makes no HOTA, mask-effect or mechanism claim" and "It gives N for the dev attempts (1 of up to 3), so the best-of-N rule is satisfied."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-10-masked-lk-light.closure.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-25.
