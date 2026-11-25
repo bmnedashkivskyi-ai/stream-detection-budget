@@ -1055,3 +1055,121 @@ def test_cli_g0032_g0034_print_value_last(tmp_path, capsys):
             main([m, str(cand)])
     with pytest.raises(SystemExit):
         main(["proxy-d15", str(base)])
+
+
+# ---- D16: G-0035, G-0036, G-0037 (CAND BASE, 7 MOT17 train sequences, no resampling) and
+# ---- proxy-d16 BASE CAND (45 SportsMOT train sequences, seed 20261125) ----
+MOT17_SEQS = ["MOT17-02", "MOT17-04", "MOT17-05", "MOT17-09", "MOT17-10", "MOT17-11", "MOT17-13"]
+D16_GATES = (("G-0035", "HOTA", -1e9), ("G-0036", "MOTA", -1e9), ("G-0037", "IDSW", 1e9))
+
+
+def _vals16(seed, seqs=MOT17_SEQS):
+    rng = np.random.default_rng(seed)
+    return {q: {"HOTA": list(rng.normal(50, 5, 12)), "MOTA": list(rng.normal(60, 5, 12)),
+                "IDSW": list(rng.integers(0, 30, 12).astype(float))} for q in reversed(seqs)}
+
+
+def _d16_files(tmp_path):
+    a, b = _vals16(11), _vals16(12)
+    return a, b, write(tmp_path / "sot.csv", _rows12(a)), write(tmp_path / "d10.csv", _rows12(b))
+
+
+def test_g0035_g0036_g0037_equal_direct_numpy_mean_no_resampling(tmp_path):
+    a, b, cand, base = _d16_files(tmp_path)
+    for mode, col, _ in D16_GATES:
+        d = np.array([np.mean(a[q][col]) - np.mean(b[q][col]) for q in sorted(a)])
+        assert len(d) == 7
+        assert compute(mode, [cand, base]) == [pytest.approx(float(np.mean(d)), abs=1e-12)]
+    # CAND first: swapping the files flips the sign
+    assert compute("G-0035", [base, cand])[0] == pytest.approx(-compute("G-0035", [cand, base])[0])
+
+
+def test_d16_gates_ignore_stride8_rows_in_either_file(tmp_path):
+    a, b, cand, base = _d16_files(tmp_path)
+    cand8 = write(tmp_path / "c8.csv", _rows12(a, extra8=-777.0))
+    base8 = write(tmp_path / "b8.csv", _rows12(b, extra8=999.0))
+    for mode, _, _ in D16_GATES:
+        assert compute(mode, [cand8, base8]) == compute(mode, [cand, base])
+
+
+@pytest.mark.parametrize("mode,col,bad", D16_GATES)
+def test_d16_gate_sentinels(tmp_path, mode, col, bad):
+    a, b, cand, base = _d16_files(tmp_path)
+    assert compute(mode, [cand, base]) != [bad]
+    assert compute(mode, [write(tmp_path / "mc.csv", _rows12(a, drop=("MOT17-05", 11))), base]) == [bad]
+    assert compute(mode, [cand, write(tmp_path / "mb.csv", _rows12(b, drop=("MOT17-13", 0)))]) == [bad]
+    x = _vals16(13, ["MOT17-08"])
+    assert compute(mode, [write(tmp_path / "c8s.csv", _rows12({**a, **x})),
+                          write(tmp_path / "b8s.csv", _rows12({**b, **x}))]) == [bad]   # eighth sequence
+    other = {(q if q != "MOT17-11" else "MOT17-12"): v for q, v in a.items()}
+    other_b = {(q if q != "MOT17-11" else "MOT17-12"): v for q, v in b.items()}
+    assert compute(mode, [write(tmp_path / "co.csv", _rows12(other)),
+                          write(tmp_path / "bo.csv", _rows12(other_b))]) == [bad]       # different set of 7
+    assert compute(mode, [cand, write(tmp_path / "bo2.csv", _rows12(other_b))]) == [bad]
+    six = {q: v for q, v in a.items() if q != "MOT17-02"}
+    six_b = {q: v for q, v in b.items() if q != "MOT17-02"}
+    assert compute(mode, [write(tmp_path / "c6.csv", _rows12(six)),
+                          write(tmp_path / "b6.csv", _rows12(six_b))]) == [bad]
+    assert compute(mode, [tmp_path / "none.csv", base]) == [bad]
+
+
+def test_cli_g0035_g0037_print_value_last(tmp_path, capsys):
+    _, _, cand, base = _d16_files(tmp_path)
+    for mode, _, _ in D16_GATES:
+        assert main([mode, str(cand), str(base)]) == 0
+        assert _last(capsys) == repr(compute(mode, [cand, base])[0])
+        with pytest.raises(SystemExit):
+            main([mode, str(cand)])
+
+
+def test_proxy_d16_equals_direct_numpy_with_seed_20261125(tmp_path, capsys):
+    a, b, cand, base = _d14_files(tmp_path)
+    d = _direct14(a, b, "HOTA")
+    idx = np.random.default_rng(20261125).integers(0, 45, size=(10000, 45))
+    want = float(np.percentile(d[idx].mean(axis=1), 2.5))
+    got = compute("proxy-d16", [base, cand])                 # BASE first
+    assert got[0] == pytest.approx(want, abs=1e-12)
+    idx24 = np.random.default_rng(20261124).integers(0, 45, size=(10000, 45))
+    assert got[0] != float(np.percentile(d[idx24].mean(axis=1), 2.5))
+    assert got[1] == pytest.approx(float(np.mean(_direct14(a, b, "MOTA"))), abs=1e-12)
+    assert got[2] == pytest.approx(float(np.mean(_direct14(a, b, "IDSW"))), abs=1e-12)
+    assert got[3] is bool(got[0] > 0 and got[1] > 0 and got[2] <= 0)
+    assert main(["proxy-d16", str(base), str(cand)]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert lines == [f"hota_ci_lower {got[0]!r}", f"mota_mean {got[1]!r}", f"idsw_mean {got[2]!r}",
+                     f"pin_ok {got[3]}"]
+
+
+def test_proxy_d16_ignores_stride8_rows(tmp_path):
+    a, b, cand, base = _d14_files(tmp_path)
+    cand8 = write(tmp_path / "c8.csv", _rows12(a, extra8=-777.0))
+    base8 = write(tmp_path / "b8.csv", _rows12(b, extra8=999.0))
+    assert compute("proxy-d16", [base8, cand8]) == compute("proxy-d16", [base, cand])
+
+
+def test_proxy_d16_pin_ok(tmp_path):
+    b = _vals14(2)
+    base = write(tmp_path / "base.csv", _rows12(b))
+    for (dh, dm, di), ok in (((1.0, 0.5, 0.0), True), ((1.0, 0.5, -2.0), True),
+                             ((1.0, 0.5, 0.5), False), ((1.0, 0.0, 0.0), False),
+                             ((-0.01, 0.5, 0.0), False)):
+        v = compute("proxy-d16", [base, write(tmp_path / "c.csv", _rows12(_shifted(b, dh, dm, di)))])
+        assert v[3] is ok, (dh, dm, di, v)
+
+
+def test_proxy_d16_invalid_files_give_sentinels_and_pin_ok_false(tmp_path, capsys):
+    a, b, cand, base = _d14_files(tmp_path)
+    miss = write(tmp_path / "mc.csv", _rows12(a, drop=("v_003", 5)))
+    other = {(q if q != "v_007" else "w_999"): v for q, v in b.items()}
+    x = _vals14(5, 46)
+    c46 = write(tmp_path / "c46.csv", _rows12({**a, "v_045": x["v_045"]}))
+    b46 = write(tmp_path / "b46.csv", _rows12({**b, "v_045": x["v_045"]}))
+    for bp, cp in ((base, miss), (write(tmp_path / "bo.csv", _rows12(other)), cand),
+                   (b46, c46), (tmp_path / "none.csv", cand)):
+        assert compute("proxy-d16", [bp, cp]) == [-1e9, -1e9, 1e9, False]
+        assert main(["proxy-d16", str(bp), str(cp)]) == 0
+        assert capsys.readouterr().out.strip().splitlines() == [
+            "hota_ci_lower -1000000000.0", "mota_mean -1000000000.0", "idsw_mean 1000000000.0",
+            "pin_ok False"]
+    with pytest.raises(SystemExit):
+        main(["proxy-d16", str(base)])
