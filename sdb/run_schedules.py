@@ -34,7 +34,8 @@ from pathlib import Path
 import numpy as np
 
 from sdb.track import (parse_carrier_config, parse_light_config, parse_lightb_config, parse_lkb_config,
-                       parse_lkv_config, run_sequence, stride_schedule, write_mot)
+                       parse_lkv_config, parse_sot_config, run_sequence, sot_model_sha256,
+                       stride_schedule, write_mot)
 
 FIELDS = ["schedule", "phase", "seq", "calls", "frames", "HOTA", "DetA", "AssA",
           "MOTA", "IDF1", "IDSW", "config_sha256"]
@@ -94,7 +95,8 @@ def summarize_timing(tm: dict, frames: int) -> dict:
     for name in ("snap_pairs", "snap_vetoed",    # D10 light carrier
                  "consist_rejected", "reacq_snapped",   # D11
                  "lk_steps", "vel_steps",               # D12 lkv carrier
-                 "bg_frames", "masked_steps", "dropped_steps"):          # D13 lkb carrier
+                 "bg_frames", "masked_steps", "dropped_steps",           # D13 lkb carrier
+                 "sot_updates", "sot_kept", "sot_inits"):                # D16 sot carrier
         # D15 lightb: the lkb counters and the D10 / D11 snap counters
         if name in tm:
             out[name] = int(tm[name])
@@ -156,6 +158,10 @@ def _job(job):
         timing = {}
         rows, n_calls = run_sequence(files, dets, sch, carrier="lkb", carrier_cfg=light[1],
                                      timing=timing)
+    elif tracker == "sot":  # D16: one OpenCV tracker per track; config in the `light` slot
+        timing = {}
+        rows, n_calls = run_sequence(files, dets, sch, carrier="sot", carrier_cfg=light[1],
+                                     timing=timing)
     elif tracker == "kalman":
         from sdb.kalman import run_sequence_kf
         timing = {}
@@ -190,7 +196,8 @@ def _git(*args, cwd=None) -> str:
 
 
 def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk",
-               carrier_sha: str | None = None, light_dir: Path | None = None) -> dict:
+               carrier_sha: str | None = None, light_dir: Path | None = None,
+               sot_models: dict | None = None) -> dict:
     meta = {
         "tracker": tracker,
         "git_commit": _git("rev-parse", "HEAD").strip(),
@@ -204,6 +211,8 @@ def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk",
         meta["carrier_config_sha256"] = carrier_sha
     if light_dir is not None:  # D9 only: binds the CSV to the exact light caches read
         meta["light_dets_sha256"] = {q: _sha_file(Path(light_dir) / f"{q}.npz") for q in seqs}
+    if sot_models is not None:  # D16 only: model file name -> sha256
+        meta["sot_model_sha256"] = dict(sot_models)
     return meta
 
 
@@ -287,12 +296,14 @@ def main(argv=None) -> int:
     ap.add_argument("--trigger-config", type=Path)
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV")
-    ap.add_argument("--tracker", choices=["lk", "kalman", "raft", "light", "lkv", "lkb", "lightb"],
+    ap.add_argument("--tracker", choices=["lk", "kalman", "raft", "light", "lkv", "lkb", "lightb",
+                                          "sot"],
                     default="lk")
     ap.add_argument("--flow-cache", type=Path,
                     help="raft: directory <flow>/<split>/s<scale>_u<updates> of <seq>.npy caches")
     ap.add_argument("--carrier-config", type=Path,
-                    help="raft: D8 carrier config JSON; light: D9 config JSON; lightb: D15 config JSON")
+                    help="raft: D8 carrier config JSON; light: D9 config JSON; lightb: D15 config JSON; "
+                         "sot: D16 config JSON")
     ap.add_argument("--light-dets", type=Path,
                     help="light, lightb: directory of <seq>.npz light-detector caches (sdb.detect --model ...)")
     ap.add_argument("--workers", type=int, default=8)
@@ -358,8 +369,21 @@ def main(argv=None) -> int:
         except (ValueError, OSError) as e:
             ap.error(str(e))
         light = (None, carrier_cfg)   # job slot shared with light; no light cache for lkb
+    elif a.tracker == "sot":
+        if a.carrier_config is None:
+            ap.error("--tracker sot needs --carrier-config")
+        if "trigger" in a.schedules:
+            ap.error("--tracker sot supports every/stride8/stride12/stride16 only")
+        if a.flow_cache is not None:
+            ap.error("--flow-cache is only for --tracker raft")
+        try:
+            carrier_cfg, carrier_sha = parse_sot_config(a.carrier_config)
+        except (ValueError, OSError) as e:
+            ap.error(str(e))
+        light = (None, carrier_cfg)   # job slot shared with light; no light cache for sot
     elif a.flow_cache is not None or a.carrier_config is not None:
-        ap.error("--flow-cache/--carrier-config are only for --tracker raft, light, lkv, lkb or lightb")
+        ap.error("--flow-cache/--carrier-config are only for --tracker raft, light, lkv, lkb, "
+                 "lightb or sot")
     if a.light_dets is not None and a.tracker not in ("light", "lightb"):
         ap.error("--light-dets is only for --tracker light or lightb")
 
@@ -500,7 +524,8 @@ def main(argv=None) -> int:
         w.writerows(rows_out)
     mtmp = meta_path(a.out).with_suffix(".tmp")
     meta = build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker, carrier_sha,
-                      a.light_dets if a.tracker in ("light", "lightb") else None)
+                      a.light_dets if a.tracker in ("light", "lightb") else None,
+                      sot_model_sha256(carrier_cfg["model"]) if a.tracker == "sot" else None)
     if a.resume:
         meta["resumed"] = True
     mtmp.write_text(json.dumps(meta, indent=2) + "\n")

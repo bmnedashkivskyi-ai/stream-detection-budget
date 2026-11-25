@@ -1704,3 +1704,240 @@ def test_lightb_mask_never_taken_equals_light_on_a_train_sequence(tmp_path):
     write_mot(rows, tmp_path / "o.txt")
     assert hashlib.sha256((tmp_path / "o.txt").read_bytes()).hexdigest() == SB_LIGHT_P0_SHA
     assert timing["masked_steps"] == 0 and timing["lk_steps"] > 0 and timing["snap_pairs"] > 0
+
+
+# ---- D16: carrier "sot" (one OpenCV single-object tracker per track; OC-120, OC-121, OC-129) ----
+from sdb.track import SOT_KEYS, SOT_MODELS, parse_sot_config  # noqa: E402
+
+D16_ATTEMPT01 = {"carrier": "sot", "model": "vit", "min_score": 0.0}
+SOT_DIR = ROOT / "data/models/sot"
+needs_sot = pytest.mark.skipif(
+    not all((SOT_DIR / f).is_file() for m in SOT_MODELS.values() for f in m),
+    reason="data/models/sot model files absent")
+
+
+def _write_sot(tmp_path, cfg=None, **kw):
+    p = tmp_path / "sot.json"
+    p.write_text(json.dumps(cfg if cfg is not None else {**D16_ATTEMPT01, **kw}))
+    return p
+
+
+def test_sot_models_pinned():
+    assert SOT_MODELS == {
+        "vit": {"vittrack_2023sep.onnx":
+                "2990f0b7cd44d92afa48cd97db6de7be113fc1d9594fddb74e2725c10478e91d"},
+        "nano": {"nanotrack_backbone_sim.onnx":
+                 "530bdd0cd00f19afab79a863e71ba71e3312395a5dc9151af675082bdaaa2fc4",
+                 "nanotrack_head_sim.onnx":
+                 "0d8c0637be849f092cc7236cae02e55c8b9455ebe37ba50601d6115db4247cd9"}}
+
+
+@needs_sot
+def test_sot_config_parses(tmp_path):
+    cfg, sha = parse_sot_config(_write_sot(tmp_path))
+    assert cfg == D16_ATTEMPT01 and set(SOT_KEYS) == set(D16_ATTEMPT01)
+    assert sha == hashlib.sha256((tmp_path / "sot.json").read_bytes()).hexdigest()
+    a01 = ROOT / "configs/d16_attempt01.json"
+    assert parse_sot_config(a01) == (D16_ATTEMPT01, hashlib.sha256(a01.read_bytes()).hexdigest())
+    assert parse_sot_config(_write_sot(tmp_path, model="nano", min_score=0.99))[0]["model"] == "nano"
+    assert parse_sot_config(_write_sot(tmp_path, min_score=0))[0]["min_score"] == 0
+
+
+@needs_sot
+@pytest.mark.parametrize("bad", [
+    dict(carrier="light"), dict(carrier="SOT"), dict(model="siam"), dict(model=None),
+    dict(min_score=1.0), dict(min_score=1), dict(min_score=-0.1), dict(min_score=True),
+    dict(min_score=False), dict(min_score="0.5"), dict(min_score=float("nan")), dict(extra=1)])
+def test_sot_config_rejects(tmp_path, bad):
+    with pytest.raises(ValueError):
+        parse_sot_config(_write_sot(tmp_path, **bad))
+
+
+@pytest.mark.parametrize("key", sorted(D16_ATTEMPT01))
+def test_sot_config_missing_key_rejected(tmp_path, key):
+    cfg = dict(D16_ATTEMPT01)
+    del cfg[key]
+    with pytest.raises(ValueError, match="keys"):
+        parse_sot_config(_write_sot(tmp_path, cfg=cfg))
+
+
+@needs_sot
+@pytest.mark.parametrize("model", ["vit", "nano"])
+def test_sot_model_sha_mismatch_or_missing_rejected(tmp_path, monkeypatch, model):
+    import shutil
+    import sdb.track as trk
+    d = tmp_path / "models"
+    d.mkdir()
+    for f in SOT_MODELS[model]:
+        shutil.copy(SOT_DIR / f, d / f)
+    monkeypatch.setattr(trk, "SOT_MODEL_DIR", d)
+    cfgp = _write_sot(tmp_path, model=model)
+    parse_sot_config(cfgp)                               # exact copies pass
+    last = d / sorted(SOT_MODELS[model])[-1]
+    last.write_bytes(last.read_bytes() + b"\0")           # one file with a different sha256
+    with pytest.raises(ValueError, match="sha256"):
+        parse_sot_config(cfgp)
+    last.unlink()
+    with pytest.raises((ValueError, OSError)):
+        parse_sot_config(cfgp)
+
+
+SQ = 40           # side of the textured square, px
+SQ_X0, SQ_Y0 = 60, 100
+
+
+def _sot_sequence(tmp_path, n_frames=20, step=3):
+    """Textured square moving `step` px right per frame on a static textured background (PNG);
+    one detection (the square) on every frame, score 0.9."""
+    import cv2
+    rng = np.random.default_rng(0)
+    bg = cv2.GaussianBlur(rng.integers(0, 255, (240, 320, 3), dtype=np.uint8), (5, 5), 0)
+    tex = rng.integers(0, 255, (SQ, SQ, 3), dtype=np.uint8)
+    files, boxes = [], []
+    for t in range(1, n_frames + 1):
+        x = SQ_X0 + step * (t - 1)
+        img = bg.copy()
+        img[SQ_Y0:SQ_Y0 + SQ, x:x + SQ] = tex
+        p = tmp_path / f"{t:06d}.png"
+        cv2.imwrite(str(p), img)
+        files.append(p)
+        boxes.append([x, SQ_Y0, x + SQ, SQ_Y0 + SQ])
+    dets = dict(boxes=np.array(boxes, np.float32), scores=np.full(n_frames, 0.9, np.float32),
+                frame=np.arange(1, n_frames + 1, dtype=np.int32), n_frames=np.int32(n_frames))
+    return files, dets
+
+
+@needs_sot
+def test_sot_follows_moving_square(tmp_path):
+    files, dets = _sot_sequence(tmp_path)
+    timing = {}
+    rows, n_calls = run_sequence(files, dets, stride_schedule(100), carrier="sot",
+                                 carrier_cfg=D16_ATTEMPT01, timing=timing)
+    assert n_calls == 1 and {r[1] for r in rows} == {1} and len(rows) == 20
+    f, _, x, y, w, h, c = rows[-1]
+    assert f == 20
+    want = np.array([SQ_X0 + 3 * 19 + SQ / 2, SQ_Y0 + SQ / 2])        # square centre at frame 20
+    got = np.array([x + w / 2, y + h / 2])
+    assert np.abs(got - want).max() <= 3.0, (x, y, w, h)    # 57 px travelled
+    assert 0.0 <= c <= 1.0 and c != 1.0                   # conf = the tracking score
+    assert rows[0][6] == 1.0                               # at init
+    assert timing["sot_updates"] == 19 and timing["sot_inits"] == 1
+    assert timing["sot_kept"] == 0
+    assert len(timing["flow_ms"]) == 20
+
+
+@needs_sot
+def test_sot_min_score_high_keeps_box_and_reinits(tmp_path):
+    files, dets = _sot_sequence(tmp_path)
+    timing = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(100), carrier="sot",
+                           carrier_cfg={**D16_ATTEMPT01, "min_score": 0.99}, timing=timing)
+    for f, _, x, y, w, h, c in rows:
+        assert (x, y, w, h) == (SQ_X0, SQ_Y0, SQ, SQ) and c == 1.0
+    assert timing["sot_updates"] == 19 and timing["sot_kept"] == 19
+    assert timing["sot_inits"] == 1 + 19                   # the call, then one re-init per rejection
+
+
+@needs_sot
+def test_sot_call_reinits_matched_tracks_on_detection(tmp_path):
+    files, dets = _sot_sequence(tmp_path, n_frames=13)
+    timing = {}
+    rows, n_calls = run_sequence(files, dets, stride_schedule(12), carrier="sot",
+                                 carrier_cfg=D16_ATTEMPT01, timing=timing)
+    assert n_calls == 2                                   # frames 1 and 13
+    last = [r for r in rows if r[0] == 13]
+    assert len(last) == 1 and last[0][1] == 1 and last[0][6] == 1.0
+    assert last[0][2:6] == (SQ_X0 + 36, SQ_Y0, SQ, SQ)    # the detection box
+    assert timing == {**timing, "sot_updates": 12, "sot_inits": 2, "sot_kept": 0}
+
+
+@needs_sot
+def test_sot_does_not_read_gray_frames_and_needs_cfg(tmp_path, monkeypatch):
+    import sdb.track as trk
+    files, dets = _sot_sequence(tmp_path, n_frames=4)
+    with pytest.raises(ValueError):
+        run_sequence(files, dets, stride_schedule(12), carrier="sot")
+    monkeypatch.setattr(trk, "load_gray_sized", lambda *a, **k: pytest.fail("gray frame read"))
+    monkeypatch.setattr(trk, "flow_box", lambda *a, **k: pytest.fail("LK step used"))
+    seen = []
+    rows, _ = run_sequence(files, dets, lambda st: seen.append(st.image_size) or False,
+                           carrier="sot", carrier_cfg=D16_ATTEMPT01)
+    assert seen == [(320, 240)] * 3 and len(rows) == 4
+
+
+@needs_sot
+def test_sot_model_checked_again_before_a_run(tmp_path, monkeypatch):
+    import sdb.track as trk
+    files, dets = _sot_sequence(tmp_path, n_frames=3)
+    monkeypatch.setitem(trk.SOT_MODELS, "vit", {"vittrack_2023sep.onnx": "0" * 64})
+    with pytest.raises(ValueError, match="sha256"):
+        run_sequence(files, dets, stride_schedule(12), carrier="sot", carrier_cfg=D16_ATTEMPT01)
+
+
+def test_sot_box_to_xywh_rounds_and_clips():
+    from sdb.track import sot_xywh
+    assert sot_xywh(np.array([10.4, 20.6, 50.5, 60.2], np.float32), (100, 80)) == (10, 21, 41, 39)
+    assert sot_xywh(np.array([-5.0, -3.0, 20.0, 10.0], np.float32), (100, 80)) == (0, 0, 20, 10)
+    assert sot_xywh(np.array([95.0, 70.0, 130.0, 99.0], np.float32), (100, 80)) == (95, 70, 5, 10)
+    assert sot_xywh(np.array([120.0, 90.0, 130.0, 99.0], np.float32), (100, 80)) == (99, 79, 1, 1)
+    assert sot_xywh(np.array([30.2, 30.2, 30.3, 30.3], np.float32), (100, 80)) == (30, 30, 1, 1)
+
+
+class _FakeSot:
+    """Stands in for an OpenCV tracker: update returns / raises the next scripted outcome."""
+    def __init__(self, script, inits):
+        self.script, self.inits = script, inits
+
+    def init(self, img, xywh):
+        assert all(isinstance(v, int) for v in xywh) and xywh[2] >= 1 and xywh[3] >= 1
+        assert xywh[0] + xywh[2] <= img.shape[1] and xywh[1] + xywh[3] <= img.shape[0]
+        self.inits.append(xywh)
+
+    def update(self, img):
+        out = self.script.pop(0)
+        if isinstance(out, Exception):
+            raise out
+        self.score = out[2]
+        return out[0], out[1]
+
+    def getTrackingScore(self):
+        return self.score
+
+
+def _run_fake(tmp_path, monkeypatch, script):
+    import sdb.track as trk
+    files, dets = _sot_sequence(tmp_path, n_frames=1 + len(script))
+    inits = []
+    monkeypatch.setattr(trk, "_sot_tracker", lambda model: _FakeSot(script, inits))
+    timing = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(100), carrier="sot",
+                           carrier_cfg=D16_ATTEMPT01, timing=timing)
+    return rows, inits, timing
+
+
+@needs_sot
+def test_sot_failed_updates_keep_box_and_reinit(tmp_path, monkeypatch):
+    import cv2
+    script = [(True, (70, 100, 40, 40), 0.8),        # frame 2: taken
+              (True, (906, 220, 1, 0), 0.9),         # frame 3: h 0 -> failed (OC-131)
+              cv2.error("empty crop"),               # frame 4: raised -> failed
+              (False, (80, 100, 40, 40), 0.9),       # frame 5: ok False -> failed
+              (True, (0, 100, 40, 0.5), 0.9),        # frame 6: h < 1 -> failed
+              (True, (76, 100, 40, 40), 0.7)]        # frame 7: taken
+    rows, inits, timing = _run_fake(tmp_path, monkeypatch, script)
+    boxes = [(r[2], r[3], r[4], r[5], r[6]) for r in rows]
+    assert boxes == [(SQ_X0, SQ_Y0, SQ, SQ, 1.0)] + [(70, 100, 40, 40, pytest.approx(0.8))] * 5 + \
+        [(76, 100, 40, 40, pytest.approx(0.7))]
+    assert inits == [(SQ_X0, SQ_Y0, SQ, SQ)] + [(70, 100, 40, 40)] * 4
+    assert (timing["sot_updates"], timing["sot_kept"], timing["sot_inits"]) == (6, 4, 5)
+
+
+@needs_sot
+def test_sot_reinit_box_clipped_reported_box_kept(tmp_path, monkeypatch):
+    import cv2
+    script = [(True, (300, 230, 50, 30), 0.8),       # taken: extends past the 320x240 image
+              cv2.error("empty crop")]               # failed: re-init on the kept box, clipped
+    rows, inits, timing = _run_fake(tmp_path, monkeypatch, script)
+    assert [(r[2], r[3], r[4], r[5]) for r in rows[1:]] == [(300, 230, 50, 30)] * 2
+    assert inits[-1] == (300, 230, 20, 10)
+    assert (timing["sot_kept"], timing["sot_inits"]) == (1, 2)

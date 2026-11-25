@@ -442,6 +442,83 @@ def parse_lightb_config(path: Path) -> tuple[dict, str]:
     return cfg, hashlib.sha256(raw).hexdigest()
 
 
+SOT_KEYS = ("carrier", "model", "min_score")
+# D16 (OC-121): model files at fixed paths with pinned sha256 (Design Note Grounding)
+SOT_MODEL_DIR = Path(__file__).resolve().parents[1] / "data/models/sot"
+SOT_MODELS = {
+    "vit": {"vittrack_2023sep.onnx":
+            "2990f0b7cd44d92afa48cd97db6de7be113fc1d9594fddb74e2725c10478e91d"},
+    "nano": {"nanotrack_backbone_sim.onnx":
+             "530bdd0cd00f19afab79a863e71ba71e3312395a5dc9151af675082bdaaa2fc4",
+             "nanotrack_head_sim.onnx":
+             "0d8c0637be849f092cc7236cae02e55c8b9455ebe37ba50601d6115db4247cd9"},
+}
+
+
+def sot_model_sha256(model: str) -> dict[str, str]:
+    """D16: {file name: sha256} of the model's files in SOT_MODEL_DIR; ValueError unless every
+    file's sha256 equals its pinned value (OSError if a file is missing)."""
+    if model not in SOT_MODELS:
+        raise ValueError(f"unknown sot model {model!r}")
+    got = {}
+    for name, want in SOT_MODELS[model].items():
+        sha = hashlib.sha256((SOT_MODEL_DIR / name).read_bytes()).hexdigest()
+        if sha != want:
+            raise ValueError(f"{SOT_MODEL_DIR / name}: sha256 {sha} != pinned {want}")
+        got[name] = sha
+    return got
+
+
+def parse_sot_config(path: Path) -> tuple[dict, str]:
+    """Parse and validate a D16 sot carrier config JSON; returns (cfg, sha256 of the bytes).
+
+    Keys (all required, unknown keys rejected): carrier "sot", model "vit" | "nano", min_score a
+    number with 0 <= min_score < 1 (bools rejected). The model's files must match their pinned
+    sha256 (sot_model_sha256)."""
+    raw = Path(path).read_bytes()
+    cfg = json.loads(raw)
+    if not isinstance(cfg, dict) or set(cfg) != set(SOT_KEYS):
+        raise ValueError(f"{path}: keys must be exactly {list(SOT_KEYS)}, got "
+                         f"{sorted(cfg) if isinstance(cfg, dict) else type(cfg).__name__}")
+    if cfg["carrier"] != "sot":
+        raise ValueError(f"{path}: carrier must be 'sot'")
+    if cfg["model"] not in ("vit", "nano"):
+        raise ValueError(f"{path}: model must be 'vit' or 'nano'")
+    ms = cfg["min_score"]
+    if not isinstance(ms, (int, float)) or isinstance(ms, bool) or not 0 <= ms < 1:
+        raise ValueError(f"{path}: min_score must be a number with 0 <= min_score < 1")
+    sot_model_sha256(cfg["model"])
+    return cfg, hashlib.sha256(raw).hexdigest()
+
+
+def sot_xywh(box: np.ndarray, size: tuple[int, int]) -> tuple[int, int, int, int]:
+    """D16: an (x1, y1, x2, y2) box as OpenCV's integer (x, y, w, h): corners rounded half up,
+    clipped to the (width, height) image, w and h at least 1."""
+    W, H = size
+    x1, y1, x2, y2 = (int(np.floor(float(v) + 0.5)) for v in box)
+    x = min(max(x1, 0), W - 1)
+    y = min(max(y1, 0), H - 1)
+    x2 = min(max(x2, x + 1), W)
+    y2 = min(max(y2, y + 1), H)
+    return x, y, x2 - x, y2 - y
+
+
+def _sot_tracker(model: str):
+    """D16: a fresh OpenCV tracker; DNN backend OpenCV, target CPU (OC-127)."""
+    if model == "vit":
+        p = cv2.TrackerVit_Params()
+        p.net = str(SOT_MODEL_DIR / "vittrack_2023sep.onnx")
+        make = cv2.TrackerVit.create
+    else:
+        p = cv2.TrackerNano_Params()
+        p.backbone = str(SOT_MODEL_DIR / "nanotrack_backbone_sim.onnx")
+        p.neckhead = str(SOT_MODEL_DIR / "nanotrack_head_sim.onnx")
+        make = cv2.TrackerNano.create
+    p.backend = cv2.dnn.DNN_BACKEND_OPENCV
+    p.target = cv2.dnn.DNN_TARGET_CPU
+    return make(p)
+
+
 def background_motion(prev: np.ndarray, cur: np.ndarray, boxes: np.ndarray,
                       s: float = FLOW_SCALE) -> np.ndarray | None:
     """D13: median forward-backward-checked LK displacement (flow-scale px, shape (2,)) of a frame
@@ -619,10 +696,30 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     score-filtered light boxes;
     detail["light_idx"] maps those indices to rows of light_all. On frames without a filtered
     light box out equals pre and the lists are empty. The returned (N,4) boxes replace the
-    track boxes."""
+    track boxes.
+
+    carrier "sot" (D16, OC-120, OC-129): no LK; frames are read once as full-resolution BGR.
+    Each track owns one OpenCV tracker (carrier_cfg's model, a parse_sot_config dict; the model
+    files' sha256 are checked again before the first frame). At a call every matched and every
+    new track gets a fresh tracker initialised on the frame with its detection box; unmatched
+    tracks keep theirs. On every frame t >= 2, before the schedule, every track (misses
+    included) updates; the box (x1, y1, x2, y2, float32) is taken if the update succeeds and the
+    tracking score is >= carrier_cfg["min_score"], and conf becomes the score; otherwise (ok
+    False, a returned box with w or h < 1, a cv2.error raised by update (OC-131), or a score below
+    min_score) box and conf stay and a fresh tracker is initialised on the kept box on the same
+    frame (the init box is the kept box rounded and clipped by sot_xywh; the reported box is the
+    kept box). With timing a
+    dict, timing["sot_updates"] counts the updates, ["sot_kept"] those whose box was not taken
+    and ["sot_inits"] every tracker initialisation (calls and re-inits; all start at 0)."""
     dense = carrier == "raft"
-    if carrier not in ("lk", "raft", "light", "lkv", "lkb", "lightb"):
+    if carrier not in ("lk", "raft", "light", "lkv", "lkb", "lightb", "sot"):
         raise ValueError(f"unknown carrier {carrier!r}")
+    sot = carrier == "sot"
+    sots: dict = {}   # sot: track id -> its OpenCV tracker
+    if sot:
+        if carrier_cfg is None:
+            raise ValueError("carrier sot needs carrier_cfg")
+        sot_model_sha256(carrier_cfg["model"])
     if carrier == "lkv" and carrier_cfg is None:
         raise ValueError("carrier lkv needs carrier_cfg")
     if carrier == "lkb" and carrier_cfg is None:
@@ -671,9 +768,24 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     if carrier in ("lkb", "lightb") and timing is not None:
         for k in ("lk_steps", "bg_frames", "masked_steps", "dropped_steps"):
             timing.setdefault(k, 0)
+    if sot and timing is not None:
+        for k in ("sot_updates", "sot_kept", "sot_inits"):
+            timing.setdefault(k, 0)
+
+    def sot_init(tr: Track, img: np.ndarray) -> None:
+        sots[tr.tid] = _sot_tracker(carrier_cfg["model"])
+        sots[tr.tid].init(img, sot_xywh(tr.box, size))
+        if timing is not None:
+            timing["sot_inits"] += 1
     for t, path in enumerate(frame_files, start=1):
         if dense:
             cur = None
+        elif sot:
+            cur = None
+            bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
+            if bgr is None:
+                raise IOError(path)
+            size = (bgr.shape[1], bgr.shape[0])
         else:
             cur, size = load_gray_sized(path)
         t0 = time.perf_counter()
@@ -684,6 +796,23 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                     tr.box, tr.conf, tr.fb = flow_box_dense(
                         ft, tr.box, fs, carrier_cfg["inner"], carrier_cfg["scale_est"],
                         carrier_cfg["agg"])
+        elif sot:
+            if t >= 2:
+                for tr in tracks:
+                    try:   # OC-131: ok False, a box with w or h < 1 or a raised update fails
+                        ok, (x, y, w, h) = sots[tr.tid].update(bgr)
+                        score = float(sots[tr.tid].getTrackingScore())
+                        taken = bool(ok) and w >= 1 and h >= 1 and score >= carrier_cfg["min_score"]
+                    except cv2.error:
+                        taken = False
+                    if timing is not None:
+                        timing["sot_updates"] += 1
+                        timing["sot_kept"] += int(not taken)
+                    if taken:
+                        tr.box = np.array([x, y, x + w, y + h], np.float32)
+                        tr.conf = score
+                    else:   # OC-129: box stays, tracker re-anchored on it
+                        sot_init(tr, bgr)
         elif prev is not None and carrier in ("lkb", "lightb"):
             if tracks:
                 bg = background_motion(prev, cur, np.array([tr.box for tr in tracks], np.float32))
@@ -741,6 +870,12 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                 tracks[-1].note_det(t, d[j])
                 pairs_sig.append((tracks[-1], d[j]))
                 next_id += 1
+            if sot:   # matched and new tracks: fresh tracker on the detection box
+                for tr, _ in pairs_sig:
+                    sot_init(tr, bgr)
+                alive = {tr.tid for tr in tracks}
+                for tid in [k for k in sots if k not in alive]:
+                    del sots[tid]
         else:
             since += 1
             if carrier in ("light", "lightb") and t >= 2 and tracks:
