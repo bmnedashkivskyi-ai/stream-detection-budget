@@ -1603,3 +1603,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing needs a K raise and a new direction against SportsMOT val a fourth time; revising spends set-up time; refuting closes the question within the tested scope (one configuration, stride 12, these detectors).
 - Evidence: research/goal-10-masked-lk-light.md; research/gates/G-0032.toml, G-0033.toml, G-0034.toml; the critique Ruling above.
 - Source: research-cycle step 8.
+
+## 2026-11-25 · Ruling · Owner's decision on the blocking results critique of G-0032, G-0033 and G-0034: report under the critic's conditions
+- Decision: The D15 outcome note leads with the G-0032 failure ("no HOTA difference detected"); G-0033 and G-0034 are reported as passed gates with the median, the up/down split (MOTA 23/22, IDSW 29 down/16 up), the video-clustered CIs that contain 0, the absolute levels, and "first of up to 3 attempts (1 run), SportsMOT val third use, Goal chosen after the component val results". No claim that MOTA or IDSW improved robustly, no attribution to a stage.
+- Why: Owner chose "Умови критика (Recommended)" for the question on the "blocking (claims)" verdict (Ruling 2026-11-25 "Results critique of G-0032, G-0033 and G-0034: blocking (claims)").
+- Cost if wrong: The note understates a real small MOTA/IDSW gain, or still reads it as more than it is; the claim audit checks the wording.
+- Evidence: research/diagnostics/G-0032_G-0034_critique_output.txt
+- Source: conversation 2026-11-25 (AskUserQuestion).
+
+## 2026-11-25 · Ruling · Goal 10 concept review: refuted
+- Decision: Owner chooses refuted for Goal 10 at its concept review (K = 1): close Goal 10 negative within the tested scope after the outcome note and its claim audit.
+- Why: Owner chose "Спростовано (Recommended)" (Concept-review 2026-11-25 "Goal 10 after D15 (K = 1 reached)").
+- Cost if wrong: Another LK-step change under the light carrier is not tried on this Goal; a later Goal would face SportsMOT val a fourth time.
+- Evidence: Ledger entries 2026-11-25 above.
+- Source: conversation 2026-11-25 (AskUserQuestion).
