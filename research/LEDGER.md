@@ -1617,3 +1617,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Another LK-step change under the light carrier is not tried on this Goal; a later Goal would face SportsMOT val a fourth time.
 - Evidence: Ledger entries 2026-11-25 above.
 - Source: conversation 2026-11-25 (AskUserQuestion).
+
+## 2026-11-25 · Ruling · claim-audit: research/designs/2026-11-24-masked-lk-light.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). Findings: ORPHAN "95% CI: [+0.015, +0.467] by sequence" — "the exact lower bound is 0.014478, which rounds to +0.014 at 3 dp … Fix: '+0.014', or '+0.0145' at the source's precision" (verified by running); TOO BROAD "This is what the Design Note's named risk describes." — "aggregate counters only … TOO BROAD: 'These counters are consistent with the Design Note's named risk; they do not test it.'" (read only); TOO BROAD "… showed no HOTA difference from the plain LK step (G-0032 failed)." — "a difference was not detected, which is not evidence of no difference (CI [−0.156, +0.232]). TOO BROAD: '… in configuration configs/d15_attempt01.json, showed no detected HOTA difference from the plain LK step (95% CI [−0.156, +0.232]; G-0032 failed).'" (verified by running). Non-blocking note: "No host failure occurred (research/process-log.md)" — "its only cited source is the author's log … If kept, it needs a Ledger or tracked-file source" (read only). All other numbers and claims OK.
+- Why: Auditor, quoted: "A number with no source is an ORPHAN" applied to "'+0.015' comes from rounding twice from the printed 0.0145"; on the licence sentence: "a difference was not detected, which is not evidence of no difference".
+- Cost if wrong: None: the three findings are applied as the auditor worded them; the host sentence is replaced by the A == B source. Diff research/designs/2026-11-24-masked-lk-light.outcome.reaudit1.diff goes to a scoped re-audit.
+- Evidence: research/designs/2026-11-24-masked-lk-light.outcome.reaudit1.diff; research/diagnostics/G-0032_G-0034_critique_output.txt
+- Source: claim-audit, fresh subagent (opus), 2026-11-25.
+
+## 2026-11-25 · Ruling · claim-audit: research/designs/2026-11-24-masked-lk-light.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/designs/2026-11-24-masked-lk-light.outcome.reaudit1.diff; previous findings: 2026-11-25 · Ruling · claim-audit: research/designs/2026-11-24-masked-lk-light.outcome.md — blocking). Previous findings: ORPHAN "[+0.015, +0.467]" — "resolved: the text now reads [+0.0145, +0.4673], matching the critique output"; TOO BROAD named-risk sentence — "resolved: replaced by 'consistent with … they do not test it'"; TOO BROAD licence sentence — "resolved: now 'no detected HOTA difference … (95% CI [−0.156, +0.232]; G-0032 failed)' with the configuration named"; non-blocking host sentence — "resolved: removed, and A == B is now sourced from a Ledger Ruling". No new finding.
+- Why: Auditor, quoted: "The wording is 'no detected difference', with the CI given."
+- Cost if wrong: None for the record; the note is committed as audited.
+- Evidence: research/designs/2026-11-24-masked-lk-light.outcome.md; research/designs/2026-11-24-masked-lk-light.outcome.reaudit1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-25.
