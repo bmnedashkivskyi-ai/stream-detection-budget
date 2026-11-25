@@ -443,6 +443,7 @@ def parse_lightb_config(path: Path) -> tuple[dict, str]:
 
 
 SOT_KEYS = ("carrier", "model", "min_score")
+SOT_MIN_SIDE = 2   # OC-132: smallest taken / init box side, px (TrackerVit.init raises on 1x1 edge boxes)
 # D16 (OC-121): model files at fixed paths with pinned sha256 (Design Note Grounding)
 SOT_MODEL_DIR = Path(__file__).resolve().parents[1] / "data/models/sot"
 SOT_MODELS = {
@@ -492,14 +493,15 @@ def parse_sot_config(path: Path) -> tuple[dict, str]:
 
 
 def sot_xywh(box: np.ndarray, size: tuple[int, int]) -> tuple[int, int, int, int]:
-    """D16: an (x1, y1, x2, y2) box as OpenCV's integer (x, y, w, h): corners rounded half up,
-    clipped to the (width, height) image, w and h at least 1."""
+    """D16: an (x1, y1, x2, y2) box as OpenCV's integer (x, y, w, h) for init: corners rounded half
+    up, clipped to the (width, height) image, w and h at least SOT_MIN_SIDE (OC-132)."""
     W, H = size
+    m = SOT_MIN_SIDE
     x1, y1, x2, y2 = (int(np.floor(float(v) + 0.5)) for v in box)
-    x = min(max(x1, 0), W - 1)
-    y = min(max(y1, 0), H - 1)
-    x2 = min(max(x2, x + 1), W)
-    y2 = min(max(y2, y + 1), H)
+    x = min(max(x1, 0), W - m)
+    y = min(max(y1, 0), H - m)
+    x2 = min(max(x2, x + m), W)
+    y2 = min(max(y2, y + m), H)
     return x, y, x2 - x, y2 - y
 
 
@@ -705,12 +707,18 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     tracks keep theirs. On every frame t >= 2, before the schedule, every track (misses
     included) updates; the box (x1, y1, x2, y2, float32) is taken if the update succeeds and the
     tracking score is >= carrier_cfg["min_score"], and conf becomes the score; otherwise (ok
-    False, a returned box with w or h < 1, a cv2.error raised by update (OC-131), or a score below
-    min_score) box and conf stay and a fresh tracker is initialised on the kept box on the same
-    frame (the init box is the kept box rounded and clipped by sot_xywh; the reported box is the
-    kept box). With timing a
-    dict, timing["sot_updates"] counts the updates, ["sot_kept"] those whose box was not taken
-    and ["sot_inits"] every tracker initialisation (calls and re-inits; all start at 0)."""
+    False, a returned box with w or h < 2, a cv2.error raised by update (OC-131, OC-132), or a
+    score below min_score) box and conf stay and a fresh tracker is initialised on the kept box on
+    the same frame (the init box is the kept box rounded and clipped by sot_xywh, at least 2 x 2
+    inside the image; the reported box is the kept box). If an init raises cv2.error the track
+    keeps its box with no tracker (OC-132): on each following frame it does not move (a failed
+    update) and init is tried again on its kept box; a matched call inits on the detection box.
+    With timing a dict, timing["sot_updates"] counts the update steps (trackerless tracks
+    included), ["sot_kept"] those whose box was not taken, ["sot_inits"] the successful inits
+    (calls and re-inits) and ["sot_init_failed"] the inits that raised (all start at 0). Every
+    kept update and every matched or new track at a call attempts one init, so sot_inits +
+    sot_init_failed = sot_kept + (matched + new tracks over all calls); a track whose update fails
+    on a call frame and is then matched is initialised twice on that frame."""
     dense = carrier == "raft"
     if carrier not in ("lk", "raft", "light", "lkv", "lkb", "lightb", "sot"):
         raise ValueError(f"unknown carrier {carrier!r}")
@@ -769,12 +777,20 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
         for k in ("lk_steps", "bg_frames", "masked_steps", "dropped_steps"):
             timing.setdefault(k, 0)
     if sot and timing is not None:
-        for k in ("sot_updates", "sot_kept", "sot_inits"):
+        for k in ("sot_updates", "sot_kept", "sot_inits", "sot_init_failed"):
             timing.setdefault(k, 0)
 
     def sot_init(tr: Track, img: np.ndarray) -> None:
-        sots[tr.tid] = _sot_tracker(carrier_cfg["model"])
-        sots[tr.tid].init(img, sot_xywh(tr.box, size))
+        """Fresh tracker on tr.box; if init raises cv2.error the track has no tracker (OC-132)."""
+        sots.pop(tr.tid, None)
+        trk = _sot_tracker(carrier_cfg["model"])
+        try:
+            trk.init(img, sot_xywh(tr.box, size))
+        except cv2.error:
+            if timing is not None:
+                timing["sot_init_failed"] += 1
+            return
+        sots[tr.tid] = trk
         if timing is not None:
             timing["sot_inits"] += 1
     for t, path in enumerate(frame_files, start=1):
@@ -799,19 +815,23 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
         elif sot:
             if t >= 2:
                 for tr in tracks:
-                    try:   # OC-131: ok False, a box with w or h < 1 or a raised update fails
-                        ok, (x, y, w, h) = sots[tr.tid].update(bgr)
-                        score = float(sots[tr.tid].getTrackingScore())
-                        taken = bool(ok) and w >= 1 and h >= 1 and score >= carrier_cfg["min_score"]
-                    except cv2.error:
-                        taken = False
+                    # OC-131, OC-132: no tracker, ok False, w or h < 2 or a raised update fails
+                    taken = False
+                    if tr.tid in sots:
+                        try:
+                            ok, (x, y, w, h) = sots[tr.tid].update(bgr)
+                            score = float(sots[tr.tid].getTrackingScore())
+                            taken = (bool(ok) and w >= SOT_MIN_SIDE and h >= SOT_MIN_SIDE
+                                     and score >= carrier_cfg["min_score"])
+                        except cv2.error:
+                            pass
                     if timing is not None:
                         timing["sot_updates"] += 1
                         timing["sot_kept"] += int(not taken)
                     if taken:
                         tr.box = np.array([x, y, x + w, y + h], np.float32)
                         tr.conf = score
-                    else:   # OC-129: box stays, tracker re-anchored on it
+                    else:   # OC-129: box stays, tracker re-anchored on it (or init retried)
                         sot_init(tr, bgr)
         elif prev is not None and carrier in ("lkb", "lightb"):
             if tracks:

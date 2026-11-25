@@ -831,7 +831,9 @@ def test_sot_runner_smoke_meta_and_timing(tmp_path, make_dataset):
     cfg.write_text(json.dumps(SOT01))
     assert main(_sot_args(tmp_path, seqs, cfg)) == 0
     with open(tmp_path / "o.csv", newline="") as fh:
-        assert len(list(csv.DictReader(fh))) == 12
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 12
+    calls = {int(r["phase"]): int(r["calls"]) for r in rows}
     m = json.loads(meta_path(tmp_path / "o.csv").read_text())
     assert m["tracker"] == "sot"
     assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
@@ -843,7 +845,9 @@ def test_sot_runner_smoke_meta_and_timing(tmp_path, make_dataset):
     assert tm["tracker"] == "sot" and len(tm["jobs"]) == 12
     for j in tm["jobs"]:
         assert j["sot_updates"] == 3 * 15                 # 3 tracks from frame 1, frames 2..16
-        assert 0 <= j["sot_kept"] <= j["sot_updates"] and j["sot_inits"] >= 3 + j["sot_kept"]
+        assert 0 <= j["sot_kept"] <= j["sot_updates"]
+        # one init attempt per kept update and per detection at a call (3 per call frame)
+        assert j["sot_inits"] + j["sot_init_failed"] == 3 * calls[j["phase"]] + j["sot_kept"]
     assert main(_sot_args(tmp_path, seqs, cfg) + ["--resume"]) == 0
 
 
@@ -873,6 +877,6 @@ def test_sot_runner_argument_errors(tmp_path, make_dataset):
 
 def test_summarize_timing_copies_sot_counts():
     from sdb.run_schedules import summarize_timing
-    out = summarize_timing({"sot_updates": 10, "sot_kept": 3, "sot_inits": 7}, 5)
-    assert (out["sot_updates"], out["sot_kept"], out["sot_inits"]) == (10, 3, 7)
+    out = summarize_timing({"sot_updates": 10, "sot_kept": 3, "sot_inits": 7, "sot_init_failed": 1}, 5)
+    assert (out["sot_updates"], out["sot_kept"], out["sot_inits"], out["sot_init_failed"]) == (10, 3, 7, 1)
     assert "sot_updates" not in summarize_timing({}, 5)

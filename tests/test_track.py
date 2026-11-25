@@ -1879,19 +1879,26 @@ def test_sot_box_to_xywh_rounds_and_clips():
     assert sot_xywh(np.array([10.4, 20.6, 50.5, 60.2], np.float32), (100, 80)) == (10, 21, 41, 39)
     assert sot_xywh(np.array([-5.0, -3.0, 20.0, 10.0], np.float32), (100, 80)) == (0, 0, 20, 10)
     assert sot_xywh(np.array([95.0, 70.0, 130.0, 99.0], np.float32), (100, 80)) == (95, 70, 5, 10)
-    assert sot_xywh(np.array([120.0, 90.0, 130.0, 99.0], np.float32), (100, 80)) == (99, 79, 1, 1)
-    assert sot_xywh(np.array([30.2, 30.2, 30.3, 30.3], np.float32), (100, 80)) == (30, 30, 1, 1)
+    assert sot_xywh(np.array([120.0, 90.0, 130.0, 99.0], np.float32), (100, 80)) == (98, 78, 2, 2)
+    assert sot_xywh(np.array([30.2, 30.2, 30.3, 30.3], np.float32), (100, 80)) == (30, 30, 2, 2)
+    assert sot_xywh(np.array([99.0, 79.0, 100.0, 80.0], np.float32), (100, 80)) == (98, 78, 2, 2)
+    assert sot_xywh(np.array([-9.0, -9.0, -1.0, -1.0], np.float32), (100, 80)) == (0, 0, 2, 2)
 
 
 class _FakeSot:
-    """Stands in for an OpenCV tracker: update returns / raises the next scripted outcome."""
-    def __init__(self, script, inits):
-        self.script, self.inits = script, inits
+    """Stands in for an OpenCV tracker: update returns / raises the next scripted outcome; init
+    raises cv2.error while the shared init_fail list starts with True (consumed per init)."""
+    def __init__(self, script, inits, init_fail):
+        self.script, self.inits, self.init_fail = script, inits, init_fail
 
     def init(self, img, xywh):
-        assert all(isinstance(v, int) for v in xywh) and xywh[2] >= 1 and xywh[3] >= 1
+        import cv2
+        assert all(isinstance(v, int) for v in xywh) and xywh[2] >= 2 and xywh[3] >= 2
+        assert min(xywh[:2]) >= 0
         assert xywh[0] + xywh[2] <= img.shape[1] and xywh[1] + xywh[3] <= img.shape[0]
         self.inits.append(xywh)
+        if self.init_fail and self.init_fail.pop(0):
+            raise cv2.error("init on a degenerate patch")
 
     def update(self, img):
         out = self.script.pop(0)
@@ -1904,11 +1911,11 @@ class _FakeSot:
         return self.score
 
 
-def _run_fake(tmp_path, monkeypatch, script):
+def _run_fake(tmp_path, monkeypatch, script, init_fail=(), n_frames=None):
     import sdb.track as trk
-    files, dets = _sot_sequence(tmp_path, n_frames=1 + len(script))
-    inits = []
-    monkeypatch.setattr(trk, "_sot_tracker", lambda model: _FakeSot(script, inits))
+    files, dets = _sot_sequence(tmp_path, n_frames=n_frames or 1 + len(script))
+    inits, init_fail = [], list(init_fail)
+    monkeypatch.setattr(trk, "_sot_tracker", lambda model: _FakeSot(script, inits, init_fail))
     timing = {}
     rows, _ = run_sequence(files, dets, stride_schedule(100), carrier="sot",
                            carrier_cfg=D16_ATTEMPT01, timing=timing)
@@ -1923,21 +1930,63 @@ def test_sot_failed_updates_keep_box_and_reinit(tmp_path, monkeypatch):
               cv2.error("empty crop"),               # frame 4: raised -> failed
               (False, (80, 100, 40, 40), 0.9),       # frame 5: ok False -> failed
               (True, (0, 100, 40, 0.5), 0.9),        # frame 6: h < 1 -> failed
-              (True, (76, 100, 40, 40), 0.7)]        # frame 7: taken
+              (True, (90, 100, 1, 1), 0.9),          # frame 7: 1 x 1 -> failed (OC-132)
+              (True, (90, 100, 1, 30), 0.9),         # frame 8: w 1 -> failed
+              (True, (76, 100, 2, 2), 0.7)]          # frame 9: 2 x 2 -> taken
     rows, inits, timing = _run_fake(tmp_path, monkeypatch, script)
     boxes = [(r[2], r[3], r[4], r[5], r[6]) for r in rows]
-    assert boxes == [(SQ_X0, SQ_Y0, SQ, SQ, 1.0)] + [(70, 100, 40, 40, pytest.approx(0.8))] * 5 + \
-        [(76, 100, 40, 40, pytest.approx(0.7))]
-    assert inits == [(SQ_X0, SQ_Y0, SQ, SQ)] + [(70, 100, 40, 40)] * 4
-    assert (timing["sot_updates"], timing["sot_kept"], timing["sot_inits"]) == (6, 4, 5)
+    assert boxes == [(SQ_X0, SQ_Y0, SQ, SQ, 1.0)] + [(70, 100, 40, 40, pytest.approx(0.8))] * 7 + \
+        [(76, 100, 2, 2, pytest.approx(0.7))]
+    assert inits == [(SQ_X0, SQ_Y0, SQ, SQ)] + [(70, 100, 40, 40)] * 6
+    assert (timing["sot_updates"], timing["sot_kept"], timing["sot_inits"],
+            timing["sot_init_failed"]) == (8, 6, 7, 0)
 
 
 @needs_sot
 def test_sot_reinit_box_clipped_reported_box_kept(tmp_path, monkeypatch):
     import cv2
     script = [(True, (300, 230, 50, 30), 0.8),       # taken: extends past the 320x240 image
+              (True, (318, 238, 1, 1), 0.9),         # 1 x 1: failed, re-init on the kept box
               cv2.error("empty crop")]               # failed: re-init on the kept box, clipped
     rows, inits, timing = _run_fake(tmp_path, monkeypatch, script)
-    assert [(r[2], r[3], r[4], r[5]) for r in rows[1:]] == [(300, 230, 50, 30)] * 2
-    assert inits[-1] == (300, 230, 20, 10)
-    assert (timing["sot_kept"], timing["sot_inits"]) == (1, 2)
+    assert [(r[2], r[3], r[4], r[5]) for r in rows[1:]] == [(300, 230, 50, 30)] * 3
+    assert inits[1:] == [(300, 230, 20, 10)] * 2
+    assert (timing["sot_kept"], timing["sot_inits"], timing["sot_init_failed"]) == (2, 3, 0)
+
+
+@needs_sot
+def test_sot_init_failure_leaves_track_trackerless_frozen_and_retried(tmp_path, monkeypatch):
+    import cv2
+    # inits: frame 1 ok; frame 2 (after the failed update) raises; frame 3 (trackerless: frozen,
+    # retried) raises; frame 4 (trackerless: frozen, retried) succeeds; frame 5 updates.
+    script = [cv2.error("empty crop"),               # frame 2's update
+              (True, (80, 100, 40, 40), 0.6)]        # frame 5's update: taken
+    rows, inits, timing = _run_fake(tmp_path, monkeypatch, script,
+                                    init_fail=[False, True, True, False], n_frames=5)
+    boxes = [(r[2], r[3], r[4], r[5], r[6]) for r in rows]
+    assert boxes == [(SQ_X0, SQ_Y0, SQ, SQ, 1.0)] * 4 + [(80, 100, 40, 40, pytest.approx(0.6))]
+    assert inits == [(SQ_X0, SQ_Y0, SQ, SQ)] * 4     # every retry on the kept box
+    assert (timing["sot_updates"], timing["sot_kept"], timing["sot_inits"],
+            timing["sot_init_failed"]) == (4, 3, 2, 2)
+    assert script == []
+
+
+@needs_sot
+def test_sot_trackerless_track_matched_at_call_inits_on_detection(tmp_path, monkeypatch):
+    import cv2
+    import sdb.track as trk
+    files, dets = _sot_sequence(tmp_path, n_frames=13)
+    inits, init_fail = [], [False, True] + [True] * 11      # every retry fails until the call
+    script = [cv2.error("empty crop")]
+    monkeypatch.setattr(trk, "_sot_tracker", lambda model: _FakeSot(script, inits, init_fail))
+    timing = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(12), carrier="sot",
+                           carrier_cfg=D16_ATTEMPT01, timing=timing)
+    # frame 2: failed update, re-init raises; frames 3..13: trackerless, frozen, retry raises
+    # (11); frame 13 call: matched, init on the detection box succeeds (init_fail exhausted)
+    assert inits[-1] == (SQ_X0 + 36, SQ_Y0, SQ, SQ)        # the call frame's detection box
+    assert [r[2:6] for r in rows if r[0] == 13] == [(SQ_X0 + 36, SQ_Y0, SQ, SQ)]
+    assert [r[2:6] for r in rows if r[0] < 13] == [(SQ_X0, SQ_Y0, SQ, SQ)] * 12   # frozen
+    assert (timing["sot_updates"], timing["sot_kept"], timing["sot_inits"],
+            timing["sot_init_failed"]) == (12, 12, 2, 12)
+    assert init_fail == []

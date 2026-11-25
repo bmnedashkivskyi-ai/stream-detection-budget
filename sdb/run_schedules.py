@@ -96,7 +96,7 @@ def summarize_timing(tm: dict, frames: int) -> dict:
                  "consist_rejected", "reacq_snapped",   # D11
                  "lk_steps", "vel_steps",               # D12 lkv carrier
                  "bg_frames", "masked_steps", "dropped_steps",           # D13 lkb carrier
-                 "sot_updates", "sot_kept", "sot_inits"):                # D16 sot carrier
+                 "sot_updates", "sot_kept", "sot_inits", "sot_init_failed"):   # D16 sot carrier
         # D15 lightb: the lkb counters and the D10 / D11 snap counters
         if name in tm:
             out[name] = int(tm[name])
