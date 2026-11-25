@@ -1687,3 +1687,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As in that Ruling.
 - Evidence: research/goal-11-sot-carrier.md
 - Source: conversation 2026-11-25.
+
+## 2026-11-25 · Ruling · Goal 11 direction 1 (D16): one OpenCV single-object tracker per track as the carrier, against D10 at stride 12, gated on MOT17 train
+- Decision: Approve the D16 Design Note research/designs/2026-11-25-sot-carrier.md: carrier "sot" (one OpenCV tracker per track, template reset at each call, rejected updates freeze the box and re-initialise the tracker on it), no light detector; attempt 01 model "vit", min_score 0.0; dev pin rule HOTA CI lower bound > 0 (seed 20261125), mean MOTA > 0, mean IDSW ≤ 0 against results/d15_dev_d10.csv; gates G-0035..G-0037 (means) on MOT17 train; calls OC-120..OC-130.
+- Why: Owner chose "Затвердити (Recommended)" for the Design Note and "VitTrack (Recommended)" for attempt 01 (about 34 h per dev attempt against 15 h for NanoTrack).
+- Cost if wrong: Three Vit attempts take about 102 h of the calendar to 2026-12-05; a change of rule is a new direction.
+- Evidence: research/designs/2026-11-25-sot-carrier.md; research/decisions-log.md OC-120..OC-130
+- Source: conversation 2026-11-25 (AskUserQuestion).
+
+## 2026-11-25 · Direction-opened · D16 (Goal 11, direction 1 of K = 1): single-object tracker per track against the D10 carrier at stride 12, gates on MOT17 train
+- Decision: Open D16 as written in its Design Note; iteration budget up to 3 dev attempts on SportsMOT train; gates G-0035..G-0037 committed with the plan before any dev or MOT17 run.
+- Why: Ruling above.
+- Cost if wrong: Goal 11's only direction (K = 1).
+- Evidence: research/designs/2026-11-25-sot-carrier.md
+- Source: conversation 2026-11-25.
