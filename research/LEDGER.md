@@ -1666,3 +1666,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A later bound change in one parser may not reach lightb.
 - Evidence: sdb/track.py parse_lightb_config; commit c5146eb
 - Source: plan docs/superpowers/plans/2026-11-24-d15-masked-lk-light.md SDD ledger, quoted: "Task 1: parked — minor 4 (parse_lightb_config repeats ~12 bound checks of the light and lkb parsers) — Ruling: keep; refactoring the existing parsers would touch the light/lkb paths guarded by golden tests — costs: a later bound change may not reach lightb."
+
+## 2026-11-25 · Ruling · Goal 11: learned single-object tracker per track vs the D10 light carrier at stride 12, three gates on MOT17 train (first use)
+- Decision: Goal 11 asks whether a carrier built on a learned single-object tracker per track (OpenCV TrackerVit or TrackerNano, template reset at each detector call) carries boxes better than the D10 carrier (configs/d10_attempt01.json) at the same fixed stride of 12. Baseline: the D10 carrier at stride 12, run on the gate data at the same commit. Gate data: MOT17 train, 7 videos with public ground truth (first use; download and caches before any gate run). Gates, per-sequence 12-phase mean candidate − 12-phase mean D10: mean HOTA difference > 0; mean MOTA difference > 0; mean IDSW difference ≤ 0; 95% paired bootstrap CIs and DetA reported, not gated. K = 1, M = 3, up to 3 dev attempts on SportsMOT train, no GPU training, to 2026-12-05 with the MOT17 set-up included.
+- Why: Owner chose "так з показаних висновків це накращий варіант" for candidate 1 (single-object tracker per track, gated on MOT17), then "MOT17 train, 7 відео (Recommended)", "Переносник D10 (Recommended)", "HOTA>0, MOTA>0, IDSW≤0 (Recommended)" (with 7 videos the HOTA gate is a mean, not a CI bound) and "K=1, 3 спроби, до 2026-12-05 (Recommended)". M = 3 is the template default; the owner was not asked about M (with K = 1 the concept review comes at K).
+- Cost if wrong: Gates on 7 videos are weak: a mean above 0 can sit inside the noise. Dev (SportsMOT) and gate (MOT17) differ in domain, so a pinned configuration may not transfer.
+- Evidence: research/goal-11-sot-carrier.md
+- Source: conversation 2026-11-25.
+
+## 2026-11-25 · Ruling · claim-audit: research/goal-11-sot-carrier.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, working tree). No ORPHAN, no TOO BROAD. Non-blocking note: "the −0.156 is the CI lower bound, and the clause does not say so" (read only) — kept: the clause names G-0032, whose metric is the CI lower bound.
+- Why: Auditor, quoted: "the outcome note says the same ('no detected HOTA difference', CI [−0.156, +0.232]); OK".
+- Cost if wrong: None for the record.
+- Evidence: research/goal-11-sot-carrier.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-11-25.
+
+## 2026-11-25 · Goal-opened · A learned single-object tracker per track vs the D10 light carrier at fixed stride 12, gates on MOT17 train
+- Decision: Open Goal 11 with K = 1, M = 3, up to 3 dev attempts on SportsMOT train, gates on MOT17 train (7 videos, first use), no GPU training, to 2026-12-05.
+- Why: The Ruling 2026-11-25 "Goal 11: learned single-object tracker per track vs the D10 light carrier at stride 12, three gates on MOT17 train (first use)".
+- Cost if wrong: As in that Ruling.
+- Evidence: research/goal-11-sot-carrier.md
+- Source: conversation 2026-11-25.
