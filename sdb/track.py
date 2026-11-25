@@ -406,6 +406,42 @@ def parse_lkb_config(path: Path) -> tuple[dict, str]:
     return cfg, hashlib.sha256(raw).hexdigest()
 
 
+LIGHTB_KEYS = ("carrier", "light_model", "light_score", "snap_iou", "snap", "amb_iou", "bg_tol",
+               "fg_min")
+
+
+def parse_lightb_config(path: Path) -> tuple[dict, str]:
+    """Parse and validate a D15 lightb carrier config JSON; returns (cfg, sha256 of the bytes).
+
+    Keys (all required, unknown keys rejected; D11's consist_scale / reacq_iou are not accepted):
+    carrier "lightb"; the D10 keys with parse_light_config's checks (light_model non-empty str,
+    0 <= light_score <= 1, 0 < snap_iou <= 1, snap "replace" | "blend", 0 < amb_iou <= 1); and
+    parse_lkb_config's bg_tol > 0 and finite, 0 < fg_min <= 1. Bools are rejected."""
+    raw = Path(path).read_bytes()
+    cfg = json.loads(raw)
+    if not isinstance(cfg, dict) or set(cfg) != set(LIGHTB_KEYS):
+        raise ValueError(f"{path}: keys must be exactly {list(LIGHTB_KEYS)}, got "
+                         f"{sorted(cfg) if isinstance(cfg, dict) else type(cfg).__name__}")
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    if cfg["carrier"] != "lightb":
+        raise ValueError(f"{path}: carrier must be 'lightb'")
+    if not isinstance(cfg["light_model"], str) or not cfg["light_model"]:
+        raise ValueError(f"{path}: light_model must be a non-empty string")
+    if not num(cfg["light_score"]) or not 0 <= cfg["light_score"] <= 1:
+        raise ValueError(f"{path}: light_score must satisfy 0 <= light_score <= 1")
+    if not num(cfg["snap_iou"]) or not 0 < cfg["snap_iou"] <= 1:
+        raise ValueError(f"{path}: snap_iou must satisfy 0 < snap_iou <= 1")
+    if cfg["snap"] not in ("replace", "blend"):
+        raise ValueError(f"{path}: snap must be 'replace' or 'blend'")
+    if not num(cfg["amb_iou"]) or not 0 < cfg["amb_iou"] <= 1:
+        raise ValueError(f"{path}: amb_iou must satisfy 0 < amb_iou <= 1")
+    if not num(cfg["bg_tol"]) or not np.isfinite(cfg["bg_tol"]) or not cfg["bg_tol"] > 0:
+        raise ValueError(f"{path}: bg_tol must be a finite number > 0")
+    if not num(cfg["fg_min"]) or not 0 < cfg["fg_min"] <= 1:
+        raise ValueError(f"{path}: fg_min must satisfy 0 < fg_min <= 1")
+    return cfg, hashlib.sha256(raw).hexdigest()
+
+
 def background_motion(prev: np.ndarray, cur: np.ndarray, boxes: np.ndarray,
                       s: float = FLOW_SCALE) -> np.ndarray | None:
     """D13: median forward-backward-checked LK displacement (flow-scale px, shape (2,)) of a frame
@@ -568,6 +604,12 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     where bg exists and ["masked_steps"] the steps that took the foreground rule, ["dropped_steps"] those of them
     where at least one kept point was dropped as background (all start at 0).
 
+    carrier "lightb" (D15, OC-115): on every frame t >= 2 exactly the "lkb" step above (carrier_cfg's
+    bg_tol / fg_min, its timing counters), then on non-call frames exactly the "light" snap above
+    (carrier_cfg's light_score, snap_iou, snap, amb_iou; light_dets as for "light"; its timing
+    counters). carrier_cfg is a parse_lightb_config dict; with fg_min > 1 (a dict passed directly,
+    the parser rejects it) the mask is never taken and the output is that of "light".
+
     snap_hook (carrier "light" only; Goal 07 dir 2 diagnostics; None = the output above,
     unchanged): on every non-call frame t >= 2 with tracks (frames without light boxes too) it
     is called as snap_hook(t, tids, reported, pre, light_all, light_scores, out, detail) with
@@ -579,7 +621,7 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     light box out equals pre and the lists are empty. The returned (N,4) boxes replace the
     track boxes."""
     dense = carrier == "raft"
-    if carrier not in ("lk", "raft", "light", "lkv", "lkb"):
+    if carrier not in ("lk", "raft", "light", "lkv", "lkb", "lightb"):
         raise ValueError(f"unknown carrier {carrier!r}")
     if carrier == "lkv" and carrier_cfg is None:
         raise ValueError("carrier lkv needs carrier_cfg")
@@ -589,9 +631,9 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
         raise ValueError("snap_hook needs carrier 'light'")
     light_by_frame: dict[int, np.ndarray] = {}
     light_all_by_frame: dict[int, tuple] = {}   # snap_hook only: unfiltered boxes, scores, idx
-    if carrier == "light":
+    if carrier in ("light", "lightb"):
         if light_dets is None or carrier_cfg is None:
-            raise ValueError("carrier light needs light_dets and carrier_cfg")
+            raise ValueError(f"carrier {carrier} needs light_dets and carrier_cfg")
         if int(light_dets["n_frames"]) != len(frame_files):
             raise ValueError(f"light cache has {int(light_dets['n_frames'])} frames, sequence has "
                              f"{len(frame_files)}")
@@ -626,7 +668,7 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     since = 0
     prev = None
     flow_ms = timing.setdefault("flow_ms", []) if timing is not None else None
-    if carrier == "lkb" and timing is not None:
+    if carrier in ("lkb", "lightb") and timing is not None:
         for k in ("lk_steps", "bg_frames", "masked_steps", "dropped_steps"):
             timing.setdefault(k, 0)
     for t, path in enumerate(frame_files, start=1):
@@ -642,7 +684,7 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                     tr.box, tr.conf, tr.fb = flow_box_dense(
                         ft, tr.box, fs, carrier_cfg["inner"], carrier_cfg["scale_est"],
                         carrier_cfg["agg"])
-        elif prev is not None and carrier == "lkb":
+        elif prev is not None and carrier in ("lkb", "lightb"):
             if tracks:
                 bg = background_motion(prev, cur, np.array([tr.box for tr in tracks], np.float32))
                 if timing is not None:
@@ -701,7 +743,7 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                 next_id += 1
         else:
             since += 1
-            if carrier == "light" and t >= 2 and tracks:
+            if carrier in ("light", "lightb") and t >= 2 and tracks:
                 pre = np.array([tr.box for tr in tracks], np.float32).reshape(-1, 4)
                 detail = {"pairs": [], "vetoed": [], "snapped": []}
                 has_light = t in light_by_frame

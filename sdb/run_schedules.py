@@ -33,8 +33,8 @@ from pathlib import Path
 
 import numpy as np
 
-from sdb.track import (parse_carrier_config, parse_light_config, parse_lkb_config, parse_lkv_config,
-                       run_sequence, stride_schedule, write_mot)
+from sdb.track import (parse_carrier_config, parse_light_config, parse_lightb_config, parse_lkb_config,
+                       parse_lkv_config, run_sequence, stride_schedule, write_mot)
 
 FIELDS = ["schedule", "phase", "seq", "calls", "frames", "HOTA", "DetA", "AssA",
           "MOTA", "IDF1", "IDSW", "config_sha256"]
@@ -95,6 +95,7 @@ def summarize_timing(tm: dict, frames: int) -> dict:
                  "consist_rejected", "reacq_snapped",   # D11
                  "lk_steps", "vel_steps",               # D12 lkv carrier
                  "bg_frames", "masked_steps", "dropped_steps"):          # D13 lkb carrier
+        # D15 lightb: the lkb counters and the D10 / D11 snap counters
         if name in tm:
             out[name] = int(tm[name])
     for name in ("kalman_ms", "flow_ms"):
@@ -139,6 +140,12 @@ def _job(job):
         light_dets = dict(np.load(Path(light_dir) / f"{seq}.npz"))
         timing = {}  # D10: snap_pairs / snap_vetoed per job
         rows, n_calls = run_sequence(files, dets, sch, carrier="light", light_dets=light_dets,
+                                     carrier_cfg=carrier_cfg, timing=timing)
+    elif tracker == "lightb":  # D15: the lkb step, then the light snap; config in the `light` slot
+        light_dir, carrier_cfg = light
+        light_dets = dict(np.load(Path(light_dir) / f"{seq}.npz"))
+        timing = {}  # lkb counters and snap counters per job
+        rows, n_calls = run_sequence(files, dets, sch, carrier="lightb", light_dets=light_dets,
                                      carrier_cfg=carrier_cfg, timing=timing)
     elif tracker == "lkv":  # D12: LK plus the gated detector-box velocity; the lkv config
         # travels in the `light` slot as (None, cfg)
@@ -280,12 +287,14 @@ def main(argv=None) -> int:
     ap.add_argument("--trigger-config", type=Path)
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV")
-    ap.add_argument("--tracker", choices=["lk", "kalman", "raft", "light", "lkv", "lkb"], default="lk")
+    ap.add_argument("--tracker", choices=["lk", "kalman", "raft", "light", "lkv", "lkb", "lightb"],
+                    default="lk")
     ap.add_argument("--flow-cache", type=Path,
                     help="raft: directory <flow>/<split>/s<scale>_u<updates> of <seq>.npy caches")
-    ap.add_argument("--carrier-config", type=Path, help="raft: D8 carrier config JSON; light: D9 config JSON")
+    ap.add_argument("--carrier-config", type=Path,
+                    help="raft: D8 carrier config JSON; light: D9 config JSON; lightb: D15 config JSON")
     ap.add_argument("--light-dets", type=Path,
-                    help="light: directory of <seq>.npz light-detector caches (sdb.detect --model ...)")
+                    help="light, lightb: directory of <seq>.npz light-detector caches (sdb.detect --model ...)")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--resume", action="store_true",
                     help="reuse finished tracking jobs and evaluations from <runs>.state "
@@ -312,15 +321,16 @@ def main(argv=None) -> int:
             ap.error(f"--flow-cache directory {a.flow_cache.name!r} does not match the carrier "
                      f"config (want {want!r})")
         raft = (str(a.flow_cache), carrier_cfg)
-    elif a.tracker == "light":
+    elif a.tracker in ("light", "lightb"):
         if a.light_dets is None or a.carrier_config is None:
-            ap.error("--tracker light needs --light-dets and --carrier-config")
+            ap.error(f"--tracker {a.tracker} needs --light-dets and --carrier-config")
         if "trigger" in a.schedules:
-            ap.error("--tracker light supports every/stride8/stride12/stride16 only")
+            ap.error(f"--tracker {a.tracker} supports every/stride8/stride12/stride16 only")
         if a.flow_cache is not None:
             ap.error("--flow-cache is only for --tracker raft")
+        parse = parse_light_config if a.tracker == "light" else parse_lightb_config
         try:
-            carrier_cfg, carrier_sha = parse_light_config(a.carrier_config)
+            carrier_cfg, carrier_sha = parse(a.carrier_config)
         except (ValueError, OSError) as e:
             ap.error(str(e))
         light = (str(a.light_dets), carrier_cfg)
@@ -349,9 +359,9 @@ def main(argv=None) -> int:
             ap.error(str(e))
         light = (None, carrier_cfg)   # job slot shared with light; no light cache for lkb
     elif a.flow_cache is not None or a.carrier_config is not None:
-        ap.error("--flow-cache/--carrier-config are only for --tracker raft, light, lkv or lkb")
-    if a.light_dets is not None and a.tracker != "light":
-        ap.error("--light-dets is only for --tracker light")
+        ap.error("--flow-cache/--carrier-config are only for --tracker raft, light, lkv, lkb or lightb")
+    if a.light_dets is not None and a.tracker not in ("light", "lightb"):
+        ap.error("--light-dets is only for --tracker light or lightb")
 
     from sdb.evaluate import evaluate
     from sdb.trigger import D2_RULE, parse_trigger_config_rule, split_trigger_params
@@ -383,7 +393,7 @@ def main(argv=None) -> int:
             shp = np.load(fp, mmap_mode="r").shape
             if len(shp) != 4 or shp[0] != n - 1 or shp[1] != 2:
                 raise RuntimeError(f"flow cache {fp} has shape {shp}, want ({n - 1}, 2, H, W)")
-    if light is not None and a.tracker == "light":  # every light cache must match its sequence and the config's model
+    if light is not None and a.tracker in ("light", "lightb"):  # every light cache must match its sequence and the config's model
         for q in a.seqs:
             n = len(list((a.data / q / "img1").glob("*.jpg")))
             fp = a.light_dets / f"{q}.npz"
@@ -402,7 +412,7 @@ def main(argv=None) -> int:
         stale.unlink(missing_ok=True)
     st = state_dir(a.runs)
     fp = _fingerprint(a, {q: _sha_file(a.dets / f"{q}.npz") for q in a.seqs},
-                      None if light is None or a.tracker != "light" else
+                      None if light is None or a.tracker not in ("light", "lightb") else
                       {q: _sha_file(a.light_dets / f"{q}.npz") for q in a.seqs},
                       sha, carrier_sha)
     if a.resume:
@@ -490,7 +500,7 @@ def main(argv=None) -> int:
         w.writerows(rows_out)
     mtmp = meta_path(a.out).with_suffix(".tmp")
     meta = build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker, carrier_sha,
-                      a.light_dets if a.tracker == "light" else None)
+                      a.light_dets if a.tracker in ("light", "lightb") else None)
     if a.resume:
         meta["resumed"] = True
     mtmp.write_text(json.dumps(meta, indent=2) + "\n")

@@ -736,3 +736,74 @@ def test_summarize_timing_copies_lkb_counts():
     out = summarize_timing({"lk_steps": 10, "bg_frames": 7, "masked_steps": 3, "dropped_steps": 2}, 5)
     assert (out["lk_steps"], out["bg_frames"], out["masked_steps"], out["dropped_steps"]) == (10, 7, 3, 2)
     assert "bg_frames" not in summarize_timing({}, 5)
+
+
+# ---- D15: --tracker lightb ----
+LIGHTB01 = {"carrier": "lightb", "light_model": "mobilenet_v3_large_fpn", "light_score": 0.5,
+            "snap_iou": 0.5, "snap": "replace", "amb_iou": 0.3, "bg_tol": 1.0, "fg_min": 0.25}
+
+
+def _lightb_setup(tmp_path, make_dataset, **kw):
+    seqs, _, cache = _light_setup(tmp_path, make_dataset, **kw)
+    cfg = tmp_path / "lightb.json"
+    cfg.write_text(json.dumps(LIGHTB01))
+    return seqs, cfg, cache
+
+
+def _lightb_args(tmp_path, seqs, cfg, cache, schedules=("stride12",)):
+    a = _light_args(tmp_path, seqs, cfg, cache, schedules)
+    a[a.index("light")] = "lightb"
+    return a
+
+
+def test_lightb_runner_smoke_meta_timing_and_fingerprint(tmp_path, make_dataset):
+    import csv
+    seqs, cfg, cache = _lightb_setup(tmp_path, make_dataset)
+    assert main(_lightb_args(tmp_path, seqs, cfg, cache)) == 0
+    with open(tmp_path / "o.csv", newline="") as fh:
+        assert len(list(csv.DictReader(fh))) == 2 * 12
+    m = json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert m["tracker"] == "lightb"
+    assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+    want = {q: hashlib.sha256((cache / f"{q}.npz").read_bytes()).hexdigest() for q in seqs}
+    assert m["light_dets_sha256"] == want
+    assert m["dets_sha256"] == {q: hashlib.sha256((tmp_path / f"{q}.npz").read_bytes()).hexdigest()
+                                for q in seqs}
+    tm = json.loads((tmp_path / "o.csv.timing.json").read_text())
+    assert tm["tracker"] == "lightb" and len(tm["jobs"]) == 2 * 12
+    for j in tm["jobs"]:
+        assert j["lk_steps"] > 0 and 0 <= j["dropped_steps"] <= j["masked_steps"] <= j["lk_steps"]
+        assert 0 < j["bg_frames"] <= 39 and 0 <= j["snap_vetoed"] <= j["snap_pairs"]
+    assert sum(j["snap_pairs"] for j in tm["jobs"]) > 0
+    fp = json.loads((tmp_path / "runs.state/fingerprint.json").read_text())
+    assert fp["tracker"] == "lightb" and fp["light_dets_sha256"] == want
+    assert main(_lightb_args(tmp_path, seqs, cfg, cache) + ["--resume"]) == 0
+
+
+def test_lightb_runner_argument_errors(tmp_path, make_dataset):
+    seqs, cfg, cache = _lightb_setup(tmp_path, make_dataset)
+    base = _lightb_args(tmp_path, seqs, cfg, cache)
+    for drop in ("--light-dets", "--carrier-config"):
+        i = base.index(drop)
+        with pytest.raises(SystemExit):
+            main(base[:i] + base[i + 2:])
+    with pytest.raises(SystemExit):              # fixed strides only
+        main(_lightb_args(tmp_path, seqs, cfg, cache, schedules=("trigger",)))
+    lcfg = tmp_path / "l.json"                   # a light (D10) config is not a lightb config
+    lcfg.write_text(json.dumps({k: v for k, v in LIGHTB01.items() if k not in ("bg_tol", "fg_min")}
+                               | {"carrier": "light"}))
+    with pytest.raises(SystemExit):
+        main(_lightb_args(tmp_path, seqs, lcfg, cache))
+    with pytest.raises(SystemExit):              # and a lightb config is not a light config
+        main(_light_args(tmp_path, seqs, cfg, cache))
+    cfg.write_text(json.dumps(LIGHTB01 | {"fg_min": 1.5}))
+    with pytest.raises(SystemExit):
+        main(base)
+    assert not (tmp_path / "runs").exists()
+
+
+def test_lightb_runner_model_mismatch_before_any_job(tmp_path, make_dataset):
+    seqs, cfg, cache = _lightb_setup(tmp_path, make_dataset, model="mobilenet_v3_large_320_fpn")
+    with pytest.raises(Exception, match="model"):
+        main(_lightb_args(tmp_path, seqs, cfg, cache))
+    assert not (tmp_path / "runs").exists()

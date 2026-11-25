@@ -1,0 +1,18 @@
+diff --git a/research/goal-10-masked-lk-light.md b/research/goal-10-masked-lk-light.md
+index 6036df0..23e851a 100644
+--- a/research/goal-10-masked-lk-light.md
++++ b/research/goal-10-masked-lk-light.md
+@@ -1,6 +1,6 @@
+ # Goal Note: Background-masked LK under the D10 light-detector carrier vs the D10 carrier alone at fixed stride 12 (SportsMOT)
+ 
+-Date: 2026-11-24 · Status: open
++Date: 2026-11-24 · Status: closed negative within the tested scope, 2026-11-25 (Ledger Goal-closed; D15 failed G-0032, passed G-0033 and G-0034 on SportsMOT val, third use; outcome note research/designs/2026-11-24-masked-lk-light.outcome.md)
+ 
+ Commit this note and record a `Goal-opened` Ledger entry before the
+ first direction under it (spec §4.6, ADR-0006). The numbers below are
+@@ -79,4 +79,4 @@ within the tested scope).
+ 
+ ## Directions
+ <Appended as they open. Each line: date · Design Note path · outcome.>
+-- 2026-11-24 · research/designs/2026-11-24-masked-lk-light.md · open (D15)
++- 2026-11-24 · research/designs/2026-11-24-masked-lk-light.md · closed negative 2026-11-25 (D15; G-0032 failed, G-0033 and G-0034 passed; configuration the first of up to 3 dev attempts, 1 run)

@@ -1,0 +1,10 @@
+{
+  "carrier": "lightb",
+  "light_model": "mobilenet_v3_large_fpn",
+  "light_score": 0.5,
+  "snap_iou": 0.5,
+  "snap": "replace",
+  "amb_iou": 0.3,
+  "bg_tol": 1.0,
+  "fg_min": 0.25
+}

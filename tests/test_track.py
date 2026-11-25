@@ -1560,3 +1560,147 @@ def test_masked_step_some_background_points_dropped_is_masked_and_dropped(monkey
     assert masked is True and dropped is True
     _fake_lk(monkeypatch, _disp(15, (5.0, 0.0)))          # rule does not apply
     assert masked_flow_box(IMG, IMG, EXACT, np.zeros(2), 1.0, 0.25)[3:] == (False, False)
+
+
+# ---- D15: carrier "lightb" (D13's masked LK step, then D10's light snap; OC-115) ----
+from sdb.track import LIGHTB_KEYS, parse_lightb_config  # noqa: E402
+
+D15_ATTEMPT01 = {"carrier": "lightb", "light_model": "mobilenet_v3_large_fpn", "light_score": 0.5,
+                 "snap_iou": 0.5, "snap": "replace", "amb_iou": 0.3, "bg_tol": 1.0, "fg_min": 0.25}
+
+
+def _lbcfg(**kw):
+    return {**D15_ATTEMPT01, **kw}
+
+
+def _write_lb(tmp_path, cfg=None, **kw):
+    p = tmp_path / "lb.json"
+    p.write_text(json.dumps(cfg if cfg is not None else _lbcfg(**kw)))
+    return p
+
+
+def test_lightb_config_parses(tmp_path):
+    cfg, sha = parse_lightb_config(_write_lb(tmp_path))
+    assert cfg == D15_ATTEMPT01 and set(LIGHTB_KEYS) == set(D15_ATTEMPT01)
+    assert sha == hashlib.sha256((tmp_path / "lb.json").read_bytes()).hexdigest()
+    a01 = ROOT / "configs/d15_attempt01.json"
+    assert parse_lightb_config(a01) == (D15_ATTEMPT01, hashlib.sha256(a01.read_bytes()).hexdigest())
+    assert parse_lightb_config(_write_lb(tmp_path, fg_min=1, bg_tol=2))[0]["fg_min"] == 1
+
+
+@pytest.mark.parametrize("bad", [
+    dict(carrier="light"), dict(carrier="lkb"), dict(bg_tol=0), dict(bg_tol=-1.0),
+    dict(bg_tol=float("inf")), dict(bg_tol=True), dict(bg_tol="1"), dict(fg_min=0),
+    dict(fg_min=1.5), dict(fg_min=True), dict(light_score=1.5), dict(light_score=True),
+    dict(snap_iou=0.0), dict(snap_iou=1.1), dict(snap="mean"), dict(amb_iou=0), dict(amb_iou=1.1),
+    dict(amb_iou=True), dict(light_model=3), dict(light_model=""), dict(extra=1),
+    dict(consist_scale=1.5), dict(reacq_iou=0.3)])
+def test_lightb_config_rejects(tmp_path, bad):
+    with pytest.raises(ValueError):
+        parse_lightb_config(_write_lb(tmp_path, **bad))
+
+
+@pytest.mark.parametrize("key", sorted(D15_ATTEMPT01))
+def test_lightb_config_missing_key_rejected(tmp_path, key):
+    cfg = _lbcfg()
+    del cfg[key]
+    with pytest.raises(ValueError, match="keys"):
+        parse_lightb_config(_write_lb(tmp_path, cfg=cfg))
+
+
+def test_lightb_requires_light_dets_and_cfg(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    for kw in (dict(light_dets=None, carrier_cfg=_lbcfg()), dict(light_dets=_light_dets(dets), carrier_cfg=None)):
+        with pytest.raises(ValueError):
+            run_sequence(files, dets, stride_schedule(4), carrier="lightb", **kw)
+    with pytest.raises(ValueError, match="light"):
+        run_sequence(files, dets, stride_schedule(4), carrier="lightb",
+                     light_dets=_light_dets(dets, n_frames=11), carrier_cfg=_lbcfg())
+    with pytest.raises(ValueError, match="snap_hook"):
+        run_sequence(files, dets, stride_schedule(4), carrier="lightb", light_dets=_light_dets(dets),
+                     carrier_cfg=_lbcfg(), snap_hook=lambda *a: a[6])
+
+
+def test_lightb_mask_never_taken_equals_light(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path, n_frames=30)
+    ld = _light_dets(dets, shift=1.0, n_frames=30)
+    lcfg = {k: v for k, v in D15_ATTEMPT01.items() if k not in ("bg_tol", "fg_min")}
+    lcfg["carrier"] = "light"
+    tl, tb = {}, {}
+    base = run_sequence(files, dets, stride_schedule(12), carrier="light", light_dets=ld,
+                        carrier_cfg=lcfg, timing=tl)
+    got = run_sequence(files, dets, stride_schedule(12), carrier="lightb", light_dets=ld,
+                       carrier_cfg=_lbcfg(fg_min=1.5), timing=tb)   # dict, bypassing the parser
+    assert got == base
+    assert tb["masked_steps"] == 0 and tb["lk_steps"] > 0
+    assert tb["snap_pairs"] == tl["snap_pairs"] > 0 and tb["snap_vetoed"] == tl["snap_vetoed"]
+
+
+def test_lightb_without_light_boxes_equals_lkb(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path, n_frames=30)
+    empty = _light_dets({k: v[:0] for k, v in dets.items() if k in ("boxes", "scores", "frame")},
+                        n_frames=30)
+    for bg_tol in (1.0, 1e-3):
+        tk, tb = {}, {}
+        base = run_sequence(files, dets, stride_schedule(12), carrier="lkb",
+                            carrier_cfg=_lkb_cfg(bg_tol=bg_tol), timing=tk)
+        got = run_sequence(files, dets, stride_schedule(12), carrier="lightb", light_dets=empty,
+                           carrier_cfg=_lbcfg(bg_tol=bg_tol), timing=tb)
+        assert got == base
+        assert {k: tb[k] for k in ("lk_steps", "bg_frames", "masked_steps", "dropped_steps")} == \
+            {k: tk[k] for k in ("lk_steps", "bg_frames", "masked_steps", "dropped_steps")}
+    assert tb["masked_steps"] > 0
+
+
+def test_lightb_snaps_the_masked_step_boxes_on_non_call_frames_only(make_dataset, tmp_path, monkeypatch):
+    files, dets = _light_setup(make_dataset, tmp_path, n_frames=13)
+    import sdb.track as trk
+    monkeypatch.setattr(trk, "flow_box", lambda *a, **k: pytest.fail("plain LK step used"))
+    monkeypatch.setattr(trk, "background_motion", lambda p, c, boxes: np.zeros(2))
+    stepped = []
+
+    def fake_step(prev, cur, box, bg, bg_tol, fg_min):
+        stepped.append((bg_tol, fg_min))
+        return box + 1.0, 1.0, np.zeros(64, np.float32), True, False
+    monkeypatch.setattr(trk, "masked_flow_box", fake_step)
+    seen = []
+    real_snap = trk.snap_boxes
+
+    def spy(track_boxes, light_boxes, snap_iou, snap, amb_iou=None, stats=None, detail=None):
+        seen.append((np.array(track_boxes), snap_iou, snap, amb_iou))
+        return real_snap(track_boxes, light_boxes, snap_iou, snap, amb_iou, stats, detail)
+    monkeypatch.setattr(trk, "snap_boxes", spy)
+    timing = {}
+    run_sequence(files, dets, stride_schedule(12), carrier="lightb",
+                 light_dets=_light_dets(dets, shift=50.0, n_frames=13),
+                 carrier_cfg=_lbcfg(bg_tol=0.7, fg_min=0.4), timing=timing)
+    assert len(stepped) == 3 * 12 and set(stepped) == {(0.7, 0.4)}     # frames 2..13
+    assert len(seen) == 11                     # frames 2..12; frames 1 and 13 are calls
+    f1 = dets["boxes"][dets["frame"] == 1]
+    assert np.allclose(seen[0][0], f1 + 1.0)    # frame 2: the boxes after the masked step
+    assert np.allclose(seen[1][0], f1 + 2.0)    # light boxes 50 px away: nothing snapped
+    assert all(s[1:] == (0.5, "replace", 0.3) for s in seen)
+    assert (timing["lk_steps"], timing["masked_steps"], timing["bg_frames"]) == (36, 36, 12)
+    assert timing["snap_pairs"] == 0 and timing["snap_vetoed"] == 0
+
+
+SB_SEQ = "v_-6Os86HzwCs_c001"     # first sorted SportsMOT train sequence
+SB_IMG = ROOT / f"data/sportsmot/train/{SB_SEQ}/img1"
+SB_DETS = ROOT / f"runs/dets/sportsmot_train/{SB_SEQ}.npz"
+SB_LIGHT = ROOT / f"runs/dets_light/sportsmot_train/{SB_SEQ}.npz"
+# sha256 of the tracker file of --tracker light, configs/d10_attempt01.json, stride12 phase 0 on
+# SB_SEQ, written by the code at 8052bc2 (before the lightb carrier; D15 Task 1 smoke)
+SB_LIGHT_P0_SHA = "3b01c11d75be75f73fac8f7f6f68f034580f03dae7bfa17148b48ac82c19bda0"
+
+
+@pytest.mark.skipif(not (SB_IMG.is_dir() and SB_DETS.is_file() and SB_LIGHT.is_file()),
+                    reason="SportsMOT train sequence or its caches absent")
+def test_lightb_mask_never_taken_equals_light_on_a_train_sequence(tmp_path):
+    files = sorted(SB_IMG.glob("*.jpg"))
+    timing = {}
+    rows, _ = run_sequence(files, dict(np.load(SB_DETS)), stride_schedule(12, 0), carrier="lightb",
+                           light_dets=dict(np.load(SB_LIGHT)), carrier_cfg=_lbcfg(fg_min=1.5),
+                           timing=timing)
+    write_mot(rows, tmp_path / "o.txt")
+    assert hashlib.sha256((tmp_path / "o.txt").read_bytes()).hexdigest() == SB_LIGHT_P0_SHA
+    assert timing["masked_steps"] == 0 and timing["lk_steps"] > 0 and timing["snap_pairs"] > 0

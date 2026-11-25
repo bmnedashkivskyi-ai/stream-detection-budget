@@ -1,0 +1,45 @@
+### VAL gate: d15_val_lightb.csv - d15_val_d10.csv
+rows 540 540 keysets equal True calls/frames mismatches 0
+n seqs 45 n source videos 13
+HOTA: mean 0.0431 median 0.1191 sd 0.6767 pos 26 neg 19 zero 0 boot95 [-0.1564,0.2320] videoclust95 [-0.2483,0.2981] armB_mean 30.656
+   LOVO mean range [-0.0287,0.1332]
+   top |d|: [('v_i2_L4qquVg0_c009', -2.181), ('v_G-vNjfx1GGc_c601', 1.214), ('v_0kUtTtmLaJA_c006', -1.128)]
+DetA: mean -0.0232 median -0.0237 sd 0.0875 pos 18 neg 27 zero 0 boot95 [-0.0489,0.0008] videoclust95 [-0.0634,0.0128] armB_mean 27.735
+AssA: mean 0.1096 median 0.3581 sd 1.5172 pos 26 neg 19 zero 0 boot95 [-0.3383,0.5373] videoclust95 [-0.5558,0.6903] armB_mean 35.399
+MOTA: mean 0.2343 median 0.0460 sd 0.7913 pos 23 neg 22 zero 0 boot95 [0.0145,0.4673] videoclust95 [-0.1941,0.6725] armB_mean -150.028
+   LOVO mean range [0.0753,0.3564]
+   top |d|: [('v_5ekaksddqrc_c004', 2.557), ('v_00HRwkvvjtQ_c007', 2.062), ('v_00HRwkvvjtQ_c011', 1.551)]
+IDF1: mean -0.0171 median 0.0143 sd 1.0126 pos 23 neg 22 zero 0 boot95 [-0.3179,0.2625] videoclust95 [-0.4234,0.3383] armB_mean 30.458
+IDSW: mean -1.9426 median -0.5000 sd 4.5665 pos 16 neg 29 zero 0 boot95 [-3.3148,-0.7019] videoclust95 [-4.4618,0.3455] armB_mean 63.174
+   LOVO mean range [-2.4530,-1.0250]
+   top |d|: [('v_5ekaksddqrc_c005', -14.25), ('v_00HRwkvvjtQ_c011', -13.083), ('v_5ekaksddqrc_c004', -12.25)]
+HOTA per-phase mean diff: min -0.1784 max 0.3212 n_pos 8/12
+MOTA per-phase mean diff: min 0.0968 max 0.3174 n_pos 12/12
+IDSW per-phase mean diff: min -2.4889 max -0.8667 n_pos 0/12
+### DEV pin: d15_dev_attempt01.csv - d15_dev_d10.csv
+rows 540 540 keysets equal True calls/frames mismatches 0
+n seqs 45 n source videos 12
+HOTA: mean 0.2546 median 0.3182 sd 0.6767 pos 28 neg 17 zero 0 boot95 [0.0564,0.4512] videoclust95 [0.0014,0.4974] armB_mean 25.508
+   LOVO mean range [0.1812,0.3216]
+   top |d|: [('v_-6Os86HzwCs_c001', 1.704), ('v_2j7kLB-vEEk_c007', 1.454), ('v_-6Os86HzwCs_c003', 1.37)]
+DetA: mean 0.0172 median 0.0093 sd 0.0786 pos 25 neg 20 zero 0 boot95 [-0.0057,0.0394] videoclust95 [-0.0250,0.0602] armB_mean 21.345
+AssA: mean 0.5988 median 0.6262 sd 1.6518 pos 29 neg 16 zero 0 boot95 [0.1110,1.0775] videoclust95 [0.0423,1.1375] armB_mean 32.622
+MOTA: mean 0.7493 median 0.1279 sd 1.5204 pos 23 neg 22 zero 0 boot95 [0.3281,1.2020] videoclust95 [-0.1591,1.6381] armB_mean -248.363
+   LOVO mean range [0.4192,0.8759]
+   top |d|: [('v_4LXTUim5anY_c003', 4.912), ('v_4LXTUim5anY_c012', 3.881), ('v_4LXTUim5anY_c002', 3.709)]
+IDF1: mean 0.2557 median 0.4156 sd 0.8682 pos 29 neg 16 zero 0 boot95 [0.0014,0.5008] videoclust95 [-0.0429,0.5347] armB_mean 23.848
+IDSW: mean -5.8500 median -0.6667 sd 10.4502 pos 17 neg 26 zero 2 boot95 [-8.9630,-2.9981] videoclust95 [-12.1494,0.2784] armB_mean 74.559
+   LOVO mean range [-6.8521,-3.3355]
+   top |d|: [('v_2j7kLB-vEEk_c009', -36.0), ('v_4LXTUim5anY_c002', -29.917), ('v_4LXTUim5anY_c003', -27.75)]
+HOTA per-phase mean diff: min 0.0483 max 0.6218 n_pos 12/12
+MOTA per-phase mean diff: min 0.5395 max 0.8774 n_pos 12/12
+IDSW per-phase mean diff: min -7.4000 max -3.9556 n_pos 0/12
+d15_val_d10 vs d10_val_gate: keys equal True differing rows 0
+dir counts 45 45 seq intersect 0 video intersect 0
+csv seq intersect 0 csv video intersect 0 dev csv seqs ⊆ train dirs True gate csv seqs ⊆ val dirs True
+d15_val_lightb d15_val_d10 dets_sha equal True light_dets_sha equal True commits 1ad5b88 1ad5b88 dirty True True
+d15_dev_attempt01 d15_dev_d10 dets_sha equal True light_dets_sha equal True commits 2767968 010ef6e dirty True True
+d15_val_lightb.csv {'snap_pairs': 4470211, 'snap_vetoed': 863406, 'lk_steps': 16094902, 'masked_steps': 5427722, 'dropped_steps': 3416568, 'frames': 323640, 'masked_share': 0.3372, 'dropped_share': 0.2123, 'flow_ms_mean_avg': 64.0188}
+d15_val_d10.csv {'snap_pairs': 4466292, 'snap_vetoed': 853911, 'lk_steps': 0, 'masked_steps': 0, 'dropped_steps': 0, 'frames': 323640, 'flow_ms_mean_avg': 51.3473}
+d15_dev_attempt01.csv {'snap_pairs': 5374636, 'snap_vetoed': 1030622, 'lk_steps': 21409805, 'masked_steps': 5857119, 'dropped_steps': 4153851, 'frames': 342888, 'masked_share': 0.2736, 'dropped_share': 0.194, 'flow_ms_mean_avg': 72.1993}
+d15_dev_d10.csv {'snap_pairs': 5375364, 'snap_vetoed': 1014911, 'lk_steps': 0, 'masked_steps': 0, 'dropped_steps': 0, 'frames': 342888, 'flow_ms_mean_avg': 68.0492}

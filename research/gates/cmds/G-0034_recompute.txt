@@ -1,0 +1,1 @@
+.venv/bin/python -m sdb.gate_stats G-0034 results/d15_val_lightb.csv results/d15_val_d10.csv
