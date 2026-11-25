@@ -1701,3 +1701,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 11's only direction (K = 1).
 - Evidence: research/designs/2026-11-25-sot-carrier.md
 - Source: conversation 2026-11-25.
+
+## 2026-11-25 · Gate-committed · G-0035 D16: mean per-sequence HOTA difference of sot stride 12 - D10 light carrier stride 12 > 0 on MOT17 train
+- Decision: Commit G-0035 before any D16 run: per MOT17 train sequence (7 videos), 12-phase mean HOTA of the sot arm minus that of the D10 arm; mean difference > 0; no resampling (CIs reported, not gated).
+- Why: Owner Ruling 2026-11-25 "Goal 11: learned single-object tracker per track vs the D10 light carrier at stride 12, three gates on MOT17 train (first use)".
+- Cost if wrong: A mean over 7 videos above 0 can sit inside the noise; the dev pin rule (CI bound on 45 sequences) and the reported CIs carry the noise check.
+- Evidence: research/gates/G-0035.toml @ 5f048f7896d4 sha256:a153c0b6f49c9187459316aee40095af429322d233075497fdd3827ce01514df
+- Source: research-gate §2, 2026-11-25.
+
+## 2026-11-25 · Gate-committed · G-0036 D16: mean per-sequence MOTA difference of sot stride 12 - D10 light carrier stride 12 > 0 on MOT17 train
+- Decision: Commit G-0036 before any D16 run: the same per-sequence 12-phase means of MOTA; mean difference > 0.
+- Why: Owner Ruling 2026-11-25 as for G-0035.
+- Cost if wrong: As for G-0035.
+- Evidence: research/gates/G-0036.toml @ 5f048f7896d4 sha256:75428615ad100fca6ab9e52eb7f1c08e1600755f7f5cb3c0909335a53d8342a6
+- Source: research-gate §2, 2026-11-25.
+
+## 2026-11-25 · Gate-committed · G-0037 D16: mean per-sequence IDSW difference of sot stride 12 - D10 light carrier stride 12 <= 0 on MOT17 train
+- Decision: Commit G-0037 before any D16 run: the same per-sequence 12-phase means of IDSW; mean difference <= 0.
+- Why: Owner Ruling 2026-11-25 as for G-0035.
+- Cost if wrong: As for G-0035.
+- Evidence: research/gates/G-0037.toml @ 5f048f7896d4 sha256:1b199b45c042042e72faf11ed6a54653f2cc2f986dd2c411c3775fe634d570e0
+- Source: research-gate §2, 2026-11-25.
