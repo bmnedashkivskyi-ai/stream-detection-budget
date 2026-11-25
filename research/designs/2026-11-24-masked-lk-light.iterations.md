@@ -3,7 +3,7 @@
 Design Note: research/designs/2026-11-24-masked-lk-light.md
 Plan: docs/superpowers/plans/2026-11-24-d15-masked-lk-light.md
 Dev: all 45 SportsMOT train sequences, stride 12, 12 phases, A/B. Base: results/d15_dev_d10.csv
-(D10 attempt 01 re-run at c5146eb; equal row for row to results/d10_dev_attempt01.csv on the
+(D10 attempt 01 re-run; started at c5146eb, meta git_commit 010ef6e, the same sdb/; equal row for row to results/d10_dev_attempt01.csv on the
 metric columns). Budget: up to 3 attempts (owner, Goal 10 Ruling). Pin rule:
 `.venv/bin/python -m sdb.gate_stats proxy-d15 results/d15_dev_d10.csv results/d15_dev_attemptNN.csv`
 prints pin_ok True (HOTA paired bootstrap 95% CI lower bound > 0, seed 20261124; mean MOTA

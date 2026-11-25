@@ -1645,3 +1645,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/goal-10-masked-lk-light.closure.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-25.
+
+## 2026-11-25 · Ruling · Final review of D15 (branch goal10-masked-lk-light): code ready, results critique clear, claim audit clear
+- Decision: One fresh reviewer (opus), three passes over 7541cbe..b9877a4. Code: "Ready to merge: Yes"; 0 Critical, 0 Important, 6 Minor: (1) "scripts/d15_attempt.sh … nothing checks that the base's meta git_commit has the same sdb/ as the attempt run" — kept, no effect (sdb/ identical, `git diff --stat c5146eb 1ad5b88 -- sdb scripts configs` empty); (2) iteration log said the base was "re-run at c5146eb" while the meta has 010ef6e — fixed in the iteration log; (3) d15_val.sh compares the D10 config sha with the current config, not the reference meta — kept, covered by the OC-117 "equal" line; (4) pin guard uses system python3 -I — kept; (5) eq_check compares rows by position — kept, conservative; (6) metas record git_dirty without paths — kept, as in the D14 critique. Results critique: "Verdict: clear", findings 1-4, 6 and 7 "covered by Ruling '2026-11-25 · Ruling · Owner's decision on the blocking results critique of G-0032, G-0033 and G-0034: report under the critic's conditions'", finding 5 [disjointness] 0 sequences and 0 videos shared. Claim audit of research/designs/2026-11-24-masked-lk-light.outcome.md @ b9877a4: "Verdict: clear"; non-blocking notes "about 0.15% … computed ratio is 0.156%" and "mean flow time per job … is the per-frame LK-step time averaged over jobs" — kept unchanged (a change would need another audit round; both are within "about" and outside the claim).
+- Why: Reviewer, quoted: "I found nothing new that is not covered. I cannot change any gate's verdict."
+- Cost if wrong: Small: a later D15 base check could accept a base from different sdb/ code if one were re-run; no D15 number is affected.
+- Evidence: research/designs/2026-11-24-masked-lk-light.iterations.md; research/designs/2026-11-24-masked-lk-light.outcome.md
+- Source: final whole-branch review (claim-audit §1, one dispatch), 2026-11-25.
+
+## 2026-11-25 · Ruling · D15 SDD: real-sequence lightb≡light test keeps a pinned hash of 8052bc2's light output
+- Decision: The test that lightb with the mask never taken equals light on a real train sequence compares against a pinned hash of the light output, not a fresh light run.
+- Why: The smoke showed light byte-identical before and after the change; the test comment names the source.
+- Cost if wrong: A regenerated detector cache would read as a lightb regression.
+- Evidence: tests/test_track.py; commit c5146eb
+- Source: plan docs/superpowers/plans/2026-11-24-d15-masked-lk-light.md SDD ledger, quoted: "Task 1: parked — minor 3 (real-sequence lightb≡light test uses a pinned hash of 8052bc2's light output) — Ruling: keep; the smoke showed light byte-identical before/after, and the test comment names the source — costs: a regenerated cache would read as a lightb regression."
+
+## 2026-11-25 · Ruling · D15 SDD: parse_lightb_config repeats the bound checks of the light and lkb parsers
+- Decision: parse_lightb_config keeps its own copy of about 12 bound checks instead of a refactor of parse_light_config and the lkb parser.
+- Why: A refactor would touch the light and lkb paths guarded by golden tests.
+- Cost if wrong: A later bound change in one parser may not reach lightb.
+- Evidence: sdb/track.py parse_lightb_config; commit c5146eb
+- Source: plan docs/superpowers/plans/2026-11-24-d15-masked-lk-light.md SDD ledger, quoted: "Task 1: parked — minor 4 (parse_lightb_config repeats ~12 bound checks of the light and lkb parsers) — Ruling: keep; refactoring the existing parsers would touch the light/lkb paths guarded by golden tests — costs: a later bound change may not reach lightb."
