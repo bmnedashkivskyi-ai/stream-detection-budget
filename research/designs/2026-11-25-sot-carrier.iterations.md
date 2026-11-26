@@ -35,3 +35,11 @@ All numbers below are exploratory dev numbers.
 - Reading (exploratory): the tracker places boxes better (DetA and MOTA up on every sequence) but
   switches identities more often: the Design Note's named risk. With min_score 0.0 almost every
   update is taken (0.02% rejected), so the tracker's own score never stops a jump.
+
+## Attempt 02 (configs/d16_attempt02.json: model vit, min_score 0.5) — written before the run (OC-133)
+- Change from 01: min_score 0.0 → 0.5, to stop the identity jumps that failed attempt 01's IDSW condition.
+- Reason, from a dev diagnostic (research/diagnostics/d16_score_diag.py, output
+  research/diagnostics/d16_score_diag_output.txt; 4 train sequences, stride 12 phase 0, attempt 01
+  config, no metric): of 264,726 tracker updates, 1,022 moved the box from one ground-truth person to
+  another (IoU ≥ 0.5 before and after) and 48,905 stayed on the same person. Scores below 0.5 hold
+  54% of the jumps and 13% of the same-person updates; below 0.4, 29% and 4%.
