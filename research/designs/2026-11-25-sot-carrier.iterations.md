@@ -1,0 +1,37 @@
+# Iteration log — D16 (Goal 11, direction 1): single-object tracker per track as the carrier at stride 12
+
+Design Note: research/designs/2026-11-25-sot-carrier.md
+Plan: docs/superpowers/plans/2026-11-25-d16-sot-carrier.md
+Dev: all 45 SportsMOT train sequences, stride 12, 12 phases, A/B. Base: results/d15_dev_d10.csv
+(OC-123). Budget: up to 3 attempts (owner, Goal 11 Ruling). Pin rule:
+`.venv/bin/python -m sdb.gate_stats proxy-d16 results/d15_dev_d10.csv results/d16_dev_attemptNN.csv`
+prints pin_ok True (HOTA paired bootstrap 95% CI lower bound > 0, seed 20261125; mean MOTA
+difference > 0; mean IDSW difference ≤ 0). The first attempt that passes is pinned; none after it
+is run.
+
+All numbers below are exploratory dev numbers.
+
+## Attempt 01 (configs/d16_attempt01.json, sha256 9973059a…: model vit, min_score 0.0)
+- Run: `scripts/d16_attempt.sh 01` (code @ ab892b8), 2026-11-25 12:06 to 2026-11-26 07:39 UTC,
+  19 h 33 min wall for A and B, no host failure. Final: exit 0, 540 rows, A == B (CSV and tracker
+  files), sha256 99b9a992…; meta tracker "sot", dets_sha256 equal to the base's.
+- proxy-d16 against the dev base (n = 45): hota_ci_lower 0.6980830413666497, mota_mean
+  6.306305967160913, idsw_mean 15.09814814814815 → **pin_ok False** (HOTA and MOTA hold; IDSW fails).
+- Diagnostics (research/diagnostics/d16_attempt_diag.py 01, output
+  research/diagnostics/d16_attempt01_diag_output.txt), per-sequence 12-phase means:
+
+  | arm | HOTA | DetA | AssA | MOTA | IDF1 | IDSW |
+  |---|---|---|---|---|---|---|
+  | D10 (dev base) | 25.51 | 21.34 | 32.62 | −248.36 | 23.85 | 74.56 |
+  | sot attempt 01 | 26.85 | 22.18 | 34.25 | −242.06 | 25.46 | 89.66 |
+
+  Differences (mean, median, sequences better): HOTA +1.338, +1.155, 36/45; DetA +0.831, +0.563,
+  45/45; AssA +1.625, +1.961, 33/45; MOTA +6.306, +5.465, 45/45; IDF1 +1.607, +1.094, 32/45;
+  IDSW +15.098, +15.167, 7/45.
+- Counters: 21,047,805 tracker updates, 3,596 not taken (0.0002), 1,266,304 inits, 0 failed inits.
+  Mean per-frame carrier time 333.74 ms against 68.05 ms for the base.
+- Largest IDSW increases: v_HdiyOtliFiw_c010 +62.25 (base 142.42), v_2j7kLB-vEEk_c009 +58.17
+  (base 319.58), v_gQNyhv8y0QY_c013 +41.42 (base 57.50).
+- Reading (exploratory): the tracker places boxes better (DetA and MOTA up on every sequence) but
+  switches identities more often: the Design Note's named risk. With min_score 0.0 almost every
+  update is taken (0.02% rejected), so the tracker's own score never stops a jump.
