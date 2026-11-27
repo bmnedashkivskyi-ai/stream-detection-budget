@@ -1722,3 +1722,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As for G-0035.
 - Evidence: research/gates/G-0037.toml @ 5f048f7896d4 sha256:1b199b45c042042e72faf11ed6a54653f2cc2f986dd2c411c3775fe634d570e0
 - Source: research-gate §2, 2026-11-25.
+
+## 2026-11-27 · Ruling · D16 attempt 03: NanoTrack without a threshold (one change against attempt 01)
+- Decision: Run the last D16 dev attempt with configs/d16_attempt03.json (model nano, min_score 0.0): a change of the model only against attempt 01; attempt 02's threshold is dropped.
+- Why: Owner chose "NanoTrack, без порогу (Recommended)" after attempts 01 (pin_ok False on IDSW, +15.09814814814815) and 02 (pin_ok False, HOTA CI lower bound −1.496527825651311, IDSW +15.475925925925928) (research/designs/2026-11-25-sot-carrier.iterations.md).
+- Cost if wrong: The last of the 3 attempts; a failure closes D16 negative without a MOT17 run.
+- Evidence: research/decisions-log.md OC-134; research/diagnostics/d16_attempt02_diag_output.txt
+- Source: conversation 2026-11-27 (AskUserQuestion).

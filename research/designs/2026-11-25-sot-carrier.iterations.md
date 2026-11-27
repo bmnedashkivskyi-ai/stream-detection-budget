@@ -68,3 +68,9 @@ All numbers below are exploratory dev numbers.
   that rose.
 - Reading (exploratory): freezing the box and re-initialising on it stops some jumps but, where it
   happens often, loses the person; the threshold trades one identity error for another.
+
+## Attempt 03 (configs/d16_attempt03.json: model nano, min_score 0.0) — written before the run (OC-134)
+- Change: from attempt 01, model vit → nano (min_score 0.0 as in 01); owner's choice
+  ("NanoTrack, без порогу (Recommended)") after attempt 02.
+- Reason: attempt 02's threshold traded jumps for lost people (see above); attempt 03 asks whether a
+  different tracker makes fewer identity jumps at no threshold. Last of the 3 attempts.
