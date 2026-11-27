@@ -43,3 +43,28 @@ All numbers below are exploratory dev numbers.
   config, no metric): of 264,726 tracker updates, 1,022 moved the box from one ground-truth person to
   another (IoU ≥ 0.5 before and after) and 48,905 stayed on the same person. Scores below 0.5 hold
   54% of the jumps and 13% of the same-person updates; below 0.4, 29% and 4%.
+- Run: `scripts/d16_attempt.sh 02` (code @ bd63c91), 2026-11-26 07:57 to 2026-11-27 09:08 UTC,
+  25 h 11 min wall for A and B (A 12 h 22 min), no host failure. Final: exit 0, 540 rows, A == B
+  (CSV and tracker files), sha256 ac1eaeaf…; dets_sha256 equal to the base's.
+- proxy-d16 against the dev base (n = 45): hota_ci_lower −1.496527825651311, mota_mean
+  1.1909773627266864, idsw_mean 15.475925925925928 → **pin_ok False** (HOTA and IDSW fail).
+- Diagnostics (research/diagnostics/d16_attempt_diag.py 02, output
+  research/diagnostics/d16_attempt02_diag_output.txt), per-sequence 12-phase means:
+
+  | arm | HOTA | DetA | AssA | MOTA | IDF1 | IDSW |
+  |---|---|---|---|---|---|---|
+  | D10 (dev base) | 25.51 | 21.34 | 32.62 | −248.36 | 23.85 | 74.56 |
+  | sot attempt 02 | 24.95 | 21.14 | 31.65 | −247.17 | 22.79 | 90.04 |
+
+  Differences (mean, median, sequences better): HOTA −0.557, +0.509, 26/45; DetA −0.206, +0.284,
+  32/45; AssA −0.976, +0.780, 25/45; MOTA +1.191, +2.396, 31/45; IDF1 −1.055, +0.264, 23/45;
+  IDSW +15.476, +4.333, 14/45.
+- Counters: 22,083,615 updates, 3,858,218 not taken (0.1747), 5,120,926 inits, 0 failed inits.
+  Mean per-frame carrier time 432.76 ms.
+- Against attempt 01: IDSW lower on 28/45 sequences (median difference to the base +4.33 against
+  +15.17), but a few sequences rose sharply (v_1yHWGw8DH4A_c609 49.2 → 175.5, v_iIxMOsCGH58_c013
+  47.5 → 136.6, base → 02). Across sequences the share of updates not taken correlates with the
+  IDSW change from 01 to 02 (r = 0.682); the sequences with 25–40% of updates frozen are the ones
+  that rose.
+- Reading (exploratory): freezing the box and re-initialising on it stops some jumps but, where it
+  happens often, loses the person; the threshold trades one identity error for another.

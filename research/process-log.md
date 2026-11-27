@@ -177,3 +177,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-25: D16 Task 3: scripts/mot17_prepare.sh 11:54 to 11:54 UTC, exit 0, three copies equal for all 7 sequences; scripts/d16_caches.sh 11:54 to 12:05 UTC, exit 0, both MOT17 caches A == B (max difference 0.0); data_manifest/README.md MOT17 and SOT model sections.
 - 2026-11-25/26: D16 Task 4 attempt 01 (scripts/d16_attempt.sh 01): 12:06 to 07:39 UTC, 19 h 33 min, exit 0, no host stop, 540 rows, A == B; proxy-d16 pin_ok False (IDSW +15.10).
 - 2026-11-26: D16 dev diagnostic d16_score_diag.py (4 train sequences, phase 0): first launch failed at import (sdb not on the path; run from the repo root with PYTHONPATH=.), rerun 07:40 to 07:57 UTC. OC-133: attempt 02 min_score 0.5.
+- 2026-11-26/27: D16 Task 4 attempt 02 (scripts/d16_attempt.sh 02): 07:57 to 09:08 UTC, 25 h 11 min, exit 0, no host stop, 540 rows, A == B; proxy-d16 pin_ok False (HOTA CI lower −1.50, IDSW +15.48).
