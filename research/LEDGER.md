@@ -1729,3 +1729,31 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The last of the 3 attempts; a failure closes D16 negative without a MOT17 run.
 - Evidence: research/decisions-log.md OC-134; research/diagnostics/d16_attempt02_diag_output.txt
 - Source: conversation 2026-11-27 (AskUserQuestion).
+
+## 2026-11-28 · Direction-closed · D16 (Goal 11, direction 1): negative on the dev pin rule
+- Decision: Close D16 negative: 3 of 3 dev attempts on SportsMOT train, none met the pin rule; each failed the IDSW condition (proxy-d16 idsw_mean 15.09814814814815, 15.475925925925928, 4.0277777777777795, exploratory dev); no configuration pinned; G-0035, G-0036 and G-0037 stay committed without a [result]; MOT17 train was not used by D16. Goal 11 has reached K = 1.
+- Why: Design Note pin rule ("Three attempts without a pass: Direction-closed negative, no MOT17 run, then the Goal 11 concept review"); research-cycle step 4 (budget spent).
+- Cost if wrong: Goal 11's only direction closed without a gate run.
+- Evidence: research/designs/2026-11-25-sot-carrier.iterations.md; results/d16_dev_attempt01.csv, results/d16_dev_attempt02.csv, results/d16_dev_attempt03.csv @ 290a051
+- Source: research-cycle step 4, 2026-11-28.
+
+## 2026-11-28 · Ruling · claim-audit: research/designs/2026-11-25-sot-carrier.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). Findings: ORPHAN "Attempt 01 against D10: MOTA was higher on 45 of 45 sequences, and IDSW was fewer on 7 of 45." — "they come from an exploratory result and carry no label in their own clause" (verified by running); ORPHAN "against 68.05 ms for D10" — "the 'an exploratory' covers only the sot range" (verified by running); TOO BROAD "(an exploratory r = 0.682); the iteration log has the per-sequence counts" — "the pointer is wrong … cite a committed command that prints them" (verified by running); TOO BROAD "Where an exploratory 25–40% of updates were frozen, IDSW rose sharply." — "On 7 of the 8 sequences where an exploratory 25–40% of updates were frozen, IDSW rose sharply from attempt 01 (by an exploratory +30 to +125)." (verified by running); TOO BROAD "the diagnostics above are exploratory and cover 4 sequences" — "the score diagnostic covers 4 sequences at phase 0, and the frozen-share correlation is across the 45 dev sequences and does not test a cause" (read only). All other numbers and claims OK.
+- Why: Auditor, quoted: "A number from … a result the Ledger marks exploratory, is an ORPHAN unless labelled as such in its own clause".
+- Cost if wrong: None: all five are applied as the auditor worded them; the auditor's correlation script is committed as research/diagnostics/d16_frozen_corr.py with its output (r = 0.6820127265924826). Diff research/designs/2026-11-25-sot-carrier.outcome.reaudit1.diff goes to a scoped re-audit.
+- Evidence: research/designs/2026-11-25-sot-carrier.outcome.reaudit1.diff; research/diagnostics/d16_frozen_corr_output.txt
+- Source: claim-audit, fresh subagent (opus), 2026-11-28.
+
+## 2026-11-28 · Ruling · claim-audit: research/designs/2026-11-25-sot-carrier.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/designs/2026-11-25-sot-carrier.outcome.reaudit1.diff; previous findings: 2026-11-28 · Ruling · claim-audit: research/designs/2026-11-25-sot-carrier.outcome.md — blocking). All five previous findings resolved; no new finding. Note: "research/diagnostics/d16_frozen_corr.py and d16_frozen_corr_output.txt are untracked … they need to be committed with it" — committed with the note.
+- Why: Auditor, quoted: "the sentence now names the committed script and its output file, and says the test is Pearson over the 45 sequences."
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-11-25-sot-carrier.outcome.md; research/designs/2026-11-25-sot-carrier.outcome.reaudit1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-28.
+
+## 2026-11-28 · Concept-review · Goal 11 after D16 (K = 1 reached)
+- Decision: Concept review of Goal 11 at K = 1. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: The one direction closed negative on the dev pin rule after 3 of 3 attempts; each failed the IDSW condition (exploratory dev idsw_mean 15.09814814814815, 15.475925925925928, 4.0277777777777795) while attempts 01 and 03 held the HOTA and MOTA conditions (outcome note research/designs/2026-11-25-sot-carrier.outcome.md, claim audit clear). G-0035..G-0037 have no [result]; MOT17 train has not been used. Calendar budget runs to 2026-12-05.
+- Cost if wrong: Continuing needs a K raise and a new direction (designed around the IDSW failure) within the calendar; MOT17 stays unused either way unless a direction is pinned.
+- Evidence: research/goal-11-sot-carrier.md; research/designs/2026-11-25-sot-carrier.iterations.md; the outcome note above.
+- Source: research-cycle step 8.

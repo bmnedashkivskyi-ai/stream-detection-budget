@@ -179,3 +179,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-26: D16 dev diagnostic d16_score_diag.py (4 train sequences, phase 0): first launch failed at import (sdb not on the path; run from the repo root with PYTHONPATH=.), rerun 07:40 to 07:57 UTC. OC-133: attempt 02 min_score 0.5.
 - 2026-11-26/27: D16 Task 4 attempt 02 (scripts/d16_attempt.sh 02): 07:57 to 09:08 UTC, 25 h 11 min, exit 0, no host stop, 540 rows, A == B; proxy-d16 pin_ok False (HOTA CI lower −1.50, IDSW +15.48).
 - 2026-11-27/28: D16 Task 4 attempt 03 (scripts/d16_attempt.sh 03): 10:09 to 07:15 UTC, 21 h 06 min, exit 0, no host stop, 540 rows, A == B; proxy-d16 pin_ok False (IDSW +4.03). Dev budget of 3 attempts spent.
+- 2026-11-28: D16 Direction-closed negative (3 of 3 attempts, IDSW condition failed each time); outcome note claim audit (opus) blocking (2 ORPHAN, 3 TOO BROAD), fixed, scoped re-audit (sonnet) clear; Goal 11 Concept-review recorded. MOT17 not used.
