@@ -1757,3 +1757,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing needs a K raise and a new direction (designed around the IDSW failure) within the calendar; MOT17 stays unused either way unless a direction is pinned.
 - Evidence: research/goal-11-sot-carrier.md; research/designs/2026-11-25-sot-carrier.iterations.md; the outcome note above.
 - Source: research-cycle step 8.
+
+## 2026-11-28 · Ruling · Goal 11 concept review: continue, K raised to 2
+- Decision: Continue Goal 11 with K = 2 (M = 3, calendar to 2026-12-05 unchanged). The next direction (D17) builds on D16 attempt 03 (NanoTrack) and is designed around D16's negative: every attempt failed the IDSW condition (more identity switches than D10).
+- Why: Owner chose "Продовжити, K=2 (Recommended)" at the Concept-review 2026-11-28 "Goal 11 after D16 (K = 1 reached)".
+- Cost if wrong: A second direction on the same question; the dev data (SportsMOT train) has now seen 3 D16 configurations; the calendar to 2026-12-05 holds about 3 attempts of 21 h back to back.
+- Evidence: research/goal-11-sot-carrier.md; research/designs/2026-11-25-sot-carrier.outcome.md
+- Source: conversation 2026-11-28 (AskUserQuestion).

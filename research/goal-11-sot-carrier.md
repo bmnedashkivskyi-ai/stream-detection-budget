@@ -76,7 +76,7 @@ It is a carrier comparison at equal calls, not a call-savings question.
   another person.
 
 ## Stop rules
-- Max directions K: 1
+- Max directions K: 1, raised to 2 by the owner (Ledger Ruling 2026-11-28 "Goal 11 concept review: continue, K raised to 2")
 - Concept review every M consecutive negative directions: 3
 - Resource budget: up to 3 dev attempts; no GPU training (pretrained
   ONNX models); calendar time to 2026-12-05, MOT17 set-up included
@@ -88,4 +88,4 @@ within the tested scope).
 
 ## Directions
 <Appended as they open. Each line: date · Design Note path · outcome.>
-- 2026-11-25 · research/designs/2026-11-25-sot-carrier.md · open (D16)
+- 2026-11-25 · research/designs/2026-11-25-sot-carrier.md · closed negative 2026-11-28 on the dev pin rule (D16; 3 of 3 attempts, each failed the IDSW condition; MOT17 not used)
