@@ -74,3 +74,27 @@ All numbers below are exploratory dev numbers.
   ("NanoTrack, без порогу (Recommended)") after attempt 02.
 - Reason: attempt 02's threshold traded jumps for lost people (see above); attempt 03 asks whether a
   different tracker makes fewer identity jumps at no threshold. Last of the 3 attempts.
+- Run: `scripts/d16_attempt.sh 03` (code @ 6896d28), 2026-11-27 10:09 to 2026-11-28 07:15 UTC,
+  21 h 06 min wall for A and B, no host failure. Final: exit 0, 540 rows, A == B (CSV and tracker
+  files), sha256 e9ab8bb3…; dets_sha256 equal to the base's.
+- proxy-d16 against the dev base (n = 45): hota_ci_lower 1.2045858381854981, mota_mean
+  5.377321433989929, idsw_mean 4.0277777777777795 → **pin_ok False** (HOTA and MOTA hold; IDSW fails).
+- Diagnostics (research/diagnostics/d16_attempt_diag.py 03, output
+  research/diagnostics/d16_attempt03_diag_output.txt), per-sequence 12-phase means:
+
+  | arm | HOTA | DetA | AssA | MOTA | IDF1 | IDSW |
+  |---|---|---|---|---|---|---|
+  | D10 (dev base) | 25.51 | 21.34 | 32.62 | −248.36 | 23.85 | 74.56 |
+  | sot attempt 03 | 27.21 | 21.73 | 35.80 | −242.99 | 26.54 | 78.59 |
+
+  Differences (mean, median, sequences better): HOTA +1.698, +1.656, 39/45; DetA +0.383, +0.286,
+  38/45; AssA +3.176, +3.360, 38/45; MOTA +5.377, +4.248, 45/45; IDF1 +2.695, +1.793, 40/45;
+  IDSW +4.028, +3.167, 16/45.
+- Counters: 21,024,961 updates, 0 not taken, 1,262,708 inits, 0 failed inits. Mean per-frame
+  carrier time 352.60 ms.
+- Largest IDSW increases: v_2j7kLB-vEEk_c009 +35.00 (base 319.58), v_1LwtoLPw2TU_c014 +22.75
+  (base 45.42), v_HdiyOtliFiw_c010 +18.08 (base 142.42).
+
+## Budget spent
+Three attempts, none met the pin rule; each failed the IDSW condition (+15.10, +15.48, +4.03). No
+configuration is pinned and MOT17 train is not used by D16.
