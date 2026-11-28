@@ -1785,3 +1785,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Goal 11's last direction.
 - Evidence: research/designs/2026-11-28-gated-sot-carrier.md
 - Source: conversation 2026-11-28.
+
+## 2026-11-28 · Gate-committed · G-0038 D17: mean per-sequence HOTA difference of sotg stride 12 - D10 light carrier stride 12 > 0 on MOT17 train
+- Decision: Commit G-0038 before any D17 run: per MOT17 train sequence (7 videos), 12-phase mean HOTA of the sotg arm minus that of the D10 arm; mean difference > 0; no resampling (CIs reported, not gated).
+- Why: Owner Ruling 2026-11-25 "Goal 11: learned single-object tracker per track vs the D10 light carrier at stride 12, three gates on MOT17 train (first use)"; Ruling 2026-11-28 "Goal 11 direction 2 (D17): …".
+- Cost if wrong: As for G-0035: a mean over 7 videos above 0 can sit inside the noise.
+- Evidence: research/gates/G-0038.toml @ 138536a0a081 sha256:8649728f17cbc2a66667d1469355679b336eac649332216c13a5c8bcf2a17f68
+- Source: research-gate §2, 2026-11-28.
+
+## 2026-11-28 · Gate-committed · G-0039 D17: mean per-sequence MOTA difference of sotg stride 12 - D10 light carrier stride 12 > 0 on MOT17 train
+- Decision: Commit G-0039 before any D17 run: the same per-sequence 12-phase means of MOTA; mean difference > 0.
+- Why: As for G-0038.
+- Cost if wrong: As for G-0038.
+- Evidence: research/gates/G-0039.toml @ 138536a0a081 sha256:8d5781b7227d51cc2c0a787876131ea4c3f071ba79ec465a92a61c30ec69ea03
+- Source: research-gate §2, 2026-11-28.
+
+## 2026-11-28 · Gate-committed · G-0040 D17: mean per-sequence IDSW difference of sotg stride 12 - D10 light carrier stride 12 <= 0 on MOT17 train
+- Decision: Commit G-0040 before any D17 run: the same per-sequence 12-phase means of IDSW; mean difference <= 0.
+- Why: As for G-0038.
+- Cost if wrong: As for G-0038.
+- Evidence: research/gates/G-0040.toml @ 138536a0a081 sha256:73f83f6be3318612ce8518a6d95a5391d9d0e3c8d82012dc4aa2945d1982891f
+- Source: research-gate §2, 2026-11-28.
