@@ -1173,3 +1173,58 @@ def test_proxy_d16_invalid_files_give_sentinels_and_pin_ok_false(tmp_path, capsy
             "pin_ok False"]
     with pytest.raises(SystemExit):
         main(["proxy-d16", str(base)])
+
+
+# ---- D17: G-0038, G-0039, G-0040 (CAND BASE, 7 MOT17 train sequences, no resampling; as D16) ----
+D17_GATES = (("G-0038", "HOTA", -1e9), ("G-0039", "MOTA", -1e9), ("G-0040", "IDSW", 1e9))
+
+
+def _d17_files(tmp_path):
+    a, b = _vals16(21), _vals16(22)
+    return a, b, write(tmp_path / "sotg.csv", _rows12(a)), write(tmp_path / "d10.csv", _rows12(b))
+
+
+def test_g0038_g0039_g0040_equal_direct_numpy_mean_no_resampling(tmp_path):
+    a, b, cand, base = _d17_files(tmp_path)
+    for mode, col, _ in D17_GATES:
+        d = np.array([np.mean(a[q][col]) - np.mean(b[q][col]) for q in sorted(a)])
+        assert len(d) == 7
+        assert compute(mode, [cand, base]) == [pytest.approx(float(np.mean(d)), abs=1e-12)]
+    assert compute("G-0038", [base, cand])[0] == pytest.approx(-compute("G-0038", [cand, base])[0])
+
+
+def test_d17_gates_equal_the_d16_gates_and_ignore_stride8_rows(tmp_path):
+    a, b, cand, base = _d17_files(tmp_path)
+    cand8 = write(tmp_path / "c8.csv", _rows12(a, extra8=-777.0))
+    base8 = write(tmp_path / "b8.csv", _rows12(b, extra8=999.0))
+    for (m17, _, _), (m16, _, _) in zip(D17_GATES, D16_GATES):
+        assert compute(m17, [cand8, base8]) == compute(m17, [cand, base]) == compute(m16, [cand, base])
+
+
+@pytest.mark.parametrize("mode,col,bad", D17_GATES)
+def test_d17_gate_sentinels(tmp_path, mode, col, bad):
+    a, b, cand, base = _d17_files(tmp_path)
+    assert compute(mode, [cand, base]) != [bad]
+    assert compute(mode, [write(tmp_path / "mc.csv", _rows12(a, drop=("MOT17-05", 11))), base]) == [bad]
+    assert compute(mode, [cand, write(tmp_path / "mb.csv", _rows12(b, drop=("MOT17-13", 0)))]) == [bad]
+    x = _vals16(13, ["MOT17-08"])
+    assert compute(mode, [write(tmp_path / "c8s.csv", _rows12({**a, **x})),
+                          write(tmp_path / "b8s.csv", _rows12({**b, **x}))]) == [bad]
+    other = {(q if q != "MOT17-11" else "MOT17-12"): v for q, v in a.items()}
+    other_b = {(q if q != "MOT17-11" else "MOT17-12"): v for q, v in b.items()}
+    assert compute(mode, [write(tmp_path / "co.csv", _rows12(other)),
+                          write(tmp_path / "bo.csv", _rows12(other_b))]) == [bad]
+    six = {q: v for q, v in a.items() if q != "MOT17-02"}
+    six_b = {q: v for q, v in b.items() if q != "MOT17-02"}
+    assert compute(mode, [write(tmp_path / "c6.csv", _rows12(six)),
+                          write(tmp_path / "b6.csv", _rows12(six_b))]) == [bad]
+    assert compute(mode, [tmp_path / "none.csv", base]) == [bad]
+
+
+def test_cli_g0038_g0040_print_value_last(tmp_path, capsys):
+    _, _, cand, base = _d17_files(tmp_path)
+    for mode, _, _ in D17_GATES:
+        assert main([mode, str(cand), str(base)]) == 0
+        assert _last(capsys) == repr(compute(mode, [cand, base])[0])
+        with pytest.raises(SystemExit):
+            main([mode, str(cand)])

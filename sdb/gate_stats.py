@@ -65,6 +65,9 @@ sequences MOT17-02, -04, -05, -09, -10, -11, -13, else -1000000000.0 (G-0035, G-
 "hota_ci_lower" (2.5th percentile of 10000 bootstrap means of the HOTA differences, seed 20261125),
 "mota_mean", "idsw_mean" (sentinels on invalid files, as G-0032..G-0034) and "pin_ok True|False" last:
 hota_ci_lower > 0 and mota_mean > 0 and idsw_mean <= 0.
+D17 (research/gates/G-0038.toml..G-0040.toml): G-0038, G-0039, G-0040 CAND BASE are G-0035, G-0036,
+G-0037 (CAND = the sotg file, BASE = the D10 light-carrier file, MOT17 train); the dev pin check is
+proxy-d16 BASE CAND (same rule and seed).
 """
 from __future__ import annotations
 
@@ -329,13 +332,17 @@ def proxy_d16(base_path, cand_path) -> list:
     return [h, m, i, bool(h > 0 and m > 0 and i <= 0)]
 
 
+# D17 (research/gates/G-0038.toml..G-0040.toml): sotg - D10 light carrier, as D16 (same sequences, rule)
+D17_GATES = {"G-0038": D16_GATES["G-0035"], "G-0039": D16_GATES["G-0036"], "G-0040": D16_GATES["G-0037"]}
+
+
 def compute(mode: str, paths) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
     and proxy-d8 (mean diff, CI lower bound); proxy-d15, proxy-d16: three floats and pin_ok."""
-    if mode in D16_GATES:
+    if mode in D16_GATES or mode in D17_GATES:
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
-        col, bad = D16_GATES[mode]
+        col, bad = (D16_GATES | D17_GATES)[mode]
         got = _d14_diffs(paths[0], paths[1], col)
         if got is None or got[0] != D16_SEQS:
             return [bad]
@@ -479,7 +486,7 @@ def main(argv=None) -> int:
                                     "G-0018", "G-0019", "proxy-d10", "G-0020", "G-0021", "G-0022",
                                     "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                                     "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
-                                    "G-0035", "G-0036", "G-0037",
+                                    "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
                                     "proxy-d11", "proxy-d15", "proxy-d16", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
@@ -491,7 +498,7 @@ def main(argv=None) -> int:
     if a.mode in ("G-0016", "G-0017", "G-0018", "G-0019", "G-0020", "G-0021", "G-0022",
                   "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                   "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
-                  "G-0035", "G-0036", "G-0037",
+                  "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
                   "proxy-d8", "proxy-d10", "proxy-d11", "proxy-d15", "proxy-d16"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
