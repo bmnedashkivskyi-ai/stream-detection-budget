@@ -880,3 +880,75 @@ def test_summarize_timing_copies_sot_counts():
     out = summarize_timing({"sot_updates": 10, "sot_kept": 3, "sot_inits": 7, "sot_init_failed": 1}, 5)
     assert (out["sot_updates"], out["sot_kept"], out["sot_inits"], out["sot_init_failed"]) == (10, 3, 7, 1)
     assert "sot_updates" not in summarize_timing({}, 5)
+
+
+# ---- D17: --tracker sotg ----
+SOTG01 = {"carrier": "sotg", "model": "nano", "min_score": 0.0, "amb_iou": 0.3}
+
+
+def _sotg_args(tmp_path, seqs, cfg, extra=()):
+    a = _sot_args(tmp_path, seqs, cfg, extra=extra)
+    a[a.index("sot")] = "sotg"
+    return a
+
+
+@needs_sot
+def test_sotg_runner_smoke_meta_and_timing(tmp_path, make_dataset):
+    import csv
+    seqs = make_dataset(tmp_path, n_seq=1, n_frames=16)
+    cfg = tmp_path / "sotg.json"
+    cfg.write_text(json.dumps(SOTG01))
+    assert main(_sotg_args(tmp_path, seqs, cfg)) == 0
+    with open(tmp_path / "o.csv", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 12
+    calls = {int(r["phase"]): int(r["calls"]) for r in rows}
+    m = json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert m["tracker"] == "sotg"
+    assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+    assert m["sot_model_sha256"] == {
+        "nanotrack_backbone_sim.onnx": "530bdd0cd00f19afab79a863e71ba71e3312395a5dc9151af675082bdaaa2fc4",
+        "nanotrack_head_sim.onnx": "0d8c0637be849f092cc7236cae02e55c8b9455ebe37ba50601d6115db4247cd9"}
+    assert "light_dets_sha256" not in m
+    from sdb.run_schedules import timing_path
+    tm = json.loads(timing_path(tmp_path / "o.csv").read_text())
+    assert tm["tracker"] == "sotg" and len(tm["jobs"]) == 12
+    for j in tm["jobs"]:
+        assert j["sot_updates"] == 3 * 15
+        assert 0 <= j["sotg_ambiguous"] <= j["sot_updates"]
+        assert (j["sot_inits"] + j["sot_init_failed"]
+                == 3 * calls[j["phase"]] + j["sot_kept"] + j["sotg_ambiguous"])
+    assert main(_sotg_args(tmp_path, seqs, cfg) + ["--resume"]) == 0
+
+
+@needs_sot
+def test_sotg_runner_argument_errors(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1, n_frames=12)
+    cfg = tmp_path / "sotg.json"
+    cfg.write_text(json.dumps(SOTG01))
+    base = _sotg_args(tmp_path, seqs, cfg)
+    i = base.index("--carrier-config")
+    with pytest.raises(SystemExit):
+        main(base[:i] + base[i + 2:])                     # needs --carrier-config
+    with pytest.raises(SystemExit):
+        main(_sotg_args(tmp_path, seqs, cfg, extra=("--light-dets", str(tmp_path))))
+    with pytest.raises(SystemExit):
+        main(_sotg_args(tmp_path, seqs, cfg, extra=("--flow-cache", str(tmp_path))))
+    j = base.index("stride12")
+    with pytest.raises(SystemExit):
+        main(base[:j] + ["trigger"] + base[j + 1:])       # fixed strides only
+    cfg.write_text(json.dumps(SOTG01 | {"amb_iou": 1.0}))
+    with pytest.raises(SystemExit):
+        main(base)
+    cfg.write_text(json.dumps(SOT01))
+    with pytest.raises(SystemExit):                       # a sot config is not a sotg config
+        main(base)
+    assert not (tmp_path / "runs").exists()
+
+
+def test_summarize_timing_copies_sotg_count():
+    from sdb.run_schedules import summarize_timing
+    out = summarize_timing({"sot_updates": 10, "sot_kept": 3, "sot_inits": 7, "sot_init_failed": 1,
+                            "sotg_ambiguous": 4}, 5)
+    assert out["sotg_ambiguous"] == 4 and out["sot_updates"] == 10
+    assert "sotg_ambiguous" not in summarize_timing({}, 5)

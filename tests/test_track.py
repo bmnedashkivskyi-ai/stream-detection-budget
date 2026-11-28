@@ -1990,3 +1990,253 @@ def test_sot_trackerless_track_matched_at_call_inits_on_detection(tmp_path, monk
     assert (timing["sot_updates"], timing["sot_kept"], timing["sot_inits"],
             timing["sot_init_failed"]) == (12, 12, 2, 12)
     assert init_fail == []
+
+
+# ---- D17: carrier "sotg" ("sot" plus an LK fallback for overlapping tracks; OC-135, OC-136) ----
+from sdb.track import SOTG_KEYS, parse_sotg_config  # noqa: E402
+
+D17_ATTEMPT01 = {"carrier": "sotg", "model": "nano", "min_score": 0.0, "amb_iou": 0.3}
+
+
+def _write_sotg(tmp_path, cfg=None, **kw):
+    p = tmp_path / "sotg.json"
+    p.write_text(json.dumps(cfg if cfg is not None else {**D17_ATTEMPT01, **kw}))
+    return p
+
+
+@needs_sot
+def test_sotg_config_parses(tmp_path):
+    a01 = ROOT / "configs/d17_attempt01.json"
+    assert parse_sotg_config(a01) == (D17_ATTEMPT01, hashlib.sha256(a01.read_bytes()).hexdigest())
+    assert set(SOTG_KEYS) == set(D17_ATTEMPT01)
+    assert parse_sotg_config(_write_sotg(tmp_path, model="vit", amb_iou=0.99))[0]["amb_iou"] == 0.99
+
+
+@needs_sot
+@pytest.mark.parametrize("bad", [
+    dict(carrier="sot"), dict(carrier="light"), dict(model="siam"), dict(min_score=1.0),
+    dict(min_score=-0.1), dict(min_score=True), dict(min_score="0.5"),
+    dict(amb_iou=0), dict(amb_iou=0.0), dict(amb_iou=1.0), dict(amb_iou=1), dict(amb_iou=1.5),
+    dict(amb_iou=-0.3), dict(amb_iou=True), dict(amb_iou=False), dict(amb_iou="0.3"),
+    dict(amb_iou=None), dict(amb_iou=float("nan")), dict(extra=1)])
+def test_sotg_config_rejects(tmp_path, bad):
+    with pytest.raises(ValueError):
+        parse_sotg_config(_write_sotg(tmp_path, **bad))
+
+
+@pytest.mark.parametrize("key", sorted(D17_ATTEMPT01))
+def test_sotg_config_missing_key_rejected(tmp_path, key):
+    cfg = dict(D17_ATTEMPT01)
+    del cfg[key]
+    with pytest.raises(ValueError, match="keys"):
+        parse_sotg_config(_write_sotg(tmp_path, cfg=cfg))
+
+
+@needs_sot
+def test_sotg_model_sha_mismatch_rejected(tmp_path, monkeypatch):
+    import sdb.track as trk
+    monkeypatch.setitem(trk.SOT_MODELS, "nano", {"nanotrack_head_sim.onnx": "0" * 64})
+    with pytest.raises(ValueError, match="sha256"):
+        parse_sotg_config(_write_sotg(tmp_path))
+
+
+def _crossing_sequence(tmp_path, n_frames=24):
+    """Two textured squares crossing horizontally (they overlap in the middle frames) and a third
+    static one; detections of all three on every frame, score 0.9."""
+    import cv2
+    rng = np.random.default_rng(1)
+    bg = cv2.GaussianBlur(rng.integers(0, 255, (240, 320, 3), dtype=np.uint8), (5, 5), 0)
+    texs = [rng.integers(0, 255, (SQ, SQ, 3), dtype=np.uint8) for _ in range(3)]
+    files, boxes, frame = [], [], []
+    for t in range(1, n_frames + 1):
+        xs = [(40 + 8 * (t - 1), 90), (240 - 8 * (t - 1), 100), (140, 180)]
+        img = bg.copy()
+        for (x, y), tex in zip(xs, texs):
+            img[y:y + SQ, x:x + SQ] = tex
+            boxes.append([x, y, x + SQ, y + SQ])
+            frame.append(t)
+        p = tmp_path / f"{t:06d}.png"
+        cv2.imwrite(str(p), img)
+        files.append(p)
+    n = len(boxes)
+    dets = dict(boxes=np.array(boxes, np.float32), scores=np.full(n, 0.9, np.float32),
+                frame=np.array(frame, np.int32), n_frames=np.int32(n_frames))
+    return files, dets
+
+
+@needs_sot
+@pytest.mark.parametrize("model", ["nano", "vit"])
+def test_sotg_without_ambiguity_equals_sot(tmp_path, model):
+    """OC-136 golden: amb_iou above 1 (a dict; the parser rejects it) never fires -> "sot"."""
+    files, dets = _crossing_sequence(tmp_path)
+    t_sot, t_sotg = {}, {}
+    sot_cfg = {"carrier": "sot", "model": model, "min_score": 0.0}
+    rows_sot, n_sot = run_sequence(files, dets, stride_schedule(12), carrier="sot",
+                                   carrier_cfg=sot_cfg, timing=t_sot)
+    rows_g, n_g = run_sequence(files, dets, stride_schedule(12), carrier="sotg",
+                               carrier_cfg={**sot_cfg, "carrier": "sotg", "amb_iou": 1.5},
+                               timing=t_sotg)
+    assert n_g == n_sot and len(rows_g) == len(rows_sot)
+    w_sot, w_g = tmp_path / "sot.txt", tmp_path / "sotg.txt"
+    write_mot(rows_sot, w_sot)
+    write_mot(rows_g, w_g)
+    assert w_g.read_bytes() == w_sot.read_bytes()
+    assert t_sotg.pop("sotg_ambiguous") == 0
+    t_sot.pop("flow_ms"), t_sotg.pop("flow_ms")
+    assert t_sotg == t_sot
+
+
+@needs_sot
+def test_sotg_crossing_fires_and_differs_from_sot(tmp_path):
+    files, dets = _crossing_sequence(tmp_path)
+    t_g = {}
+    rows_sot, _ = run_sequence(files, dets, stride_schedule(12), carrier="sot",
+                               carrier_cfg={"carrier": "sot", "model": "nano", "min_score": 0.0})
+    rows_g, _ = run_sequence(files, dets, stride_schedule(12), carrier="sotg",
+                             carrier_cfg=D17_ATTEMPT01, timing=t_g)
+    assert t_g["sotg_ambiguous"] > 0 and t_g["sotg_ambiguous"] % 2 == 0   # both of each pair
+    assert rows_g != rows_sot
+    assert (t_g["sot_inits"] + t_g["sot_init_failed"]
+            == t_g["sot_kept"] + t_g["sotg_ambiguous"] + 3 + 3)   # calls 1 and 13: 3 dets each
+
+
+def _three_squares(tmp_path, n_frames=2):
+    """Three static textured squares, detections of all three on every frame."""
+    import cv2
+    rng = np.random.default_rng(2)
+    bg = cv2.GaussianBlur(rng.integers(0, 255, (240, 320, 3), dtype=np.uint8), (5, 5), 0)
+    xy = [(60, 100), (160, 100), (250, 20)]
+    img = bg.copy()
+    for x, y in xy:
+        img[y:y + SQ, x:x + SQ] = rng.integers(0, 255, (SQ, SQ, 3), dtype=np.uint8)
+    files = []
+    for t in range(1, n_frames + 1):
+        p = tmp_path / f"{t:06d}.png"
+        cv2.imwrite(str(p), img)
+        files.append(p)
+    boxes = [[x, y, x + SQ, y + SQ] for _ in range(n_frames) for x, y in xy]
+    dets = dict(boxes=np.array(boxes, np.float32), scores=np.full(len(boxes), 0.9, np.float32),
+                frame=np.repeat(np.arange(1, n_frames + 1), 3).astype(np.int32),
+                n_frames=np.int32(n_frames))
+    return files, dets, [np.array([x, y, x + SQ, y + SQ], np.float32) for x, y in xy]
+
+
+def _run_fake_sotg(tmp_path, monkeypatch, script, n_frames=2, init_fail=(), amb_iou=0.3):
+    import sdb.track as trk
+    files, dets, boxes0 = _three_squares(tmp_path, n_frames)
+    inits, init_fail = [], list(init_fail)
+    monkeypatch.setattr(trk, "_sot_tracker", lambda model: _FakeSot(script, inits, init_fail))
+    timing = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(100), carrier="sotg",
+                           carrier_cfg={**D17_ATTEMPT01, "amb_iou": amb_iou}, timing=timing)
+    return files, boxes0, rows, inits, timing
+
+
+@needs_sot
+def test_sotg_overlapping_tracks_take_lk_box_and_reinit(tmp_path, monkeypatch):
+    from sdb.track import flow_box, load_gray, sot_xywh
+    # frame 2 updates, in track order: A and B jump onto each other (IoU 0.6), C moves alone
+    script = [(True, (100, 100, 40, 40), 0.8), (True, (110, 100, 40, 40), 0.7),
+              (True, (250, 22, 40, 40), 0.9)]
+    files, boxes0, rows, inits, timing = _run_fake_sotg(tmp_path, monkeypatch, script)
+    g1, g2 = load_gray(files[0]), load_gray(files[1])
+    lk = [flow_box(g1, g2, b)[:2] for b in boxes0[:2]]      # LK from the box before the update
+    f2 = {r[1]: r for r in rows if r[0] == 2}
+    for tid, (box, conf) in zip((1, 2), lk):
+        x1, y1, x2, y2 = box
+        assert f2[tid][2:6] == (x1, y1, x2 - x1, y2 - y1) and f2[tid][6] == conf
+        assert abs(x1 - boxes0[tid - 1][0]) < 1.0             # static squares: LK stays put
+    assert f2[3][2:7] == (250, 22, 40, 40, pytest.approx(0.9))   # C keeps its tracker box
+    size = (320, 240)
+    assert inits == [sot_xywh(b, size) for b in boxes0] + [sot_xywh(b, size) for b, _ in lk]
+    assert timing["sotg_ambiguous"] == 2
+    assert (timing["sot_updates"], timing["sot_kept"], timing["sot_inits"],
+            timing["sot_init_failed"]) == (3, 0, 5, 0)
+    assert script == []
+
+
+@needs_sot
+def test_sotg_pass_uses_post_update_boxes_once(tmp_path, monkeypatch):
+    """A failed update keeps its box (OC-129 re-init); if the kept box overlaps another track's
+    updated box both are ambiguous and the failed one is initialised a second time on its LK box."""
+    import cv2
+    from sdb.track import flow_box, load_gray, sot_xywh
+    # A fails (kept at (60,100,100,140)); B jumps onto A's kept box (IoU 0.6); C alone
+    script = [cv2.error("empty crop"), (True, (70, 100, 40, 40), 0.7),
+              (True, (250, 20, 40, 40), 0.9)]
+    files, boxes0, rows, inits, timing = _run_fake_sotg(tmp_path, monkeypatch, script)
+    g1, g2 = load_gray(files[0]), load_gray(files[1])
+    lk = [flow_box(g1, g2, b)[:2] for b in boxes0[:2]]
+    size = (320, 240)
+    assert inits == ([sot_xywh(b, size) for b in boxes0] + [sot_xywh(boxes0[0], size)]
+                     + [sot_xywh(b, size) for b, _ in lk])
+    f2 = {r[1]: r for r in rows if r[0] == 2}
+    assert f2[1][6] == lk[0][1] and f2[2][6] == lk[1][1]
+    assert timing["sotg_ambiguous"] == 2
+    assert (timing["sot_updates"], timing["sot_kept"], timing["sot_inits"],
+            timing["sot_init_failed"]) == (3, 1, 6, 0)
+
+
+@needs_sot
+def test_sotg_single_pass_on_post_update_boxes(tmp_path, monkeypatch):
+    """The pass is computed once from the post-update boxes: C jumps onto A's old place without
+    touching A's or B's updated box, so it is not ambiguous and keeps its tracker box, although A's
+    LK box then lands on it."""
+    script = [(True, (100, 100, 40, 40), 0.8), (True, (110, 100, 40, 40), 0.7),
+              (True, (60, 100, 40, 40), 0.9)]
+    files, boxes0, rows, inits, timing = _run_fake_sotg(tmp_path, monkeypatch, script)
+    f2 = {r[1]: r for r in rows if r[0] == 2}
+    assert f2[3][2:7] == (60, 100, 40, 40, pytest.approx(0.9))
+    assert abs(f2[1][2] - 60) < 1.0                           # A's LK box is on C
+    assert timing["sotg_ambiguous"] == 2 and len(inits) == 5
+
+
+@needs_sot
+def test_sotg_lk_reinit_failure_leaves_track_trackerless(tmp_path, monkeypatch):
+    """OC-132 on the ambiguity re-init: an init that raises leaves the track without a tracker; on
+    the next frame it does not move and init is retried on its box."""
+    script = [(True, (100, 100, 40, 40), 0.8), (True, (110, 100, 40, 40), 0.7),
+              (True, (250, 22, 40, 40), 0.9),
+              # frame 3: A trackerless (no update popped); B and C update apart
+              (True, (160, 100, 40, 40), 0.6), (True, (250, 24, 40, 40), 0.9)]
+    # init order: 3 call inits ok, A's LK re-init raises, B's LK re-init ok, A's retry on frame 3 ok
+    files, boxes0, rows, inits, timing = _run_fake_sotg(
+        tmp_path, monkeypatch, script, n_frames=3, init_fail=[False] * 3 + [True, False, False])
+    f2 = {r[1]: r for r in rows if r[0] == 2}
+    f3 = {r[1]: r for r in rows if r[0] == 3}
+    assert f3[1][2:7] == f2[1][2:7]                           # frozen with its LK box and conf
+    assert f3[2][2:7] == (160, 100, 40, 40, pytest.approx(0.6))
+    assert timing["sotg_ambiguous"] == 2
+    assert (timing["sot_updates"], timing["sot_kept"], timing["sot_inits"],
+            timing["sot_init_failed"]) == (6, 1, 5, 1)
+    assert script == []
+
+
+@needs_sot
+def test_sotg_reads_each_frame_once_gray_and_bgr(tmp_path, monkeypatch):
+    import cv2
+    import sdb.track as trk
+    files, dets = _sot_sequence(tmp_path, n_frames=4)
+    with pytest.raises(ValueError):
+        run_sequence(files, dets, stride_schedule(12), carrier="sotg")
+    grey, bgr = [], []
+    real_gray, real_imread = trk.load_gray_sized, cv2.imread
+    monkeypatch.setattr(trk, "load_gray_sized",
+                        lambda p, *a, **k: grey.append(p) or real_gray(p, *a, **k))
+    monkeypatch.setattr(trk.cv2, "imread", lambda p, *a: bgr.append((p, a)) or real_imread(p, *a))
+    seen = []
+    rows, _ = run_sequence(files, dets, lambda st: seen.append(st.image_size) or False,
+                           carrier="sotg", carrier_cfg=D17_ATTEMPT01)
+    assert grey == files
+    assert [b for b in bgr if b[1] != (cv2.IMREAD_GRAYSCALE,)] == [
+        (str(p), (cv2.IMREAD_COLOR,)) for p in files]
+    assert seen == [(320, 240)] * 3 and len(rows) == 4
+
+
+@needs_sot
+def test_sotg_model_checked_again_before_a_run(tmp_path, monkeypatch):
+    import sdb.track as trk
+    files, dets = _sot_sequence(tmp_path, n_frames=3)
+    monkeypatch.setitem(trk.SOT_MODELS, "nano", {"nanotrack_head_sim.onnx": "0" * 64})
+    with pytest.raises(ValueError, match="sha256"):
+        run_sequence(files, dets, stride_schedule(12), carrier="sotg", carrier_cfg=D17_ATTEMPT01)

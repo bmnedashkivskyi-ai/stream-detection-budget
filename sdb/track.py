@@ -492,6 +492,34 @@ def parse_sot_config(path: Path) -> tuple[dict, str]:
     return cfg, hashlib.sha256(raw).hexdigest()
 
 
+SOTG_KEYS = ("carrier", "model", "min_score", "amb_iou")
+
+
+def parse_sotg_config(path: Path) -> tuple[dict, str]:
+    """Parse and validate a D17 sotg carrier config JSON; returns (cfg, sha256 of the bytes).
+
+    Keys (all required, unknown keys rejected): carrier "sotg", model and min_score as
+    parse_sot_config (model files checked against their pinned sha256), amb_iou a float with
+    0 < amb_iou < 1 (ints and bools rejected) (OC-136)."""
+    raw = Path(path).read_bytes()
+    cfg = json.loads(raw)
+    if not isinstance(cfg, dict) or set(cfg) != set(SOTG_KEYS):
+        raise ValueError(f"{path}: keys must be exactly {list(SOTG_KEYS)}, got "
+                         f"{sorted(cfg) if isinstance(cfg, dict) else type(cfg).__name__}")
+    if cfg["carrier"] != "sotg":
+        raise ValueError(f"{path}: carrier must be 'sotg'")
+    if cfg["model"] not in ("vit", "nano"):
+        raise ValueError(f"{path}: model must be 'vit' or 'nano'")
+    ms = cfg["min_score"]
+    if not isinstance(ms, (int, float)) or isinstance(ms, bool) or not 0 <= ms < 1:
+        raise ValueError(f"{path}: min_score must be a number with 0 <= min_score < 1")
+    amb = cfg["amb_iou"]
+    if not isinstance(amb, float) or not 0 < amb < 1:
+        raise ValueError(f"{path}: amb_iou must be a float with 0 < amb_iou < 1")
+    sot_model_sha256(cfg["model"])
+    return cfg, hashlib.sha256(raw).hexdigest()
+
+
 def sot_xywh(box: np.ndarray, size: tuple[int, int]) -> tuple[int, int, int, int]:
     """D16: an (x1, y1, x2, y2) box as OpenCV's integer (x, y, w, h) for init: corners rounded half
     up, clipped to the (width, height) image, w and h at least SOT_MIN_SIDE (OC-132)."""
@@ -718,15 +746,27 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     (calls and re-inits) and ["sot_init_failed"] the inits that raised (all start at 0). Every
     kept update and every matched or new track at a call attempts one init, so sot_inits +
     sot_init_failed = sot_kept + (matched + new tracks over all calls); a track whose update fails
-    on a call frame and is then matched is initialised twice on that frame."""
+    on a call frame and is then matched is initialised twice on that frame.
+
+    carrier "sotg" (D17, OC-135, OC-136): exactly the "sot" step above (carrier_cfg a
+    parse_sotg_config dict), then on every frame t >= 2 one ambiguity pass over all tracks (misses
+    included), computed once from the boxes after this frame's updates: a track whose box has IoU
+    >= carrier_cfg["amb_iou"] with any other track's box is ambiguous (both of a pair). An
+    ambiguous track's box and conf become flow_box (the "lk" step, grey frames at FLOW_SCALE) from
+    its box at the start of the frame, and its tracker is re-initialised on that box (OC-132
+    failure handling applies; a track whose update failed is thus initialised twice). Frames are
+    read once as BGR and once as grey; image_size comes from the BGR frame. With timing a dict,
+    the "sot" counters plus timing["sotg_ambiguous"] (ambiguous track updates; starts at 0). With
+    amb_iou > 1 (a dict passed directly; the parser rejects it) the output is that of "sot"."""
     dense = carrier == "raft"
-    if carrier not in ("lk", "raft", "light", "lkv", "lkb", "lightb", "sot"):
+    if carrier not in ("lk", "raft", "light", "lkv", "lkb", "lightb", "sot", "sotg"):
         raise ValueError(f"unknown carrier {carrier!r}")
-    sot = carrier == "sot"
+    sotg = carrier == "sotg"
+    sot = carrier in ("sot", "sotg")
     sots: dict = {}   # sot: track id -> its OpenCV tracker
     if sot:
         if carrier_cfg is None:
-            raise ValueError("carrier sot needs carrier_cfg")
+            raise ValueError(f"carrier {carrier} needs carrier_cfg")
         sot_model_sha256(carrier_cfg["model"])
     if carrier == "lkv" and carrier_cfg is None:
         raise ValueError("carrier lkv needs carrier_cfg")
@@ -779,6 +819,8 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     if sot and timing is not None:
         for k in ("sot_updates", "sot_kept", "sot_inits", "sot_init_failed"):
             timing.setdefault(k, 0)
+    if sotg and timing is not None:
+        timing.setdefault("sotg_ambiguous", 0)
 
     def sot_init(tr: Track, img: np.ndarray) -> None:
         """Fresh tracker on tr.box; if init raises cv2.error the track has no tracker (OC-132)."""
@@ -797,7 +839,7 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
         if dense:
             cur = None
         elif sot:
-            cur = None
+            cur = load_gray_sized(path)[0] if sotg else None   # sotg: grey for the LK fallback
             bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
             if bgr is None:
                 raise IOError(path)
@@ -814,6 +856,7 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                         carrier_cfg["agg"])
         elif sot:
             if t >= 2:
+                before = [tr.box for tr in tracks]   # sotg: boxes at the start of the frame
                 for tr in tracks:
                     # OC-131, OC-132: no tracker, ok False, w or h < 2 or a raised update fails
                     taken = False
@@ -833,6 +876,17 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                         tr.conf = score
                     else:   # OC-129: box stays, tracker re-anchored on it (or init retried)
                         sot_init(tr, bgr)
+                if sotg and len(tracks) > 1:   # OC-135: one pass over the post-update boxes
+                    boxes = np.array([tr.box for tr in tracks], np.float32)
+                    iou = iou_matrix(boxes, boxes)
+                    np.fill_diagonal(iou, 0.0)
+                    amb = (iou >= carrier_cfg["amb_iou"]).any(axis=1)
+                    for tr, old, a in zip(tracks, before, amb):
+                        if a:
+                            tr.box, tr.conf, _ = flow_box(prev, cur, old)
+                            sot_init(tr, bgr)
+                            if timing is not None:
+                                timing["sotg_ambiguous"] += 1
         elif prev is not None and carrier in ("lkb", "lightb"):
             if tracks:
                 bg = background_motion(prev, cur, np.array([tr.box for tr in tracks], np.float32))
