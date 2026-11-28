@@ -1764,3 +1764,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A second direction on the same question; the dev data (SportsMOT train) has now seen 3 D16 configurations; the calendar to 2026-12-05 holds about 3 attempts of 21 h back to back.
 - Evidence: research/goal-11-sot-carrier.md; research/designs/2026-11-25-sot-carrier.outcome.md
 - Source: conversation 2026-11-28 (AskUserQuestion).
+
+## 2026-11-28 · Ruling · D17 attempt budget: up to 3 dev attempts
+- Decision: D17 gets up to 3 dev attempts on SportsMOT train, in addition to D16's 3 (the Goal 11 note's "up to 3 dev attempts" was spent by D16). The Orchestrator chooses the one change for attempts 02 and 03 against the attempt just before, logged before the run, without waiting (OC-140). Calendar to 2026-12-05 unchanged.
+- Why: Owner chose "До 3 спроб (Recommended)" after the builder check found the Goal budget spent.
+- Cost if wrong: Up to 6 configurations in total on the same 45 dev sequences; three 21 h attempts and the MOT17 run fit by 2026-12-05 only back to back.
+- Evidence: research/goal-11-sot-carrier.md; research/decisions-log.md OC-140
+- Source: conversation 2026-11-28 (AskUserQuestion).
+
+## 2026-11-28 · Ruling · Goal 11 direction 2 (D17): NanoTrack per track with an ambiguity fallback to LK, against D10 at stride 12, gated on MOT17 train
+- Decision: Approve the D17 Design Note research/designs/2026-11-28-gated-sot-carrier.md: carrier "sotg" (as "sot"; a track whose updated box overlaps another track's at IoU ≥ amb_iou takes the plain LK step and its tracker is re-initialised on it); attempt 01 nano, min_score 0.0, amb_iou 0.3; pin rule as D16 against results/d15_dev_d10.csv; gates G-0038..G-0040 (means) on MOT17 train; calls OC-135..OC-140.
+- Why: Owner chose "Затвердити (Recommended)". Designed around D16's negative (every attempt failed the IDSW condition; research/diagnostics/d17_overlap_diag_output.txt).
+- Cost if wrong: Goal 11's last direction (K = 2).
+- Evidence: research/designs/2026-11-28-gated-sot-carrier.md; research/decisions-log.md OC-135..OC-140
+- Source: conversation 2026-11-28 (AskUserQuestion).
+
+## 2026-11-28 · Direction-opened · D17 (Goal 11, direction 2 of K = 2): NanoTrack per track with an ambiguity fallback to LK against the D10 carrier at stride 12, gates on MOT17 train
+- Decision: Open D17 as written in its Design Note; up to 3 dev attempts on SportsMOT train; gates G-0038..G-0040 committed with the plan before any dev or MOT17 run.
+- Why: Rulings above.
+- Cost if wrong: Goal 11's last direction.
+- Evidence: research/designs/2026-11-28-gated-sot-carrier.md
+- Source: conversation 2026-11-28.

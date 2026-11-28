@@ -1,0 +1,2 @@
+sot attempt 03: switches 5229, overlapped at IoU >= 0.3: 2416 (0.462); matched pairs 274212, overlapped 29410 (0.107)
+D10 base: switches 3825, overlapped at IoU >= 0.3: 981 (0.256); matched pairs 266046, overlapped 17369 (0.065)
