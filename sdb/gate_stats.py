@@ -68,11 +68,23 @@ hota_ci_lower > 0 and mota_mean > 0 and idsw_mean <= 0.
 D17 (research/gates/G-0038.toml..G-0040.toml): G-0038, G-0039, G-0040 CAND BASE are G-0035, G-0036,
 G-0037 (CAND = the sotg file, BASE = the D10 light-carrier file, MOT17 train); the dev pin check is
 proxy-d16 BASE CAND (same rule and seed).
+D18 (research/gates/G-0041.toml, G-0042.toml, G-0044.toml; G-0043 is withdrawn): G-0041, G-0042, G-0044
+CAND BASE, CAND = results/d18_mot17_lights.csv (stride12, 12 phases), BASE = results/d18_mot17_lk8.csv
+(stride8, 8 phases), the 7 MOT17 train sequences, per-sequence difference of the CAND mean minus the BASE
+mean, value = their mean over the sequences sorted by name (no resampling): HOTA (G-0041), IDSW (G-0042),
+detector time per frame (G-0044: per row (calls * E + light_frames * L) / frames, E and L from
+results/d18_mot17_cache_ms.csv, light_frames from CAND's .timing.json; BASE rows have no light frames).
+Sentinels -1e9 / +1e9 / +1e9, also for G-0044 when a timing job, its light_frames or a cache_ms sequence
+is missing. proxy-d18 BASE CAND (dev, 45 SportsMOT train sequences, BASE = results/d10_dev_base.csv
+stride8 rows) prints hota_ci_lower (seed 20261125), idsw_mean, time_cand, time_base, time_diff (E, L from
+runs/dets/sportsmot_train and runs/dets_light/sportsmot_train, mean ms_per_frame, frame 1 excluded) and
+"pin_ok True|False" last: hota_ci_lower > -1 and idsw_mean <= 0 and time_diff < 0.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import json
 import math
 import sys
 from pathlib import Path
@@ -336,9 +348,149 @@ def proxy_d16(base_path, cand_path) -> list:
 D17_GATES = {"G-0038": D16_GATES["G-0035"], "G-0039": D16_GATES["G-0036"], "G-0040": D16_GATES["G-0037"]}
 
 
-def compute(mode: str, paths) -> list[float]:
+# D18 (research/gates/G-0041.toml, G-0042.toml, G-0044.toml): lights stride12 vs LK stride8, 7 MOT17 train
+# sequences; proxy-d18 on dev (OC-143, OC-144)
+D18_GATES = {"G-0041": ("HOTA", BAD), "G-0042": ("IDSW", BAD_HI)}
+D18_TIME_GATE = "G-0044"
+D18_CACHE_MS = Path("results/d18_mot17_cache_ms.csv")
+D18_DEV_DETS = Path("runs/dets/sportsmot_train")
+D18_DEV_LIGHT = Path("runs/dets_light/sportsmot_train")
+
+
+def _timing_light_frames(path):
+    """{(schedule, phase, seq): light_frames} from `path`.timing.json; None if unreadable. A job
+    without an integer light_frames is left out; a duplicated key is left out too."""
+    try:
+        with open(str(path) + ".timing.json") as fh:
+            jobs = json.load(fh)["jobs"]
+        out: dict = {}
+        dup = set()
+        for j in jobs:
+            k = (j["schedule"], j["phase"], j["seq"])
+            lf = j.get("light_frames")
+            if k in out or k in dup:
+                out.pop(k, None)
+                dup.add(k)
+            elif isinstance(lf, int) and not isinstance(lf, bool):
+                out[k] = lf
+        return out
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return None
+
+
+def _time_by_seq(path, schedule: str, k: int, ms, light: dict | None):
+    """{seq: mean over the k phases of (calls * E + light_frames * L) / frames} for the rows of
+    `schedule`; ms = {seq: (E, L)}; light = {(schedule, phase, seq): light_frames} or None (no light
+    frames, 0). None if the file is invalid, a sequence has no ms entry, or a light job is missing."""
+    calls = _hota_by_phase(path, schedule, k, "calls")
+    frames = _hota_by_phase(path, schedule, k, "frames")
+    if calls is None or frames is None:
+        return None
+    out = {}
+    for q in calls:
+        if q not in ms or not all(f > 0 for f in frames[q]):
+            return None
+        e, lt = ms[q]
+        t = []
+        for p in range(k):
+            lf = 0
+            if light is not None:
+                if (schedule, p, q) not in light:
+                    return None
+                lf = light[(schedule, p, q)]
+            t.append((calls[q][p] * e + lf * lt) / frames[q][p])
+        out[q] = float(np.mean(t))
+    return out
+
+
+def _cache_ms_csv(path):
+    """{seq: (expensive_ms, light_ms)} from results/d18_mot17_cache_ms.csv; None if unreadable or a
+    value is not finite or a sequence is duplicated."""
+    out: dict = {}
+    try:
+        with open(path, newline="") as fh:
+            rd = csv.DictReader(fh)
+            if not {"seq", "expensive_ms", "light_ms"} <= set(rd.fieldnames or []):
+                return None
+            for r in rd:
+                e, lt = float(r["expensive_ms"]), float(r["light_ms"])
+                if not (math.isfinite(e) and math.isfinite(lt)) or r["seq"] in out:
+                    return None
+                out[r["seq"]] = (e, lt)
+    except (OSError, ValueError, TypeError, csv.Error):
+        return None
+    return out
+
+
+def _cache_ms_dev(seqs, dets_dir, light_dir):
+    """{seq: (E, L)}: per-sequence mean of ms_per_frame of the two cache files, frame 1 excluded."""
+    out = {}
+    try:
+        for q in seqs:
+            v = []
+            for d in (dets_dir, light_dir):
+                with np.load(Path(d) / f"{q}.npz") as z:
+                    ms = np.asarray(z["ms_per_frame"], np.float64)[1:]
+                if len(ms) == 0 or not np.all(np.isfinite(ms)):
+                    return None
+                v.append(float(np.mean(ms)))
+            out[q] = (v[0], v[1])
+    except (OSError, ValueError, KeyError):
+        return None
+    return out
+
+
+def _d18_time_diffs(cand_path, base_path, ms):
+    """Sorted seqs and d = C - B (detector ms per frame) per sequence; None if invalid. CAND = stride12
+    rows with light frames from its timing file, BASE = stride8 rows (no light frames)."""
+    light = _timing_light_frames(cand_path)
+    if light is None or ms is None:
+        return None
+    c = _time_by_seq(cand_path, "stride12", 12, ms, light)
+    b = _time_by_seq(base_path, "stride8", 8, ms, None)
+    if c is None or b is None or set(c) != set(b):
+        return None
+    seqs = sorted(c)
+    return seqs, np.array([c[q] - b[q] for q in seqs]), np.array([c[q] for q in seqs]), np.array([b[q] for q in seqs])
+
+
+def proxy_d18(base_path, cand_path, dets_dir=None, light_dir=None) -> list:
+    """[hota_ci_lower, idsw_mean, time_cand, time_base, time_diff, pin_ok] on dev: BASE stride8 rows
+    (8 phases) vs CAND stride12 rows (12 phases) over exactly 45 sequences; HOTA bootstrap 2.5th
+    percentile (seed 20261125); times in ms of detector time per frame, mean over sequences; sentinels
+    on invalid files (so pin_ok False)."""
+    h, i = BAD, BAD_HI
+    got = _d10_diffs(cand_path, base_path, "HOTA")
+    gi = _d10_diffs(cand_path, base_path, "IDSW")
+    if got is not None and len(got[0]) == 45 and gi is not None and gi[0] == got[0]:
+        h, i = _ci_lower(got[1], SEED_D16), float(np.mean(gi[1]))
+    tc = tb = td = BAD_HI
+    if got is not None and len(got[0]) == 45:
+        ms = _cache_ms_dev(got[0], dets_dir or D18_DEV_DETS, light_dir or D18_DEV_LIGHT)
+        t = _d18_time_diffs(cand_path, base_path, ms)
+        if t is not None:
+            tc, tb, td = float(np.mean(t[2])), float(np.mean(t[3])), float(np.mean(t[1]))
+    return [h, i, tc, tb, td, bool(h > -1 and i <= 0 and td < 0)]
+
+
+def compute(mode: str, paths, cache_ms=None) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
     and proxy-d8 (mean diff, CI lower bound); proxy-d15, proxy-d16: three floats and pin_ok."""
+    if mode in D18_GATES or mode == D18_TIME_GATE or mode == "proxy-d18":
+        if len(paths) != 2:
+            raise ValueError(f"{mode} needs two CSVs")
+        if mode == "proxy-d18":
+            return proxy_d18(paths[0], paths[1])
+        if mode == D18_TIME_GATE:
+            got = _d18_time_diffs(paths[0], paths[1], _cache_ms_csv(cache_ms or D18_CACHE_MS))
+            if got is None or got[0] != D16_SEQS:
+                return [BAD_HI]
+            return [float(np.mean(got[1]))]
+        col, bad = D18_GATES[mode]
+        got = _d10_diffs(paths[0], paths[1], col)
+        if got is None or got[0] != D16_SEQS:
+            return [bad]
+        return [float(np.mean(got[1]))]
     if mode in D16_GATES or mode in D17_GATES:
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
@@ -487,6 +639,7 @@ def main(argv=None) -> int:
                                     "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                                     "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
                                     "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
+                                    "G-0041", "G-0042", "G-0044", "proxy-d18",
                                     "proxy-d11", "proxy-d15", "proxy-d16", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
@@ -499,7 +652,8 @@ def main(argv=None) -> int:
                   "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                   "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
                   "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
-                  "proxy-d8", "proxy-d10", "proxy-d11", "proxy-d15", "proxy-d16"):
+                  "G-0041", "G-0042", "G-0044",
+                  "proxy-d8", "proxy-d10", "proxy-d11", "proxy-d15", "proxy-d16", "proxy-d18"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
     elif a.mode.startswith("G-") and len(a.csv) != 1:
@@ -546,6 +700,13 @@ def main(argv=None) -> int:
         print(f"mota_mean {v[1]!r}")
         print(f"idsw_mean {v[2]!r}")
         print(f"pin_ok {v[3]}")
+    elif a.mode == "proxy-d18":
+        print(f"hota_ci_lower {v[0]!r}")
+        print(f"idsw_mean {v[1]!r}")
+        print(f"time_cand {v[2]!r}")
+        print(f"time_base {v[3]!r}")
+        print(f"time_diff {v[4]!r}")
+        print(f"pin_ok {v[5]}")
     elif a.mode == "proxy-s8":
         print(f"proxy_s8_diff {v[0]!r}")
     elif a.mode == "proxy-d8":

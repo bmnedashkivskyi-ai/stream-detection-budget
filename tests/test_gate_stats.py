@@ -1228,3 +1228,278 @@ def test_cli_g0038_g0040_print_value_last(tmp_path, capsys):
         assert _last(capsys) == repr(compute(mode, [cand, base])[0])
         with pytest.raises(SystemExit):
             main([mode, str(cand)])
+
+
+# ---- D18: G-0041, G-0042, G-0044 (CAND stride12 vs BASE stride8, 7 MOT17 train sequences, no
+# ---- resampling) and proxy-d18 BASE CAND (45 SportsMOT train sequences, seed 20261125) ----
+import json as _json
+
+from sdb.gate_stats import proxy_d18
+
+D18_GATES = (("G-0041", "HOTA", -1e9), ("G-0042", "IDSW", 1e9))
+
+
+def _rows_k(vals, schedule, k, calls=None, frames=100, drop=None):
+    rows = []
+    for q, cols in vals.items():
+        for p in range(k):
+            if drop == (q, p):
+                continue
+            rows.append(dict(schedule=schedule, phase=p, seq=q,
+                             calls=(calls[q][p] if calls else 1), frames=frames,
+                             HOTA=cols["HOTA"][p % 12], DetA=0, AssA=0, MOTA=cols["MOTA"][p % 12],
+                             IDF1=0, IDSW=cols["IDSW"][p % 12], config_sha256=""))
+    return rows
+
+
+def _vals18(seed, seqs=MOT17_SEQS):
+    return _vals16(seed, seqs)
+
+
+def _timing(path, vals, lf, schedule="stride12", drop=None, extra=None):
+    jobs = [dict(schedule=schedule, phase=p, seq=q, frames=100, light_frames=None if lf[q][p] is None else int(lf[q][p]))
+            for q in vals for p in range(12) if drop != (q, p)]
+    Path(str(path) + ".timing.json").write_text(_json.dumps({"tracker": "lights", "jobs": jobs + (extra or [])}))
+
+
+def _d18_files(tmp_path, seqs=MOT17_SEQS):
+    a, b = _vals18(31, seqs), _vals18(32, seqs)
+    rng = np.random.default_rng(33)
+    calls12 = {q: list(rng.integers(5, 60, 12)) for q in a}
+    calls8 = {q: list(rng.integers(5, 90, 8)) for q in b}
+    lf = {q: list(rng.integers(0, 40, 12)) for q in a}
+    cand = write(tmp_path / "lights.csv", _rows_k(a, "stride12", 12, calls12))
+    base = write(tmp_path / "lk8.csv", _rows_k(b, "stride8", 8, calls8))
+    _timing(cand, a, lf)
+    ms = {q: (float(rng.uniform(20, 60)), float(rng.uniform(2, 15))) for q in a}
+    cm = tmp_path / "cache_ms.csv"
+    cm.write_text("seq,expensive_ms,light_ms\n" + "".join(f"{q},{e!r},{l!r}\n" for q, (e, l) in ms.items()))
+    return dict(a=a, b=b, calls12=calls12, calls8=calls8, lf=lf, ms=ms, cand=cand, base=base, cm=cm)
+
+
+def _t18(f):
+    d = []
+    for q in sorted(f["a"]):
+        e, l = f["ms"][q]
+        c = np.mean([(f["calls12"][q][p] * e + f["lf"][q][p] * l) / 100 for p in range(12)])
+        b = np.mean([(f["calls8"][q][p] * e) / 100 for p in range(8)])
+        d.append(c - b)
+    return np.array(d)
+
+
+def test_g0041_g0042_equal_direct_numpy_mean_no_resampling(tmp_path):
+    f = _d18_files(tmp_path)
+    for mode, col, _ in D18_GATES:
+        d = np.array([np.mean(f["a"][q][col]) - np.mean(f["b"][q][col][:8]) for q in sorted(f["a"])])
+        assert len(d) == 7
+        assert compute(mode, [f["cand"], f["base"]]) == [pytest.approx(float(np.mean(d)), abs=1e-12)]
+
+
+def test_d18_hota_idsw_gates_ignore_other_schedules(tmp_path):
+    f = _d18_files(tmp_path)
+    ref = [compute(m, [f["cand"], f["base"]]) for m, _, _ in D18_GATES]
+    cand = write(tmp_path / "c_x.csv", _rows_k(f["a"], "stride12", 12, f["calls12"])
+                 + _rows_k(f["a"], "stride8", 8) + _rows_k(f["a"], "every", 1))
+    base = write(tmp_path / "b_x.csv", _rows_k(f["b"], "stride8", 8, f["calls8"])
+                 + _rows_k(f["b"], "stride12", 12, f["calls12"]))
+    assert [compute(m, [cand, base]) for m, _, _ in D18_GATES] == ref
+
+
+@pytest.mark.parametrize("mode,col,bad", D18_GATES)
+def test_d18_gate_sentinels(tmp_path, mode, col, bad):
+    f = _d18_files(tmp_path)
+    assert compute(mode, [f["cand"], f["base"]]) != [bad]
+    a, b = f["a"], f["b"]
+    assert compute(mode, [write(tmp_path / "mc.csv", _rows_k(a, "stride12", 12, drop=("MOT17-05", 11))), f["base"]]) == [bad]
+    assert compute(mode, [f["cand"], write(tmp_path / "mb.csv", _rows_k(b, "stride8", 8, drop=("MOT17-13", 7)))]) == [bad]
+    # a stride12 file as BASE (12 phases where 8 are required) and vice versa
+    assert compute(mode, [f["cand"], write(tmp_path / "b12.csv", _rows_k(b, "stride12", 12))]) == [bad]
+    assert compute(mode, [write(tmp_path / "c8.csv", _rows_k(a, "stride8", 8)), f["base"]]) == [bad]
+    x = _vals18(13, ["MOT17-08"])
+    assert compute(mode, [write(tmp_path / "c8s.csv", _rows_k({**a, **x}, "stride12", 12)),
+                          write(tmp_path / "b8s.csv", _rows_k({**b, **x}, "stride8", 8))]) == [bad]
+    six = {q: v for q, v in a.items() if q != "MOT17-02"}
+    six_b = {q: v for q, v in b.items() if q != "MOT17-02"}
+    assert compute(mode, [write(tmp_path / "c6.csv", _rows_k(six, "stride12", 12)),
+                          write(tmp_path / "b6.csv", _rows_k(six_b, "stride8", 8))]) == [bad]
+    assert compute(mode, [tmp_path / "none.csv", f["base"]]) == [bad]
+
+
+def test_g0044_equals_direct_numpy(tmp_path):
+    f = _d18_files(tmp_path)
+    d = _t18(f)
+    assert len(d) == 7
+    got = compute("G-0044", [f["cand"], f["base"]], cache_ms=f["cm"])
+    assert got == [pytest.approx(float(np.mean(d)), abs=1e-9)]
+
+
+def test_g0044_default_cache_ms_path_is_results_d18_mot17_cache_ms(tmp_path, monkeypatch):
+    f = _d18_files(tmp_path)
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results/d18_mot17_cache_ms.csv").write_text(f["cm"].read_text())
+    monkeypatch.chdir(tmp_path)
+    assert compute("G-0044", [f["cand"], f["base"]]) == compute("G-0044", [f["cand"], f["base"]], cache_ms=f["cm"])
+    assert compute("G-0044", [f["cand"], f["base"]]) != [1e9]
+
+
+def test_g0044_uses_light_frames_and_ignores_base_light_frames(tmp_path):
+    f = _d18_files(tmp_path)
+    base = compute("G-0044", [f["cand"], f["base"]], cache_ms=f["cm"])[0]
+    lf2 = {q: [x + 10 for x in v] for q, v in f["lf"].items()}
+    _timing(f["cand"], f["a"], lf2)
+    more = compute("G-0044", [f["cand"], f["base"]], cache_ms=f["cm"])[0]
+    assert more == pytest.approx(base + 10 * np.mean([f["ms"][q][1] for q in f["a"]]) / 100, abs=1e-9)
+    # a timing file beside BASE is not read
+    _timing(f["base"], f["a"], f["lf"])
+    assert compute("G-0044", [f["cand"], f["base"]], cache_ms=f["cm"]) == [more]
+
+
+def test_g0044_sentinels(tmp_path):
+    f = _d18_files(tmp_path)
+    ok = compute("G-0044", [f["cand"], f["base"]], cache_ms=f["cm"])
+    assert ok != [1e9]
+    args = lambda c=f["cand"], b=f["base"], cm=f["cm"]: compute("G-0044", [c, b], cache_ms=cm)
+    a, b = f["a"], f["b"]
+    assert args(c=write(tmp_path / "mc.csv", _rows_k(a, "stride12", 12, f["calls12"], drop=("MOT17-05", 11)))) == [1e9]
+    assert args(b=write(tmp_path / "mb.csv", _rows_k(b, "stride8", 8, f["calls8"], drop=("MOT17-13", 7)))) == [1e9]
+    # timing: missing job, missing light_frames, missing file
+    _timing(f["cand"], a, f["lf"], drop=("MOT17-09", 4))
+    assert args() == [1e9]
+    jobs = _json.loads(Path(str(f["cand"]) + ".timing.json").read_text())
+    jobs["jobs"].append(dict(schedule="stride12", phase=4, seq="MOT17-09", frames=100))   # no light_frames
+    Path(str(f["cand"]) + ".timing.json").write_text(_json.dumps(jobs))
+    assert args() == [1e9]
+    _timing(f["cand"], a, f["lf"])
+    assert args() == ok
+    _timing(f["cand"], a, {q: [None] * 12 for q in a})
+    assert args() == [1e9]
+    _timing(f["cand"], a, f["lf"])
+    Path(str(f["cand"]) + ".timing.json").unlink()
+    assert args() == [1e9]
+    _timing(f["cand"], a, f["lf"])
+    # cache_ms missing a sequence, or the file missing
+    lines = f["cm"].read_text().splitlines()
+    cm = tmp_path / "cm_short.csv"
+    cm.write_text("\n".join(l for l in lines if not l.startswith("MOT17-10")) + "\n")
+    assert args(cm=cm) == [1e9]
+    assert args(cm=tmp_path / "none.csv") == [1e9]
+    assert args(c=tmp_path / "none.csv") == [1e9]
+
+
+def test_cli_g0041_g0042_g0044_print_value_last(tmp_path, capsys, monkeypatch):
+    f = _d18_files(tmp_path)
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results/d18_mot17_cache_ms.csv").write_text(f["cm"].read_text())
+    monkeypatch.chdir(tmp_path)
+    for mode in ("G-0041", "G-0042", "G-0044"):
+        assert main([mode, str(f["cand"]), str(f["base"])]) == 0
+        assert _last(capsys) == repr(compute(mode, [f["cand"], f["base"]])[0])
+        with pytest.raises(SystemExit):
+            main([mode, str(f["cand"])])
+
+
+def _dev_caches(tmp_path, seqs):
+    rng = np.random.default_rng(41)
+    ms = {}
+    for q in seqs:
+        v = []
+        for d in ("dets", "dets_light"):
+            (tmp_path / d).mkdir(exist_ok=True)
+            arr = rng.uniform(5, 50, 30).astype(np.float32)
+            arr[0] = 9999.0                                      # frame 1 (warm-up) is excluded
+            np.savez(tmp_path / d / f"{q}.npz", ms_per_frame=arr)
+            v.append(float(np.mean(arr[1:].astype(np.float64))))
+        ms[q] = tuple(v)
+    return ms
+
+
+def _dev18(tmp_path, n=45, dh=1.0, di=-1.0, lf_val=3):
+    seqs = [f"v_{i:03d}" for i in range(n)]
+    a, b = _vals14(51, n), _vals14(52, n)
+    a = {q: {"HOTA": [x + dh for x in v["HOTA"]], "MOTA": v["MOTA"],
+             "IDSW": [x + di for x in v["IDSW"]]} for q, v in a.items()}
+    rng = np.random.default_rng(53)
+    calls12 = {q: list(rng.integers(5, 60, 12)) for q in a}
+    calls8 = {q: list(rng.integers(5, 90, 8)) for q in b}
+    lf = {q: [lf_val] * 12 for q in a}
+    cand = write(tmp_path / "cand.csv", _rows_k(a, "stride12", 12, calls12))
+    base = write(tmp_path / "base.csv", _rows_k(b, "stride8", 8, calls8) + _rows_k(b, "stride12", 12, calls12))
+    _timing(cand, a, lf)
+    ms = _dev_caches(tmp_path, seqs)
+    return dict(a=a, b=b, calls12=calls12, calls8=calls8, lf=lf, ms=ms, cand=cand, base=base)
+
+
+def test_proxy_d18_equals_direct_numpy(tmp_path, capsys):
+    f = _dev18(tmp_path)
+    dd, dl = tmp_path / "dets", tmp_path / "dets_light"
+    got = proxy_d18(f["base"], f["cand"], dets_dir=dd, light_dir=dl)
+    d = np.array([np.mean(f["a"][q]["HOTA"]) - np.mean(f["b"][q]["HOTA"][:8]) for q in sorted(f["a"])])
+    idx = np.random.default_rng(20261125).integers(0, 45, size=(10000, 45))
+    assert got[0] == pytest.approx(float(np.percentile(d[idx].mean(axis=1), 2.5)), abs=1e-12)
+    di = np.array([np.mean(f["a"][q]["IDSW"]) - np.mean(f["b"][q]["IDSW"][:8]) for q in sorted(f["a"])])
+    assert got[1] == pytest.approx(float(np.mean(di)), abs=1e-12)
+    tc, tb = [], []
+    for q in sorted(f["a"]):
+        e, l = f["ms"][q]
+        tc.append(np.mean([(f["calls12"][q][p] * e + 3 * l) / 100 for p in range(12)]))
+        tb.append(np.mean([(f["calls8"][q][p] * e) / 100 for p in range(8)]))
+    assert got[2] == pytest.approx(float(np.mean(tc)), abs=1e-9)
+    assert got[3] == pytest.approx(float(np.mean(tb)), abs=1e-9)
+    assert got[4] == pytest.approx(float(np.mean(np.array(tc) - np.array(tb))), abs=1e-9)
+    assert got[5] is bool(got[0] > -1 and got[1] <= 0 and got[4] < 0)
+
+
+def test_proxy_d18_cli_prints_six_lines_pin_ok_last(tmp_path, capsys, monkeypatch):
+    f = _dev18(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "runs/dets").mkdir(parents=True)
+    (tmp_path / "runs/dets_light").mkdir(parents=True)
+    (tmp_path / "runs/dets/sportsmot_train").symlink_to(tmp_path / "dets")
+    (tmp_path / "runs/dets_light/sportsmot_train").symlink_to(tmp_path / "dets_light")
+    got = compute("proxy-d18", [f["base"], f["cand"]])
+    assert main(["proxy-d18", str(f["base"]), str(f["cand"])]) == 0
+    assert capsys.readouterr().out.strip().splitlines() == [
+        f"hota_ci_lower {got[0]!r}", f"idsw_mean {got[1]!r}", f"time_cand {got[2]!r}",
+        f"time_base {got[3]!r}", f"time_diff {got[4]!r}", f"pin_ok {got[5]}"]
+    with pytest.raises(SystemExit):
+        main(["proxy-d18", str(f["base"])])
+
+
+def test_proxy_d18_pin_ok_each_condition(tmp_path):
+    dd, dl = tmp_path / "dets", tmp_path / "dets_light"
+    # light cost zero, so time_diff < 0 depends on calls only: calls12 < calls8 * 8/12 needed; build directly
+    seqs = [f"v_{i:03d}" for i in range(45)]
+    ms = _dev_caches(tmp_path, seqs)
+    b = _vals14(2)
+    base = write(tmp_path / "base.csv", _rows_k(b, "stride8", 8, {q: [10] * 8 for q in b}))
+
+    def pin(dh, di, calls, lf):
+        a = {q: {"HOTA": [x + dh for x in v["HOTA"]], "MOTA": v["MOTA"], "IDSW": [x + di for x in v["IDSW"]]}
+             for q, v in b.items()}
+        cand = write(tmp_path / "c.csv", _rows_k(a, "stride12", 12, {q: [calls] * 12 for q in a}))
+        _timing(cand, a, {q: [lf] * 12 for q in a})
+        return proxy_d18(base, cand, dets_dir=dd, light_dir=dl)
+
+    v = pin(0.0, 0.0, 5, 0)
+    assert v[5] is True and v[4] < 0 and v[0] > -1 and v[1] <= 0
+    assert pin(-3.0, 0.0, 5, 0)[5] is False                 # hota lower bound <= -1
+    assert pin(0.0, 0.5, 5, 0)[5] is False                  # idsw positive
+    assert pin(0.0, 0.0, 10, 0)[5] is False                 # time_diff == 0 when calls equal and no light
+    assert pin(0.0, 0.0, 5, 10_000)[5] is False             # light cost pushes time_diff >= 0
+
+
+def test_proxy_d18_invalid_inputs_give_sentinels(tmp_path):
+    f = _dev18(tmp_path)
+    dd, dl = tmp_path / "dets", tmp_path / "dets_light"
+    want = [-1e9, 1e9, 1e9, 1e9, 1e9, False]
+    miss = write(tmp_path / "m.csv", _rows_k(f["a"], "stride12", 12, f["calls12"], drop=("v_003", 5)))
+    assert proxy_d18(f["base"], miss, dets_dir=dd, light_dir=dl) == want
+    assert proxy_d18(f["base"], tmp_path / "none.csv", dets_dir=dd, light_dir=dl) == want
+    # timing job missing or a cache file missing: HOTA/IDSW still valid, time sentinel, pin False
+    _timing(f["cand"], f["a"], f["lf"], drop=("v_010", 0))
+    v = proxy_d18(f["base"], f["cand"], dets_dir=dd, light_dir=dl)
+    assert v[0] > -1e9 and v[4] == 1e9 and v[5] is False
+    _timing(f["cand"], f["a"], f["lf"])
+    (dd / "v_020.npz").unlink()
+    v = proxy_d18(f["base"], f["cand"], dets_dir=dd, light_dir=dl)
+    assert v[4] == 1e9 and v[5] is False
