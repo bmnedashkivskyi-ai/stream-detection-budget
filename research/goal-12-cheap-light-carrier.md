@@ -115,3 +115,4 @@ within the tested scope).
 
 ## Directions
 <Appended as they open. Each line: date · Design Note path · outcome.>
+- 2026-11-30 · research/designs/2026-11-30-sparse-light-carrier.md · open (D18)

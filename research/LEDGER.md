@@ -2018,3 +2018,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As that Ruling.
 - Evidence: research/goal-12-cheap-light-carrier.md
 - Source: research-cycle step 1.
+
+## 2026-11-30 · Ruling · Goal 12 direction 1 (D18): D10 carrier with the light detector on one fixed frame per interval, against LK stride 8, gated on MOT17 train
+- Decision: Approve the D18 Design Note (research/designs/2026-11-30-sparse-light-carrier.md, OC-141..OC-146): carrier "lights", attempt 01 light_at [6] (one light frame per 12-frame interval); attempts 02/03 keep one light frame; dev pin rule OC-144; gates G-0041 (HOTA > −1), G-0042 (IDSW ≤ 0), G-0043 (detector time below LK stride 8) on MOT17 train.
+- Why: Owner chose "Затвердити, 1 кадр (Recommended)" after the builder check ("Nothing important left").
+- Cost if wrong: One light frame per interval may not hold the quality bars; two would risk the time gate.
+- Evidence: research/designs/2026-11-30-sparse-light-carrier.md; research/decisions-log.md OC-141..OC-146
+- Source: conversation 2026-11-30 (AskUserQuestion).
+
+## 2026-11-30 · Direction-opened · D18 (Goal 12, direction 1 of K = 1): D10 carrier with the light detector on one fixed frame per interval against LK stride 8, gates on MOT17 train
+- Decision: D18 opened under Goal 12; up to 3 dev attempts on SportsMOT train; MOT17 train (second use) only after the pin Ruling.
+- Why: research-cycle step 2; Ruling 2026-11-30 "Goal 12 direction 1 (D18): …".
+- Cost if wrong: As that Ruling.
+- Evidence: research/designs/2026-11-30-sparse-light-carrier.md; research/goal-12-cheap-light-carrier.md
+- Source: research-cycle step 2.

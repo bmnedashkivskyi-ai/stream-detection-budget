@@ -1,6 +1,6 @@
 # Design Note: D10 carrier with the light detector on a fixed sparse set of frames, at stride 12, against LK at stride 8, gated on MOT17 train
 
-Date: 2026-11-30 · Status: draft (calls OC-141..OC-146)
+Date: 2026-11-30 · Status: approved by the owner after one builder-check round (calls OC-141..OC-146)
 Goal: research/goal-12-cheap-light-carrier.md (direction 1 of K = 1, "D18")
 
 ## Hypothesis
