@@ -952,3 +952,76 @@ def test_summarize_timing_copies_sotg_count():
                             "sotg_ambiguous": 4}, 5)
     assert out["sotg_ambiguous"] == 4 and out["sot_updates"] == 10
     assert "sotg_ambiguous" not in summarize_timing({}, 5)
+
+
+# ---- D18: --tracker lights ----
+LIGHTS01 = {"carrier": "lights", "light_model": "mobilenet_v3_large_fpn", "light_score": 0.5,
+            "snap_iou": 0.5, "snap": "replace", "amb_iou": 0.3, "light_at": [6]}
+
+
+def _lights_setup(tmp_path, make_dataset, **kw):
+    seqs, _, cache = _light_setup(tmp_path, make_dataset, **kw)
+    cfg = tmp_path / "lights.json"
+    cfg.write_text(json.dumps(LIGHTS01))
+    return seqs, cfg, cache
+
+
+def _lights_args(tmp_path, seqs, cfg, cache, schedules=("stride12",)):
+    a = _light_args(tmp_path, seqs, cfg, cache, schedules)
+    a[a.index("light")] = "lights"
+    return a
+
+
+def test_lights_runner_smoke_meta_timing_and_fingerprint(tmp_path, make_dataset):
+    import csv
+    seqs, cfg, cache = _lights_setup(tmp_path, make_dataset)
+    assert main(_lights_args(tmp_path, seqs, cfg, cache)) == 0
+    with open(tmp_path / "o.csv", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 2 * 12 and "light_frames" not in rows[0]
+    m = json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert m["tracker"] == "lights"
+    assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+    want = {q: hashlib.sha256((cache / f"{q}.npz").read_bytes()).hexdigest() for q in seqs}
+    assert m["light_dets_sha256"] == want
+    tm = json.loads((tmp_path / "o.csv.timing.json").read_text())
+    assert tm["tracker"] == "lights" and len(tm["jobs"]) == 2 * 12
+    for j in tm["jobs"]:   # 40 frames; calls on frame 1 and 1+p, 13+p, ...; the snap at since 6
+        calls, since, n_due = {1} | set(range(1 + j["phase"], 41, 12)), 0, 0
+        for t in range(1, 41):
+            since = 0 if t in calls else since + 1
+            n_due += t >= 2 and t not in calls and since == 6
+        assert j["light_frames"] == n_due > 0 and 0 <= j["snap_vetoed"] <= j["snap_pairs"]
+    fp = json.loads((tmp_path / "runs.state/fingerprint.json").read_text())
+    assert fp["tracker"] == "lights" and fp["light_dets_sha256"] == want
+    assert main(_lights_args(tmp_path, seqs, cfg, cache) + ["--resume"]) == 0
+
+
+def test_lights_runner_argument_errors(tmp_path, make_dataset):
+    seqs, cfg, cache = _lights_setup(tmp_path, make_dataset)
+    base = _lights_args(tmp_path, seqs, cfg, cache)
+    for drop in ("--light-dets", "--carrier-config"):
+        i = base.index(drop)
+        with pytest.raises(SystemExit):
+            main(base[:i] + base[i + 2:])
+    with pytest.raises(SystemExit):
+        main(_lights_args(tmp_path, seqs, cfg, cache, schedules=("trigger",)))
+    lcfg = tmp_path / "l.json"                   # a light (D10) config is not a lights config
+    lcfg.write_text(json.dumps({k: v for k, v in LIGHTS01.items() if k != "light_at"} | {"carrier": "light"}))
+    with pytest.raises(SystemExit):
+        main(_lights_args(tmp_path, seqs, lcfg, cache))
+    with pytest.raises(SystemExit):              # and a lights config is not a light config
+        main(_light_args(tmp_path, seqs, cfg, cache))
+    assert not (tmp_path / "runs").exists()
+
+
+def test_lights_runner_model_mismatch_before_any_job(tmp_path, make_dataset):
+    seqs, cfg, cache = _lights_setup(tmp_path, make_dataset, model="mobilenet_v3_large_320_fpn")
+    with pytest.raises(RuntimeError, match="model"):
+        main(_lights_args(tmp_path, seqs, cfg, cache))
+
+
+def test_summarize_timing_copies_light_frames():
+    from sdb.run_schedules import summarize_timing
+    assert summarize_timing({"light_frames": 7}, 5)["light_frames"] == 7
+    assert "light_frames" not in summarize_timing({}, 5)
