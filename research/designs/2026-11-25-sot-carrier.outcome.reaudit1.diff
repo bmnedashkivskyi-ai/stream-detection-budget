@@ -1,0 +1,42 @@
+--- research/designs/2026-11-25-sot-carrier.outcome.md (audited)	2026-11-28 07:19:25.946057986 +0000
++++ research/designs/2026-11-25-sot-carrier.outcome.md	2026-11-28 07:19:36.535515495 +0000
+@@ -67,8 +67,8 @@
+ - IDF1: an exploratory +2.70, higher on 40 of 45.
+ - IDSW: an exploratory +4.03, fewer on 16 of 45.
+ 
+-**Attempt 01 against D10:** MOTA was higher on 45 of 45 sequences, and
+-IDSW was fewer on 7 of 45.
++**Attempt 01 against D10:** MOTA was higher on an exploratory 45 of 45
++sequences, and IDSW was fewer on an exploratory 7 of 45.
+ 
+ These dev numbers come from the sequences the configurations were tried on.
+ With 3 configurations run, they are the best of 3 on dev, not a held-out
+@@ -85,9 +85,12 @@
+ **Attempt 02's threshold.**
+ - It froze an exploratory 17.5% of updates.
+ - Across sequences, the share frozen correlated with the IDSW change from
+-  attempt 01 to 02 (an exploratory r = 0.682); the iteration log has the
+-  per-sequence counts.
+-- Where an exploratory 25–40% of updates were frozen, IDSW rose sharply.
++  attempt 01 to 02 (an exploratory r = 0.682, Pearson over the 45
++  sequences; research/diagnostics/d16_frozen_corr.py, output
++  research/diagnostics/d16_frozen_corr_output.txt).
++- On 7 of the 8 sequences where an exploratory 25–40% of updates were
++  frozen, IDSW rose sharply from attempt 01 (by an exploratory +30 to
++  +125).
+ 
+ **Attempt 03 (NanoTrack, no threshold).**
+ - Its mean IDSW difference was an exploratory +4.03, against an exploratory
+@@ -104,7 +107,10 @@
+ - any claim about MOT17;
+ - a claim that the carrier is better or worse than D10 in general;
+ - why the trackers switch identities: the diagnostics above are
+-  exploratory and cover 4 sequences;
++  exploratory: the score diagnostic covers 4 sequences at phase 0, and the
++  frozen-share correlation is across the 45 dev sequences and does not
++  test a cause;
+ - anything about compute: the "sot" arms' mean per-frame carrier time was
+-  an exploratory 333.74 to 432.76 ms, against 68.05 ms for D10, and was not
++  an exploratory 333.74 to 432.76 ms, against an exploratory 68.05 ms for
++  D10, and was not
+   a tested quantity.

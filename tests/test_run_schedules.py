@@ -807,3 +807,148 @@ def test_lightb_runner_model_mismatch_before_any_job(tmp_path, make_dataset):
     with pytest.raises(Exception, match="model"):
         main(_lightb_args(tmp_path, seqs, cfg, cache))
     assert not (tmp_path / "runs").exists()
+
+
+# ---- D16: --tracker sot ----
+SOT01 = {"carrier": "sot", "model": "vit", "min_score": 0.0}
+_SOT_DIR = Path(__file__).resolve().parents[1] / "data/models/sot"
+needs_sot = pytest.mark.skipif(not (_SOT_DIR / "vittrack_2023sep.onnx").is_file(),
+                               reason="data/models/sot model files absent")
+
+
+def _sot_args(tmp_path, seqs, cfg, schedules=("stride12",), extra=()):
+    return ["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+            "--tracker", "sot", "--schedules", *schedules, "--carrier-config", str(cfg),
+            "--runs", str(tmp_path / "runs"), "--out", str(tmp_path / "o.csv"),
+            "--workers", "2", *extra]
+
+
+@needs_sot
+def test_sot_runner_smoke_meta_and_timing(tmp_path, make_dataset):
+    import csv
+    seqs = make_dataset(tmp_path, n_seq=1, n_frames=16)
+    cfg = tmp_path / "sot.json"
+    cfg.write_text(json.dumps(SOT01))
+    assert main(_sot_args(tmp_path, seqs, cfg)) == 0
+    with open(tmp_path / "o.csv", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 12
+    calls = {int(r["phase"]): int(r["calls"]) for r in rows}
+    m = json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert m["tracker"] == "sot"
+    assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+    assert m["sot_model_sha256"] == {
+        "vittrack_2023sep.onnx": "2990f0b7cd44d92afa48cd97db6de7be113fc1d9594fddb74e2725c10478e91d"}
+    assert "light_dets_sha256" not in m
+    from sdb.run_schedules import timing_path
+    tm = json.loads(timing_path(tmp_path / "o.csv").read_text())
+    assert tm["tracker"] == "sot" and len(tm["jobs"]) == 12
+    for j in tm["jobs"]:
+        assert j["sot_updates"] == 3 * 15                 # 3 tracks from frame 1, frames 2..16
+        assert 0 <= j["sot_kept"] <= j["sot_updates"]
+        # one init attempt per kept update and per detection at a call (3 per call frame)
+        assert j["sot_inits"] + j["sot_init_failed"] == 3 * calls[j["phase"]] + j["sot_kept"]
+    assert main(_sot_args(tmp_path, seqs, cfg) + ["--resume"]) == 0
+
+
+@needs_sot
+def test_sot_runner_argument_errors(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1, n_frames=12)
+    cfg = tmp_path / "sot.json"
+    cfg.write_text(json.dumps(SOT01))
+    base = _sot_args(tmp_path, seqs, cfg)
+    i = base.index("--carrier-config")
+    with pytest.raises(SystemExit):
+        main(base[:i] + base[i + 2:])                     # needs --carrier-config
+    with pytest.raises(SystemExit):
+        main(_sot_args(tmp_path, seqs, cfg, extra=("--light-dets", str(tmp_path))))
+    with pytest.raises(SystemExit):
+        main(_sot_args(tmp_path, seqs, cfg, extra=("--flow-cache", str(tmp_path))))
+    with pytest.raises(SystemExit):
+        main(_sot_args(tmp_path, seqs, cfg, schedules=("trigger",)))   # fixed strides only
+    cfg.write_text(json.dumps(SOT01 | {"min_score": 1.0}))
+    with pytest.raises(SystemExit):
+        main(base)
+    cfg.write_text(json.dumps({"carrier": "lkb", "bg_tol": 1.0, "fg_min": 0.25}))
+    with pytest.raises(SystemExit):                       # an lkb config is not a sot config
+        main(base)
+    assert not (tmp_path / "runs").exists()
+
+
+def test_summarize_timing_copies_sot_counts():
+    from sdb.run_schedules import summarize_timing
+    out = summarize_timing({"sot_updates": 10, "sot_kept": 3, "sot_inits": 7, "sot_init_failed": 1}, 5)
+    assert (out["sot_updates"], out["sot_kept"], out["sot_inits"], out["sot_init_failed"]) == (10, 3, 7, 1)
+    assert "sot_updates" not in summarize_timing({}, 5)
+
+
+# ---- D17: --tracker sotg ----
+SOTG01 = {"carrier": "sotg", "model": "nano", "min_score": 0.0, "amb_iou": 0.3}
+
+
+def _sotg_args(tmp_path, seqs, cfg, extra=()):
+    a = _sot_args(tmp_path, seqs, cfg, extra=extra)
+    a[a.index("sot")] = "sotg"
+    return a
+
+
+@needs_sot
+def test_sotg_runner_smoke_meta_and_timing(tmp_path, make_dataset):
+    import csv
+    seqs = make_dataset(tmp_path, n_seq=1, n_frames=16)
+    cfg = tmp_path / "sotg.json"
+    cfg.write_text(json.dumps(SOTG01))
+    assert main(_sotg_args(tmp_path, seqs, cfg)) == 0
+    with open(tmp_path / "o.csv", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 12
+    calls = {int(r["phase"]): int(r["calls"]) for r in rows}
+    m = json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert m["tracker"] == "sotg"
+    assert m["carrier_config_sha256"] == hashlib.sha256(cfg.read_bytes()).hexdigest()
+    assert m["sot_model_sha256"] == {
+        "nanotrack_backbone_sim.onnx": "530bdd0cd00f19afab79a863e71ba71e3312395a5dc9151af675082bdaaa2fc4",
+        "nanotrack_head_sim.onnx": "0d8c0637be849f092cc7236cae02e55c8b9455ebe37ba50601d6115db4247cd9"}
+    assert "light_dets_sha256" not in m
+    from sdb.run_schedules import timing_path
+    tm = json.loads(timing_path(tmp_path / "o.csv").read_text())
+    assert tm["tracker"] == "sotg" and len(tm["jobs"]) == 12
+    for j in tm["jobs"]:
+        assert j["sot_updates"] == 3 * 15
+        assert 0 <= j["sotg_ambiguous"] <= j["sot_updates"]
+        assert (j["sot_inits"] + j["sot_init_failed"]
+                == 3 * calls[j["phase"]] + j["sot_kept"] + j["sotg_ambiguous"])
+    assert main(_sotg_args(tmp_path, seqs, cfg) + ["--resume"]) == 0
+
+
+@needs_sot
+def test_sotg_runner_argument_errors(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1, n_frames=12)
+    cfg = tmp_path / "sotg.json"
+    cfg.write_text(json.dumps(SOTG01))
+    base = _sotg_args(tmp_path, seqs, cfg)
+    i = base.index("--carrier-config")
+    with pytest.raises(SystemExit):
+        main(base[:i] + base[i + 2:])                     # needs --carrier-config
+    with pytest.raises(SystemExit):
+        main(_sotg_args(tmp_path, seqs, cfg, extra=("--light-dets", str(tmp_path))))
+    with pytest.raises(SystemExit):
+        main(_sotg_args(tmp_path, seqs, cfg, extra=("--flow-cache", str(tmp_path))))
+    j = base.index("stride12")
+    with pytest.raises(SystemExit):
+        main(base[:j] + ["trigger"] + base[j + 1:])       # fixed strides only
+    cfg.write_text(json.dumps(SOTG01 | {"amb_iou": 1.0}))
+    with pytest.raises(SystemExit):
+        main(base)
+    cfg.write_text(json.dumps(SOT01))
+    with pytest.raises(SystemExit):                       # a sot config is not a sotg config
+        main(base)
+    assert not (tmp_path / "runs").exists()
+
+
+def test_summarize_timing_copies_sotg_count():
+    from sdb.run_schedules import summarize_timing
+    out = summarize_timing({"sot_updates": 10, "sot_kept": 3, "sot_inits": 7, "sot_init_failed": 1,
+                            "sotg_ambiguous": 4}, 5)
+    assert out["sotg_ambiguous"] == 4 and out["sot_updates"] == 10
+    assert "sotg_ambiguous" not in summarize_timing({}, 5)

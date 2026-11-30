@@ -56,6 +56,18 @@ G-0031 with seed 20261124 (CAND = the lightb file, BASE = the D10 light-carrier 
 proxy-d15 BASE CAND (dev; note the order) prints "hota_ci_lower", "mota_mean", "idsw_mean" (the
 G-0032, G-0033, G-0034 values of CAND against BASE, sentinels on invalid files) and
 "pin_ok True|False" last: hota_ci_lower > 0 and mota_mean > 0 and idsw_mean <= 0 (OC-118).
+D16 (research/gates/G-0035.toml..G-0037.toml): G-0035, G-0036, G-0037 CAND BASE (CAND = the sot file,
+BASE = the D10 light-carrier file, MOT17 train) take per sequence the mean of HOTA, MOTA, IDSW over the
+12 stride12 rows (phases 0..11) of CAND minus that of BASE (other schedules ignored); value = the mean of
+these differences over the sequences sorted by name (no resampling). Both files must have exactly the 7
+sequences MOT17-02, -04, -05, -09, -10, -11, -13, else -1000000000.0 (G-0035, G-0036) or +1000000000.0
+(G-0037). proxy-d16 BASE CAND (dev, 45 SportsMOT train sequences; note the order) prints
+"hota_ci_lower" (2.5th percentile of 10000 bootstrap means of the HOTA differences, seed 20261125),
+"mota_mean", "idsw_mean" (sentinels on invalid files, as G-0032..G-0034) and "pin_ok True|False" last:
+hota_ci_lower > 0 and mota_mean > 0 and idsw_mean <= 0.
+D17 (research/gates/G-0038.toml..G-0040.toml): G-0038, G-0039, G-0040 CAND BASE are G-0035, G-0036,
+G-0037 (CAND = the sotg file, BASE = the D10 light-carrier file, MOT17 train); the dev pin check is
+proxy-d16 BASE CAND (same rule and seed).
 """
 from __future__ import annotations
 
@@ -298,9 +310,47 @@ def proxy_d15(base_path, cand_path) -> list:
     return [h, m, i, bool(h > 0 and m > 0 and i <= 0)]
 
 
+# D16 (research/gates/G-0035.toml..G-0037.toml): sot - D10 light carrier, stride12 vs stride12, on the
+# 7 MOT17 train sequences, mean differences (no resampling); proxy-d16 on dev with seed 20261125
+SEED_D16 = 20261125
+D16_SEQS = ["MOT17-02", "MOT17-04", "MOT17-05", "MOT17-09", "MOT17-10", "MOT17-11", "MOT17-13"]
+D16_GATES = {"G-0035": ("HOTA", BAD), "G-0036": ("MOTA", BAD), "G-0037": ("IDSW", BAD_HI)}
+
+
+def proxy_d16(base_path, cand_path) -> list:
+    """[hota_ci_lower, mota_mean, idsw_mean, pin_ok] on dev: per-sequence 12-phase stride12 mean of CAND
+    minus BASE over exactly 45 sequences (the same set); HOTA: bootstrap 2.5th percentile (seed
+    20261125), MOTA and IDSW: means; sentinels on invalid files (so pin_ok False)."""
+    vals = []
+    for col, bad in (("HOTA", BAD), ("MOTA", BAD), ("IDSW", BAD_HI)):
+        got = _d14_diffs(cand_path, base_path, col)
+        if got is None or len(got[0]) != 45:
+            vals.append(bad)
+        else:
+            vals.append(_ci_lower(got[1], SEED_D16) if col == "HOTA" else float(np.mean(got[1])))
+    h, m, i = vals
+    return [h, m, i, bool(h > 0 and m > 0 and i <= 0)]
+
+
+# D17 (research/gates/G-0038.toml..G-0040.toml): sotg - D10 light carrier, as D16 (same sequences, rule)
+D17_GATES = {"G-0038": D16_GATES["G-0035"], "G-0039": D16_GATES["G-0036"], "G-0040": D16_GATES["G-0037"]}
+
+
 def compute(mode: str, paths) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
-    and proxy-d8 (mean diff, CI lower bound); proxy-d15: three floats and pin_ok."""
+    and proxy-d8 (mean diff, CI lower bound); proxy-d15, proxy-d16: three floats and pin_ok."""
+    if mode in D16_GATES or mode in D17_GATES:
+        if len(paths) != 2:
+            raise ValueError(f"{mode} needs two CSVs")
+        col, bad = (D16_GATES | D17_GATES)[mode]
+        got = _d14_diffs(paths[0], paths[1], col)
+        if got is None or got[0] != D16_SEQS:
+            return [bad]
+        return [float(np.mean(got[1]))]
+    if mode == "proxy-d16":
+        if len(paths) != 2:
+            raise ValueError(f"{mode} needs two CSVs")
+        return proxy_d16(paths[0], paths[1])
     if mode in D15_GATES:
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
@@ -436,7 +486,8 @@ def main(argv=None) -> int:
                                     "G-0018", "G-0019", "proxy-d10", "G-0020", "G-0021", "G-0022",
                                     "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                                     "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
-                                    "proxy-d11", "proxy-d15", "proxy", "proxy-s8", "proxy-d8", "validity"])
+                                    "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
+                                    "proxy-d11", "proxy-d15", "proxy-d16", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
     ap.add_argument("--sha", help="validity: expected trigger config sha256")
@@ -447,7 +498,8 @@ def main(argv=None) -> int:
     if a.mode in ("G-0016", "G-0017", "G-0018", "G-0019", "G-0020", "G-0021", "G-0022",
                   "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                   "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
-                  "proxy-d8", "proxy-d10", "proxy-d11", "proxy-d15"):
+                  "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
+                  "proxy-d8", "proxy-d10", "proxy-d11", "proxy-d15", "proxy-d16"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
     elif a.mode.startswith("G-") and len(a.csv) != 1:
@@ -489,7 +541,7 @@ def main(argv=None) -> int:
         print(f"pin_ok {got[6]}")
         return 0
     v = compute(a.mode, a.csv)
-    if a.mode == "proxy-d15":
+    if a.mode in ("proxy-d15", "proxy-d16"):
         print(f"hota_ci_lower {v[0]!r}")
         print(f"mota_mean {v[1]!r}")
         print(f"idsw_mean {v[2]!r}")

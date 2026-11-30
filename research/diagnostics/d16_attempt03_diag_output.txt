@@ -1,0 +1,13 @@
+n sequences 45
+| arm | HOTA | DetA | AssA | MOTA | IDF1 | IDSW |
+| D10 (dev base) | 25.51 | 21.34 | 32.62 | -248.36 | 23.85 | 74.56 |
+| sot attempt 03 | 27.21 | 21.73 | 35.80 | -242.99 | 26.54 | 78.59 |
+diff HOTA mean +1.698 median +1.656 better on 39/45
+diff DetA mean +0.383 median +0.286 better on 38/45
+diff AssA mean +3.176 median +3.360 better on 38/45
+diff MOTA mean +5.377 median +4.248 better on 45/45
+diff IDF1 mean +2.695 median +1.793 better on 40/45
+diff IDSW mean +4.028 median +3.167 better on 16/45
+sot_updates 21024961 sot_kept 0 (0.0000) sot_inits 1262708 sot_init_failed 0
+flow_ms_mean mean: base 68.05 attempt 352.60
+largest IDSW increases: v_2j7kLB-vEEk_c009 +35.00 (base 319.58), v_1LwtoLPw2TU_c014 +22.75 (base 45.42), v_HdiyOtliFiw_c010 +18.08 (base 142.42), v_dChHNGIfm4Y_c003 +16.58 (base 26.75), v_CW0mQbgYIF4_c004 +16.33 (base 37.50)

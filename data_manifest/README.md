@@ -346,3 +346,39 @@ Derived, not in git: cached detections `runs/dets/<split>/<seq>.npz`
     - v_i2_L4qquVg0_c007.npz fe3bea283f11262fd032a5228b748a33b98a2b76c90effa6717f4fcb21849478
     - v_i2_L4qquVg0_c009.npz e98b67f54b1fbb219519a044c5dd9a4fe27b7c62737f44ad93e9b4265d797626
     - v_i2_L4qquVg0_c010.npz 09fef17e07ed6b30d48cf9ab52e660d14dd7bcc4ff4123578cf857b2277fd0ba
+
+## MOT17 train (D16 gate data, G-0035..G-0037; first use)
+
+- Source: data/raw/mot17/MOT17.zip from https://motchallenge.net/data/MOT17.zip, 5,860,214,001 bytes, sha256 7b486bb2af5cfedbfabc020511ff933a3edbf12182ce4985eec1a210f20f9e06 (downloaded 2026-11-25).
+- Layout: data/mot17/train/MOT17-NN/{img1, gt/gt.txt, seqinfo.ini} from the FRCNN copy by scripts/mot17_prepare.sh (2026-11-25); the DPM, FRCNN and SDP copies' img1 files and gt.txt were byte-equal for all 7 sequences (5,316 frames).
+- gt.txt sha256:
+  - MOT17-02 2e3ecb488da8886d3200d402b2b08890c6d2879923839444e9b74fa43a551440
+  - MOT17-04 f8cfbe36ef38a2e1857d7ebfe7d754b2355a3ffb9e1f9cedea435e86e4fbc948
+  - MOT17-05 ed74c54176b21b38cb690eda79a4755cf16e4c4a9ca2f019b0ba8904636174f5
+  - MOT17-09 592f0d5b519c03b35bb1578c33d726460f63abb91ea0c515f87e8d6d76be001d
+  - MOT17-10 f8cca05d98fa36d8b6f2b807e03d32407d00d40299d679e4da320e42862677c0
+  - MOT17-11 4952d6e4efc705c90688e434fd138a55ada2c0d5f576ba3847ee102fc18aff93
+  - MOT17-13 4827603ef87bbd61123cb4c5f194b3bf23531bd78ed9cd916084e53dca998013
+- Caches by scripts/d16_caches.sh (2026-11-25), each computed twice (A, B in *_check) and matched by sdb.compare_dets (max box and score difference 0.0). Lines below are read by scripts/d16_mot17.sh (format: sha256, two spaces, path):
+
+```
+04a86ad735d69d7b67d4d76e661421aaa22d879fb0976f6203c0f68df8b9a216  runs/dets/mot17_train/MOT17-02.npz
+9a6861f1ffda5d01397ac88bc2c48a241b80bd4ca953f7565a88b2a9b1f652d2  runs/dets/mot17_train/MOT17-04.npz
+510947acf2698d92f8dbf95b0ec8f067fa37700cd0f0d7b0f18f214b1babecc9  runs/dets/mot17_train/MOT17-05.npz
+1a3db1ceca338b06c66998ec5a85669619bebae41803156d745712204d191568  runs/dets/mot17_train/MOT17-09.npz
+35af013b7e7a35170a335a69221464684aa5ae82d9869ee4c4919b7fe5ce8615  runs/dets/mot17_train/MOT17-10.npz
+94165344c16c11f4115d1e31e56010c3e6991893463838825dbd1ab2902545c2  runs/dets/mot17_train/MOT17-11.npz
+bed281bc0e22b87583235b64d6f8a8549804fcd0792ffb3d3724c8a64f0766b5  runs/dets/mot17_train/MOT17-13.npz
+b40710f187657387161f5df2b033663e4985d91820ffa5f4507eccfeb4a5e41c  runs/dets_light/mot17_train/MOT17-02.npz
+4bfee59d22bcb16ca8ea16c783c83e563718704529923d955678d4bc7b02bf77  runs/dets_light/mot17_train/MOT17-04.npz
+b0a71c271c2ae842633709113cf1460399e902e1508373f9c8d9415bf65bd275  runs/dets_light/mot17_train/MOT17-05.npz
+a2bd06d3a09a9aac47125d2aecd6b4015a6063cf72aba95f785fec47266e1640  runs/dets_light/mot17_train/MOT17-09.npz
+e4c1258088c88e496efade452c47228cec5f9f0b5e0f67dec8f1dada36608b88  runs/dets_light/mot17_train/MOT17-10.npz
+6a21e4c937d202cc849bd9327e2beba730ffe7f05a419964a5a5bea2f95393fd  runs/dets_light/mot17_train/MOT17-11.npz
+5c0f7afcca86045ad406e3b1b96a244f0895ded6a7d1619cb506f1b1830bcc3d  runs/dets_light/mot17_train/MOT17-13.npz
+```
+
+## Single-object tracker models (D16 carrier "sot", git-ignored, pinned in sdb/track.py)
+
+- data/models/sot/vittrack_2023sep.onnx 2990f0b7cd44d92afa48cd97db6de7be113fc1d9594fddb74e2725c10478e91d (opencv_zoo, media.githubusercontent.com/media/opencv/opencv_zoo/main/models/object_tracking_vittrack/)
+- data/models/sot/nanotrack_backbone_sim.onnx 530bdd0cd00f19afab79a863e71ba71e3312395a5dc9151af675082bdaaa2fc4 and nanotrack_head_sim.onnx 0d8c0637be849f092cc7236cae02e55c8b9455ebe37ba50601d6115db4247cd9 (raw.githubusercontent.com/HonglinChu/SiamTrackers/master/NanoTrack/models/nanotrackv2/)

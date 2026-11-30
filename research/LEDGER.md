@@ -1666,3 +1666,320 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A later bound change in one parser may not reach lightb.
 - Evidence: sdb/track.py parse_lightb_config; commit c5146eb
 - Source: plan docs/superpowers/plans/2026-11-24-d15-masked-lk-light.md SDD ledger, quoted: "Task 1: parked — minor 4 (parse_lightb_config repeats ~12 bound checks of the light and lkb parsers) — Ruling: keep; refactoring the existing parsers would touch the light/lkb paths guarded by golden tests — costs: a later bound change may not reach lightb."
+
+## 2026-11-25 · Ruling · Goal 11: learned single-object tracker per track vs the D10 light carrier at stride 12, three gates on MOT17 train (first use)
+- Decision: Goal 11 asks whether a carrier built on a learned single-object tracker per track (OpenCV TrackerVit or TrackerNano, template reset at each detector call) carries boxes better than the D10 carrier (configs/d10_attempt01.json) at the same fixed stride of 12. Baseline: the D10 carrier at stride 12, run on the gate data at the same commit. Gate data: MOT17 train, 7 videos with public ground truth (first use; download and caches before any gate run). Gates, per-sequence 12-phase mean candidate − 12-phase mean D10: mean HOTA difference > 0; mean MOTA difference > 0; mean IDSW difference ≤ 0; 95% paired bootstrap CIs and DetA reported, not gated. K = 1, M = 3, up to 3 dev attempts on SportsMOT train, no GPU training, to 2026-12-05 with the MOT17 set-up included.
+- Why: Owner chose "так з показаних висновків це накращий варіант" for candidate 1 (single-object tracker per track, gated on MOT17), then "MOT17 train, 7 відео (Recommended)", "Переносник D10 (Recommended)", "HOTA>0, MOTA>0, IDSW≤0 (Recommended)" (with 7 videos the HOTA gate is a mean, not a CI bound) and "K=1, 3 спроби, до 2026-12-05 (Recommended)". M = 3 is the template default; the owner was not asked about M (with K = 1 the concept review comes at K).
+- Cost if wrong: Gates on 7 videos are weak: a mean above 0 can sit inside the noise. Dev (SportsMOT) and gate (MOT17) differ in domain, so a pinned configuration may not transfer.
+- Evidence: research/goal-11-sot-carrier.md
+- Source: conversation 2026-11-25.
+
+## 2026-11-25 · Ruling · claim-audit: research/goal-11-sot-carrier.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, working tree). No ORPHAN, no TOO BROAD. Non-blocking note: "the −0.156 is the CI lower bound, and the clause does not say so" (read only) — kept: the clause names G-0032, whose metric is the CI lower bound.
+- Why: Auditor, quoted: "the outcome note says the same ('no detected HOTA difference', CI [−0.156, +0.232]); OK".
+- Cost if wrong: None for the record.
+- Evidence: research/goal-11-sot-carrier.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-11-25.
+
+## 2026-11-25 · Goal-opened · A learned single-object tracker per track vs the D10 light carrier at fixed stride 12, gates on MOT17 train
+- Decision: Open Goal 11 with K = 1, M = 3, up to 3 dev attempts on SportsMOT train, gates on MOT17 train (7 videos, first use), no GPU training, to 2026-12-05.
+- Why: The Ruling 2026-11-25 "Goal 11: learned single-object tracker per track vs the D10 light carrier at stride 12, three gates on MOT17 train (first use)".
+- Cost if wrong: As in that Ruling.
+- Evidence: research/goal-11-sot-carrier.md
+- Source: conversation 2026-11-25.
+
+## 2026-11-25 · Ruling · Goal 11 direction 1 (D16): one OpenCV single-object tracker per track as the carrier, against D10 at stride 12, gated on MOT17 train
+- Decision: Approve the D16 Design Note research/designs/2026-11-25-sot-carrier.md: carrier "sot" (one OpenCV tracker per track, template reset at each call, rejected updates freeze the box and re-initialise the tracker on it), no light detector; attempt 01 model "vit", min_score 0.0; dev pin rule HOTA CI lower bound > 0 (seed 20261125), mean MOTA > 0, mean IDSW ≤ 0 against results/d15_dev_d10.csv; gates G-0035..G-0037 (means) on MOT17 train; calls OC-120..OC-130.
+- Why: Owner chose "Затвердити (Recommended)" for the Design Note and "VitTrack (Recommended)" for attempt 01 (about 34 h per dev attempt against 15 h for NanoTrack).
+- Cost if wrong: Three Vit attempts take about 102 h of the calendar to 2026-12-05; a change of rule is a new direction.
+- Evidence: research/designs/2026-11-25-sot-carrier.md; research/decisions-log.md OC-120..OC-130
+- Source: conversation 2026-11-25 (AskUserQuestion).
+
+## 2026-11-25 · Direction-opened · D16 (Goal 11, direction 1 of K = 1): single-object tracker per track against the D10 carrier at stride 12, gates on MOT17 train
+- Decision: Open D16 as written in its Design Note; iteration budget up to 3 dev attempts on SportsMOT train; gates G-0035..G-0037 committed with the plan before any dev or MOT17 run.
+- Why: Ruling above.
+- Cost if wrong: Goal 11's only direction (K = 1).
+- Evidence: research/designs/2026-11-25-sot-carrier.md
+- Source: conversation 2026-11-25.
+
+## 2026-11-25 · Gate-committed · G-0035 D16: mean per-sequence HOTA difference of sot stride 12 - D10 light carrier stride 12 > 0 on MOT17 train
+- Decision: Commit G-0035 before any D16 run: per MOT17 train sequence (7 videos), 12-phase mean HOTA of the sot arm minus that of the D10 arm; mean difference > 0; no resampling (CIs reported, not gated).
+- Why: Owner Ruling 2026-11-25 "Goal 11: learned single-object tracker per track vs the D10 light carrier at stride 12, three gates on MOT17 train (first use)".
+- Cost if wrong: A mean over 7 videos above 0 can sit inside the noise; the dev pin rule (CI bound on 45 sequences) and the reported CIs carry the noise check.
+- Evidence: research/gates/G-0035.toml @ 5f048f7896d4 sha256:a153c0b6f49c9187459316aee40095af429322d233075497fdd3827ce01514df
+- Source: research-gate §2, 2026-11-25.
+
+## 2026-11-25 · Gate-committed · G-0036 D16: mean per-sequence MOTA difference of sot stride 12 - D10 light carrier stride 12 > 0 on MOT17 train
+- Decision: Commit G-0036 before any D16 run: the same per-sequence 12-phase means of MOTA; mean difference > 0.
+- Why: Owner Ruling 2026-11-25 as for G-0035.
+- Cost if wrong: As for G-0035.
+- Evidence: research/gates/G-0036.toml @ 5f048f7896d4 sha256:75428615ad100fca6ab9e52eb7f1c08e1600755f7f5cb3c0909335a53d8342a6
+- Source: research-gate §2, 2026-11-25.
+
+## 2026-11-25 · Gate-committed · G-0037 D16: mean per-sequence IDSW difference of sot stride 12 - D10 light carrier stride 12 <= 0 on MOT17 train
+- Decision: Commit G-0037 before any D16 run: the same per-sequence 12-phase means of IDSW; mean difference <= 0.
+- Why: Owner Ruling 2026-11-25 as for G-0035.
+- Cost if wrong: As for G-0035.
+- Evidence: research/gates/G-0037.toml @ 5f048f7896d4 sha256:1b199b45c042042e72faf11ed6a54653f2cc2f986dd2c411c3775fe634d570e0
+- Source: research-gate §2, 2026-11-25.
+
+## 2026-11-27 · Ruling · D16 attempt 03: NanoTrack without a threshold (one change against attempt 01)
+- Decision: Run the last D16 dev attempt with configs/d16_attempt03.json (model nano, min_score 0.0): a change of the model only against attempt 01; attempt 02's threshold is dropped.
+- Why: Owner chose "NanoTrack, без порогу (Recommended)" after attempts 01 (pin_ok False on IDSW, +15.09814814814815) and 02 (pin_ok False, HOTA CI lower bound −1.496527825651311, IDSW +15.475925925925928) (research/designs/2026-11-25-sot-carrier.iterations.md).
+- Cost if wrong: The last of the 3 attempts; a failure closes D16 negative without a MOT17 run.
+- Evidence: research/decisions-log.md OC-134; research/diagnostics/d16_attempt02_diag_output.txt
+- Source: conversation 2026-11-27 (AskUserQuestion).
+
+## 2026-11-28 · Direction-closed · D16 (Goal 11, direction 1): negative on the dev pin rule
+- Decision: Close D16 negative: 3 of 3 dev attempts on SportsMOT train, none met the pin rule; each failed the IDSW condition (proxy-d16 idsw_mean 15.09814814814815, 15.475925925925928, 4.0277777777777795, exploratory dev); no configuration pinned; G-0035, G-0036 and G-0037 stay committed without a [result]; MOT17 train was not used by D16. Goal 11 has reached K = 1.
+- Why: Design Note pin rule ("Three attempts without a pass: Direction-closed negative, no MOT17 run, then the Goal 11 concept review"); research-cycle step 4 (budget spent).
+- Cost if wrong: Goal 11's only direction closed without a gate run.
+- Evidence: research/designs/2026-11-25-sot-carrier.iterations.md; results/d16_dev_attempt01.csv, results/d16_dev_attempt02.csv, results/d16_dev_attempt03.csv @ 290a051
+- Source: research-cycle step 4, 2026-11-28.
+
+## 2026-11-28 · Ruling · claim-audit: research/designs/2026-11-25-sot-carrier.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). Findings: ORPHAN "Attempt 01 against D10: MOTA was higher on 45 of 45 sequences, and IDSW was fewer on 7 of 45." — "they come from an exploratory result and carry no label in their own clause" (verified by running); ORPHAN "against 68.05 ms for D10" — "the 'an exploratory' covers only the sot range" (verified by running); TOO BROAD "(an exploratory r = 0.682); the iteration log has the per-sequence counts" — "the pointer is wrong … cite a committed command that prints them" (verified by running); TOO BROAD "Where an exploratory 25–40% of updates were frozen, IDSW rose sharply." — "On 7 of the 8 sequences where an exploratory 25–40% of updates were frozen, IDSW rose sharply from attempt 01 (by an exploratory +30 to +125)." (verified by running); TOO BROAD "the diagnostics above are exploratory and cover 4 sequences" — "the score diagnostic covers 4 sequences at phase 0, and the frozen-share correlation is across the 45 dev sequences and does not test a cause" (read only). All other numbers and claims OK.
+- Why: Auditor, quoted: "A number from … a result the Ledger marks exploratory, is an ORPHAN unless labelled as such in its own clause".
+- Cost if wrong: None: all five are applied as the auditor worded them; the auditor's correlation script is committed as research/diagnostics/d16_frozen_corr.py with its output (r = 0.6820127265924826). Diff research/designs/2026-11-25-sot-carrier.outcome.reaudit1.diff goes to a scoped re-audit.
+- Evidence: research/designs/2026-11-25-sot-carrier.outcome.reaudit1.diff; research/diagnostics/d16_frozen_corr_output.txt
+- Source: claim-audit, fresh subagent (opus), 2026-11-28.
+
+## 2026-11-28 · Ruling · claim-audit: research/designs/2026-11-25-sot-carrier.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/designs/2026-11-25-sot-carrier.outcome.reaudit1.diff; previous findings: 2026-11-28 · Ruling · claim-audit: research/designs/2026-11-25-sot-carrier.outcome.md — blocking). All five previous findings resolved; no new finding. Note: "research/diagnostics/d16_frozen_corr.py and d16_frozen_corr_output.txt are untracked … they need to be committed with it" — committed with the note.
+- Why: Auditor, quoted: "the sentence now names the committed script and its output file, and says the test is Pearson over the 45 sequences."
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-11-25-sot-carrier.outcome.md; research/designs/2026-11-25-sot-carrier.outcome.reaudit1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-28.
+
+## 2026-11-28 · Concept-review · Goal 11 after D16 (K = 1 reached)
+- Decision: Concept review of Goal 11 at K = 1. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: The one direction closed negative on the dev pin rule after 3 of 3 attempts; each failed the IDSW condition (exploratory dev idsw_mean 15.09814814814815, 15.475925925925928, 4.0277777777777795) while attempts 01 and 03 held the HOTA and MOTA conditions (outcome note research/designs/2026-11-25-sot-carrier.outcome.md, claim audit clear). G-0035..G-0037 have no [result]; MOT17 train has not been used. Calendar budget runs to 2026-12-05.
+- Cost if wrong: Continuing needs a K raise and a new direction (designed around the IDSW failure) within the calendar; MOT17 stays unused either way unless a direction is pinned.
+- Evidence: research/goal-11-sot-carrier.md; research/designs/2026-11-25-sot-carrier.iterations.md; the outcome note above.
+- Source: research-cycle step 8.
+
+## 2026-11-28 · Ruling · Goal 11 concept review: continue, K raised to 2
+- Decision: Continue Goal 11 with K = 2 (M = 3, calendar to 2026-12-05 unchanged). The next direction (D17) builds on D16 attempt 03 (NanoTrack) and is designed around D16's negative: every attempt failed the IDSW condition (more identity switches than D10).
+- Why: Owner chose "Продовжити, K=2 (Recommended)" at the Concept-review 2026-11-28 "Goal 11 after D16 (K = 1 reached)".
+- Cost if wrong: A second direction on the same question; the dev data (SportsMOT train) has now seen 3 D16 configurations; the calendar to 2026-12-05 holds about 3 attempts of 21 h back to back.
+- Evidence: research/goal-11-sot-carrier.md; research/designs/2026-11-25-sot-carrier.outcome.md
+- Source: conversation 2026-11-28 (AskUserQuestion).
+
+## 2026-11-28 · Ruling · D17 attempt budget: up to 3 dev attempts
+- Decision: D17 gets up to 3 dev attempts on SportsMOT train, in addition to D16's 3 (the Goal 11 note's "up to 3 dev attempts" was spent by D16). The Orchestrator chooses the one change for attempts 02 and 03 against the attempt just before, logged before the run, without waiting (OC-140). Calendar to 2026-12-05 unchanged.
+- Why: Owner chose "До 3 спроб (Recommended)" after the builder check found the Goal budget spent.
+- Cost if wrong: Up to 6 configurations in total on the same 45 dev sequences; three 21 h attempts and the MOT17 run fit by 2026-12-05 only back to back.
+- Evidence: research/goal-11-sot-carrier.md; research/decisions-log.md OC-140
+- Source: conversation 2026-11-28 (AskUserQuestion).
+
+## 2026-11-28 · Ruling · Goal 11 direction 2 (D17): NanoTrack per track with an ambiguity fallback to LK, against D10 at stride 12, gated on MOT17 train
+- Decision: Approve the D17 Design Note research/designs/2026-11-28-gated-sot-carrier.md: carrier "sotg" (as "sot"; a track whose updated box overlaps another track's at IoU ≥ amb_iou takes the plain LK step and its tracker is re-initialised on it); attempt 01 nano, min_score 0.0, amb_iou 0.3; pin rule as D16 against results/d15_dev_d10.csv; gates G-0038..G-0040 (means) on MOT17 train; calls OC-135..OC-140.
+- Why: Owner chose "Затвердити (Recommended)". Designed around D16's negative (every attempt failed the IDSW condition; research/diagnostics/d17_overlap_diag_output.txt).
+- Cost if wrong: Goal 11's last direction (K = 2).
+- Evidence: research/designs/2026-11-28-gated-sot-carrier.md; research/decisions-log.md OC-135..OC-140
+- Source: conversation 2026-11-28 (AskUserQuestion).
+
+## 2026-11-28 · Direction-opened · D17 (Goal 11, direction 2 of K = 2): NanoTrack per track with an ambiguity fallback to LK against the D10 carrier at stride 12, gates on MOT17 train
+- Decision: Open D17 as written in its Design Note; up to 3 dev attempts on SportsMOT train; gates G-0038..G-0040 committed with the plan before any dev or MOT17 run.
+- Why: Rulings above.
+- Cost if wrong: Goal 11's last direction.
+- Evidence: research/designs/2026-11-28-gated-sot-carrier.md
+- Source: conversation 2026-11-28.
+
+## 2026-11-28 · Gate-committed · G-0038 D17: mean per-sequence HOTA difference of sotg stride 12 - D10 light carrier stride 12 > 0 on MOT17 train
+- Decision: Commit G-0038 before any D17 run: per MOT17 train sequence (7 videos), 12-phase mean HOTA of the sotg arm minus that of the D10 arm; mean difference > 0; no resampling (CIs reported, not gated).
+- Why: Owner Ruling 2026-11-25 "Goal 11: learned single-object tracker per track vs the D10 light carrier at stride 12, three gates on MOT17 train (first use)"; Ruling 2026-11-28 "Goal 11 direction 2 (D17): …".
+- Cost if wrong: As for G-0035: a mean over 7 videos above 0 can sit inside the noise.
+- Evidence: research/gates/G-0038.toml @ 138536a0a081 sha256:8649728f17cbc2a66667d1469355679b336eac649332216c13a5c8bcf2a17f68
+- Source: research-gate §2, 2026-11-28.
+
+## 2026-11-28 · Gate-committed · G-0039 D17: mean per-sequence MOTA difference of sotg stride 12 - D10 light carrier stride 12 > 0 on MOT17 train
+- Decision: Commit G-0039 before any D17 run: the same per-sequence 12-phase means of MOTA; mean difference > 0.
+- Why: As for G-0038.
+- Cost if wrong: As for G-0038.
+- Evidence: research/gates/G-0039.toml @ 138536a0a081 sha256:8d5781b7227d51cc2c0a787876131ea4c3f071ba79ec465a92a61c30ec69ea03
+- Source: research-gate §2, 2026-11-28.
+
+## 2026-11-28 · Gate-committed · G-0040 D17: mean per-sequence IDSW difference of sotg stride 12 - D10 light carrier stride 12 <= 0 on MOT17 train
+- Decision: Commit G-0040 before any D17 run: the same per-sequence 12-phase means of IDSW; mean difference <= 0.
+- Why: As for G-0038.
+- Cost if wrong: As for G-0038.
+- Evidence: research/gates/G-0040.toml @ 138536a0a081 sha256:73f83f6be3318612ce8518a6d95a5391d9d0e3c8d82012dc4aa2945d1982891f
+- Source: research-gate §2, 2026-11-28.
+
+## 2026-11-30 · Ruling · D17: configs/d17_attempt01.json pinned for G-0038, G-0039 and G-0040
+- Decision: Pin configs/d17_attempt01.json (sha256 c48db0cddff575fcd90d121b61d09d90e279476f8b87191044cdeac9d993536d; carrier sotg, model nano, min_score 0.0, amb_iou 0.3) with the sdb/ of commit f770b2d56b1f983b6c131995ad92cec85ffeeb07 (the D17 attempt 01 run) for the MOT17 train run of G-0038, G-0039 and G-0040 (scripts/d17_mot17.sh 01). Attempts 02 and 03 are not run.
+- Why: The Design Note's pin rule (research/designs/2026-11-28-gated-sot-carrier.md, as D16 OC-124; Orchestrator records it, OC-130/OC-138): `python -m sdb.gate_stats proxy-d16 results/d15_dev_d10.csv results/d17_dev_attempt01.csv` printed "pin_ok True" on SportsMOT train (dev).
+- Cost if wrong: MOT17 train (first use) is spent on this configuration; it is the first of up to 3 D17 attempts, after 3 D16 configurations on the same dev sequences.
+- Evidence: results/d17_dev_attempt01.csv.meta.json (git_commit f770b2d56b1f983b6c131995ad92cec85ffeeb07, carrier_config_sha256 as above); research/designs/2026-11-28-gated-sot-carrier.iterations.md
+- Source: plan docs/superpowers/plans/2026-11-28-d17-gated-sot-carrier.md Task 3.
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-11-sot-carrier.md (concept review 1) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-11-sot-carrier.concept1.diff; previous findings: 2026-11-25 · Ruling · claim-audit: research/goal-11-sot-carrier.md — clear). The touched lines (K raised to 2, D17 attempt budget, D16 closed line, D17 open line) OK; previous findings resolved. No finding.
+- Why: Auditor, quoted: "Stop-rule edits (K raised to 2; budget extended for D17) → tested: restate owner Rulings, no finding made; OK" and "the diff makes no pass/fail statement about them".
+- Cost if wrong: None for the record.
+- Evidence: research/goal-11-sot-carrier.concept1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30; clears the pending results event "Goal 11 after D16 (K = 1 reached)".
+
+## 2026-11-30 · Gate-evaluated · G-0038 D17: mean per-sequence HOTA difference of sotg stride 12 - D10 light carrier stride 12 > 0 on MOT17 train — passed
+- Decision: G-0038 value 0.5449623670397291 against the bar > 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0038 results/d17_mot17_sotg.csv results/d17_mot17_d10.csv`; blind recompute (fresh subagent, one brief for G-0038..G-0040) gave 0.5449623670397296 (research/gates/cmds/G-0038_blind.py).
+- Why: on_pass: "with the other two of G-0038/G-0039/G-0040: results-critique, claim audit, then report D17 (Goal 11 direction 2) within its scope; a pass of only some is reported as such". Blind brief, quoted: "Blind recompute of three gate values. ... For each gate below, write your own Python script at the given path, using only the raw files named in the metric text (do not import from the repository's sdb package, do not read any other file in research/). Each script must print the value last, on its own line, at full precision" followed by each gate's metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to 5e-16 (floating-point summation order), not to full precision; the verdict does not change at that margin.
+- Evidence: research/gates/G-0038.toml [result]; research/gates/cmds/G-0038_blind.py @ d3b1f37; results/d17_mot17_sotg.csv, results/d17_mot17_d10.csv @ 59eb9ab
+- Source: research-gate §3, 2026-11-30.
+
+## 2026-11-30 · Gate-evaluated · G-0039 D17: mean per-sequence MOTA difference of sotg stride 12 - D10 light carrier stride 12 > 0 on MOT17 train — passed
+- Decision: G-0039 value 0.3164117263035151 against the bar > 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0039 results/d17_mot17_sotg.csv results/d17_mot17_d10.csv`; blind recompute (fresh subagent, one brief for G-0038..G-0040) gave 0.31641172630351694 (research/gates/cmds/G-0039_blind.py).
+- Why: on_pass: "with the other two of G-0038/G-0039/G-0040: results-critique, claim audit, then report D17 (Goal 11 direction 2) within its scope; a pass of only some is reported as such". Blind brief, quoted: "Blind recompute of three gate values. ... For each gate below, write your own Python script at the given path, using only the raw files named in the metric text (do not import from the repository's sdb package, do not read any other file in research/). Each script must print the value last, on its own line, at full precision" followed by each gate's metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to 2e-16 (floating-point summation order), not to full precision; the verdict does not change at that margin.
+- Evidence: research/gates/G-0039.toml [result]; research/gates/cmds/G-0039_blind.py @ d3b1f37; results/d17_mot17_sotg.csv, results/d17_mot17_d10.csv @ 59eb9ab
+- Source: research-gate §3, 2026-11-30.
+
+## 2026-11-30 · Gate-evaluated · G-0040 D17: mean per-sequence IDSW difference of sotg stride 12 - D10 light carrier stride 12 <= 0 on MOT17 train — passed
+- Decision: G-0040 value -5.33333333333333 against the bar <= 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0040 results/d17_mot17_sotg.csv results/d17_mot17_d10.csv`; blind recompute (fresh subagent, one brief for G-0038..G-0040) gave -5.33333333333333 (research/gates/cmds/G-0040_blind.py).
+- Why: on_pass: "with the other two of G-0038/G-0039/G-0040: results-critique, claim audit, then report D17 (Goal 11 direction 2) within its scope; a pass of only some is reported as such". Blind brief, quoted: "Blind recompute of three gate values. ... For each gate below, write your own Python script at the given path, using only the raw files named in the metric text (do not import from the repository's sdb package, do not read any other file in research/). Each script must print the value last, on its own line, at full precision" followed by each gate's metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0040.toml [result]; research/gates/cmds/G-0040_blind.py @ d3b1f37; results/d17_mot17_sotg.csv, results/d17_mot17_d10.csv @ 59eb9ab
+- Source: research-gate §3, 2026-11-30.
+
+## 2026-11-30 · Ruling · results-critique: G-0038, G-0039, G-0040 — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: G-0038, G-0039, G-0040 @ 59eb9ab). Findings:
+  1. [noise] G-0038 HOTA +0.545 inside the noise: 3 of 7 sequence differences positive, paired bootstrap 95% CI [−0.906, +2.137], carried by MOT17-10 and MOT17-13 — verified by running.
+  2. [noise] G-0039 MOTA +0.316 inside the noise: 3 of 7 positive, CI [−1.087, +1.894]; leaving out MOT17-10 or MOT17-13 makes the mean negative (minimum −0.212) — verified by running.
+  3. [noise] G-0040 IDSW −5.33 inside the noise: more switches than D10 on 3 of 7, CI [−13.75, +1.44] — verified by running.
+  4. [confound] DetA lower (mean −0.205, all 12 phase means negative), AssA +1.205, IDF1 +1.575, CIs spanning 0; ambiguous share 0.296 on MOT17 — verified by running.
+  5. [best-of-n] Best of 1 on the gate data; on dev the 4th Goal 11 configuration (3 D16 + D17 attempt 01), D17 designed from D16 diagnostics on the same sequences — verified by running, read only.
+  6. [noise] Effect smaller on MOT17 than on dev; dev numbers are not support for the MOT17 claim — verified by running.
+  7. [disjointness] 0 shared sequences; no D17 run on MOT17 before the pin — verified by running.
+  8. [confound] Arms match in commit, detector caches, workers, calls and frames; both metas record git_dirty true, contents unrecorded; D10 uses light-detector snaps and sotg none, so no single component is credited — verified by running, read only.
+  9. [scope] Carrier cost about 7.5× D10 per frame (dev 531.48 vs 70.06 ms, MOT17 318.58 vs 42.59 ms), not the Design Note's "about 5×"; a claim without the split and CIs exceeds the scope — verified by running, read only.
+- Why: Critic, quoted: "The block is on wording only. Any claim from these results must state: that the CIs span 0, with the 3/7 per-sequence split for HOTA, MOTA and IDSW; that the gains depend on MOT17-10 and MOT17-13 …; the best-of-N count (first D17 attempt; 4th Goal 11 configuration on dev); that DetA fell while AssA rose; the carrier cost as about 7.5×, not 5×." Gate verdicts unchanged.
+- Cost if wrong: None for the record. Claims from G-0038..G-0040 wait for the owner's decision.
+- Evidence: research/gates/G-0038.toml, G-0039.toml, G-0040.toml [result]; research/diagnostics/G-0038_G-0040_critique.py and _output.txt (the critic's script, copied unchanged); git_dirty is `git status --porcelain` non-empty (sdb/run_schedules.py:205), which includes untracked files.
+- Source: results-critique, fresh subagent (opus), 2026-11-30.
+
+## 2026-11-30 · Ruling · D17 results critique: claims only with the critic's conditions
+- Decision: Claims from G-0038, G-0039 and G-0040 are made only together with every condition the critic named: the bootstrap CIs spanning 0 with the 3-of-7 per-sequence split for HOTA, MOTA and IDSW; the dependence on MOT17-10 and MOT17-13 (leaving either out makes the MOTA mean negative); the best-of-N count (first D17 attempt; 4th Goal 11 configuration on dev); DetA lower while AssA higher; carrier cost about 7.5× D10 per frame, not 5×. Gate verdicts unchanged.
+- Why: Owner chose "Умови критика (Recommended)" on the critique "2026-11-30 · Ruling · results-critique: G-0038, G-0039, G-0040 — blocking (claims)".
+- Cost if wrong: The outcome note reports a passed set of gates whose margins lie inside the noise; a reader who skips the conditions could take it as an established gain.
+- Evidence: research/diagnostics/G-0038_G-0040_critique_output.txt; research/gates/G-0038.toml, G-0039.toml, G-0040.toml
+- Source: conversation 2026-11-30 (AskUserQuestion).
+
+## 2026-11-30 · Ruling · claim-audit: research/designs/2026-11-28-gated-sot-carrier.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). One TOO BROAD, no ORPHAN: "Where "sotg" differs from D10, the difference is in association, not in box quality." → TOO BROAD (verified by running the critique script). Fixed with the auditor's narrower wording; the critique command line added to the source sentence (the auditor's note: "the outcome note names the script but not that command line"). Re-audit scoped to research/designs/2026-11-28-gated-sot-carrier.outcome.reaudit1.diff.
+- Why: Auditor, quoted: "it attributes the difference to association (a mechanism) and denies a box-quality difference that the DetA result shows in the other direction" and "Every gate value, CI, per-sequence split, LOO value, dev proxy value and timing reproduces exactly from the tracked files."
+- Cost if wrong: None for the record; the note is not committed until the re-audit is clear.
+- Evidence: research/designs/2026-11-28-gated-sot-carrier.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (opus), 2026-11-30.
+
+## 2026-11-30 · Ruling · claim-audit: research/designs/2026-11-28-gated-sot-carrier.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/designs/2026-11-28-gated-sot-carrier.outcome.reaudit1.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/designs/2026-11-28-gated-sot-carrier.outcome.md — blocking). The TOO BROAD finding and the command-line note resolved; no ORPHAN.
+- Why: Auditor, quoted: "It no longer attributes the difference to association or denies a box-quality difference" and "the command reproduces the tracked output exactly".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-11-28-gated-sot-carrier.outcome.md; research/designs/2026-11-28-gated-sot-carrier.outcome.reaudit1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Direction-closed · D17 (Goal 11, direction 2): G-0038, G-0039 and G-0040 passed, margins inside the noise
+- Decision: Close D17 per the gates' on_pass, within the scope of its Design Note and the owner's critique Ruling: on MOT17 train (7 videos, first use), G-0038 passed (0.5449623670397291 > 0), G-0039 passed (0.3164117263035151 > 0) and G-0040 passed (−5.33333333333333 ≤ 0), with configs/d17_attempt01.json (first of up to 3 D17 dev attempts; 4th Goal 11 configuration on SportsMOT train). Every margin lies inside a paired bootstrap 95% CI that includes 0 (HOTA [−0.906, +2.137], MOTA [−1.087, +1.894], IDSW [−13.750, +1.440]); sotg better on 3 of 7 videos for HOTA and MOTA, more switches on 3 of 7; the means rest on MOT17-10 and MOT17-13; DetA lower, AssA higher, both CIs including 0; carrier time an exploratory about 7.5× D10 per frame. No difference between the carriers is shown at 7 videos.
+- Why: research-cycle step 7; G-0038..G-0040 on_pass; results critique blocking (claims), owner Ruling 2026-11-30 "D17 results critique: claims only with the critic's conditions"; claim audit clear (whole artifact and re-audit 1).
+- Cost if wrong: Read without its conditions, the pass could be taken as an established gain over D10.
+- Evidence: research/gates/G-0038.toml, G-0039.toml, G-0040.toml; research/designs/2026-11-28-gated-sot-carrier.outcome.md; research/diagnostics/G-0038_G-0040_critique_output.txt
+- Source: 2026-11-30.
+
+## 2026-11-30 · Concept-review · Goal 11 after D17 (K = 2 reached)
+- Decision: Concept review of Goal 11 at K = 2. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted / closed within the tested scope.
+- Why: D16 closed negative on the dev pin rule (MOT17 not used); D17 passed G-0038, G-0039 and G-0040 on MOT17 train with margins inside bootstrap 95% CIs that include 0 (values in the gate files' [result]; outcome note research/designs/2026-11-28-gated-sot-carrier.outcome.md, results critique blocking (claims) ruled by the owner, claim audit clear). MOT17 train has now been used once. Calendar budget runs to 2026-12-05.
+- Cost if wrong: Continuing needs a K raise and a second use of MOT17 train or new gate data before 2026-12-05; closing answers the Goal's question only within this detector, this configuration, MOT17 train (7 videos) and stride 12, with no difference shown.
+- Evidence: research/goal-11-sot-carrier.md; research/designs/2026-11-28-gated-sot-carrier.outcome.md
+- Source: research-cycle step 8.
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-11-sot-carrier.md (concept review 2) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-11-sot-carrier.concept2.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/goal-11-sot-carrier.md (concept review 1) — clear). The one touched line (D17 Directions line) OK; no finding.
+- Why: Auditor, quoted: "The wording states that the gates passed and that the margins are not distinguishable from 0. It does not claim a carrier difference or a mechanism."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-11-sot-carrier.concept2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30; clears the pending results events up to "Goal 11 after D17 (K = 2 reached)".
+
+## 2026-11-30 · Ruling · Goal 11 concept review: close within the tested scope
+- Decision: Close Goal 11 within the tested scope; no further direction.
+- Why: Owner chose "Закрити в межах перевіреного (Recommended)" at the Concept-review 2026-11-30 "Goal 11 after D17 (K = 2 reached)".
+- Cost if wrong: A carrier difference smaller than the 7-video noise stays undetected; MOT17 train is used once.
+- Evidence: research/goal-11-sot-carrier.md; research/designs/2026-11-28-gated-sot-carrier.outcome.md
+- Source: conversation 2026-11-30 (AskUserQuestion).
+
+## 2026-11-30 · Goal-closed · Goal 11 within the tested scope: gates passed, no difference shown
+- Decision: Close Goal 11 within its scope: the torchvision Faster R-CNN R50-FPN v2 detector (COCO person) at a fixed stride of 12 (12-phase mean, the same calls for both arms), on MOT17 train (7 videos, first use). D16 (one OpenCV tracker per track) closed negative on the dev pin rule after 3 of 3 attempts. D17 ("sotg": NanoTrack per track with the LK fallback on overlaps, configs/d17_attempt01.json, first of up to 3 D17 attempts, 4th Goal 11 configuration on SportsMOT train) passed G-0038 (0.5449623670397291 > 0), G-0039 (0.3164117263035151 > 0) and G-0040 (−5.33333333333333 ≤ 0) against the D10 carrier, with every margin inside a paired bootstrap 95% CI that includes 0, sotg better on 3 of 7 videos for HOTA and MOTA and with more switches on 3 of 7, the means resting on MOT17-10 and MOT17-13. No difference between the carriers is shown; carrier time an exploratory about 7.5× D10 per frame.
+- Why: Ruling 2026-11-30 "Goal 11 concept review: close within the tested scope".
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-11-sot-carrier.md; research/goal-11-sot-carrier.closure.diff; research/gates/G-0038.toml, G-0039.toml, G-0040.toml; research/designs/2026-11-28-gated-sot-carrier.outcome.md
+- Source: conversation 2026-11-30.
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-11-sot-carrier.md (closure) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-11-sot-carrier.closure.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/goal-11-sot-carrier.md (concept review 2) — clear). The touched Status line OK; no finding.
+- Why: Auditor, quoted: "The wording stays in scope: "shown" is not "none exists", and the line opens with "closed within the tested scope"."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-11-sot-carrier.closure.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Ruling · Final review of Goal 11 (branch goal11-sot-carrier): code with fixes, results critique blocking (claims), claim audit blocking
+- Decision: Code: "Ready to merge? With fixes"; 0 Critical, 1 Important ("flow_ms measures different things per carrier, and the records compare it as "carrier time"": for "light" only the LK step is timed, the light detector's inference is cached and the snap at sdb/track.py:955ff is outside the window), 5 Minor (fresh OpenCV tracker per init; git_dirty true with any untracked file; d17 scripts duplicate d16; d17_mot17.sh does not pin the D10 config sha; tracker boxes not clipped to the image). Results critique: "Verdict: blocking (claims)", findings 1–8 and 10 covered by Ruling 2026-11-30 "D17 results critique: claims only with the critic's conditions"; finding 9 [confound] new and uncovered: the "about 7.5×" carrier cost "divides by unlike quantities" (verified by running jq over the four timing files; read only sdb/track.py:849, :914, :955). Claim audit: D17 outcome note blocking (ORPHAN "+0.18", source 0.17486222975837196; TOO BROAD timing sentence), D16 outcome note blocking (TOO BROAD "68.05 ms for D10"), Goal 11 note blocking (TOO BROAD: Status line omits N).
+- Why: Reviewer, quoted: "The fix is documentation plus record wording, not logic." and "The owner's Ruling required that very wording, so the Ruling does not cover this finding: it was made on the critique's premise that the ratio is like for like." Checked by the Orchestrator: sdb/track.py:849 (t0) and :914 (flow_ms.append) precede the light snap at :955.
+- Cost if wrong: None for the gate verdicts; the timing wording in two committed outcome notes overstated the relative cost.
+- Evidence: sdb/track.py; research/designs/2026-11-28-gated-sot-carrier.outcome.md; research/designs/2026-11-25-sot-carrier.outcome.md; research/goal-11-sot-carrier.md
+- Source: final whole-branch review, one dispatch (opus), 2026-11-30.
+
+## 2026-11-30 · Ruling · Final review: timing is not a cost ratio
+- Decision: In the D16 and D17 outcome notes the per-frame timings stay as exploratory flow_ms numbers with what each arm's window covers (D10: LK step only, light-detector inference and snap not timed); their ratio is not presented as a carrier-cost ratio, and "about 7.5×" is removed. This replaces the cost condition of Ruling 2026-11-30 "D17 results critique: claims only with the critic's conditions"; its other conditions stand.
+- Why: Owner chose "Не порівнянне, з поясненням (Recommended)" on the final review's critique finding 9.
+- Cost if wrong: No cost comparison of the carriers is made from this work.
+- Evidence: research/goal-11-final-review.reaudit1.diff
+- Source: conversation 2026-11-30 (AskUserQuestion).
+
+## 2026-11-30 · Ruling · Final review minors parked (Goal 11 branch)
+- Decision: Keep the 5 code Minors of the final review: per-init tracker construction (changing it breaks byte-identity with the recorded runs); git_dirty semantics (the scripts' clean checks on sdb/, scripts/, configs/ cover provenance); d16/d17 script duplication (the plans asked for copies); D10 config sha compared only across A and B (both arms carry 5f380186…, = configs/d10_attempt01.json); unclipped tracker boxes (TrackEval accepts them; recorded here).
+- Why: None changes a recorded result; the Goal is closed.
+- Cost if wrong: Slower runs and a less informative git_dirty flag if the carrier is used again.
+- Evidence: sdb/track.py; sdb/run_schedules.py:205; scripts/d17_mot17.sh
+- Source: final whole-branch review, 2026-11-30.
+
+## 2026-11-30 · Ruling · claim-audit: Goal 11 final-review fixes — clear
+- Decision: Verdict line: "Verdict: clear (one verdict block per artifact: all three clear)" (re-audit of research/goal-11-final-review.reaudit1.diff over research/designs/2026-11-28-gated-sot-carrier.outcome.md, research/designs/2026-11-25-sot-carrier.outcome.md and research/goal-11-sot-carrier.md; previous findings: 2026-11-30 · Ruling · Final review of Goal 11 (branch goal11-sot-carrier): code with fixes, results critique blocking (claims), claim audit blocking). All four previous findings resolved. Non-blocking note: the D16 note's timings are unweighted means of job means, the D17 note's are frame-weighted — kept; each note states its own. Code fix: run_sequence docstring states what flow_ms times per carrier (69fdc4d), and its "from the frame load" corrected to "from after the frame load" (the auditor's note; sdb/track.py:849); 760 tests pass.
+- Why: Auditor, quoted: "The ratio is removed from both outcome notes, the numbers are labelled exploratory, and the notes say what each arm's window covers."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-11-final-review.reaudit1.diff; sdb/track.py
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Ruling · D16 SDD: a tracker update with a degenerate box is a failed update (OC-131)
+- Decision: A tracker update is failed when ok is False, the box is degenerate, or OpenCV raises; the box stays and the tracker is re-initialised (the OC-129 path). Extended by OC-132 to a 2 px minimum.
+- Why: VitTrack returned a zero-height box with ok True at the image edge, and the next update raised.
+- Cost if wrong: A box that legitimately reaches 0 px is frozen instead of followed (it is off-image anyway).
+- Evidence: sdb/track.py; research/decisions-log.md OC-131; commit f62f6db
+- Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 1: NEEDS_CONTEXT — VitTrack returned a zero-height box with ok True at the image edge, next update raised — Ruling (OC-131): failed update = ok False, w < 1 or h < 1, or cv2.error; same OC-129 path — costs: a box that legitimately reaches 0 px is frozen instead of followed (it is off-image anyway)."
+
+## 2026-11-30 · Ruling · D16 SDD: 2 px minimum box and trackerless tracks on init failure (OC-132)
+- Decision: A tracker box is taken only with w, h ≥ 2; init boxes are at least 2×2 inside the image; an init failure leaves the track without a tracker, its box frozen and init retried each frame (sot_init_failed). Applies to sot and sotg (all D16 and D17 runs).
+- Why: Task review Important 1: init raised on 1×1 boxes at the image edge.
+- Cost if wrong: Boxes under 2 px are frozen instead of followed.
+- Evidence: sdb/track.py; research/decisions-log.md OC-132; commit 1845759
+- Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 1: review — Important 1 (init raises on 1x1 edge boxes) — Ruling (OC-132): taken needs w,h ≥ 2, init boxes ≥ 2x2 inside the image, init failure → no tracker, box frozen, retried each frame (sot_init_failed) — costs: boxes under 2 px are frozen instead of followed. Minors: 1 (centre-only check) accepted, VitTrack shrinks boxes; 2 (int min_score) accepted; 3 document sot_inits double init on call frames; 4 tighten to an exact count; 5 covered by the new sot_init_failed counter only. Fix round 1 dispatched to the implementer."
+
+## 2026-11-30 · Ruling · D16 SDD: MOT17 gate script overwrites its CSVs without refusing
+- Decision: d16_mot17.sh (and its D17 copy) overwrite the gate CSVs; kept, because the Orchestrator runs it once and commits the CSVs right after.
+- Why: An overwrite is visible in git.
+- Cost if wrong: A second run would need a revert.
+- Evidence: scripts/d16_mot17.sh; scripts/d17_mot17.sh; commit 9b80447
+- Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 2: parked — minor 2 (d16_mot17.sh overwrites the gate CSVs without refusing) — Ruling: keep; the Orchestrator runs it once and the CSVs are committed right after, so an overwrite is visible in git — costs: a second run would need a revert."
+
+## 2026-11-30 · Ruling · D16 SDD: SOT model sha not compared across A/B and the dev meta
+- Decision: sot_model_sha256 is not compared across the A and B arms and the dev meta; kept.
+- Why: Model shas are pinned in sdb/track.py and checked by parse_sot_config, and the pin guard binds sdb/ to the attempt commit.
+- Cost if wrong: None while sdb/track.py is unchanged.
+- Evidence: sdb/track.py; scripts/d16_pin_guard.sh; commit 9b80447
+- Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 2: parked — minor 3 (sot_model_sha256 not compared across sot_A/B and the dev meta) — Ruling: keep; model shas are pinned in track.py and checked by parse_sot_config, and the pin guard binds sdb/ to the attempt commit — costs: none while track.py is unchanged."
+
+## 2026-11-30 · Ruling · D16 SDD: MOT17 seqinfo fields not compared across the three detector copies
+- Decision: mot17_prepare.sh compares img1 and gt.txt byte for byte across the DPM/FRCNN/SDP copies but not seqinfo frameRate/imWidth/imHeight; kept (only FRCNN's copy is used).
+- Why: Frames and ground truth are the gate data and are compared.
+- Cost if wrong: A differing frame rate in one copy would go unnoticed.
+- Evidence: scripts/mot17_prepare.sh; commit 9b80447
+- Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 2: parked — minor 4 (seqinfo frameRate/imWidth/imHeight not compared across the three copies) — Ruling: keep; img1 and gt.txt are compared byte for byte — costs: a differing frame rate in one copy would go unnoticed (only FRCNN's is used)."
