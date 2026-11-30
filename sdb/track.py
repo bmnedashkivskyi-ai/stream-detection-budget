@@ -680,12 +680,12 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     tracks); after a detector call, signal.on_match(t, path, pairs) with
     (track, detection box) for each matched and each new track (skipped when
     there are none). With signal=None the output is that of the signal-free
-    tracker. timing["flow_ms"] gets, per frame, the time from the frame load to the end of the
-    flow work: "lk"/"lkv"/"lkb" the LK or masked steps (lkb incl. background_motion), "raft" the
+    tracker. timing["flow_ms"] gets, per frame, the time from after the frame load to the end of
+    the flow work: "lk"/"lkv"/"lkb" the LK or masked steps (lkb incl. background_motion), "raft" the
     dense flow boxes, "light" the LK step only, "lightb" the lkb step only (not the light snap),
     "sot"/"sotg" the tracker updates and failed-update re-inits (sotg adds its LK fallback; not
-    re-inits after a detector call). About 0 on frame 1. It never enters rows, and flow_ms values
-    are therefore not comparable across carriers as a cost.
+    re-inits after a detector call). About 0 on frame 1. It never enters rows. Because the timed
+    work differs, flow_ms values are not comparable across carriers as a cost.
 
     carrier "lk" (default): the LK step above. carrier "raft": no LK; flow is a cached
     array (n_frames - 1, 2, H, W) (index t - 2 = flow into frame t) at carrier_cfg's
