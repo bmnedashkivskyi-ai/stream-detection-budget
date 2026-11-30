@@ -1913,3 +1913,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As that Ruling.
 - Evidence: research/goal-11-sot-carrier.md; research/goal-11-sot-carrier.closure.diff; research/gates/G-0038.toml, G-0039.toml, G-0040.toml; research/designs/2026-11-28-gated-sot-carrier.outcome.md
 - Source: conversation 2026-11-30.
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-11-sot-carrier.md (closure) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-11-sot-carrier.closure.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/goal-11-sot-carrier.md (concept review 2) — clear). The touched Status line OK; no finding.
+- Why: Auditor, quoted: "The wording stays in scope: "shown" is not "none exists", and the line opens with "closed within the tested scope"."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-11-sot-carrier.closure.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.

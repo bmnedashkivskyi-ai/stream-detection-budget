@@ -188,3 +188,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-30: D17 Task 4 gates: G-0038, G-0039, G-0040 evaluated once each, all passed; blind recompute (sonnet, one brief) equal (G-0038/G-0039 to floating-point summation order); check --recompute clean.
 - 2026-11-30: D17 results critique (opus) blocking (claims), 9 findings (noise ×4, confound ×2, best-of-n, disjointness, scope); owner decision pending. A skipped practice would not have caught anything here.
 - 2026-11-30: D17 outcome note claim audit (opus) blocking (1 TOO BROAD), fixed, scoped re-audit (sonnet) clear; Direction-closed (gates passed, margins inside the noise); Goal 11 Concept-review at K = 2.
+- 2026-11-30: Goal 11 closed within the tested scope (owner); closure claim audit (sonnet) clear. Final whole-branch review (opus; code + results critique + claim audit, one dispatch) dispatched.
