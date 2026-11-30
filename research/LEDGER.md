@@ -2067,3 +2067,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As for G-0043.
 - Evidence: research/gates/G-0044.toml @ c58b74a26f80 sha256:9b492e9aa858731ffc10514661132b2cec50bac27e4abb46b765ed8e3df68588
 - Source: research-gate §2, 2026-11-30.
+
+## 2026-11-30 · Ruling · gate_check: the withdrawn G-0043 keeps one schema error that no allowed edit can clear
+- Decision: `gate_check.py check` reports "ERROR research/gates/G-0043.toml: schema: metric: still holds the template placeholder" for the withdrawn G-0043. Its metric is frozen once committed (gatelib.transition_errors), and the schema check runs on withdrawn gates too, so the error stays. Before each later evaluation, `check` counts as clean when this is its only error; `evaluate` checks only the gate it evaluates. Noted for the M8 retro as a plugin defect: the placeholder pattern `<[a-z][^<>]*>` also matches a path template such as `<seq>.npz` in a metric, and `record` does not run the schema check before the Gate-committed entry.
+- Why: The alternatives are editing a frozen field (a history error) or deleting a committed gate file (an error); neither is allowed.
+- Cost if wrong: A real new schema error in another gate could be overlooked if the output is read carelessly; each check is read gate by gate.
+- Evidence: research/gates/G-0043.toml; /mnt/e/hobby/research-orchestrator/scripts/gatelib.py (PLACEHOLDER_RE, transition_errors)
+- Source: research-gate §3.1, 2026-11-30.
