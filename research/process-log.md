@@ -186,3 +186,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-30: D17 Task 4 MOT17 run (scripts/d17_mot17.sh 01, 4 passes): 03:21 to 06:54 UTC, 3 h 33 min, exit 0, no host stop, 84 rows per arm, A == B for both arms, metas checked (D10 config sha 5f380186…, sotg config sha c48db0cd… = pin Ruling, NanoTrack shas = manifest, git_commit 3d30704).
 - 2026-11-30: gate_check pending claim-audit (Concept-review Goal 11 after D16, left open since 2026-11-28): scoped re-audit of the Goal 11 note (sonnet) clear. Lost compute: none.
 - 2026-11-30: D17 Task 4 gates: G-0038, G-0039, G-0040 evaluated once each, all passed; blind recompute (sonnet, one brief) equal (G-0038/G-0039 to floating-point summation order); check --recompute clean.
+- 2026-11-30: D17 results critique (opus) blocking (claims), 9 findings (noise ×4, confound ×2, best-of-n, disjointness, scope); owner decision pending. A skipped practice would not have caught anything here.

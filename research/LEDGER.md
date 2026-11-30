@@ -1841,3 +1841,19 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the verdict: own and blind values agree to full precision.
 - Evidence: research/gates/G-0040.toml [result]; research/gates/cmds/G-0040_blind.py @ d3b1f37; results/d17_mot17_sotg.csv, results/d17_mot17_d10.csv @ 59eb9ab
 - Source: research-gate §3, 2026-11-30.
+
+## 2026-11-30 · Ruling · results-critique: G-0038, G-0039, G-0040 — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: G-0038, G-0039, G-0040 @ 59eb9ab). Findings:
+  1. [noise] G-0038 HOTA +0.545 inside the noise: 3 of 7 sequence differences positive, paired bootstrap 95% CI [−0.906, +2.137], carried by MOT17-10 and MOT17-13 — verified by running.
+  2. [noise] G-0039 MOTA +0.316 inside the noise: 3 of 7 positive, CI [−1.087, +1.894]; leaving out MOT17-10 or MOT17-13 makes the mean negative (minimum −0.212) — verified by running.
+  3. [noise] G-0040 IDSW −5.33 inside the noise: more switches than D10 on 3 of 7, CI [−13.75, +1.44] — verified by running.
+  4. [confound] DetA lower (mean −0.205, all 12 phase means negative), AssA +1.205, IDF1 +1.575, CIs spanning 0; ambiguous share 0.296 on MOT17 — verified by running.
+  5. [best-of-n] Best of 1 on the gate data; on dev the 4th Goal 11 configuration (3 D16 + D17 attempt 01), D17 designed from D16 diagnostics on the same sequences — verified by running, read only.
+  6. [noise] Effect smaller on MOT17 than on dev; dev numbers are not support for the MOT17 claim — verified by running.
+  7. [disjointness] 0 shared sequences; no D17 run on MOT17 before the pin — verified by running.
+  8. [confound] Arms match in commit, detector caches, workers, calls and frames; both metas record git_dirty true, contents unrecorded; D10 uses light-detector snaps and sotg none, so no single component is credited — verified by running, read only.
+  9. [scope] Carrier cost about 7.5× D10 per frame (dev 531.48 vs 70.06 ms, MOT17 318.58 vs 42.59 ms), not the Design Note's "about 5×"; a claim without the split and CIs exceeds the scope — verified by running, read only.
+- Why: Critic, quoted: "The block is on wording only. Any claim from these results must state: that the CIs span 0, with the 3/7 per-sequence split for HOTA, MOTA and IDSW; that the gains depend on MOT17-10 and MOT17-13 …; the best-of-N count (first D17 attempt; 4th Goal 11 configuration on dev); that DetA fell while AssA rose; the carrier cost as about 7.5×, not 5×." Gate verdicts unchanged.
+- Cost if wrong: None for the record. Claims from G-0038..G-0040 wait for the owner's decision.
+- Evidence: research/gates/G-0038.toml, G-0039.toml, G-0040.toml [result]; research/diagnostics/G-0038_G-0040_critique.py and _output.txt (the critic's script, copied unchanged); git_dirty is `git status --porcelain` non-empty (sdb/run_schedules.py:205), which includes untracked files.
+- Source: results-critique, fresh subagent (opus), 2026-11-30.
