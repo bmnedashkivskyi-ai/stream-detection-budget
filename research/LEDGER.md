@@ -1813,3 +1813,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: MOT17 train (first use) is spent on this configuration; it is the first of up to 3 D17 attempts, after 3 D16 configurations on the same dev sequences.
 - Evidence: results/d17_dev_attempt01.csv.meta.json (git_commit f770b2d56b1f983b6c131995ad92cec85ffeeb07, carrier_config_sha256 as above); research/designs/2026-11-28-gated-sot-carrier.iterations.md
 - Source: plan docs/superpowers/plans/2026-11-28-d17-gated-sot-carrier.md Task 3.
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-11-sot-carrier.md (concept review 1) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-11-sot-carrier.concept1.diff; previous findings: 2026-11-25 · Ruling · claim-audit: research/goal-11-sot-carrier.md — clear). The touched lines (K raised to 2, D17 attempt budget, D16 closed line, D17 open line) OK; previous findings resolved. No finding.
+- Why: Auditor, quoted: "Stop-rule edits (K raised to 2; budget extended for D17) → tested: restate owner Rulings, no finding made; OK" and "the diff makes no pass/fail statement about them".
+- Cost if wrong: None for the record.
+- Evidence: research/goal-11-sot-carrier.concept1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30; clears the pending results event "Goal 11 after D16 (K = 1 reached)".

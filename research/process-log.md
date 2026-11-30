@@ -184,3 +184,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-28: D17 Task 2 (gate modes, scripts): implementer (sonnet) TDD with RED shown; task review (sonnet) Approved (scripts diff-checked against D16: substitutions only), 4 Minor parked. Full suite 760 passed.
 - 2026-11-28/30: D17 Task 3 attempt 01 (scripts/d17_attempt.sh 01): 20:46 to 03:20 UTC, 30 h 34 min, exit 0, no host stop, 540 rows, A == B; proxy-d16 pin_ok True; pinned (Ledger Ruling); attempts 02 and 03 not run.
 - 2026-11-30: D17 Task 4 MOT17 run (scripts/d17_mot17.sh 01, 4 passes): 03:21 to 06:54 UTC, 3 h 33 min, exit 0, no host stop, 84 rows per arm, A == B for both arms, metas checked (D10 config sha 5f380186…, sotg config sha c48db0cd… = pin Ruling, NanoTrack shas = manifest, git_commit 3d30704).
+- 2026-11-30: gate_check pending claim-audit (Concept-review Goal 11 after D16, left open since 2026-11-28): scoped re-audit of the Goal 11 note (sonnet) clear. Lost compute: none.
