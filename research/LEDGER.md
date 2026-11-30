@@ -1948,3 +1948,38 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/goal-11-final-review.reaudit1.diff; sdb/track.py
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Ruling · D16 SDD: a tracker update with a degenerate box is a failed update (OC-131)
+- Decision: A tracker update is failed when ok is False, the box is degenerate, or OpenCV raises; the box stays and the tracker is re-initialised (the OC-129 path). Extended by OC-132 to a 2 px minimum.
+- Why: VitTrack returned a zero-height box with ok True at the image edge, and the next update raised.
+- Cost if wrong: A box that legitimately reaches 0 px is frozen instead of followed (it is off-image anyway).
+- Evidence: sdb/track.py; research/decisions-log.md OC-131; commit f62f6db
+- Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 1: NEEDS_CONTEXT — VitTrack returned a zero-height box with ok True at the image edge, next update raised — Ruling (OC-131): failed update = ok False, w < 1 or h < 1, or cv2.error; same OC-129 path — costs: a box that legitimately reaches 0 px is frozen instead of followed (it is off-image anyway)."
+
+## 2026-11-30 · Ruling · D16 SDD: 2 px minimum box and trackerless tracks on init failure (OC-132)
+- Decision: A tracker box is taken only with w, h ≥ 2; init boxes are at least 2×2 inside the image; an init failure leaves the track without a tracker, its box frozen and init retried each frame (sot_init_failed). Applies to sot and sotg (all D16 and D17 runs).
+- Why: Task review Important 1: init raised on 1×1 boxes at the image edge.
+- Cost if wrong: Boxes under 2 px are frozen instead of followed.
+- Evidence: sdb/track.py; research/decisions-log.md OC-132; commit 1845759
+- Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 1: review — Important 1 (init raises on 1x1 edge boxes) — Ruling (OC-132): taken needs w,h ≥ 2, init boxes ≥ 2x2 inside the image, init failure → no tracker, box frozen, retried each frame (sot_init_failed) — costs: boxes under 2 px are frozen instead of followed. Minors: 1 (centre-only check) accepted, VitTrack shrinks boxes; 2 (int min_score) accepted; 3 document sot_inits double init on call frames; 4 tighten to an exact count; 5 covered by the new sot_init_failed counter only. Fix round 1 dispatched to the implementer."
+
+## 2026-11-30 · Ruling · D16 SDD: MOT17 gate script overwrites its CSVs without refusing
+- Decision: d16_mot17.sh (and its D17 copy) overwrite the gate CSVs; kept, because the Orchestrator runs it once and commits the CSVs right after.
+- Why: An overwrite is visible in git.
+- Cost if wrong: A second run would need a revert.
+- Evidence: scripts/d16_mot17.sh; scripts/d17_mot17.sh; commit 9b80447
+- Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 2: parked — minor 2 (d16_mot17.sh overwrites the gate CSVs without refusing) — Ruling: keep; the Orchestrator runs it once and the CSVs are committed right after, so an overwrite is visible in git — costs: a second run would need a revert."
+
+## 2026-11-30 · Ruling · D16 SDD: SOT model sha not compared across A/B and the dev meta
+- Decision: sot_model_sha256 is not compared across the A and B arms and the dev meta; kept.
+- Why: Model shas are pinned in sdb/track.py and checked by parse_sot_config, and the pin guard binds sdb/ to the attempt commit.
+- Cost if wrong: None while sdb/track.py is unchanged.
+- Evidence: sdb/track.py; scripts/d16_pin_guard.sh; commit 9b80447
+- Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 2: parked — minor 3 (sot_model_sha256 not compared across sot_A/B and the dev meta) — Ruling: keep; model shas are pinned in track.py and checked by parse_sot_config, and the pin guard binds sdb/ to the attempt commit — costs: none while track.py is unchanged."
+
+## 2026-11-30 · Ruling · D16 SDD: MOT17 seqinfo fields not compared across the three detector copies
+- Decision: mot17_prepare.sh compares img1 and gt.txt byte for byte across the DPM/FRCNN/SDP copies but not seqinfo frameRate/imWidth/imHeight; kept (only FRCNN's copy is used).
+- Why: Frames and ground truth are the gate data and are compared.
+- Cost if wrong: A differing frame rate in one copy would go unnoticed.
+- Evidence: scripts/mot17_prepare.sh; commit 9b80447
+- Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 2: parked — minor 4 (seqinfo frameRate/imWidth/imHeight not compared across the three copies) — Ruling: keep; img1 and gt.txt are compared byte for byte — costs: a differing frame rate in one copy would go unnoticed (only FRCNN's is used)."
