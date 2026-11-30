@@ -1941,3 +1941,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Slower runs and a less informative git_dirty flag if the carrier is used again.
 - Evidence: sdb/track.py; sdb/run_schedules.py:205; scripts/d17_mot17.sh
 - Source: final whole-branch review, 2026-11-30.
+
+## 2026-11-30 · Ruling · claim-audit: Goal 11 final-review fixes — clear
+- Decision: Verdict line: "Verdict: clear (one verdict block per artifact: all three clear)" (re-audit of research/goal-11-final-review.reaudit1.diff over research/designs/2026-11-28-gated-sot-carrier.outcome.md, research/designs/2026-11-25-sot-carrier.outcome.md and research/goal-11-sot-carrier.md; previous findings: 2026-11-30 · Ruling · Final review of Goal 11 (branch goal11-sot-carrier): code with fixes, results critique blocking (claims), claim audit blocking). All four previous findings resolved. Non-blocking note: the D16 note's timings are unweighted means of job means, the D17 note's are frame-weighted — kept; each note states its own. Code fix: run_sequence docstring states what flow_ms times per carrier (69fdc4d), and its "from the frame load" corrected to "from after the frame load" (the auditor's note; sdb/track.py:849); 760 tests pass.
+- Why: Auditor, quoted: "The ratio is removed from both outcome notes, the numbers are labelled exploratory, and the notes say what each arm's window covers."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-11-final-review.reaudit1.diff; sdb/track.py
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.

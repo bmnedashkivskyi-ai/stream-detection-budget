@@ -1,0 +1,59 @@
+--- a/research/designs/2026-11-28-gated-sot-carrier.outcome.md
++++ b/research/designs/2026-11-28-gated-sot-carrier.outcome.md
+@@ -50,7 +50,7 @@
+ | Metric | Per-sequence differences | sotg better on | 95% CI of the mean |
+ |---|---|---|---|
+ | HOTA | −0.22, +0.52, −1.47, −1.54, +3.57, −0.71, +3.66 | 3 of 7 | [−0.906, +2.137] |
+-| MOTA | −0.93, −1.33, −0.91, −1.63, +3.49, +0.18, +3.35 | 3 of 7 | [−1.087, +1.894] |
++| MOTA | −0.93, −1.33, −0.91, −1.63, +3.49, +0.17, +3.35 | 3 of 7 | [−1.087, +1.894] |
+ | IDSW | −3.08, −2.67, +2.00, +6.83, −14.58, +0.08, −25.92 | 4 of 7 (more switches on 3 of 7) | [−13.750, +1.440] |
+ 
+ - All three CIs include 0. No difference between the carriers is shown at
+@@ -68,13 +68,17 @@
+ difference −10.15 (pin_ok True). The differences on MOT17 are smaller; the
+ dev numbers do not support the MOT17 result.
+ 
+-## Cost (exploratory, not a tested quantity)
+-Frame-weighted mean per-frame carrier time (`flow_ms_mean` in the
+-`.timing.json` files, 4 workers in both arms): an exploratory 318.58 ms for
+-"sotg" against an exploratory 42.59 ms for D10 on MOT17, and an exploratory
+-531.48 ms against an exploratory 70.06 ms on dev, an exploratory about 7.5×
+-in both. The Design Note's "about 5×" came from D16 attempt 03 and does not
+-hold for this carrier.
++## Timing (exploratory, not a tested quantity, not a cost ratio)
++Frame-weighted mean `flow_ms` (`flow_ms_mean` in the `.timing.json` files,
++4 workers in both arms). For D10 it is the LK step only: the light
++detector's inference (read from a cache) and the snap are not timed. For
++"sotg" it is the tracker updates, the re-inits and the LK fallback, without
++the inits on call frames. An exploratory 318.58 ms for "sotg" against an
++exploratory 42.59 ms for D10 on MOT17, and an exploratory 531.48 ms against
++an exploratory 70.06 ms on dev. Because the two arms' timed work differs,
++the ratio of these numbers is not a ratio of carrier costs, and no cost
++comparison is made (owner Ruling 2026-11-30 "Final review: timing is not a
++cost ratio").
+ 
+ ## What this licenses
+ On MOT17 train (7 videos, first use), with this detector at a fixed stride
+--- a/research/designs/2026-11-25-sot-carrier.outcome.md
++++ b/research/designs/2026-11-25-sot-carrier.outcome.md
+@@ -110,7 +110,7 @@
+   exploratory: the score diagnostic covers 4 sequences at phase 0, and the
+   frozen-share correlation is across the 45 dev sequences and does not
+   test a cause;
+-- anything about compute: the "sot" arms' mean per-frame carrier time was
++- anything about compute: the "sot" arms' mean per-frame `flow_ms` was
+   an exploratory 333.74 to 432.76 ms, against an exploratory 68.05 ms for
+-  D10, and was not
+-  a tested quantity.
++  D10's LK step (its light-detector inference and snap are not timed), so
++  the two are not a cost comparison; neither was a tested quantity.
+--- a/research/goal-11-sot-carrier.md
++++ b/research/goal-11-sot-carrier.md
+@@ -1,6 +1,6 @@
+ # Goal Note: A learned single-object tracker per track vs the D10 light carrier at fixed stride 12 (gates on MOT17 train)
+ 
+-Date: 2026-11-25 · Status: closed within the tested scope, 2026-11-30 (Ledger Goal-closed; D16 negative on the dev pin rule; D17 passed G-0038, G-0039 and G-0040 on MOT17 train, first use, with every margin inside a bootstrap 95% CI that includes 0, so no difference from the D10 carrier is shown; outcome note research/designs/2026-11-28-gated-sot-carrier.outcome.md)
++Date: 2026-11-25 · Status: closed within the tested scope, 2026-11-30 (Ledger Goal-closed; D16 negative on the dev pin rule; D17 (configs/d17_attempt01.json, first D17 attempt, 4th Goal 11 configuration on dev) passed G-0038, G-0039 and G-0040 on MOT17 train, first use, with every margin inside a bootstrap 95% CI that includes 0, so no difference from the D10 carrier is shown; outcome note research/designs/2026-11-28-gated-sot-carrier.outcome.md)
+ 
+ Commit this note and record a `Goal-opened` Ledger entry before the
+ first direction under it (spec §4.6, ADR-0006). The numbers below are

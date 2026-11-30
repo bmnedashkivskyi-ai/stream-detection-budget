@@ -110,7 +110,7 @@ Not licensed:
   exploratory: the score diagnostic covers 4 sequences at phase 0, and the
   frozen-share correlation is across the 45 dev sequences and does not
   test a cause;
-- anything about compute: the "sot" arms' mean per-frame carrier time was
+- anything about compute: the "sot" arms' mean per-frame `flow_ms` was
   an exploratory 333.74 to 432.76 ms, against an exploratory 68.05 ms for
-  D10, and was not
-  a tested quantity.
+  D10's LK step (its light-detector inference and snap are not timed), so
+  the two are not a cost comparison; neither was a tested quantity.

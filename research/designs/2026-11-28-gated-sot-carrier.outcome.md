@@ -50,7 +50,7 @@ order MOT17-02, -04, -05, -09, -10, -11, -13.
 | Metric | Per-sequence differences | sotg better on | 95% CI of the mean |
 |---|---|---|---|
 | HOTA | −0.22, +0.52, −1.47, −1.54, +3.57, −0.71, +3.66 | 3 of 7 | [−0.906, +2.137] |
-| MOTA | −0.93, −1.33, −0.91, −1.63, +3.49, +0.18, +3.35 | 3 of 7 | [−1.087, +1.894] |
+| MOTA | −0.93, −1.33, −0.91, −1.63, +3.49, +0.17, +3.35 | 3 of 7 | [−1.087, +1.894] |
 | IDSW | −3.08, −2.67, +2.00, +6.83, −14.58, +0.08, −25.92 | 4 of 7 (more switches on 3 of 7) | [−13.750, +1.440] |
 
 - All three CIs include 0. No difference between the carriers is shown at
@@ -68,13 +68,17 @@ an exploratory mean MOTA difference +4.26, an exploratory mean IDSW
 difference −10.15 (pin_ok True). The differences on MOT17 are smaller; the
 dev numbers do not support the MOT17 result.
 
-## Cost (exploratory, not a tested quantity)
-Frame-weighted mean per-frame carrier time (`flow_ms_mean` in the
-`.timing.json` files, 4 workers in both arms): an exploratory 318.58 ms for
-"sotg" against an exploratory 42.59 ms for D10 on MOT17, and an exploratory
-531.48 ms against an exploratory 70.06 ms on dev, an exploratory about 7.5×
-in both. The Design Note's "about 5×" came from D16 attempt 03 and does not
-hold for this carrier.
+## Timing (exploratory, not a tested quantity, not a cost ratio)
+Frame-weighted mean `flow_ms` (`flow_ms_mean` in the `.timing.json` files,
+4 workers in both arms). For D10 it is the LK step only: the light
+detector's inference (read from a cache) and the snap are not timed. For
+"sotg" it is the tracker updates, the re-inits and the LK fallback, without
+the inits on call frames. An exploratory 318.58 ms for "sotg" against an
+exploratory 42.59 ms for D10 on MOT17, and an exploratory 531.48 ms against
+an exploratory 70.06 ms on dev. Because the two arms' timed work differs,
+the ratio of these numbers is not a ratio of carrier costs, and no cost
+comparison is made (owner Ruling 2026-11-30 "Final review: timing is not a
+cost ratio").
 
 ## What this licenses
 On MOT17 train (7 videos, first use), with this detector at a fixed stride
