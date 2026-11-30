@@ -1,6 +1,6 @@
 # Goal Note: A learned single-object tracker per track vs the D10 light carrier at fixed stride 12 (gates on MOT17 train)
 
-Date: 2026-11-25 · Status: open
+Date: 2026-11-25 · Status: closed within the tested scope, 2026-11-30 (Ledger Goal-closed; D16 negative on the dev pin rule; D17 passed G-0038, G-0039 and G-0040 on MOT17 train, first use, with every margin inside a bootstrap 95% CI that includes 0, so no difference from the D10 carrier is shown; outcome note research/designs/2026-11-28-gated-sot-carrier.outcome.md)
 
 Commit this note and record a `Goal-opened` Ledger entry before the
 first direction under it (spec §4.6, ADR-0006). The numbers below are

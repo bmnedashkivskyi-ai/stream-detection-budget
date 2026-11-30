@@ -1899,3 +1899,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/goal-11-sot-carrier.concept2.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30; clears the pending results events up to "Goal 11 after D17 (K = 2 reached)".
+
+## 2026-11-30 · Ruling · Goal 11 concept review: close within the tested scope
+- Decision: Close Goal 11 within the tested scope; no further direction.
+- Why: Owner chose "Закрити в межах перевіреного (Recommended)" at the Concept-review 2026-11-30 "Goal 11 after D17 (K = 2 reached)".
+- Cost if wrong: A carrier difference smaller than the 7-video noise stays undetected; MOT17 train is used once.
+- Evidence: research/goal-11-sot-carrier.md; research/designs/2026-11-28-gated-sot-carrier.outcome.md
+- Source: conversation 2026-11-30 (AskUserQuestion).
+
+## 2026-11-30 · Goal-closed · Goal 11 within the tested scope: gates passed, no difference shown
+- Decision: Close Goal 11 within its scope: the torchvision Faster R-CNN R50-FPN v2 detector (COCO person) at a fixed stride of 12 (12-phase mean, the same calls for both arms), on MOT17 train (7 videos, first use). D16 (one OpenCV tracker per track) closed negative on the dev pin rule after 3 of 3 attempts. D17 ("sotg": NanoTrack per track with the LK fallback on overlaps, configs/d17_attempt01.json, first of up to 3 D17 attempts, 4th Goal 11 configuration on SportsMOT train) passed G-0038 (0.5449623670397291 > 0), G-0039 (0.3164117263035151 > 0) and G-0040 (−5.33333333333333 ≤ 0) against the D10 carrier, with every margin inside a paired bootstrap 95% CI that includes 0, sotg better on 3 of 7 videos for HOTA and MOTA and with more switches on 3 of 7, the means resting on MOT17-10 and MOT17-13. No difference between the carriers is shown; carrier time an exploratory about 7.5× D10 per frame.
+- Why: Ruling 2026-11-30 "Goal 11 concept review: close within the tested scope".
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-11-sot-carrier.md; research/goal-11-sot-carrier.closure.diff; research/gates/G-0038.toml, G-0039.toml, G-0040.toml; research/designs/2026-11-28-gated-sot-carrier.outcome.md
+- Source: conversation 2026-11-30.
