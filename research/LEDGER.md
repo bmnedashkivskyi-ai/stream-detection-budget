@@ -1892,3 +1892,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing needs a K raise and a second use of MOT17 train or new gate data before 2026-12-05; closing answers the Goal's question only within this detector, this configuration, MOT17 train (7 videos) and stride 12, with no difference shown.
 - Evidence: research/goal-11-sot-carrier.md; research/designs/2026-11-28-gated-sot-carrier.outcome.md
 - Source: research-cycle step 8.
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-11-sot-carrier.md (concept review 2) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-11-sot-carrier.concept2.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/goal-11-sot-carrier.md (concept review 1) — clear). The one touched line (D17 Directions line) OK; no finding.
+- Why: Auditor, quoted: "The wording states that the gates passed and that the margins are not distinguishable from 0. It does not claim a carrier difference or a mechanism."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-11-sot-carrier.concept2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30; clears the pending results events up to "Goal 11 after D17 (K = 2 reached)".
