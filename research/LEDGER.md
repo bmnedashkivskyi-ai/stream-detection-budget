@@ -1920,3 +1920,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/goal-11-sot-carrier.closure.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Ruling · Final review of Goal 11 (branch goal11-sot-carrier): code with fixes, results critique blocking (claims), claim audit blocking
+- Decision: Code: "Ready to merge? With fixes"; 0 Critical, 1 Important ("flow_ms measures different things per carrier, and the records compare it as "carrier time"": for "light" only the LK step is timed, the light detector's inference is cached and the snap at sdb/track.py:955ff is outside the window), 5 Minor (fresh OpenCV tracker per init; git_dirty true with any untracked file; d17 scripts duplicate d16; d17_mot17.sh does not pin the D10 config sha; tracker boxes not clipped to the image). Results critique: "Verdict: blocking (claims)", findings 1–8 and 10 covered by Ruling 2026-11-30 "D17 results critique: claims only with the critic's conditions"; finding 9 [confound] new and uncovered: the "about 7.5×" carrier cost "divides by unlike quantities" (verified by running jq over the four timing files; read only sdb/track.py:849, :914, :955). Claim audit: D17 outcome note blocking (ORPHAN "+0.18", source 0.17486222975837196; TOO BROAD timing sentence), D16 outcome note blocking (TOO BROAD "68.05 ms for D10"), Goal 11 note blocking (TOO BROAD: Status line omits N).
+- Why: Reviewer, quoted: "The fix is documentation plus record wording, not logic." and "The owner's Ruling required that very wording, so the Ruling does not cover this finding: it was made on the critique's premise that the ratio is like for like." Checked by the Orchestrator: sdb/track.py:849 (t0) and :914 (flow_ms.append) precede the light snap at :955.
+- Cost if wrong: None for the gate verdicts; the timing wording in two committed outcome notes overstated the relative cost.
+- Evidence: sdb/track.py; research/designs/2026-11-28-gated-sot-carrier.outcome.md; research/designs/2026-11-25-sot-carrier.outcome.md; research/goal-11-sot-carrier.md
+- Source: final whole-branch review, one dispatch (opus), 2026-11-30.
+
+## 2026-11-30 · Ruling · Final review: timing is not a cost ratio
+- Decision: In the D16 and D17 outcome notes the per-frame timings stay as exploratory flow_ms numbers with what each arm's window covers (D10: LK step only, light-detector inference and snap not timed); their ratio is not presented as a carrier-cost ratio, and "about 7.5×" is removed. This replaces the cost condition of Ruling 2026-11-30 "D17 results critique: claims only with the critic's conditions"; its other conditions stand.
+- Why: Owner chose "Не порівнянне, з поясненням (Recommended)" on the final review's critique finding 9.
+- Cost if wrong: No cost comparison of the carriers is made from this work.
+- Evidence: research/goal-11-final-review.reaudit1.diff
+- Source: conversation 2026-11-30 (AskUserQuestion).
+
+## 2026-11-30 · Ruling · Final review minors parked (Goal 11 branch)
+- Decision: Keep the 5 code Minors of the final review: per-init tracker construction (changing it breaks byte-identity with the recorded runs); git_dirty semantics (the scripts' clean checks on sdb/, scripts/, configs/ cover provenance); d16/d17 script duplication (the plans asked for copies); D10 config sha compared only across A and B (both arms carry 5f380186…, = configs/d10_attempt01.json); unclipped tracker boxes (TrackEval accepts them; recorded here).
+- Why: None changes a recorded result; the Goal is closed.
+- Cost if wrong: Slower runs and a less informative git_dirty flag if the carrier is used again.
+- Evidence: sdb/track.py; sdb/run_schedules.py:205; scripts/d17_mot17.sh
+- Source: final whole-branch review, 2026-11-30.
