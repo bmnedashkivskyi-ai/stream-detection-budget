@@ -25,3 +25,16 @@ All numbers below are exploratory dev numbers.
   not enough for the HOTA bound or IDSW.
 
 ## Attempt 02 (configs/d18_attempt02.json: light_at [9]; OC-147, logged before the run)
+- Run: `scripts/d18_attempt.sh 02`, 2026-11-30 18:01 to 21:42 UTC, 3 h 41 min for A and B, no host
+  failure. Final: exit 0, 540 rows, A == B, sha256 aa557bcc….
+- proxy-d18: hota_ci_lower −1.2274429186609928, idsw_mean 2.460185185185186, time_cand
+  6.600070120954603, time_base 8.350347650692747, time_diff −1.7502775297381454 → **pin_ok False**.
+- Diagnostics (research/diagnostics/d18_attempt02_diag_output.txt):
+  - against LK stride 8: HOTA −1.095 [−1.227, −0.961], 0/45; IDSW +2.460 [+0.959, +4.155], fewer on
+    21/45;
+  - against LK stride 12: HOTA +0.322 [+0.233, +0.417]; IDSW −0.135 [−0.420, +0.131];
+  - light frames 28,259 of 342,888 (0.0824); snap pairs per light frame 15.65.
+- Reading: later in the interval is worse on both conditions than attempt 01's frame 6; OC-147's
+  reason did not hold.
+
+## Attempt 03 (configs/d18_attempt03.json: light_at [4]; OC-148, logged before the run)
