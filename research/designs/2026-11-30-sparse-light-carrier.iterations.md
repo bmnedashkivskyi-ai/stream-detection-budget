@@ -1,0 +1,27 @@
+# D18 iteration log (research/designs/2026-11-30-sparse-light-carrier.md)
+
+Pin rule: `.venv/bin/python -m sdb.gate_stats proxy-d18 results/d10_dev_base.csv
+results/d18_dev_attemptNN.csv` prints pin_ok True (OC-144). The first attempt that passes is
+pinned; none after it is run. Attempts change one thing, one light frame per interval (OC-145).
+
+All numbers below are exploratory dev numbers.
+
+## Attempt 01 (configs/d18_attempt01.json, sha256 1d4b0492…: light_at [6], D10 keys otherwise)
+- Run: `scripts/d18_attempt.sh 01` (code @ d2d43ab), 2026-11-30 14:23 to 18:00 UTC, 3 h 36 min for
+  A and B, no host failure. Final: exit 0, 540 rows, A == B (CSV and tracker files), sha256
+  64600bfd….
+- proxy-d18 against LK stride 8 (n = 45): hota_ci_lower −1.1286126351046766, idsw_mean
+  0.8453703703703693, time_cand 6.612311708606076, time_base 8.350347650692747, time_diff
+  −1.7380359420866733 → **pin_ok False** (HOTA bound and IDSW fail; time holds).
+- Diagnostics (research/diagnostics/d18_attempt_diag.py 01, output
+  research/diagnostics/d18_attempt01_diag_output.txt), mean difference [95% CI], sequences better:
+  - against LK stride 8: HOTA −0.994 [−1.129, −0.852], 1/45; DetA −0.719; AssA −1.415; MOTA −5.241;
+    IDSW +0.845 [−0.201, +2.056], fewer on 24/45;
+  - against LK stride 12: HOTA +0.424 [+0.277, +0.577], 39/45; IDSW −1.750, fewer on 28/45;
+  - against D10: HOTA −0.634 [−0.966, −0.320]; IDSW +4.961 [+2.359, +7.815].
+  - light frames 28,529 of 342,888 (0.0832); snap pairs per light frame 16.36 (D10: 5,375,364 snap
+    pairs over its non-call frames, results/d15_dev_d10.csv.timing.json).
+- Reading: one light frame recovers part of D10's gain over LK stride 12 (HOTA +0.42 of +1.06) but
+  not enough for the HOTA bound or IDSW.
+
+## Attempt 02 (configs/d18_attempt02.json: light_at [9]; OC-147, logged before the run)
