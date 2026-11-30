@@ -1857,3 +1857,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record. Claims from G-0038..G-0040 wait for the owner's decision.
 - Evidence: research/gates/G-0038.toml, G-0039.toml, G-0040.toml [result]; research/diagnostics/G-0038_G-0040_critique.py and _output.txt (the critic's script, copied unchanged); git_dirty is `git status --porcelain` non-empty (sdb/run_schedules.py:205), which includes untracked files.
 - Source: results-critique, fresh subagent (opus), 2026-11-30.
+
+## 2026-11-30 · Ruling · D17 results critique: claims only with the critic's conditions
+- Decision: Claims from G-0038, G-0039 and G-0040 are made only together with every condition the critic named: the bootstrap CIs spanning 0 with the 3-of-7 per-sequence split for HOTA, MOTA and IDSW; the dependence on MOT17-10 and MOT17-13 (leaving either out makes the MOTA mean negative); the best-of-N count (first D17 attempt; 4th Goal 11 configuration on dev); DetA lower while AssA higher; carrier cost about 7.5× D10 per frame, not 5×. Gate verdicts unchanged.
+- Why: Owner chose "Умови критика (Recommended)" on the critique "2026-11-30 · Ruling · results-critique: G-0038, G-0039, G-0040 — blocking (claims)".
+- Cost if wrong: The outcome note reports a passed set of gates whose margins lie inside the noise; a reader who skips the conditions could take it as an established gain.
+- Evidence: research/diagnostics/G-0038_G-0040_critique_output.txt; research/gates/G-0038.toml, G-0039.toml, G-0040.toml
+- Source: conversation 2026-11-30 (AskUserQuestion).
