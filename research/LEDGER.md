@@ -2060,3 +2060,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the bar; the definition is unchanged.
 - Evidence: research/gates/G-0043.toml; research/gates/G-0044.toml
 - Source: conversation 2026-11-30 (AskUserQuestion); research-gate §5.
+
+## 2026-11-30 · Gate-committed · G-0044 D18: mean per-sequence detector time per frame of lights stride 12 - LK stride 8 < 0 on MOT17 train
+- Decision: Commit G-0044 before any D18 run, replacing the withdrawn G-0043 with the same definition: per row, (calls × expensive_ms + light_frames × light_ms) / frames from the results CSVs, the candidate's timing file and results/d18_mot17_cache_ms.csv; per-sequence phase means; mean difference < 0.
+- Why: Override 2026-11-30 "G-0043 withdrawn before any data: schema placeholder in its metric text; replaced by G-0044".
+- Cost if wrong: As for G-0043.
+- Evidence: research/gates/G-0044.toml @ c58b74a26f80 sha256:9b492e9aa858731ffc10514661132b2cec50bac27e4abb46b765ed8e3df68588
+- Source: research-gate §2, 2026-11-30.
