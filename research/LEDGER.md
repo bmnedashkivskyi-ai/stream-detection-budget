@@ -1820,3 +1820,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/goal-11-sot-carrier.concept1.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30; clears the pending results event "Goal 11 after D16 (K = 1 reached)".
+
+## 2026-11-30 · Gate-evaluated · G-0038 D17: mean per-sequence HOTA difference of sotg stride 12 - D10 light carrier stride 12 > 0 on MOT17 train — passed
+- Decision: G-0038 value 0.5449623670397291 against the bar > 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0038 results/d17_mot17_sotg.csv results/d17_mot17_d10.csv`; blind recompute (fresh subagent, one brief for G-0038..G-0040) gave 0.5449623670397296 (research/gates/cmds/G-0038_blind.py).
+- Why: on_pass: "with the other two of G-0038/G-0039/G-0040: results-critique, claim audit, then report D17 (Goal 11 direction 2) within its scope; a pass of only some is reported as such". Blind brief, quoted: "Blind recompute of three gate values. ... For each gate below, write your own Python script at the given path, using only the raw files named in the metric text (do not import from the repository's sdb package, do not read any other file in research/). Each script must print the value last, on its own line, at full precision" followed by each gate's metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to 5e-16 (floating-point summation order), not to full precision; the verdict does not change at that margin.
+- Evidence: research/gates/G-0038.toml [result]; research/gates/cmds/G-0038_blind.py @ d3b1f37; results/d17_mot17_sotg.csv, results/d17_mot17_d10.csv @ 59eb9ab
+- Source: research-gate §3, 2026-11-30.
+
+## 2026-11-30 · Gate-evaluated · G-0039 D17: mean per-sequence MOTA difference of sotg stride 12 - D10 light carrier stride 12 > 0 on MOT17 train — passed
+- Decision: G-0039 value 0.3164117263035151 against the bar > 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0039 results/d17_mot17_sotg.csv results/d17_mot17_d10.csv`; blind recompute (fresh subagent, one brief for G-0038..G-0040) gave 0.31641172630351694 (research/gates/cmds/G-0039_blind.py).
+- Why: on_pass: "with the other two of G-0038/G-0039/G-0040: results-critique, claim audit, then report D17 (Goal 11 direction 2) within its scope; a pass of only some is reported as such". Blind brief, quoted: "Blind recompute of three gate values. ... For each gate below, write your own Python script at the given path, using only the raw files named in the metric text (do not import from the repository's sdb package, do not read any other file in research/). Each script must print the value last, on its own line, at full precision" followed by each gate's metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to 2e-16 (floating-point summation order), not to full precision; the verdict does not change at that margin.
+- Evidence: research/gates/G-0039.toml [result]; research/gates/cmds/G-0039_blind.py @ d3b1f37; results/d17_mot17_sotg.csv, results/d17_mot17_d10.csv @ 59eb9ab
+- Source: research-gate §3, 2026-11-30.
+
+## 2026-11-30 · Gate-evaluated · G-0040 D17: mean per-sequence IDSW difference of sotg stride 12 - D10 light carrier stride 12 <= 0 on MOT17 train — passed
+- Decision: G-0040 value -5.33333333333333 against the bar <= 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0040 results/d17_mot17_sotg.csv results/d17_mot17_d10.csv`; blind recompute (fresh subagent, one brief for G-0038..G-0040) gave -5.33333333333333 (research/gates/cmds/G-0040_blind.py).
+- Why: on_pass: "with the other two of G-0038/G-0039/G-0040: results-critique, claim audit, then report D17 (Goal 11 direction 2) within its scope; a pass of only some is reported as such". Blind brief, quoted: "Blind recompute of three gate values. ... For each gate below, write your own Python script at the given path, using only the raw files named in the metric text (do not import from the repository's sdb package, do not read any other file in research/). Each script must print the value last, on its own line, at full precision" followed by each gate's metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0040.toml [result]; research/gates/cmds/G-0040_blind.py @ d3b1f37; results/d17_mot17_sotg.csv, results/d17_mot17_d10.csv @ 59eb9ab
+- Source: research-gate §3, 2026-11-30.
