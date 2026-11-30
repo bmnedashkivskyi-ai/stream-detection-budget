@@ -1806,3 +1806,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As for G-0038.
 - Evidence: research/gates/G-0040.toml @ 138536a0a081 sha256:73f83f6be3318612ce8518a6d95a5391d9d0e3c8d82012dc4aa2945d1982891f
 - Source: research-gate §2, 2026-11-28.
+
+## 2026-11-30 · Ruling · D17: configs/d17_attempt01.json pinned for G-0038, G-0039 and G-0040
+- Decision: Pin configs/d17_attempt01.json (sha256 c48db0cddff575fcd90d121b61d09d90e279476f8b87191044cdeac9d993536d; carrier sotg, model nano, min_score 0.0, amb_iou 0.3) with the sdb/ of commit f770b2d56b1f983b6c131995ad92cec85ffeeb07 (the D17 attempt 01 run) for the MOT17 train run of G-0038, G-0039 and G-0040 (scripts/d17_mot17.sh 01). Attempts 02 and 03 are not run.
+- Why: The Design Note's pin rule (research/designs/2026-11-28-gated-sot-carrier.md, as D16 OC-124; Orchestrator records it, OC-130/OC-138): `python -m sdb.gate_stats proxy-d16 results/d15_dev_d10.csv results/d17_dev_attempt01.csv` printed "pin_ok True" on SportsMOT train (dev).
+- Cost if wrong: MOT17 train (first use) is spent on this configuration; it is the first of up to 3 D17 attempts, after 3 D16 configurations on the same dev sequences.
+- Evidence: results/d17_dev_attempt01.csv.meta.json (git_commit f770b2d56b1f983b6c131995ad92cec85ffeeb07, carrier_config_sha256 as above); research/designs/2026-11-28-gated-sot-carrier.iterations.md
+- Source: plan docs/superpowers/plans/2026-11-28-d17-gated-sot-carrier.md Task 3.

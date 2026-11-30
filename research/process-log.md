@@ -182,3 +182,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-28: D16 Direction-closed negative (3 of 3 attempts, IDSW condition failed each time); outcome note claim audit (opus) blocking (2 ORPHAN, 3 TOO BROAD), fixed, scoped re-audit (sonnet) clear; Goal 11 Concept-review recorded. MOT17 not used.
 - 2026-11-28: D17 Task 1 (sotg carrier): implementer (opus) TDD with RED shown; task review (opus) Approved, 5 Minor parked. Smoke: sot byte-identical, sotg amb_iou 1.5 = sot, sotg A == B, c009 exit 0 (845 ms/frame, ambiguous share 0.343).
 - 2026-11-28: D17 Task 2 (gate modes, scripts): implementer (sonnet) TDD with RED shown; task review (sonnet) Approved (scripts diff-checked against D16: substitutions only), 4 Minor parked. Full suite 760 passed.
+- 2026-11-28/30: D17 Task 3 attempt 01 (scripts/d17_attempt.sh 01): 20:46 to 03:20 UTC, 30 h 34 min, exit 0, no host stop, 540 rows, A == B; proxy-d16 pin_ok True; pinned (Ledger Ruling); attempts 02 and 03 not run.
