@@ -2053,3 +2053,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Cached timings from one machine, batch 1; the LK step and the snap are not counted.
 - Evidence: research/gates/G-0043.toml @ e5d99b96e0d6 sha256:57ed81b40cef23efc5623bf264d8df29685b6e6c8a4cf4e052e2a36a8f1ffff6
 - Source: research-gate §2, 2026-11-30.
+
+## 2026-11-30 · Override · G-0043 withdrawn before any data: schema placeholder in its metric text; replaced by G-0044
+- Decision: G-0043 status "withdrawn", no [result]. Its metric text names the cache files as runs/dets/mot17_train/<seq>.npz, which gate_check reads as an unfilled template placeholder ("schema: metric: still holds the template placeholder"), so it cannot be evaluated as committed. G-0044 commits the same metric, comparison, threshold and data with the path written as SEQ.npz ("SEQ being the sequence name"). The on_pass texts of G-0041 and G-0042 name G-0043; read them as G-0044.
+- Why: Owner chose "Відкликати, замінити G-0044 (Recommended)". No D18 run exists: no code, no result file, no MOT17 timing read.
+- Cost if wrong: None for the bar; the definition is unchanged.
+- Evidence: research/gates/G-0043.toml; research/gates/G-0044.toml
+- Source: conversation 2026-11-30 (AskUserQuestion); research-gate §5.
