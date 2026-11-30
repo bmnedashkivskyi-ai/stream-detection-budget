@@ -2032,3 +2032,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As that Ruling.
 - Evidence: research/designs/2026-11-30-sparse-light-carrier.md; research/goal-12-cheap-light-carrier.md
 - Source: research-cycle step 2.
+
+## 2026-11-30 · Gate-committed · G-0041 D18: mean per-sequence HOTA difference of lights stride 12 - LK stride 8 > -1 on MOT17 train
+- Decision: Commit G-0041 before any D18 run: per MOT17 train sequence, 12-phase mean HOTA of the lights carrier at stride 12 minus 8-phase mean HOTA of LK at stride 8; mean over the 7 videos > −1.
+- Why: Owner Ruling 2026-11-30 "Goal 12: a cheaper D10 light carrier at stride 12 vs LK at stride 8, quality and detector time, three gates on MOT17 train (second use)".
+- Cost if wrong: A 7-video mean; CIs reported next to it.
+- Evidence: research/gates/G-0041.toml @ e5d99b96e0d6 sha256:b19b5d169663af4c3e9b4848a90dcd015ee19d1ced948ec1e001a6b4281f73fb
+- Source: research-gate §2, 2026-11-30.
+
+## 2026-11-30 · Gate-committed · G-0042 D18: mean per-sequence IDSW difference of lights stride 12 - LK stride 8 <= 0 on MOT17 train
+- Decision: Commit G-0042 before any D18 run: the same per-sequence phase means of IDSW; mean difference ≤ 0.
+- Why: As for G-0041.
+- Cost if wrong: As for G-0041.
+- Evidence: research/gates/G-0042.toml @ e5d99b96e0d6 sha256:429cdc6af0933aa1c7af0ece2d1b65fbfc3fc21257f164137dd6dd9885549cf7
+- Source: research-gate §2, 2026-11-30.
+
+## 2026-11-30 · Gate-committed · G-0043 D18: mean per-sequence detector time per frame of lights stride 12 - LK stride 8 < 0 on MOT17 train
+- Decision: Commit G-0043 before any D18 run: per row, (calls × expensive_ms + light_frames × light_ms) / frames from the results CSVs, the candidate's timing file and results/d18_mot17_cache_ms.csv (MOT17 cache means, frame 1 excluded); per-sequence phase means; mean difference < 0.
+- Why: As for G-0041 (owner chose "Час детекторів з кешів (Recommended)").
+- Cost if wrong: Cached timings from one machine, batch 1; the LK step and the snap are not counted.
+- Evidence: research/gates/G-0043.toml @ e5d99b96e0d6 sha256:57ed81b40cef23efc5623bf264d8df29685b6e6c8a4cf4e052e2a36a8f1ffff6
+- Source: research-gate §2, 2026-11-30.
