@@ -1,0 +1,53 @@
+--- a/research/goal-12-cheap-light-carrier.md
++++ b/research/goal-12-cheap-light-carrier.md
+@@ -9,9 +9,11 @@
+ ## Question
+ Goal 07 found that the D10 carrier (configs/d10_attempt01.json: LK tracks
+ re-anchored to a light detector, with an ambiguity veto) at a fixed stride
+-of 12 keeps HOTA within 1 point of the LK tracker at stride 8 on SportsMOT
+-val. D10 runs its light detector on every frame, so it saves calls of the
+-expensive detector but not, by the cached timings below, detector time.
++of 12 keeps HOTA not worse than the LK tracker at stride 8 by more than 1
++point (CI lower bound > −1) on SportsMOT val. D10 runs its light
++detector on every non-call frame, so it saves calls of the expensive
++detector but, by the exploratory SportsMOT-train cached timings below, not
++detector time.
+ Can a variant of the D10 carrier that runs the light detector on fewer
+ frames keep that quality against LK at stride 8 while spending less
+ detector time per frame than LK at stride 8?
+@@ -69,9 +71,15 @@
+   12.05 ms per frame. From these, detector time per frame is an
+   exploratory 7.72 ms for LK stride 8 and an exploratory 17.19 ms for
+   D10 at stride 12.
++- The D10 outcome note's Compute section reports the cached detector
++  timings (an exploratory 12.39 ms per frame for the light detector and
++  an exploratory 43.13 ms per call for the expensive one on val, "other
++  jobs shared the host while the val caches were made"), notes that the
++  light detector runs on every non-call frame, and makes no compute claim.
+ - Goal 11 (closed 2026-11-30): the D10 carrier's `flow_ms` covers the LK
+-  step only; the light detector's time was never counted in any result
+-  (Ledger Ruling 2026-11-30 "Final review: timing is not a cost ratio").
++  step only; the light detector's time was never counted in Goal 11's
++  `flow_ms` timings (Ledger Ruling 2026-11-30 "Final review: timing is not
++  a cost ratio").
+ 
+ ## Risks
+ - Gate power: 7 videos; the gates are means, and a pass can sit inside
+@@ -81,9 +89,14 @@
+   step's CPU time.
+ - Arithmetic bound from the dev timings above: with the expensive
+   detector at stride 12 (an exploratory 5.15 ms per frame), the light
+-  detector can run on at most an exploratory 0.214 of frames
+-  ((7.72 − 5.15) / 12.05) before the candidate is slower than LK stride 8;
+-  quality may not survive that.
++  detector can run on at most an exploratory 0.214 of frames before the
++  candidate is slower than LK stride 8; quality may not survive that.
++- Timing noise in the caches: on SportsMOT train the expensive detector's
++  mean (an exploratory 61.77 ms) is well above its median (an exploratory
++  42.32 ms) and above the val mean (an exploratory 43.13 ms), so host load
++  while a cache was made moves the cached means. The light budget above
++  depends on the expensive detector's mean, and the time gate on MOT17
++  uses the MOT17 caches' means as recorded.
+ - Domain shift from SportsMOT (dev) to MOT17 (gate).
+ 
+ ## Stop rules

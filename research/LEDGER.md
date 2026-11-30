@@ -1983,3 +1983,38 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A differing frame rate in one copy would go unnoticed.
 - Evidence: scripts/mot17_prepare.sh; commit 9b80447
 - Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 2: parked — minor 4 (seqinfo frameRate/imWidth/imHeight not compared across the three copies) — Ruling: keep; img1 and gt.txt are compared byte for byte — costs: a differing frame rate in one copy would go unnoticed (only FRCNN's is used)."
+
+## 2026-11-30 · Ruling · Goal 12: a cheaper D10 light carrier at stride 12 vs LK at stride 8, quality and detector time, three gates on MOT17 train (second use)
+- Decision: Open Goal 12 (research/goal-12-cheap-light-carrier.md): a variant of the D10 carrier that runs the light detector on fewer frames, at stride 12, against LK at stride 8. Gates on MOT17 train (7 videos, second use), per-sequence 12-phase mean candidate − 8-phase mean LK stride 8, mean over the videos: HOTA > −1, IDSW ≤ 0, and detector time per frame (expensive calls × the expensive cache's mean ms per frame + light frames × the light cache's mean ms per frame, / frames; LK step not counted) of the candidate < that of LK stride 8. CIs, MOTA and DetA reported, not gated. K = 1, M = 3, up to 3 dev attempts on SportsMOT train, calendar to 2026-12-05.
+- Why: Owner chose "Дешевший D10 (Recommended)", "MOT17 train, друге використання (Recommended)", "Час детекторів з кешів (Recommended)", "Як Goal 07 (Recommended)" and "K=1, 3 спроби, до 2026-12-05 (Recommended)", after being shown the cached SportsMOT train timings (exploratory: expensive 61.8 ms per call, light 12.1 ms per frame; detector time per frame about 7.7 ms for LK stride 8 and 17.2 ms for D10 at stride 12).
+- Cost if wrong: A second use of MOT17 train weakens its independence; the time gate covers cached detector timings on one machine only.
+- Evidence: research/goal-12-cheap-light-carrier.md
+- Source: conversation 2026-11-30 (AskUserQuestion).
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md — blocking
+- Decision: Verdict line: "Verdict: blocking (2 ORPHAN, 2 TOO BROAD)" (whole artifact, working tree). Findings: ORPHAN "((7.72 − 5.15) / 12.05)" (exploratory figures repeated without a label; read only); TOO BROAD "keeps HOTA within 1 point of the LK tracker at stride 8" → "not worse … by more than 1 point (CI lower bound > −1)" (read only); TOO BROAD "saves calls … but not, by the cached timings below, detector time" → exploratory label in the clause (read only); TOO BROAD "the light detector's time was never counted in any result" → "in Goal 11's flow_ms timings" (read only; the D10 outcome note's Compute section reports the cached light timing). Fixed with the auditor's wording; the parenthetical removed; the D10 Compute section added to Prior evidence and the cache timing noise to Risks. Re-audit scoped to research/goal-12-cheap-light-carrier.reaudit1.diff.
+- Why: Auditor, quoted: "Ledger line 964 shows the Goal 07 D10 result cited the light cost from data_manifest/README.md, so "any result" is broader than the Ruling."
+- Cost if wrong: None for the record; the note is not committed until the re-audit is clear.
+- Evidence: research/goal-12-cheap-light-carrier.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (re-audit 1) — blocking
+- Decision: Verdict line: "Verdict: blocking" (re-audit of research/goal-12-cheap-light-carrier.reaudit1.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md — blocking). All four previous findings resolved. One new TOO BROAD in changed text: "so host load while a cache was made moves the cached means" (read only). Fixed with the auditor's narrower wording; re-audit scoped to research/goal-12-cheap-light-carrier.reaudit2.diff.
+- Why: Auditor, quoted: "Nothing records host load for the train cache, and a mean above the median (skew) and a train-versus-val difference (different data) have other explanations."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-12-cheap-light-carrier.reaudit2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (re-audit 2) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-12-cheap-light-carrier.reaudit2.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (re-audit 1) — blocking). The changed timing-noise sentence OK; previous finding resolved.
+- Why: Auditor, quoted: "it no longer attributes the train mean-median gap to host load. It cites a recorded val-B-pass note and says the train cause was not tested."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-12-cheap-light-carrier.md; research/goal-12-cheap-light-carrier.reaudit2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Goal-opened · A cheaper D10 light carrier at fixed stride 12 vs the LK tracker at stride 8, quality and detector time, gates on MOT17 train
+- Decision: Goal 12 opened (research/goal-12-cheap-light-carrier.md): K = 1, M = 3, up to 3 dev attempts on SportsMOT train, calendar to 2026-12-05; gates on MOT17 train (second use): mean HOTA difference > −1, mean IDSW difference ≤ 0, mean detector time per frame below LK stride 8.
+- Why: Owner Ruling 2026-11-30 "Goal 12: a cheaper D10 light carrier at stride 12 vs LK at stride 8, quality and detector time, three gates on MOT17 train (second use)"; claim audit clear (re-audit 2).
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-12-cheap-light-carrier.md
+- Source: research-cycle step 1.
