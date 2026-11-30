@@ -1,0 +1,48 @@
+{
+  "tracker": "sotg",
+  "git_commit": "3d30704be013435c1b2e2a80e2d54065de6ac824",
+  "git_dirty": true,
+  "argv": [
+    "/home/consul/prjs/stream-detection-budget/sdb/run_schedules.py",
+    "--data",
+    "data/mot17/train",
+    "--dets",
+    "runs/dets/mot17_train",
+    "--seqs",
+    "MOT17-02",
+    "MOT17-04",
+    "MOT17-05",
+    "MOT17-09",
+    "MOT17-10",
+    "MOT17-11",
+    "MOT17-13",
+    "--tracker",
+    "sotg",
+    "--carrier-config",
+    "configs/d17_attempt01.json",
+    "--schedules",
+    "stride12",
+    "--runs",
+    "runs/d17_mot17/sotg_A",
+    "--out",
+    "results/d17_mot17_sotg.csv",
+    "--workers",
+    "4"
+  ],
+  "dets_sha256": {
+    "MOT17-02": "04a86ad735d69d7b67d4d76e661421aaa22d879fb0976f6203c0f68df8b9a216",
+    "MOT17-04": "9a6861f1ffda5d01397ac88bc2c48a241b80bd4ca953f7565a88b2a9b1f652d2",
+    "MOT17-05": "510947acf2698d92f8dbf95b0ec8f067fa37700cd0f0d7b0f18f214b1babecc9",
+    "MOT17-09": "1a3db1ceca338b06c66998ec5a85669619bebae41803156d745712204d191568",
+    "MOT17-10": "35af013b7e7a35170a335a69221464684aa5ae82d9869ee4c4919b7fe5ce8615",
+    "MOT17-11": "94165344c16c11f4115d1e31e56010c3e6991893463838825dbd1ab2902545c2",
+    "MOT17-13": "bed281bc0e22b87583235b64d6f8a8549804fcd0792ffb3d3724c8a64f0766b5"
+  },
+  "config_sha256": null,
+  "utc_timestamp": "2026-11-30T05:20:24.433700+00:00",
+  "carrier_config_sha256": "c48db0cddff575fcd90d121b61d09d90e279476f8b87191044cdeac9d993536d",
+  "sot_model_sha256": {
+    "nanotrack_backbone_sim.onnx": "530bdd0cd00f19afab79a863e71ba71e3312395a5dc9151af675082bdaaa2fc4",
+    "nanotrack_head_sim.onnx": "0d8c0637be849f092cc7236cae02e55c8b9455ebe37ba50601d6115db4247cd9"
+  }
+}
