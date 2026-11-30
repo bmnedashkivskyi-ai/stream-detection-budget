@@ -1,0 +1,25 @@
+--- a/research/designs/2026-11-28-gated-sot-carrier.outcome.md
++++ b/research/designs/2026-11-28-gated-sot-carrier.outcome.md
+@@ -41,7 +41,8 @@
+ G-0040.toml `[result]`).
+ 
+ ## The margins lie inside the noise
+-From research/diagnostics/G-0038_G-0040_critique.py (the critic's script),
++From `.venv/bin/python research/diagnostics/G-0038_G-0040_critique.py
++results/d17_mot17_sotg.csv results/d17_mot17_d10.csv` (the critic's script),
+ output research/diagnostics/G-0038_G-0040_critique_output.txt; paired
+ bootstrap over the 7 videos, seed 20261125. Per-sequence differences in the
+ order MOT17-02, -04, -05, -09, -10, -11, -13.
+@@ -56,9 +57,9 @@
+   this sample size.
+ - The means rest on MOT17-10 and MOT17-13. Leaving out either one makes the
+   MOTA mean negative (lowest leave-one-out mean −0.2122).
+-- Not gated, same source: DetA mean −0.2047, CI [−0.826, +0.422], lower in
+-  all 12 phase means; AssA mean +1.2048, CI [−0.992, +3.719]. Where "sotg"
+-  differs from D10, the difference is in association, not in box quality.
++- Not gated, same source: the AssA mean is higher (+1.2048, CI [−0.992,
++  +3.719]) and the DetA mean is lower (−0.2047, CI [−0.826, +0.422], lower in
++  all 12 phase means); both CIs include 0.
+ 
+ ## Dev numbers (exploratory, 45 SportsMOT train sequences, not gate evidence)
+ `python -m sdb.gate_stats proxy-d16 results/d15_dev_d10.csv

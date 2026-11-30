@@ -89,4 +89,4 @@ within the tested scope).
 ## Directions
 <Appended as they open. Each line: date · Design Note path · outcome.>
 - 2026-11-25 · research/designs/2026-11-25-sot-carrier.md · closed negative 2026-11-28 on the dev pin rule (D16; 3 of 3 attempts, each failed the IDSW condition; MOT17 not used)
-- 2026-11-28 · research/designs/2026-11-28-gated-sot-carrier.md · open (D17)
+- 2026-11-28 · research/designs/2026-11-28-gated-sot-carrier.md · closed 2026-11-30, G-0038, G-0039 and G-0040 passed on MOT17 train with every margin inside a bootstrap 95% CI that includes 0 (D17; first of up to 3 D17 attempts, 4th Goal 11 configuration on dev; outcome note with the critic's conditions)

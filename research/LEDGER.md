@@ -1864,3 +1864,31 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The outcome note reports a passed set of gates whose margins lie inside the noise; a reader who skips the conditions could take it as an established gain.
 - Evidence: research/diagnostics/G-0038_G-0040_critique_output.txt; research/gates/G-0038.toml, G-0039.toml, G-0040.toml
 - Source: conversation 2026-11-30 (AskUserQuestion).
+
+## 2026-11-30 · Ruling · claim-audit: research/designs/2026-11-28-gated-sot-carrier.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). One TOO BROAD, no ORPHAN: "Where "sotg" differs from D10, the difference is in association, not in box quality." → TOO BROAD (verified by running the critique script). Fixed with the auditor's narrower wording; the critique command line added to the source sentence (the auditor's note: "the outcome note names the script but not that command line"). Re-audit scoped to research/designs/2026-11-28-gated-sot-carrier.outcome.reaudit1.diff.
+- Why: Auditor, quoted: "it attributes the difference to association (a mechanism) and denies a box-quality difference that the DetA result shows in the other direction" and "Every gate value, CI, per-sequence split, LOO value, dev proxy value and timing reproduces exactly from the tracked files."
+- Cost if wrong: None for the record; the note is not committed until the re-audit is clear.
+- Evidence: research/designs/2026-11-28-gated-sot-carrier.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (opus), 2026-11-30.
+
+## 2026-11-30 · Ruling · claim-audit: research/designs/2026-11-28-gated-sot-carrier.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/designs/2026-11-28-gated-sot-carrier.outcome.reaudit1.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/designs/2026-11-28-gated-sot-carrier.outcome.md — blocking). The TOO BROAD finding and the command-line note resolved; no ORPHAN.
+- Why: Auditor, quoted: "It no longer attributes the difference to association or denies a box-quality difference" and "the command reproduces the tracked output exactly".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-11-28-gated-sot-carrier.outcome.md; research/designs/2026-11-28-gated-sot-carrier.outcome.reaudit1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Direction-closed · D17 (Goal 11, direction 2): G-0038, G-0039 and G-0040 passed, margins inside the noise
+- Decision: Close D17 per the gates' on_pass, within the scope of its Design Note and the owner's critique Ruling: on MOT17 train (7 videos, first use), G-0038 passed (0.5449623670397291 > 0), G-0039 passed (0.3164117263035151 > 0) and G-0040 passed (−5.33333333333333 ≤ 0), with configs/d17_attempt01.json (first of up to 3 D17 dev attempts; 4th Goal 11 configuration on SportsMOT train). Every margin lies inside a paired bootstrap 95% CI that includes 0 (HOTA [−0.906, +2.137], MOTA [−1.087, +1.894], IDSW [−13.750, +1.440]); sotg better on 3 of 7 videos for HOTA and MOTA, more switches on 3 of 7; the means rest on MOT17-10 and MOT17-13; DetA lower, AssA higher, both CIs including 0; carrier time an exploratory about 7.5× D10 per frame. No difference between the carriers is shown at 7 videos.
+- Why: research-cycle step 7; G-0038..G-0040 on_pass; results critique blocking (claims), owner Ruling 2026-11-30 "D17 results critique: claims only with the critic's conditions"; claim audit clear (whole artifact and re-audit 1).
+- Cost if wrong: Read without its conditions, the pass could be taken as an established gain over D10.
+- Evidence: research/gates/G-0038.toml, G-0039.toml, G-0040.toml; research/designs/2026-11-28-gated-sot-carrier.outcome.md; research/diagnostics/G-0038_G-0040_critique_output.txt
+- Source: 2026-11-30.
+
+## 2026-11-30 · Concept-review · Goal 11 after D17 (K = 2 reached)
+- Decision: Concept review of Goal 11 at K = 2. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted / closed within the tested scope.
+- Why: D16 closed negative on the dev pin rule (MOT17 not used); D17 passed G-0038, G-0039 and G-0040 on MOT17 train with margins inside bootstrap 95% CIs that include 0 (values in the gate files' [result]; outcome note research/designs/2026-11-28-gated-sot-carrier.outcome.md, results critique blocking (claims) ruled by the owner, claim audit clear). MOT17 train has now been used once. Calendar budget runs to 2026-12-05.
+- Cost if wrong: Continuing needs a K raise and a second use of MOT17 train or new gate data before 2026-12-05; closing answers the Goal's question only within this detector, this configuration, MOT17 train (7 videos) and stride 12, with no difference shown.
+- Evidence: research/goal-11-sot-carrier.md; research/designs/2026-11-28-gated-sot-carrier.outcome.md
+- Source: research-cycle step 8.
