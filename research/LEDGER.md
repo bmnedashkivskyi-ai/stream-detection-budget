@@ -2116,3 +2116,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As that Ruling.
 - Evidence: research/goal-12-cheap-light-carrier.md; research/designs/2026-11-30-sparse-light-carrier.outcome.md; research/designs/2026-11-30-sparse-light-carrier.iterations.md
 - Source: conversation 2026-12-01.
+
+## 2026-12-01 · Ruling · Final review of Goal 12 (branch goal12-cheap-light-carrier): code ready, claim audit blocking on one sentence an earlier audit marked OK
+- Decision: Code: "Ready to merge? Yes"; 0 Critical/Important, 7 Minor (duplicate-job contract gap in _timing_light_frames; --tracker lights accepts schedules other than stride12; d18_attempt.sh meta_ok skips light_dets_sha256; G-0041/G-0042 on_pass name G-0043 (frozen, covered by the Override); compute() docstring; "light" timing files gained light_frames; iteration log gives HOTA and IDSW only for attempts 02/03). No results critique (no gate evaluated). Claim audit: D18 outcome note "Verdict: clear"; Goal 12 note "Verdict: blocking", one TOO BROAD, no ORPHAN: "From these, detector time per frame is an exploratory 7.72 ms for LK stride 8 and an exploratory 17.19 ms for D10 at stride 12." (pooled-mean approximation; the note's own per-sequence definition gives an exploratory 8.350347650692747 for LK stride 8 by proxy-d18). Fixed with the auditor's wording (research/goal-12-cheap-light-carrier.final.diff). The sentence was marked OK by the earlier audits of this note, so the owner decides: commit or another round (claim-audit §3).
+- Why: Reviewer, quoted: "The implementation matches the plan and spec, its key behaviours are pinned by tests, the full suite passes (829), and the dev results reproduce exactly from the committed files." and "This finding is new: the three earlier audits of this note … did not raise it."
+- Cost if wrong: None for any result; the Goal note's grounding figure was an approximation, now labelled as one.
+- Evidence: research/goal-12-cheap-light-carrier.final.diff; research/designs/2026-11-30-sparse-light-carrier.outcome.md
+- Source: final whole-branch review, one dispatch (opus), 2026-12-01.
+
+## 2026-12-01 · Ruling · Final review minors parked (Goal 12 branch)
+- Decision: Keep the 7 code Minors of the final review: none changes a recorded number (the dev results reproduce from the committed files), the MOT17 path was never run, and the carrier is not reused after Goal 12's refutation.
+- Why: Goal 12 is closed; the items are contract gaps, a missing schedule guard, docs and log detail.
+- Cost if wrong: If "lights" is reused with a stride other than 12, light_at entries outside the interval are silently ignored.
+- Evidence: sdb/gate_stats.py; sdb/run_schedules.py; scripts/d18_attempt.sh
+- Source: final whole-branch review, 2026-12-01.
