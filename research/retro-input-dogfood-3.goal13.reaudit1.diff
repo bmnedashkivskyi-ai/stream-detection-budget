@@ -1,0 +1,32 @@
+--- a/research/retro-input-dogfood-3.md
++++ b/research/retro-input-dogfood-3.md
+@@ -131,17 +131,18 @@
+   earlier scoped audits had passed (Goal 11: a rounding ORPHAN and the
+   timing comparison; Goal 12: the pooled-mean figure).
+ - **Manifest format.** The DanceTrack val cache checksums were recorded in
+-  a per-section list format; the D19 run script checks `<sha256>  <path>`
+-  lines, so its first run would have stopped. The Orchestrator re-hashed
+-  all 50 files, found them equal to the recorded values and added
+-  path-form lines (data_manifest/README.md, 2026-12-01). The plugin does
+-  not prescribe one manifest line format.
+-- **Pending claim-audit and Ruling titles.** `gate_check` clears a pending
+-  results event only on a Ruling titled `claim-audit: … — clear`. A final
+-  review recorded as one combined Ruling ("Final review of … : … claim
+-  audit clear") left the event pending twice (Goals 12 and 13), and an
+-  extra `claim-audit: … (final review) — clear` Ruling was appended each
+-  time.
++  a per-section list format, while the D19 run script's `manifest_check`
++  reads `<sha256>  <path>` lines (scripts/d19_val.sh). The Orchestrator
++  re-hashed all 50 files, found them equal to the recorded values and added
++  path-form lines (data_manifest/README.md, 2026-12-01).
++- **Pending claim-audit and Ruling titles.** `gate_check` clears pending
++  results events only on a Ruling whose title starts with `claim-audit:`
++  and ends with `— clear` (gatelib.py `unaudited_results`,
++  `CLEAR_AUDIT_PREFIX`/`CLEAR_AUDIT_SUFFIX`). After the final reviews of
++  the Goal 12 and Goal 13 branches were each recorded as one combined
++  Ruling, `check` reported a pending event, and an extra
++  `claim-audit: … (final review) — clear` Ruling was appended each time
++  (research/process-log.md, 2026-12-01).
+ - **Subagent hand-off.** Implementers sometimes committed before a final
+   full-suite run or showed RED only as an ImportError; reviewers flagged
+   it, and the Orchestrator re-ran the suite (process log, D18 Task 2).
