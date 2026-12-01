@@ -2270,3 +2270,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the verdict (blind recompute equal).
 - Evidence: research/gates/G-0045.toml, G-0046.toml; results/d19_val_d10.csv, results/d19_val_lk4.csv
 - Source: 2026-12-01.
+
+## 2026-12-01 · Ruling · D19 results critique: claims only with the critic's conditions
+- Decision: Claims from G-0045 and G-0046 are made only with the critic's conditions: lower HOTA than LK at stride 4 stated as an observation (mean −1.502, CI [−2.402, −0.680], 20 of 25), not a gate result; the DanceTrack val detector times always given (13.959 vs 10.086 ms per frame) and "about the same detector time" not used for the DanceTrack result; IDSW reported with DetA, MOTA, AssA and IDF1; best of 1, single pre-fixed run, third use of DanceTrack val. Gate verdicts unchanged.
+- Why: Owner chose "Умови критика (Recommended)" on the critique "2026-12-01 · Ruling · results-critique: G-0045, G-0046 — blocking (claims)".
+- Cost if wrong: The outcome note reports the IDSW pass next to worse detection metrics; a reader who skips them could take it as a tracking gain.
+- Evidence: research/diagnostics/G-0045_G-0046_critique_output.txt
+- Source: conversation 2026-12-01 (AskUserQuestion).
