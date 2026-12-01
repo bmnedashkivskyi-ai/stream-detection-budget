@@ -1,0 +1,10 @@
+--- a/research/goal-13-equal-compute.md
++++ b/research/goal-13-equal-compute.md
+@@ -1,6 +1,6 @@
+ # Goal Note: The D10 light carrier at stride 12 vs LK at stride 4, about the same detector time (gates on DanceTrack val)
+ 
+-Date: 2026-12-01 · Status: open
++Date: 2026-12-01 · Status: closed negative within the tested scope, 2026-12-01 (Ledger Goal-closed; D19: G-0045 HOTA failed and G-0046 IDSW passed on DanceTrack val, third use, single pre-fixed run; on the DanceTrack val caches D10 spent more detector time per frame than LK at stride 4; outcome note research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md)
+ 
+ Commit this note and record a `Goal-opened` Ledger entry before the
+ first direction under it (spec §4.6, ADR-0006). The numbers below are

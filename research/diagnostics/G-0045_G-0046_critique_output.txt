@@ -1,0 +1,35 @@
+n seqs 25 phases C {12} phases B {4}
+
+== per-metric D10s12 - LKs4, per-seq phase means ==
+HOTA  C=  31.376 B=  32.878 diff=  -1.502 boot95=[-2.402,-0.680] t95=[-2.415,-0.589] neg=20 pos=5
+DetA  C=  54.024 B=  58.349 diff=  -4.324 boot95=[-5.136,-3.524] t95=[-5.196,-3.453] neg=25 pos=0
+AssA  C=  19.564 B=  19.825 diff=  -0.261 boot95=[-1.202,+0.645] t95=[-1.233,+0.712] neg=12 pos=13
+MOTA  C=  54.493 B=  61.909 diff=  -7.416 boot95=[-9.023,-5.888] t95=[-9.103,-5.729] neg=24 pos=1
+IDF1  C=  32.283 B=  32.261 diff=  +0.022 boot95=[-1.095,+1.081] t95=[-1.127,+1.172] neg=10 pos=15
+IDSW  C= 126.010 B= 157.760 diff= -31.750 boot95=[-42.814,-21.557] t95=[-43.011,-20.489] neg=25 pos=0
+calls C=  85.943 B= 255.830 diff=-169.887 boot95=[-198.127,-142.413] t95=[-200.090,-139.684] neg=25 pos=0
+
+G-0045 recompute (2.5th pct): -2.4024564929621866
+G-0046 recompute (mean): -31.749999999999996
+G-0045 lower bound over 200 seeds: min -2.4219 max -2.3500
+G-0045 LOO best lower bound: (-2.0051041572535016, 'dancetrack0025')
+HOTA per-seq diffs sorted: [-7.38 -6.24 -4.32 -2.78 -2.75 -2.72 -2.49 -2.45 -2.24 -1.91 -1.4  -1.34
+ -1.25 -1.11 -1.05 -0.62 -0.4  -0.3  -0.15 -0.1   0.13  0.4   0.96  1.29
+  2.66]
+G-0046 LOO worst mean: (-28.708333333333332, 'dancetrack0081')
+IDSW per-seq diffs sorted: [-104.8  -73.5  -72.5  -65.7  -60.3  -50.3  -44.2  -42.5  -41.2  -37.
+  -35.3  -29.   -26.8  -18.9  -15.   -12.9  -11.8  -11.5   -9.8   -8.2
+   -7.3   -7.1   -3.2   -2.9   -1.9]
+IDSW relative: C/B mean ratio 0.799
+G-0046 bootstrap upper 97.5: -21.556583333333336
+D10s12: mean within-seq phase SD HOTA 1.462, IDSW 8.20
+LKs4: mean within-seq phase SD HOTA 1.328, IDSW 7.51
+D10 per-phase mean HOTA: [30.94 31.29 31.32 31.05 31.38 31.82 31.46 31.7  31.57 31.55 31.54 30.9 ]
+LK4 per-phase mean HOTA: [32.68 32.83 32.86 33.15]
+corr(dIDSW, dDetA) = 0.162
+light_frames != frames - calls: 0 jobs: 300
+detector ms/frame DanceTrack val: D10s12 13.959, LKs4 10.086, ratio 1.384
+mean E 40.19 ms, mean L 11.54 ms, L/E 0.287
+calls/frame: D10 0.0845, LK4 0.2510
+D10 flow_ms_mean (tracker CPU, not detector) mean 19.12
+dev n 45 gate n 25 intersection 0

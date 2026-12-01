@@ -2186,3 +2186,143 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/summary-2026-12-01-goals-06-12.md; research/summary-2026-12-01-goals-06-12.reaudit2.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · Goal 13: the D10 light carrier at stride 12 vs LK at stride 4 at about the same detector time, two gates on DanceTrack val (third use)
+- Decision: Open Goal 13 (research/goal-13-equal-compute.md): D10 (configs/d10_attempt01.json) at stride 12 against LK at stride 4, both fixed. Gates on DanceTrack val (25 sequences, third use), per-sequence 12-phase mean D10 − 4-phase mean LK stride 4: HOTA paired bootstrap 95% CI lower bound > 0 (seed 20261125); mean IDSW difference ≤ 0. Detector time reported, not gated. K = 1, M = 3, no dev attempts, calendar to 2026-12-05.
+- Why: Owner chose "DanceTrack val, 3-тє (Recommended)", "HOTA CI>0, IDSW≤0, час лише звіт (Recommended)" and "K=1, без спроб на dev, до 12-05 (Recommended)", after being told that D10's results are already known on MOT17 train and SportsMOT val, and shown the exploratory dev times (D10 at stride 12 and LK at stride 4 about equal).
+- Cost if wrong: A third use of DanceTrack val; the time equality holds on dev timings only.
+- Evidence: research/goal-13-equal-compute.md
+- Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Ruling · claim-audit: research/goal-13-equal-compute.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, working tree). No ORPHAN, no TOO BROAD. Notes kept: the grounding script reads gitignored caches (sha256 in data_manifest/README.md); "D10 is close to" D9 is loose wording in a risk line.
+- Why: Auditor, quoted: "every figure is labelled exploratory in its own clause, and the sentences do not claim equal time on DanceTrack".
+- Cost if wrong: None for the record.
+- Evidence: research/goal-13-equal-compute.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Goal-opened · The D10 light carrier at stride 12 vs LK at stride 4 at about the same detector time, gates on DanceTrack val
+- Decision: Goal 13 opened (research/goal-13-equal-compute.md): K = 1, M = 3, no dev attempts, calendar to 2026-12-05; gates on DanceTrack val (third use): HOTA paired bootstrap 95% CI lower bound > 0 and mean IDSW difference ≤ 0, D10 at stride 12 − LK at stride 4.
+- Why: Owner Ruling 2026-12-01 "Goal 13: the D10 light carrier at stride 12 vs LK at stride 4 at about the same detector time, two gates on DanceTrack val (third use)"; claim audit clear.
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-13-equal-compute.md
+- Source: research-cycle step 1.
+
+## 2026-12-01 · Ruling · Goal 13 direction 1 (D19): D10 at stride 12 vs LK at stride 4, both fixed, gated on DanceTrack val
+- Decision: Approve the D19 Design Note (research/designs/2026-12-01-equal-time-d10-vs-lk4.md, OC-149..OC-152): stride 4 added to run_schedules, gate modes G-0045 (HOTA CI lower bound > 0) and G-0046 (IDSW ≤ 0), scripts/d19_val.sh with four passes and A == B; a mismatch stops for the owner; detector time reported after the run.
+- Why: Owner chose "Затвердити (Recommended)" after one builder-check round (7 questions, all settled from the code and the D17/D18 conventions).
+- Cost if wrong: The single run on DanceTrack val decides the direction.
+- Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.md; research/decisions-log.md OC-149..OC-152
+- Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Direction-opened · D19 (Goal 13, direction 1 of K = 1): D10 at stride 12 vs LK at stride 4, gates on DanceTrack val
+- Decision: D19 opened under Goal 13; no dev attempts; one run on DanceTrack val after the gates are committed.
+- Why: research-cycle step 2; Ruling 2026-12-01 "Goal 13 direction 1 (D19): …".
+- Cost if wrong: As that Ruling.
+- Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.md; research/goal-13-equal-compute.md
+- Source: research-cycle step 2.
+
+## 2026-12-01 · Gate-committed · G-0045 D19: paired bootstrap 95% CI lower bound of the mean per-sequence HOTA difference of D10 stride 12 - LK stride 4 > 0 on DanceTrack val
+- Decision: Commit G-0045 before any D19 run: per DanceTrack val sequence, 12-phase mean HOTA of D10 at stride 12 minus 4-phase mean HOTA of LK at stride 4; 2.5th percentile of 10,000 bootstrap means (seed 20261125) > 0.
+- Why: Owner Ruling 2026-12-01 "Goal 13: the D10 light carrier at stride 12 vs LK at stride 4 at about the same detector time, two gates on DanceTrack val (third use)".
+- Cost if wrong: A third use of DanceTrack val.
+- Evidence: research/gates/G-0045.toml @ a5449ab2cae3 sha256:77fbf1e51ad8409e2d2ad7bf039e88554d1c0e0ea56673d874705d932704765d
+- Source: research-gate §2, 2026-12-01.
+
+## 2026-12-01 · Gate-committed · G-0046 D19: mean per-sequence IDSW difference of D10 stride 12 - LK stride 4 <= 0 on DanceTrack val
+- Decision: Commit G-0046 before any D19 run: the same per-sequence phase means of IDSW; mean difference ≤ 0.
+- Why: As for G-0045.
+- Cost if wrong: As for G-0045.
+- Evidence: research/gates/G-0046.toml @ a5449ab2cae3 sha256:71ba64c4d36092eb64adb379c2acfabccdd746141ef1177bc31b1fd30d67be18
+- Source: research-gate §2, 2026-12-01.
+
+## 2026-12-01 · Gate-evaluated · G-0045 D19: paired bootstrap 95% CI lower bound of the mean per-sequence HOTA difference of D10 stride 12 - LK stride 4 > 0 on DanceTrack val — failed
+- Decision: G-0045 value -2.4024564929621866 against the bar > 0: failed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0045 results/d19_val_d10.csv results/d19_val_lk4.csv`; blind recompute (fresh subagent, one brief for G-0045 and G-0046) gave -2.4024564929621866 (research/gates/cmds/G-0045_blind.py).
+- Why: on_fail: "close D19 (Goal 13 direction 1) negative; document as negative result". Blind brief, quoted: "Blind recompute of two gate values. ... write your own Python script at the given path, using only the raw files named in the metric text (you may list the names in data/dancetrack/val; do not read inside it; do not import from the repository's sdb package; do not read any other file in research/). Each script must print the value last, on its own line, at full precision" followed by each gate's metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0045.toml [result]; research/gates/cmds/G-0045_blind.py @ d4ef675; results/d19_val_d10.csv, results/d19_val_lk4.csv
+- Source: research-gate §3, 2026-12-01.
+
+## 2026-12-01 · Gate-evaluated · G-0046 D19: mean per-sequence IDSW difference of D10 stride 12 - LK stride 4 <= 0 on DanceTrack val — passed
+- Decision: G-0046 value -31.749999999999996 against the bar <= 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0046 results/d19_val_d10.csv results/d19_val_lk4.csv`; blind recompute (fresh subagent, one brief for G-0045 and G-0046) gave -31.749999999999996 (research/gates/cmds/G-0046_blind.py).
+- Why: on_pass: "with the other of G-0045/G-0046: results-critique, claim audit, then report D19 (Goal 13 direction 1) within its scope; a pass of only one is reported as such". Blind brief, quoted: "Blind recompute of two gate values. ... write your own Python script at the given path, using only the raw files named in the metric text (you may list the names in data/dancetrack/val; do not read inside it; do not import from the repository's sdb package; do not read any other file in research/). Each script must print the value last, on its own line, at full precision" followed by each gate's metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0046.toml [result]; research/gates/cmds/G-0046_blind.py @ d4ef675; results/d19_val_d10.csv, results/d19_val_lk4.csv
+- Source: research-gate §3, 2026-12-01.
+
+## 2026-12-01 · Ruling · results-critique: G-0045, G-0046 — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: G-0045, G-0046 @ e6699bd). Findings:
+  1. [noise] G-0045's failure is not noise: mean HOTA difference −1.502, bootstrap CI [−2.402, −0.680], 20 of 25 sequences negative; "lower HOTA than LK at stride 4" is an observation, not a gate result — verified by running.
+  2. [noise] G-0046's pass is robust as a mean: −31.75, CI [−42.81, −21.56], 25 of 25 negative — verified by running.
+  3. [best-of-n] Best of 1, single pre-fixed run; stride 4 picked by dev detector time; DanceTrack val third use with D7 and D9 results known — read only.
+  4. [disjointness] Dev ∩ gate = 0 — verified by running.
+  5. [confound] On the DanceTrack val caches D10 spent 13.959 ms of detector time per frame against 10.086 for LK at stride 4 (ratio 1.384); "about the same detector time" must not be used for the DanceTrack result — verified by running.
+  6. [confound] DetA −4.32 (25/25 worse), MOTA −7.42, AssA −0.26 and IDF1 +0.02 with CIs containing 0; reporting G-0046 alone would be selective — verified by running.
+  7. [scope] The Design Note's scope sentence needs both passes; only G-0046 passed; on_fail applies — read only.
+- Why: Critic, quoted: "The block is on claim wording only, mainly findings 5 and 6. The next stage is not blocked: G-0045's on_fail ("close D19 negative") stands, and finding 5 makes the negative firmer, not weaker." Gate verdicts unchanged.
+- Cost if wrong: None for the record; claims wait for the owner's decision.
+- Evidence: research/gates/G-0045.toml, G-0046.toml [result]; research/diagnostics/G-0045_G-0046_critique.py and _output.txt (the critic's script, copied unchanged)
+- Source: results-critique, fresh subagent (opus), 2026-12-01.
+
+## 2026-12-01 · Direction-closed · D19 (Goal 13, direction 1): negative, G-0045 failed (G-0046 passed)
+- Decision: Close D19 negative per G-0045's on_fail: on DanceTrack val (25 sequences, third use), D10 at stride 12 against LK at stride 4, G-0045 failed (−2.4024564929621866, bar > 0); G-0046 passed (−31.749999999999996, bar ≤ 0). Claims wait for the owner's decision on the critique.
+- Why: research-cycle step 7 (fail); on_fail "close D19 (Goal 13 direction 1) negative; document as negative result".
+- Cost if wrong: None for the verdict (blind recompute equal).
+- Evidence: research/gates/G-0045.toml, G-0046.toml; results/d19_val_d10.csv, results/d19_val_lk4.csv
+- Source: 2026-12-01.
+
+## 2026-12-01 · Ruling · D19 results critique: claims only with the critic's conditions
+- Decision: Claims from G-0045 and G-0046 are made only with the critic's conditions: lower HOTA than LK at stride 4 stated as an observation (mean −1.502, CI [−2.402, −0.680], 20 of 25), not a gate result; the DanceTrack val detector times always given (13.959 vs 10.086 ms per frame) and "about the same detector time" not used for the DanceTrack result; IDSW reported with DetA, MOTA, AssA and IDF1; best of 1, single pre-fixed run, third use of DanceTrack val. Gate verdicts unchanged.
+- Why: Owner chose "Умови критика (Recommended)" on the critique "2026-12-01 · Ruling · results-critique: G-0045, G-0046 — blocking (claims)".
+- Cost if wrong: The outcome note reports the IDSW pass next to worse detection metrics; a reader who skips them could take it as a tracking gain.
+- Evidence: research/diagnostics/G-0045_G-0046_critique_output.txt
+- Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Ruling · claim-audit: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree); no ORPHAN. Findings: TOO BROAD "Stride 4 was chosen because it matched D10's detector time on SportsMOT train cached timings" (exploratory diagnostic unlabelled; verified by running); TOO BROAD "On these caches the light detector costs more relative to the expensive one than on the SportsMOT train caches" (comparison with an unlabelled exploratory figure; verified by running); minor unsourced "Each arm was computed twice and accepted only when … byte-identical" (read only). Fixed with the auditor's wording; the A == B sentence now cites scripts/d19_val.sh and the process log. Re-audit scoped to research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.reaudit1.diff.
+- Why: Auditor, quoted: "label the SportsMOT timing statements … as exploratory (or drop the SportsMOT comparison), and add a tracked source for the A == B statement".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md (re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.reaudit1.diff; previous findings: 2026-12-01 · Ruling · claim-audit: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md — blocking). All three previous findings resolved.
+- Why: Auditor, quoted: "labels the diagnostic exploratory in the same clause" and "the sentence now cites scripts/d19_val.sh, scripts/ab_check.sh, and the process-log entry".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Concept-review · Goal 13 after D19 (K = 1 reached)
+- Decision: Concept review of Goal 13 at K = 1. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: D19 closed negative: on DanceTrack val G-0045 failed (−2.4024564929621866, bar > 0) and G-0046 passed (−31.749999999999996, bar ≤ 0); outcome note research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md (results critique blocking (claims), ruled by the owner; claim audit clear). On the DanceTrack val caches D10 spent 13.959 ms of detector time per frame against 10.086 for LK at stride 4. Calendar budget runs to 2026-12-05.
+- Cost if wrong: Continuing needs a K raise and gate data on which neither arm's result is known.
+- Evidence: research/goal-13-equal-compute.md; the outcome note above.
+- Source: research-cycle step 8.
+
+## 2026-12-01 · Ruling · claim-audit: research/goal-13-equal-compute.md (concept review 1) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-13-equal-compute.concept1.diff; previous findings: 2026-12-01 · Ruling · claim-audit: research/goal-13-equal-compute.md — clear). The D19 Directions line OK.
+- Why: Auditor, quoted: "It does not claim the Goal itself is refuted."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-13-equal-compute.concept1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · Goal 13 concept review: refuted within the tested scope
+- Decision: Close Goal 13 as negative within the tested scope; no further direction.
+- Why: Owner chose "Спростовано в межах перевіреного (Recommended)" at the Concept-review 2026-12-01 "Goal 13 after D19 (K = 1 reached)".
+- Cost if wrong: Other strides for LK, other datasets and an end-to-end time measure stay untested.
+- Evidence: research/goal-13-equal-compute.md; research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md
+- Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Goal-closed · Goal 13 negative within the tested scope
+- Decision: Close Goal 13 negative within its scope: the torchvision Faster R-CNN R50-FPN v2 detector (COCO person), the D10 light carrier (configs/d10_attempt01.json) at a fixed stride of 12 against the LK tracker at a fixed stride of 4, one run fixed in advance on DanceTrack val (25 sequences, third use). G-0045 failed (−2.4024564929621866, bar > 0); G-0046 passed (−31.749999999999996, bar ≤ 0). In the critic's wording accepted by the owner: HOTA lower (mean −1.502, CI [−2.402, −0.680]) as an observation; fewer identity switches with DetA and MOTA worse and AssA and IDF1 about equal; on the DanceTrack val caches D10 spent 13.959 ms of detector time per frame against 10.086 for LK at stride 4, so the arms did not run at about the same detector time there.
+- Why: Ruling 2026-12-01 "Goal 13 concept review: refuted within the tested scope".
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-13-equal-compute.md; research/goal-13-equal-compute.closure.diff; research/gates/G-0045.toml, G-0046.toml; research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md
+- Source: conversation 2026-12-01.
+
+## 2026-12-01 · Ruling · Final review of Goal 13 (branch goal13-equal-compute): code ready, results critique clear, claim audit clear
+- Decision: Code: "Ready to merge? Yes"; 0 Critical/Important, 6 Minor kept (d19_val.sh checks only sdb/ clean, not configs/; partial meta check; unused test import; stale gate_stats help text; duplicated val hashes in data_manifest; the D19_SEQS listing test skips without the data). Results critique: "Verdict: clear" (findings 1, 3, 5, 6, 9 covered by Ruling 2026-12-01 "D19 results critique: claims only with the critic's conditions"; 2, 4, 7, 8 not blocking: tracker CPU time uncounted and only one arm records it; the run's tree was dirty outside sdb/, config hash equal to configs/d10_attempt01.json). Claim audit: outcome note and Goal 13 note "Verdict: clear"; non-blocking notes: the Goal note's line on supported strides describes the code at opening.
+- Why: Reviewer, quoted: "The implementation matches OC-149..OC-151 and the plan. Tests are behavioural and all 848 pass, and both gate values reproduce exactly."
+- Cost if wrong: A config edited before a future run by this script would go unnoticed by its guard.
+- Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md; research/goal-13-equal-compute.md; scripts/d19_val.sh
+- Source: final whole-branch review, one dispatch (opus), 2026-12-01.

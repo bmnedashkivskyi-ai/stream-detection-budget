@@ -40,7 +40,7 @@ from sdb.track import (parse_carrier_config, parse_light_config, parse_lightb_co
 FIELDS = ["schedule", "phase", "seq", "calls", "frames", "HOTA", "DetA", "AssA",
           "MOTA", "IDF1", "IDSW", "config_sha256"]
 BUDGET = 16
-STRIDES = {"stride8": 8, "stride12": 12, "stride16": 16}
+STRIDES = {"stride4": 4, "stride8": 8, "stride12": 12, "stride16": 16}
 
 
 def phases_of(schedule: str) -> list[int]:
@@ -294,7 +294,7 @@ def main(argv=None) -> int:
     ap.add_argument("--dets", type=Path, required=True)
     ap.add_argument("--seqs", nargs="+", required=True)
     ap.add_argument("--schedules", nargs="+", default=["every", "stride16", "trigger"],
-                    choices=["every", "stride8", "stride12", "stride16", "trigger"])
+                    choices=["every", "stride4", "stride8", "stride12", "stride16", "trigger"])
     ap.add_argument("--trigger-config", type=Path)
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV")
@@ -323,7 +323,7 @@ def main(argv=None) -> int:
         if a.flow_cache is None or a.carrier_config is None:
             ap.error("--tracker raft needs --flow-cache and --carrier-config")
         if "trigger" in a.schedules:
-            ap.error("--tracker raft supports every/stride8/stride12/stride16 only")
+            ap.error("--tracker raft supports every/stride4/stride8/stride12/stride16 only")
         try:
             carrier_cfg, carrier_sha = parse_carrier_config(a.carrier_config)
         except (ValueError, OSError) as e:
@@ -338,7 +338,7 @@ def main(argv=None) -> int:
         if a.light_dets is None or a.carrier_config is None:
             ap.error(f"--tracker {a.tracker} needs --light-dets and --carrier-config")
         if "trigger" in a.schedules:
-            ap.error(f"--tracker {a.tracker} supports every/stride8/stride12/stride16 only")
+            ap.error(f"--tracker {a.tracker} supports every/stride4/stride8/stride12/stride16 only")
         if a.flow_cache is not None:
             ap.error("--flow-cache is only for --tracker raft")
         parse = {"light": parse_light_config, "lightb": parse_lightb_config,
@@ -352,7 +352,7 @@ def main(argv=None) -> int:
         if a.carrier_config is None:
             ap.error("--tracker lkv needs --carrier-config")
         if "trigger" in a.schedules:
-            ap.error("--tracker lkv supports every/stride8/stride12/stride16 only")
+            ap.error("--tracker lkv supports every/stride4/stride8/stride12/stride16 only")
         if a.flow_cache is not None:
             ap.error("--flow-cache is only for --tracker raft")
         try:
@@ -364,7 +364,7 @@ def main(argv=None) -> int:
         if a.carrier_config is None:
             ap.error("--tracker lkb needs --carrier-config")
         if "trigger" in a.schedules:
-            ap.error("--tracker lkb supports every/stride8/stride12/stride16 only")
+            ap.error("--tracker lkb supports every/stride4/stride8/stride12/stride16 only")
         if a.flow_cache is not None:
             ap.error("--flow-cache is only for --tracker raft")
         try:
@@ -376,7 +376,7 @@ def main(argv=None) -> int:
         if a.carrier_config is None:
             ap.error(f"--tracker {a.tracker} needs --carrier-config")
         if "trigger" in a.schedules:
-            ap.error(f"--tracker {a.tracker} supports every/stride8/stride12/stride16 only")
+            ap.error(f"--tracker {a.tracker} supports every/stride4/stride8/stride12/stride16 only")
         if a.flow_cache is not None:
             ap.error("--flow-cache is only for --tracker raft")
         parse = parse_sot_config if a.tracker == "sot" else parse_sotg_config

@@ -1,0 +1,28 @@
+id = "G-0045"
+title = "D19: paired bootstrap 95% CI lower bound of the mean per-sequence HOTA difference of D10 stride 12 - LK stride 4 > 0 on DanceTrack val"
+status = "failed"
+plan = "docs/superpowers/plans/2026-12-01-d19-equal-time.md"
+design_note = "research/designs/2026-12-01-equal-time-d10-vs-lk4.md"
+
+stage = "no dev iteration (both arms fixed, owner Ruling 2026-12-01) -> DanceTrack val (25 sequences, third use), one run"
+metric = """
+Raw files: (1) results/d19_val_d10.csv, written by sdb.run_schedules with the light carrier (--tracker light) and configs/d10_attempt01.json, light caches runs/dets_light/val, schedule stride12, on DanceTrack val; (2) results/d19_val_lk4.csv, written by sdb.run_schedules with the LK tracker (--tracker lk), schedule stride4, on DanceTrack val at the same commit; both one row per (schedule, phase, seq) with columns schedule, phase, seq, calls, frames, HOTA, DetA, AssA, MOTA, IDF1, IDSW (TrackEval). The sequences are the 25 DanceTrack val sequences in data/dancetrack/val. If file (1) does not have exactly these 25 sequences with exactly 12 stride12 rows (phases 0..11) each, or file (2) does not have exactly these 25 sequences with exactly 4 stride4 rows (phases 0..3) each, the value is -1000000000.0. Per sequence: C = mean of HOTA over the 12 stride12 rows of file (1); B = mean of HOTA over the 4 stride4 rows of file (2). Rows of other schedules do not enter the value.
+Order sequences by seq name ascending; d = array of (C - B) per sequence in that order (length 25). Value = the 2.5th percentile of 10,000 bootstrap means of d (numpy.random.default_rng(20261125); each draw resamples 25 indices of d with replacement, rng.integers(0, 25, 25); percentile by numpy.percentile with its default linear method), in HOTA points.
+"""
+comparison = ">"
+threshold = 0.0
+threshold_derivation = """
+Owner Ruling 2026-12-01 "Goal 13: the D10 light carrier at stride 12 vs LK at stride 4 at about the same detector time, two gates on DanceTrack val (third use)" (owner chose "HOTA CI>0, IDSW≤0, час лише звіт (Recommended)"): D10 better on HOTA, the CI lower bound above 0.
+"""
+on_pass = "with the other of G-0045/G-0046: results-critique, claim audit, then report D19 (Goal 13 direction 1) within its scope; a pass of only one is reported as such"
+on_fail = "close D19 (Goal 13 direction 1) negative; document as negative result"
+
+[result]
+value = -2.4024564929621866
+recomputed_from = "results/d19_val_d10.csv"
+recompute_cmd = ".venv/bin/python -m sdb.gate_stats G-0045 results/d19_val_d10.csv results/d19_val_lk4.csv"
+verdict = "failed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0045_blind.py"
+blind_value = -2.4024564929621866
+date = 2026-12-01

@@ -1,0 +1,8 @@
+--- a/research/goal-13-equal-compute.md
++++ b/research/goal-13-equal-compute.md
+@@ -78,4 +78,4 @@
+ 
+ ## Directions
+ <Appended as they open. Each line: date · Design Note path · outcome.>
+-- 2026-12-01 · research/designs/2026-12-01-equal-time-d10-vs-lk4.md · open (D19)
++- 2026-12-01 · research/designs/2026-12-01-equal-time-d10-vs-lk4.md · closed negative 2026-12-01 (D19; single pre-fixed run on DanceTrack val: G-0045 HOTA failed, G-0046 IDSW passed; on the DanceTrack val caches D10 spent more detector time per frame than LK at stride 4)
