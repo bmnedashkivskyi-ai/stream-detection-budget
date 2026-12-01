@@ -1,0 +1,111 @@
+--- a/paper/paper.md
++++ b/paper/paper.md
+@@ -17,9 +17,12 @@
+ separate agent. Seven Goals reached a held-out gate; six closed on their
+ development bars. The detector is an unfiltered COCO-person Faster R-CNN,
+ so on SportsMOT every arm works in a false-positive-dominated regime (HOTA
+-about 30, MOTA about −150). None of the trigger rules tried (D1, D3–D7,
+-with the LK carrier on DanceTrack) beat a fixed stride with the same number
+-of calls, and the one that reached a held-out gate failed it. A carrier that re-anchors Lucas–Kanade (LK)
++about 30, MOTA about −150). With the LK carrier on DanceTrack,
++none of the trigger rules tried (D1, D3–D7) met its pre-registered bar (a
++margin of +0.05 HOTA over stride 16 at 1 in 16, or non-inferiority to
++stride 8 at 1 in 12); the one that reached a held-out gate, D7, failed
++non-inferiority to stride 8 on DanceTrack val (G-0015), and its advantage
++over stride 12 at about the same calls was not shown. A carrier that re-anchors Lucas–Kanade (LK)
+ tracks to a cheap detector on every non-call frame (D10) kept HOTA within
+ one point of LK at stride 8 on SportsMOT val with about two thirds of the
+ expensive calls (a single pre-pinned attempt; MOTA and DetA were worse),
+@@ -45,8 +48,11 @@
+ даних, шість закрилися на порогах розробки. Детектор не фільтрує хибні
+ спрацьовування класу «людина», тож на SportsMOT усі варіанти працюють за
+ HOTA близько 30 і MOTA близько −150. Жодне з перевірених правил виклику
+-(D1, D3–D7, з LK на DanceTrack) не перемогло фіксований крок з тією самою
+-кількістю викликів. Переносник D10, який
++(D1, D3–D7, з LK на DanceTrack) не досягло свого наперед заданого порогу
++(перевага +0.05 HOTA над кроком 16 при 1 виклику на 16 кадрів або
++не-гіршість щодо кроку 8 при 1 на 12); правило, що дійшло до відкладених
++даних (D7), не довело не-гіршості щодо кроку 8 на DanceTrack val, а
++перевага над кроком 12 за приблизно тієї ж кількості викликів не показана. Переносник D10, який
+ прив'язує LK-треки до дешевого детектора на кожному кадрі без виклику,
+ утримав HOTA в межах одного пункту від LK з кроком 8 на SportsMOT val,
+ роблячи близько двох третин дорогих викликів (єдина спроба; MOTA і DetA
+@@ -65,7 +71,8 @@
+ Tracking-by-detection systems run an object detector and link its boxes
+ over time. A two-stage detector costs tens of milliseconds per frame on a
+ desktop GPU, so run on every frame of a video it is the dominant cost;
+-once it is strided, the tracker's own CPU cost (not measured here) can
++once it is strided, the tracker's own CPU cost (not counted in the
++detector times reported here) can
+ matter as well. The obvious saving is to
+ call the detector only on some frames and let a cheap tracker carry the
+ boxes in between, as fixed-stride baselines and keyframe propagation
+@@ -102,8 +109,12 @@
+   on DanceTrack, SportsMOT and MOT17, seven of them tested on held-out data
+   under gates committed in advance, with all gate values, blind
+   recomputations and decisions released;
+-- the finding that none of the trigger rules tried beat a fixed stride with
+-  the same call budget, and that the D10 carrier saves expensive calls but,
++- the finding that none of the trigger rules tried (D1, D3–D7) met its pre-registered bar (a
++  margin of +0.05 HOTA over stride 16 at 1 in 16, or non-inferiority to
++  stride 8 at 1 in 12); the one that reached a held-out gate, D7, failed
++  non-inferiority to stride 8 on DanceTrack val (G-0015), and its advantage
++  over stride 12 at about the same calls was not shown;
++- the finding that the D10 carrier saves expensive calls but,
+   by cached timings, not detector time;
+ - one robust positive result: background-motion masking of LK improved
+   HOTA, MOTA and identity switches at equal calls (stride 12) on SportsMOT
+@@ -418,8 +429,11 @@
+ 
+ Within the setup of Table 3, the tests give a consistent answer. With this
+ detector and an LK carrier, deciding *when* to call the detector from
+-tracker signals, with the trigger rules tried, did not beat calling it on a
+-fixed stride. D10 kept HOTA within a point of LK stride 8 on SportsMOT val
++tracker signals did not pay off with the rules tried: none of the trigger rules tried (D1, D3–D7) met its pre-registered bar (a
++margin of +0.05 HOTA over stride 16 at 1 in 16, or non-inferiority to
++stride 8 at 1 in 12); the one that reached a held-out gate, D7, failed
++non-inferiority to stride 8 on DanceTrack val (G-0015), and its advantage
++over stride 12 at about the same calls was not shown. D10 kept HOTA within a point of LK stride 8 on SportsMOT val
+ with fewer expensive calls, but its light detector runs on almost every
+ frame. On the one split where D10 was compared with a denser stride chosen
+ for about the same development detector time (LK at stride 4 on DanceTrack
+@@ -470,9 +484,8 @@
+ # 7 Conclusion
+ 
+ In thirteen research questions, seven tested on held-out data under gates
+-committed in advance, triggering an expensive person detector from tracker
+-signals, with the rules tried, did not beat a fixed stride with equal calls,
+-and a light-detector carrier reduced expensive calls but, by cached
++committed in advance, none of the trigger rules tried met its pre-registered
++bar against a fixed stride, and a light-detector carrier reduced expensive calls but, by cached
+ timings, not detector time; on DanceTrack val it had lower HOTA than LK at
+ stride 4 (−1.50, an ungated observation) while spending more cached
+ detector time (13.959 against 10.086 ms). The one robust gain was
+--- a/README.md
++++ b/README.md
+@@ -19,10 +19,12 @@
+ HOTA (TrackEval) as the primary metric, and the datasets named.
+ 
+ - **When to call the detector (Goals 01–05).** None of the trigger rules
+-  tried (D1, D3–D7, with the LK carrier on DanceTrack) beat a fixed stride
+-  with the same number of calls. The one that reached
+-  a held-out gate, a learned call policy, failed it on DanceTrack val
+-  (G-0015).
++  tried (D1, D3–D7, with the LK carrier on DanceTrack) met its
++  pre-registered bar (a margin of +0.05 HOTA over stride 16 at 1 in 16, or
++  non-inferiority to stride 8 at 1 in 12). The one that reached a held-out
++  gate, a learned call policy (D7), failed non-inferiority to stride 8 on
++  DanceTrack val (G-0015); its advantage over stride 12 at about the same
++  calls was not shown.
+ - **Carrying boxes between calls (Goals 06–08).** The D10 light carrier at
+   stride 12 kept HOTA not worse than LK at stride 8 by more than one point
+   on SportsMOT val, with fewer identity switches on average and about two
+@@ -68,7 +70,7 @@
+ | Path | Contents |
+ |---|---|
+ | `sdb/` | Pipeline: detection caches, LK and other carriers, schedules, runner, TrackEval wrapper, gate statistics |
+-| `scripts/` | One script per run (dev attempts, gate runs, caches), each refusing to run unless its preconditions hold |
++| `scripts/` | Run scripts (dev attempts, gate runs, caches); the gate-run and cache scripts refuse to run unless their preconditions hold (pin Ruling, clean `sdb/` and `configs/`, manifest checksums) |
+ | `configs/` | Pinned and tried configurations |
+ | `results/` | Per-(schedule, phase, sequence) metric CSVs with `.meta.json` (inputs, checksums, commit) and timing files |
+ | `research/` | Goals, designs, gates, ledger, decisions log, process log, diagnostics, summaries |

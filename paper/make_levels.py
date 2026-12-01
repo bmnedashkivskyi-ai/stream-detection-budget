@@ -1,0 +1,67 @@
+"""Absolute metric levels and cached detector time of every arm that ran on held-out gate data.
+Per arm: per-sequence mean over phases, then mean over sequences, of HOTA, DetA, AssA, MOTA, IDF1,
+IDSW, expensive calls per frame, and detector ms per frame (calls x E + light_frames x L) / frames,
+with E, L the per-sequence mean ms_per_frame of the expensive and light cache (frame 1 excluded);
+light_frames from the timing file when present, else frames - calls for light-detector carriers,
+0 otherwise. Reads committed results/*.csv and the local caches (sha256 in data_manifest/README.md).
+Usage: .venv/bin/python paper/make_levels.py > paper/table_levels.csv"""
+import csv
+import json
+import os
+import sys
+from collections import defaultdict
+
+import numpy as np
+
+ARMS = [  # split, label, file, schedule, light detector used
+    ("DanceTrack val", "every frame (LK)", "d7_val_gate", "every", False),
+    ("DanceTrack val", "LK stride 4", "d19_val_lk4", "stride4", False),
+    ("DanceTrack val", "LK stride 8", "d7_val_gate", "stride8", False),
+    ("DanceTrack val", "LK stride 12", "d7_val_gate", "stride12", False),
+    ("DanceTrack val", "D9 stride 12", "d9_val_gate", "stride12", True),
+    ("DanceTrack val", "D10 stride 12", "d19_val_d10", "stride12", True),
+    ("SportsMOT val", "LK stride 8", "d10_val_lk", "stride8", False),
+    ("SportsMOT val", "LK stride 12", "d14_val_lk12", "stride12", False),
+    ("SportsMOT val", "masked LK stride 12", "d14_val_lkb", "stride12", False),
+    ("SportsMOT val", "D10 stride 12", "d10_val_gate", "stride12", True),
+    ("SportsMOT val", "masked LK in D10 stride 12", "d15_val_lightb", "stride12", True),
+    ("MOT17 train", "D10 stride 12", "d17_mot17_d10", "stride12", True),
+    ("MOT17 train", "D17 (NanoTrack + LK) stride 12", "d17_mot17_sotg", "stride12", False),
+]
+CACHE = {"data/dancetrack/val": ("runs/dets/val", "runs/dets_light/val"),
+         "data/sportsmot/val": ("runs/dets/sportsmot_val", "runs/dets_light/sportsmot_val"),
+         "data/mot17/train": ("runs/dets/mot17_train", "runs/dets_light/mot17_train")}
+KEYS = ("HOTA", "DetA", "AssA", "MOTA", "IDF1", "IDSW")
+
+
+def cache_ms(d, seq):
+    return float(np.load(os.path.join(d, f"{seq}.npz"))["ms_per_frame"][1:].mean())
+
+
+w = csv.writer(sys.stdout, lineterminator="\n")
+w.writerow(["split", "arm", "file", "schedule", "n_seq", *KEYS, "calls_per_frame", "detector_ms_per_frame"])
+for split, label, f, sched, light in ARMS:
+    path = f"results/{f}.csv"
+    meta = json.load(open(path + ".meta.json"))
+    data = meta["argv"][meta["argv"].index("--data") + 1]
+    ed, ld = CACHE[data]
+    lf = {}
+    tp = path + ".timing.json"
+    if os.path.exists(tp):
+        for j in json.load(open(tp))["jobs"]:
+            if "light_frames" in j:
+                lf[(j["schedule"], str(j["phase"]), j["seq"])] = j["light_frames"]
+    per = defaultdict(lambda: defaultdict(list))
+    for r in csv.DictReader(open(path)):
+        if r["schedule"] != sched:
+            continue
+        q, calls, frames = r["seq"], int(r["calls"]), int(r["frames"])
+        nl = lf.get((r["schedule"], r["phase"], q), frames - calls if light else 0)
+        for k in KEYS:
+            per[q][k].append(float(r[k]))
+        per[q]["cpf"].append(calls / frames)
+        t = calls * cache_ms(ed, q) + (nl * cache_ms(ld, q) if nl else 0.0)
+        per[q]["ms"].append(t / frames)
+    seqs = sorted(per)
+    m = {k: np.mean([np.mean(per[q][k]) for q in seqs]) for k in (*KEYS, "cpf", "ms")}
+    w.writerow([split, label, f, sched, len(seqs), *(f"{m[k]:.2f}" for k in KEYS), f"{m['cpf']:.4f}", f"{m['ms']:.2f}"])

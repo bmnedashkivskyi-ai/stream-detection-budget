@@ -1,0 +1,269 @@
+--- a/paper/paper.md
++++ b/paper/paper.md
+@@ -6,7 +6,7 @@
+ 
+ # Abstract
+ 
+-Running a person detector on every frame dominates the cost of
++When a person detector runs on every frame, it dominates the cost of
+ tracking-by-detection in video. Two levers can reduce it: calling the
+ expensive detector only when the tracker seems to need it, and carrying
+ boxes between calls with something better than a point tracker. We report
+@@ -17,17 +17,19 @@
+ separate agent. Seven Goals reached a held-out gate; six closed on their
+ development bars. The detector is an unfiltered COCO-person Faster R-CNN,
+ so on SportsMOT every arm works in a false-positive-dominated regime (HOTA
+-about 30, MOTA about −150). Within this setup, no call-triggering schedule
+-beat a fixed stride with the same number of calls, and the one that reached
+-a held-out gate failed it. A carrier that re-anchors Lucas–Kanade (LK)
++about 30, MOTA about −150). None of the trigger rules tried (D1, D3–D7,
++with the LK carrier on DanceTrack) beat a fixed stride with the same number
++of calls, and the one that reached a held-out gate failed it. A carrier that re-anchors Lucas–Kanade (LK)
+ tracks to a cheap detector on every non-call frame (D10) kept HOTA within
+ one point of LK at stride 8 on SportsMOT val with about two thirds of the
+-expensive calls, but it runs the cheap detector on almost every frame; a
++expensive calls (a single pre-pinned attempt; MOTA and DetA were worse),
++but it runs the cheap detector on almost every frame; a
+ cheaper variant failed its development bars, and on DanceTrack val D10 did
+ not show a higher HOTA than LK at stride 4 while spending more cached
+ detector time. The one robust positive result is a background-motion mask
+-that improved plain LK at equal calls on SportsMOT val (HOTA +0.63,
+-video-clustered 95% CI [0.275, 0.952]). Other carrier changes passed only
++that improved plain LK at equal calls (stride 12) on SportsMOT val (HOTA
+++0.63, video-clustered 95% CI [0.275, 0.952]; the configuration was the
++best of two development attempts). Other carrier changes passed only
+ inside the noise or showed no difference. Code, gates, decision ledger and
+ per-sequence results are released.
+ 
+@@ -42,16 +44,18 @@
+ один раз і незалежно перераховувався. Сім питань дійшли до відкладених
+ даних, шість закрилися на порогах розробки. Детектор не фільтрує хибні
+ спрацьовування класу «людина», тож на SportsMOT усі варіанти працюють за
+-HOTA близько 30 і MOTA близько −150. Жоден розклад викликів не переміг
+-фіксований крок з тією самою кількістю викликів. Переносник D10, який
++HOTA близько 30 і MOTA близько −150. Жодне з перевірених правил виклику
++(D1, D3–D7, з LK на DanceTrack) не перемогло фіксований крок з тією самою
++кількістю викликів. Переносник D10, який
+ прив'язує LK-треки до дешевого детектора на кожному кадрі без виклику,
+ утримав HOTA в межах одного пункту від LK з кроком 8 на SportsMOT val,
+-роблячи близько двох третин дорогих викликів, але дешевий детектор
++роблячи близько двох третин дорогих викликів (єдина спроба; MOTA і DetA
++гірші), але дешевий детектор
+ працює майже на кожному кадрі; дешевший варіант не втримав якість, а на
+ DanceTrack val D10 не показав вищої HOTA, ніж LK з кроком 4, витрачаючи
+ більше часу детекторів. Єдиний надійний позитивний результат — маска
+-руху фону, що покращила звичайний LK за однакових викликів на SportsMOT
+-val (HOTA +0.63). Код, пороги, журнал рішень і сирі результати відкрито.
++руху фону, що покращила звичайний LK за однакових викликів (крок 12) на
++SportsMOT val (HOTA +0.63; найкраща з двох спроб на розробці). Код, пороги, журнал рішень і сирі результати відкрито.
+ 
+ **Keywords:** multi-object tracking; adaptive detection; detection
+ scheduling; optical flow; negative results; pre-registration; HOTA.
+@@ -60,7 +64,9 @@
+ 
+ Tracking-by-detection systems run an object detector and link its boxes
+ over time. A two-stage detector costs tens of milliseconds per frame on a
+-desktop GPU, so on video it is the dominant cost. The obvious saving is to
++desktop GPU, so run on every frame of a video it is the dominant cost;
++once it is strided, the tracker's own CPU cost (not measured here) can
++matter as well. The obvious saving is to
+ call the detector only on some frames and let a cheap tracker carry the
+ boxes in between, as fixed-stride baselines and keyframe propagation
+ methods do [@zhu2017dff; @zhu2018highperf]. Two questions follow. *When*
+@@ -78,9 +84,9 @@
+ acceptance bars written into version control before the data that would
+ test them existed; settings were tuned only on a separate development
+ split; each held-out bar was evaluated once, with the value recomputed by
+-an agent that saw only the metric definition and the raw files; and every
+-text that states a result passed an adversarial critique and an audit of
+-each claim against its source. Under these rules several results that would
++an agent that saw only the metric definition and the raw files; every gate
++evaluation was read by an adversarial critic; and texts stating results
++were audited claim by claim against their sources. Under these rules several results that would
+ usually be reported as wins became "passed, but inside the noise", and one
+ cost comparison was withdrawn because its two timings did not measure the
+ same work.
+@@ -96,11 +102,12 @@
+   on DanceTrack, SportsMOT and MOT17, seven of them tested on held-out data
+   under gates committed in advance, with all gate values, blind
+   recomputations and decisions released;
+-- the finding that, in this setup, no call-triggering schedule beat a fixed
+-  stride with the same call budget, and that the best carrier (D10) saves
+-  expensive calls but not detector time;
++- the finding that none of the trigger rules tried beat a fixed stride with
++  the same call budget, and that the D10 carrier saves expensive calls but,
++  by cached timings, not detector time;
+ - one robust positive result: background-motion masking of LK improved
+-  HOTA, MOTA and identity switches at equal calls on SportsMOT val;
++  HOTA, MOTA and identity switches at equal calls (stride 12) on SportsMOT
++  val, with a configuration that was the best of two dev attempts;
+ - a worked example of why per-frame cost comparisons need an explicit
+   account of what each timing includes.
+ 
+@@ -112,8 +119,8 @@
+ quality and train a scheduler that decides per frame whether to detect or
+ track, reporting gains over frame skipping on ImageNet VID. Our
+ call-trigger Goals ask the same question with hand-designed and learned
+-triggers on person MOT benchmarks, against fixed strides with an equal
+-number of expensive calls.
++triggers on person MOT benchmarks, against fixed strides with an equal or
++larger number of expensive calls.
+ 
+ **Heavy and light models, and propagation.** Deep Feature Flow
+ [@zhu2017dff] runs the expensive network on sparse keyframes and warps its
+@@ -132,7 +139,7 @@
+ detections with motion models and, in ByteTrack's case, low-score boxes.
+ They assume a detection on every frame; our question is what to do on the
+ frames without one. Our association is a simple IoU matching at call
+-frames, so absolute scores are below those of these trackers.
++frames, so absolute scores are not comparable with those of these trackers.
+ 
+ **Detectors.** The expensive detector is torchvision's Faster R-CNN
+ [@ren2015faster] with a ResNet-50 FPN [@lin2017fpn] backbone trained with
+@@ -230,7 +237,7 @@
+ | Goal | Question (short) | Directions | Gate data | Outcome |
+ |---|---|---|---|---|
+ | 01 | Confidence trigger at 1 in 16 vs stride 16 (DanceTrack) | D1 | — | revised; dev bar not met |
+-| 02 | Kalman/appearance trigger vs stride 16 | D2, D3 | — | revised; dev bars not met |
++| 02 | Kalman/appearance trigger vs stride 16 | D2, D3 | — | revised; D2 stopped before any attempt, D3 dev bar not met |
+ | 03 | Windowed appearance trigger | D4 | — | revised; dev bar not met |
+ | 04 | Trigger at 1 in 12 vs stride 8 | D5 | — | negative; dev bar not met |
+ | 05 | Learned call policy at 1 in 12 vs stride 8 | D6, D7 | DanceTrack val | negative; G-0015 failed |
+@@ -243,7 +250,7 @@
+ | 12 | Cheaper D10 vs LK stride 8, quality and detector time | D18 | — | negative; dev pin not met |
+ | 13 | D10 at stride 12 vs LK stride 4, about equal dev detector time | D19 | DanceTrack val | negative; G-0045 failed |
+ 
+-Table: Table 2. Evaluated gates. "CI lower" is the 2.5th percentile of the paired bootstrap mean over sequences; "mean" is the plain mean of per-sequence differences. Values rounded; full precision in `research/gates/`. Each equals its blind recomputation within 1e-15.
++Table: Table 2. Evaluated gates. "CI lower" is the 2.5th percentile of the paired bootstrap mean over sequences; "mean" is the plain mean of per-sequence differences. Values rounded; full precision in `research/gates/`. Each equals its blind recomputation within 2e-15.
+ 
+ | Gate | Goal | Comparison | Metric | Statistic | Value | Bar | Verdict |
+ |---|---|---|---|---|---|---|---|
+@@ -263,7 +270,7 @@
+ | G-0045 | 13 | D10 s12 − LK s4 | HOTA | CI lower | −2.402 | > 0 | failed |
+ | G-0046 | 13 | same | IDSW | mean | −31.750 | ≤ 0 | passed |
+ 
+-Table: Table 3. Absolute levels of every arm run on held-out gate data (per-sequence phase means, then mean over sequences; not gated) and cached detector time (Section 3.4). From `paper/make_levels.py`, output `paper/table_levels.csv`.
++Table: Table 3. Absolute levels of the arms run on held-out gate data (the learned policy of G-0015 is omitted; MOT17 has no LK arm) (per-sequence phase means, then mean over sequences; not gated) and cached detector time (Section 3.4). From `paper/make_levels.py`, output `paper/table_levels.csv`.
+ 
+ | Split | Arm | HOTA | DetA | AssA | MOTA | IDF1 | IDSW | Calls/frame | Detector ms/frame |
+ |---|---|---|---|---|---|---|---|---|---|
+@@ -279,20 +286,24 @@
+ | SportsMOT val | D10 stride 12 | 30.66 | 27.73 | 35.40 | −150.03 | 30.46 | 63.17 | 0.085 | 14.96 |
+ | SportsMOT val | masked LK in D10 stride 12 | 30.70 | 27.71 | 35.51 | −149.79 | 30.44 | 61.23 | 0.085 | 14.96 |
+ | MOT17 train | D10 stride 12 | 37.95 | 39.03 | 37.78 | 24.51 | 45.70 | 96.98 | 0.085 | 14.13 |
+-| MOT17 train | D17 stride 12 | 38.50 | 38.83 | 38.99 | 24.82 | 47.27 | 91.64 | 0.085 | 3.52 |
++| MOT17 train | D17 stride 12 | 38.50 | 38.83 | 38.99 | 24.82 | 47.27 | 91.64 | 0.085 | 3.52† |
+ 
+-The D17 detector time excludes its per-track NanoTrack updates, which run
+-on the CPU. Rows on the same split come from different runs at different
+-commits; within each gate, both arms ran at one commit.
++† The D17 detector time excludes its per-track NanoTrack updates, which run
++on the CPU; no cost comparison between D17 and D10 is made. Rows on the
++same split come from different runs at different commits; within each gate
++except G-0017, both arms ran at one commit.
+ 
+ ## 4.1 When to call the detector (Goals 01–05)
+ 
+-Five Goals asked whether a schedule that calls the detector when a signal
+-asks for it can beat a fixed stride with the same number of calls. Signals
+-were LK point survival, Kalman uncertainty, the appearance consistency of
+-a track (an ImageNet ResNet-18 embedding), and a small model trained to
+-predict when a call pays off. None of the hand-designed triggers met its
+-dev bar; for example, the best appearance-trigger attempt at 1 in 12 calls
++Goals 01–03 asked whether a schedule that calls the detector when a signal
++asks for it can beat a fixed stride with the same number of calls (1 in 16
++against stride 16); Goals 04–05 asked whether a trigger at 1 in 12 could
++match stride 8, which makes more calls. Signals were LK point survival,
++Kalman uncertainty, the appearance consistency of a track (an ImageNet
++ResNet-18 embedding), and a small model trained to predict when a call pays
++off. The Kalman direction (D2) stopped before any attempt, because its
++baselines were below pre-registered stop bars; none of the hand-designed
++triggers that were tried met its dev bar; for example, the best appearance-trigger attempt at 1 in 12 calls
+ scored an exploratory −1.23 HOTA against the 8-phase stride 8 on five
+ DanceTrack train sequences (best of 3). The learned call-gain policy (D7)
+ met its dev bar on five sequences as the best of two attempts, after seven
+@@ -308,7 +319,8 @@
+ stride 12 could keep the quality of LK at stride 8 with a third fewer
+ expensive calls. Dense RAFT-style flow (D8) did not meet its dev proxy. A
+ light detector that snaps existing tracks to its boxes on every non-call
+-frame (D9) passed G-0017 on DanceTrack val, but the critique found the
++frame (D9, best of 1; point estimate about +0.08 HOTA) passed G-0017 on
++DanceTrack val, but the critique found the
+ margin inside the noise: 0.03 above the bar, not robust to a t-interval or
+ to removing single sequences, with MOTA worse and IDSW higher.
+ 
+@@ -335,7 +347,8 @@
+ came from association (AssA +1.336). The mask adds a background-flow step
+ whose CPU cost is not counted.
+ 
+-Inside the D10 carrier the same mask (D15) failed G-0032: no HOTA
++Inside the D10 carrier the same mask (D15, the first of up to three dev
++attempts) failed G-0032: no HOTA
+ difference was detected (mean +0.043; CI [−0.156, +0.232] by sequence,
+ [−0.248, +0.298] by video). Its MOTA and IDSW gates passed, but the
+ video-clustered CIs of both contain zero.
+@@ -349,7 +362,9 @@
+ 95% CI that includes zero (HOTA [−0.906, +2.137], MOTA [−1.087, +1.894],
+ IDSW [−13.750, +1.440]); it was better on 3 of 7 videos for HOTA and MOTA,
+ had more switches on 3 of 7, and the means rest on two videos. No
+-difference between the carriers is shown.
++difference between the carriers is shown, and no cost comparison between
++them is made: D17's per-track NanoTrack updates run on the CPU and are not
++counted (Table 3).
+ 
+ ## 4.4 What the carrier costs (Goals 12–13)
+ 
+@@ -403,14 +418,16 @@
+ 
+ Within the setup of Table 3, the tests give a consistent answer. With this
+ detector and an LK carrier, deciding *when* to call the detector from
+-tracker signals did not beat calling it on a fixed stride. A cheap detector
+-between calls can keep HOTA within a point of a denser stride with fewer
+-expensive calls, but it is itself run on almost every frame. On the one
+-split where D10 was compared with a denser stride chosen for about the same
+-development detector time (LK at stride 4 on DanceTrack val), D10 had lower
+-HOTA and, on that split's caches, spent more detector time. The one robust
++tracker signals, with the trigger rules tried, did not beat calling it on a
++fixed stride. D10 kept HOTA within a point of LK stride 8 on SportsMOT val
++with fewer expensive calls, but its light detector runs on almost every
++frame. On the one split where D10 was compared with a denser stride chosen
++for about the same development detector time (LK at stride 4 on DanceTrack
++val), D10 had lower HOTA (−1.50, an ungated observation) and, on that
++split's caches, spent more detector time (13.959 against 10.086 ms). The one robust
+ positive result is about the carrier, not the schedule: masking background
+-motion out of LK helped plain LK at equal calls (Goal 09), but did not show
++motion out of LK helped plain LK at equal calls (Goal 09; stride 12, best
++of two dev attempts), but did not show
+ a measurable difference once the light detector was in place (Goal 10).
+ 
+ The protocol changed what we would otherwise have reported. Six of the
+@@ -438,8 +455,9 @@
+ filtering or fine-tuning; on SportsMOT its false positives make MOTA about
+ −150 for every arm (Table 3), and conclusions may not transfer to filtered
+ or fine-tuned detectors or to trackers with appearance association. One LK
+-implementation and one detector family are covered, and only fixed strides of 1 (every frame), 4, 8, 12
+-and 16. Costs are cached detector timings on one GPU at batch 1, from
++implementation and one detector family are covered. Held-out data covered
++strides 1 (every frame, DanceTrack only), 4, 8 and 12; stride 16 appeared
++only on dev data. Costs are cached detector timings on one GPU at batch 1, from
+ separate cache runs; tracker CPU time, batching and end-to-end latency are
+ not measured. Dev splits were reused across many directions, so the pinned
+ configurations are best-of-N on dev, with N stated for each result. Gate
+@@ -453,10 +471,13 @@
+ 
+ In thirteen research questions, seven tested on held-out data under gates
+ committed in advance, triggering an expensive person detector from tracker
+-signals did not beat a fixed stride with equal calls, and a light-detector
+-carrier reduced expensive calls but not detector time; on DanceTrack val it
+-had lower HOTA than LK at stride 4 while spending more detector time. The
+-one robust gain was background-motion masking of LK at equal calls. These
++signals, with the rules tried, did not beat a fixed stride with equal calls,
++and a light-detector carrier reduced expensive calls but, by cached
++timings, not detector time; on DanceTrack val it had lower HOTA than LK at
++stride 4 (−1.50, an ungated observation) while spending more cached
++detector time (13.959 against 10.086 ms). The one robust gain was
++background-motion masking of LK at equal calls (stride 12, SportsMOT val,
++best of two dev attempts). These
+ results hold in a low-precision detection regime and on small gate sets. We
+ release the gates, the decision ledger and the raw results so that each
+ test can be repeated or extended.

@@ -1,0 +1,119 @@
+--- a/paper/paper.md
++++ b/paper/paper.md
+@@ -18,11 +18,12 @@
+ development bars. The detector is an unfiltered COCO-person Faster R-CNN,
+ so on SportsMOT every arm works in a false-positive-dominated regime (HOTA
+ about 30, MOTA about −150). With the LK carrier on DanceTrack,
+-none of the trigger rules tried (D1, D3–D7) met its pre-registered bar (a
+-margin of +0.05 HOTA over stride 16 at 1 in 16, or non-inferiority to
+-stride 8 at 1 in 12); the one that reached a held-out gate, D7, failed
+-non-inferiority to stride 8 on DanceTrack val (G-0015), and its advantage
+-over stride 12 at about the same calls was not shown. A carrier that re-anchors Lucas–Kanade (LK)
++D1 and D3–D6 did not meet their development bars (a 5% relative HOTA
++margin over stride 16 at 1 in 16, or HOTA not below stride 8 at 1 in 12,
++on five dev sequences); D7 met its development bar and then failed its
++held-out gate, non-inferiority to stride 8 by 1 HOTA point on DanceTrack
++val (G-0015); an advantage over stride 12 at about the same calls was not
++shown. A carrier that re-anchors Lucas–Kanade (LK)
+ tracks to a cheap detector on every non-call frame (D10) kept HOTA within
+ one point of LK at stride 8 on SportsMOT val with about two thirds of the
+ expensive calls (a single pre-pinned attempt; MOTA and DetA were worse),
+@@ -47,12 +48,12 @@
+ один раз і незалежно перераховувався. Сім питань дійшли до відкладених
+ даних, шість закрилися на порогах розробки. Детектор не фільтрує хибні
+ спрацьовування класу «людина», тож на SportsMOT усі варіанти працюють за
+-HOTA близько 30 і MOTA близько −150. Жодне з перевірених правил виклику
+-(D1, D3–D7, з LK на DanceTrack) не досягло свого наперед заданого порогу
+-(перевага +0.05 HOTA над кроком 16 при 1 виклику на 16 кадрів або
+-не-гіршість щодо кроку 8 при 1 на 12); правило, що дійшло до відкладених
+-даних (D7), не довело не-гіршості щодо кроку 8 на DanceTrack val, а
+-перевага над кроком 12 за приблизно тієї ж кількості викликів не показана. Переносник D10, який
++HOTA близько 30 і MOTA близько −150. Правила виклику D1 і D3–D6 (з LK на DanceTrack) не досягли
++своїх порогів на розробці (відносна перевага 5% HOTA над кроком 16 при 1
++виклику на 16 кадрів або HOTA не нижча за крок 8 при 1 на 12); D7 досяг
++порогу на розробці, але не довів не-гіршості щодо кроку 8 на DanceTrack
++val, а перевага над кроком 12 за приблизно тієї ж кількості викликів не
++показана. Переносник D10, який
+ прив'язує LK-треки до дешевого детектора на кожному кадрі без виклику,
+ утримав HOTA в межах одного пункту від LK з кроком 8 на SportsMOT val,
+ роблячи близько двох третин дорогих викликів (єдина спроба; MOTA і DetA
+@@ -109,11 +110,12 @@
+   on DanceTrack, SportsMOT and MOT17, seven of them tested on held-out data
+   under gates committed in advance, with all gate values, blind
+   recomputations and decisions released;
+-- the finding that none of the trigger rules tried (D1, D3–D7) met its pre-registered bar (a
+-  margin of +0.05 HOTA over stride 16 at 1 in 16, or non-inferiority to
+-  stride 8 at 1 in 12); the one that reached a held-out gate, D7, failed
+-  non-inferiority to stride 8 on DanceTrack val (G-0015), and its advantage
+-  over stride 12 at about the same calls was not shown;
++- the finding that D1 and D3–D6 did not meet their development bars (a 5% relative HOTA
++  margin over stride 16 at 1 in 16, or HOTA not below stride 8 at 1 in 12,
++  on five dev sequences); D7 met its development bar and then failed its
++  held-out gate, non-inferiority to stride 8 by 1 HOTA point on DanceTrack
++  val (G-0015); an advantage over stride 12 at about the same calls was not
++  shown;
+ - the finding that the D10 carrier saves expensive calls but,
+   by cached timings, not detector time;
+ - one robust positive result: background-motion masking of LK improved
+@@ -429,11 +431,12 @@
+ 
+ Within the setup of Table 3, the tests give a consistent answer. With this
+ detector and an LK carrier, deciding *when* to call the detector from
+-tracker signals did not pay off with the rules tried: none of the trigger rules tried (D1, D3–D7) met its pre-registered bar (a
+-margin of +0.05 HOTA over stride 16 at 1 in 16, or non-inferiority to
+-stride 8 at 1 in 12); the one that reached a held-out gate, D7, failed
+-non-inferiority to stride 8 on DanceTrack val (G-0015), and its advantage
+-over stride 12 at about the same calls was not shown. D10 kept HOTA within a point of LK stride 8 on SportsMOT val
++tracker signals did not pay off with the rules tried: D1 and D3–D6 did not meet their development bars (a 5% relative HOTA
++margin over stride 16 at 1 in 16, or HOTA not below stride 8 at 1 in 12,
++on five dev sequences); D7 met its development bar and then failed its
++held-out gate, non-inferiority to stride 8 by 1 HOTA point on DanceTrack
++val (G-0015); an advantage over stride 12 at about the same calls was not
++shown. D10 kept HOTA within a point of LK stride 8 on SportsMOT val
+ with fewer expensive calls, but its light detector runs on almost every
+ frame. On the one split where D10 was compared with a denser stride chosen
+ for about the same development detector time (LK at stride 4 on DanceTrack
+@@ -484,8 +487,9 @@
+ # 7 Conclusion
+ 
+ In thirteen research questions, seven tested on held-out data under gates
+-committed in advance, none of the trigger rules tried met its pre-registered
+-bar against a fixed stride, and a light-detector carrier reduced expensive calls but, by cached
++committed in advance, no trigger rule tried passed a pre-registered
++held-out gate against a fixed stride (the one that reached a gate, D7,
++failed it), and a light-detector carrier reduced expensive calls but, by cached
+ timings, not detector time; on DanceTrack val it had lower HOTA than LK at
+ stride 4 (−1.50, an ungated observation) while spending more cached
+ detector time (13.959 against 10.086 ms). The one robust gain was
+--- a/README.md
++++ b/README.md
+@@ -18,13 +18,13 @@
+ Lucas–Kanade (LK) carrier, MobileNetV3-Large-FPN as the light detector,
+ HOTA (TrackEval) as the primary metric, and the datasets named.
+ 
+-- **When to call the detector (Goals 01–05).** None of the trigger rules
+-  tried (D1, D3–D7, with the LK carrier on DanceTrack) met its
+-  pre-registered bar (a margin of +0.05 HOTA over stride 16 at 1 in 16, or
+-  non-inferiority to stride 8 at 1 in 12). The one that reached a held-out
+-  gate, a learned call policy (D7), failed non-inferiority to stride 8 on
+-  DanceTrack val (G-0015); its advantage over stride 12 at about the same
+-  calls was not shown.
++- **When to call the detector (Goals 01–05).** With the LK carrier on
++  DanceTrack, the trigger rules D1 and D3–D6 did not meet their development
++  bars (a 5% relative HOTA margin over stride 16 at 1 in 16, or HOTA not
++  below stride 8 at 1 in 12). D7, a learned call policy, met its
++  development bar and then failed its held-out gate, non-inferiority to
++  stride 8 by 1 HOTA point on DanceTrack val (G-0015); an advantage over
++  stride 12 at about the same calls was not shown.
+ - **Carrying boxes between calls (Goals 06–08).** The D10 light carrier at
+   stride 12 kept HOTA not worse than LK at stride 8 by more than one point
+   on SportsMOT val, with fewer identity switches on average and about two
+@@ -70,7 +70,7 @@
+ | Path | Contents |
+ |---|---|
+ | `sdb/` | Pipeline: detection caches, LK and other carriers, schedules, runner, TrackEval wrapper, gate statistics |
+-| `scripts/` | Run scripts (dev attempts, gate runs, caches); the gate-run and cache scripts refuse to run unless their preconditions hold (pin Ruling, clean `sdb/` and `configs/`, manifest checksums) |
++| `scripts/` | Run scripts (dev attempts, gate runs, caches). Most gate-run scripts from D10 on refuse to run unless the pin Ruling, a clean `sdb/` and `configs/` and the manifest checksums hold; the earlier D7 and D9 gate scripts and the cache scripts check less |
+ | `configs/` | Pinned and tried configurations |
+ | `results/` | Per-(schedule, phase, sequence) metric CSVs with `.meta.json` (inputs, checksums, commit) and timing files |
+ | `research/` | Goals, designs, gates, ledger, decisions log, process log, diagnostics, summaries |
