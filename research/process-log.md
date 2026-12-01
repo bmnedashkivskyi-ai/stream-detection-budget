@@ -210,3 +210,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-12-01: D19 results critique (opus) blocking (claims), 7 findings; D19 Direction-closed negative.
 - 2026-12-01: D19 outcome note claim audit (sonnet) blocking (2 TOO BROAD, 1 minor), fixed, scoped re-audit clear; Goal 13 Concept-review at K = 1.
 - 2026-12-01: Goal 13 refuted within the tested scope (owner); Goal-closed.
+| 2026-12-01 | Goal 13 branch goal13-equal-compute (D19) | final review (opus; code + results critique + claim audit, one dispatch) | 1 | code Ready: Yes, 6 Minor kept; critique clear (covered by the owner's Ruling); both claim audits clear. SDD rulings: one mechanical minor, left. Lost compute: none. A skipped practice would not have caught anything here. |

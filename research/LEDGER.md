@@ -2319,3 +2319,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As that Ruling.
 - Evidence: research/goal-13-equal-compute.md; research/goal-13-equal-compute.closure.diff; research/gates/G-0045.toml, G-0046.toml; research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md
 - Source: conversation 2026-12-01.
+
+## 2026-12-01 · Ruling · Final review of Goal 13 (branch goal13-equal-compute): code ready, results critique clear, claim audit clear
+- Decision: Code: "Ready to merge? Yes"; 0 Critical/Important, 6 Minor kept (d19_val.sh checks only sdb/ clean, not configs/; partial meta check; unused test import; stale gate_stats help text; duplicated val hashes in data_manifest; the D19_SEQS listing test skips without the data). Results critique: "Verdict: clear" (findings 1, 3, 5, 6, 9 covered by Ruling 2026-12-01 "D19 results critique: claims only with the critic's conditions"; 2, 4, 7, 8 not blocking: tracker CPU time uncounted and only one arm records it; the run's tree was dirty outside sdb/, config hash equal to configs/d10_attempt01.json). Claim audit: outcome note and Goal 13 note "Verdict: clear"; non-blocking notes: the Goal note's line on supported strides describes the code at opening.
+- Why: Reviewer, quoted: "The implementation matches OC-149..OC-151 and the plan. Tests are behavioural and all 848 pass, and both gate values reproduce exactly."
+- Cost if wrong: A config edited before a future run by this script would go unnoticed by its guard.
+- Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md; research/goal-13-equal-compute.md; scripts/d19_val.sh
+- Source: final whole-branch review, one dispatch (opus), 2026-12-01.
