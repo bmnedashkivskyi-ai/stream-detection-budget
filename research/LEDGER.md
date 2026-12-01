@@ -2151,3 +2151,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A mixed light cache across A/B on dev would go unnoticed by the meta check.
 - Evidence: scripts/d18_attempt.sh; commit 61d0d89
 - Source: plan docs/superpowers/plans/2026-11-30-d18-sparse-light-carrier.md SDD ledger, quoted: "Task 2: parked — minors 3–7 (G-0044 phase-swap test; compute docstring; resume_flag duplication; full suite after the last edit, rerun by the controller; light_dets_sha256 not compared in d18_attempt.sh) — Ruling: keep; shared code path tested via G-0041/G-0042, scripts copied as the plan asked, both arms read one light cache dir — costs: readability; a mixed light cache across A/B on dev would go unnoticed (A == B on tracker files would still catch a difference in output)."
+
+## 2026-12-01 · Ruling · claim-audit: research/designs/2026-11-30-sparse-light-carrier.outcome.md (final review) — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact @ 5cbecb6, final whole-branch review). In the same dispatch the Goal 12 note (whole artifact @ 5cbecb6) had its Status and Directions lines (the Goal-closed text) marked OK; its only finding, the timing sentence, was fixed and committed by Ruling 2026-12-01 "claim-audit: research/goal-12-cheap-light-carrier.md (final review) — committed without another round".
+- Why: Auditor, quoted: "Status line and Directions line (l.3, l.118): "closed negative … 3 of 3 attempts … each failing the HOTA CI bound and the IDSW condition; MOT17 train not used" → tested: proxy-d18 on dev, 3 attempts; OK".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-11-30-sparse-light-carrier.outcome.md; research/goal-12-cheap-light-carrier.md
+- Source: final whole-branch review, one dispatch (opus), 2026-12-01.
