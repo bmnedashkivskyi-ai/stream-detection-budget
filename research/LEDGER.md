@@ -2158,3 +2158,31 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/designs/2026-11-30-sparse-light-carrier.outcome.md; research/goal-12-cheap-light-carrier.md
 - Source: final whole-branch review, one dispatch (opus), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/summary-2026-12-01-goals-06-12.md and research/retro-input-dogfood-3.md — blocking
+- Decision: Verdict lines: "Verdict: blocking" for both (whole artifacts, working tree); no ORPHAN. Summary: 4 TOO BROAD — Goal 11 bullet omits N (and DetA/AssA); Goal 09 bullet omits "best of 2 dev attempts"; "background masking helped plain LK (Goal 09) but not the D10 carrier (Goal 10)"; "A per-track single-object tracker did not show a difference from the D10 carrier on MOT17" (only D17 reached MOT17). Retro input: "cost re-runs on 2026-11-05..2026-11-17" (the D14 val run stopped on host events on 2026-11-18); "owner Rulings added … CPU pinning" (OC-103 is an orchestrator call); "after a context compaction" (no allowed source). All read only. Fixed with the auditor's wording; re-audit scoped to research/summary-2026-12-01-goals-06-12.reaudit1.diff (both files).
+- Why: Auditor, quoted: "only NanoTrack with LK fallback on overlaps (D17, one attempt); the OpenCV per-track tracker (D16) failed the dev pin rule and never reached MOT17".
+- Cost if wrong: None for the record; neither file is committed until the re-audit is clear.
+- Evidence: research/summary-2026-12-01-goals-06-12.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/retro-input-dogfood-3.md (re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear" for research/retro-input-dogfood-3.md (re-audit of research/summary-2026-12-01-goals-06-12.reaudit1.diff; previous findings: 2026-12-01 · Ruling · claim-audit: research/summary-2026-12-01-goals-06-12.md and research/retro-input-dogfood-3.md — blocking); its findings resolved.
+- Why: Auditor, quoted: "Ledger "Duplicate runs + fewer workers" is an owner choice, and OC-103 is an Orchestrator call. … OK."
+- Cost if wrong: None for the record.
+- Evidence: research/retro-input-dogfood-3.md; research/summary-2026-12-01-goals-06-12.reaudit1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/summary-2026-12-01-goals-06-12.md (re-audit 1) — blocking
+- Decision: Verdict line: "Verdict: blocking" (same re-audit). Three previous findings resolved; one not resolved, as a new TOO BROAD in the changed text: "DetA lower and AssA higher" without the CI label (read only for the CIs; means verified by running). Fixed with the auditor's wording; re-audit scoped to research/summary-2026-12-01-goals-06-12.reaudit2.diff.
+- Why: Auditor, quoted: "both CIs include 0, and the clause carries no CI label".
+- Cost if wrong: None for the record.
+- Evidence: research/summary-2026-12-01-goals-06-12.reaudit2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/summary-2026-12-01-goals-06-12.md (re-audit 2) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/summary-2026-12-01-goals-06-12.reaudit2.diff; previous findings: 2026-12-01 · Ruling · claim-audit: research/summary-2026-12-01-goals-06-12.md (re-audit 1) — blocking). The DetA/AssA clause now carries its CI label; previous finding resolved.
+- Why: Auditor, quoted: "The clause now gives the means and says both CIs include 0."
+- Cost if wrong: None for the record.
+- Evidence: research/summary-2026-12-01-goals-06-12.md; research/summary-2026-12-01-goals-06-12.reaudit2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.

@@ -1,0 +1,65 @@
+--- a/research/summary-2026-12-01-goals-06-12.md
++++ b/research/summary-2026-12-01-goals-06-12.md
+@@ -40,8 +40,9 @@
+   thirds of the expensive calls (stride 12 against 8); MOTA and DetA worse
+   than LK stride 8 on the same runs; no compute claim (D10 outcome note,
+   research/designs/2026-11-10-gated-light-carrier.outcome.md).
+-- **Goal 09 (G-0029..G-0031):** the background mask helps LK at equal calls
+-  on all three gated metrics; DetA unchanged within its CI, the gain from
++- **Goal 09 (G-0029..G-0031):** the background mask (configs/d13_attempt01.json,
++  best of 2 D13 dev attempts) helps LK at equal calls on all three gated
++  metrics; DetA unchanged within its CI, the gain from
+   association; no compute or call-savings claim.
+ - **Goal 10 (G-0032 failed):** inside the D10 carrier the mask showed no
+   detected HOTA difference; the MOTA and IDSW passes have video-clustered
+@@ -49,8 +50,10 @@
+ - **Goal 11 (G-0038..G-0040):** all three passed, but every margin lies
+   inside a paired bootstrap 95% CI that includes 0; the tracker carrier is
+   better on 3 of 7 videos for HOTA and MOTA and has more switches on 3 of
+-  7; the means rest on MOT17-10 and MOT17-13. No difference from the D10
+-  carrier is shown (research/designs/2026-11-28-gated-sot-carrier.outcome.md).
++  7; the means rest on MOT17-10 and MOT17-13; DetA lower and AssA higher.
++  The configuration was the first D17 attempt and the 4th Goal 11
++  configuration on dev. No difference from the D10 carrier is shown
++  (research/designs/2026-11-28-gated-sot-carrier.outcome.md).
+ - **Goal 12:** with the light detector on one frame per 12-frame interval,
+   none of 3 dev configurations met the HOTA CI bound or the IDSW condition
+   against LK stride 8, while all held the detector-time condition
+@@ -65,9 +68,11 @@
+   exploratory cached timings (research/goal-12-cheap-light-carrier.md),
+   and the cheaper variant tried in Goal 12 did not keep the quality bars
+   on dev.
+-- A per-track single-object tracker did not show a difference from the
+-  D10 carrier on MOT17 (Goal 11), and background masking helped plain LK
+-  (Goal 09) but not the D10 carrier (Goal 10).
++- A NanoTrack-per-track carrier with an LK fallback on overlaps (D17) did
++  not show a difference from the D10 carrier on MOT17 train (Goal 11); the
++  OpenCV per-track tracker of D16 did not reach MOT17. D13's background
++  mask (one configuration) helped plain LK (Goal 09) but showed no
++  detected HOTA difference inside the D10 carrier (Goal 10).
+ - Nothing is shown about end-to-end speed, other hardware, other strides,
+   detectors or datasets, or about call savings at equal compute.
+ 
+--- a/research/retro-input-dogfood-3.md
++++ b/research/retro-input-dogfood-3.md
+@@ -38,7 +38,7 @@
+ ## 3. SessionStart hook and `pending claim-audit` after a restart
+ Seen live: the Concept-review "Goal 11 after D16" (2026-11-28) left a
+ `pending claim-audit` line that was still reported by `gate_check.py check`
+-on 2026-11-30, after a context compaction; it was cleared by a scoped
++on 2026-11-30; it was cleared by a scoped
+ re-audit of the Goal note before any gate was evaluated (Ruling 2026-11-30
+ "claim-audit: research/goal-11-sot-carrier.md (concept review 1) — clear").
+ The pending line had not stopped the D17 pin Ruling and the MOT17 run in
+@@ -88,8 +88,9 @@
+ - Partial output was never used: lost runs were re-run or resumed from
+   stored per-job state (process log, "Lost compute").
+ - Host instability (i9-14900K: SIGSEGV and a recurring numpy ValueError in
+-  unchanged code) cost re-runs on 2026-11-05..2026-11-17; owner Rulings
+-  added duplicate runs, ≤ 4 workers and CPU pinning; no failure was logged
++  unchanged code) cost re-runs on 2026-11-05..2026-11-18; owner Rulings
++  added duplicate runs and ≤ 4 workers; the Orchestrator added CPU pinning
++  off vCPU 7 (OC-103); no failure was logged
+   after the owner turned XMP off on 2026-11-24 (process log, 2026-11-24 notes and later run lines "no host stop").
+ - Peak-memory smoke runs are not recorded in this log for the GPU caches;
+   the GPU work was small next to the CPU tracking and evaluation.

@@ -1,0 +1,12 @@
+--- a/research/summary-2026-12-01-goals-06-12.md
++++ b/research/summary-2026-12-01-goals-06-12.md
+@@ -50,7 +50,8 @@
+ - **Goal 11 (G-0038..G-0040):** all three passed, but every margin lies
+   inside a paired bootstrap 95% CI that includes 0; the tracker carrier is
+   better on 3 of 7 videos for HOTA and MOTA and has more switches on 3 of
+-  7; the means rest on MOT17-10 and MOT17-13; DetA lower and AssA higher.
++  7; the means rest on MOT17-10 and MOT17-13; mean DetA lower (−0.20) and mean AssA
++  higher (+1.20), both CIs including 0.
+   The configuration was the first D17 attempt and the 4th Goal 11
+   configuration on dev. No difference from the D10 carrier is shown
+   (research/designs/2026-11-28-gated-sot-carrier.outcome.md).
