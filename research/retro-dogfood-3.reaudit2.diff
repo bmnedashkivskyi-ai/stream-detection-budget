@@ -1,0 +1,14 @@
+--- a/docs/retro-dogfood-3.md
++++ b/docs/retro-dogfood-3.md
+@@ -73,8 +73,9 @@
+    and for G-0019 the first own recompute differed by one ulp and was
+    re-derived in exact arithmetic (Ledger "G-0019 own and blind values
+    differ by one ulp").
+-6. **Long jobs and A == B.** From the 2026-11-05 Ruling on, every
+-   result-producing job ran twice; CSVs were accepted only when
++6. **Long jobs and A == B.** From the 2026-11-05 Ruling on, jobs producing
++   numbers used for a decision (caches, evaluation CSVs, dev attempts, gate
++   CSVs) ran twice, except the D2 diagnosis variants, which ran once; CSVs were accepted only when
+    byte-identical and detection caches within a stated tolerance (0.01 px,
+    1e-4); lost runs were resumed from stored per-job state or re-run, never
+    used partially (target process log, "Lost compute").

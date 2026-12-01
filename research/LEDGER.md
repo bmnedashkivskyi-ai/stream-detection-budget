@@ -2354,3 +2354,31 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/retro-input-dogfood-3.md; research/retro-input-dogfood-3.goal13.reaudit1.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · The Orchestrator writes the M8 retro in the plugin repository
+- Decision: Write docs/retro-dogfood-3.md in /mnt/e/hobby/research-orchestrator (read-only for this project under CLAUDE.md until now), claim-audited, and mark the M8 roadmap row; nothing pushed. Token shares by role (watch-list item 10) stay uncomputed: writing research-methodology/evidence/ was not authorised.
+- Why: Owner wrote "добре, пиши ретро сам у репозиторії плагіна".
+- Cost if wrong: Edits in the plugin repository from a target session; limited to the retro file and the roadmap row.
+- Evidence: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md
+- Source: conversation 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). 1 ORPHAN ("Five session files … at least one context compaction (session observation)": numbers in a session observation) and 6 TOO BROAD: the D10/SportsMOT sentence breaks the owner's wording for G-0018/G-0019; the G-0045 sentence omits the DanceTrack detector times and best of 1; the D19 Task 1 example was a task-review catch, not a final-review one; the blind-recompute line omits G-0019's one-ulp case; "every run … byte-identical" (caches used a tolerance; earlier audit ruled the same wording too broad); PLACEHOLDER_RE misquoted. Non-blocking: Ledger counts hold at 09ef46a (commands now say so). All fixed with the auditor's wording; re-audit scoped to research/retro-dogfood-3.reaudit1.diff.
+- Why: Auditor, quoted: "The sentence breaks the owner's Ruling "Owner accepts the critic's wording for G-0018 and G-0019"."
+- Cost if wrong: None for the record; the retro is not committed until the re-audit is clear.
+- Evidence: research/retro-dogfood-3.reaudit1.diff
+- Source: claim-audit, fresh subagent (opus), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md (re-audit 1) — blocking
+- Decision: Verdict line: "Verdict: blocking" (re-audit of research/retro-dogfood-3.reaudit1.diff; previous findings: 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md — blocking). Six previous findings resolved; one not: "every result-producing job ran twice" still too broad (the D2 diagnosis variants ran once; verified by running). Fixed with the Ruling's own scope and the exception named; re-audit scoped to research/retro-dogfood-3.reaudit2.diff.
+- Why: Auditor, quoted: "use the Ruling's scope, not "every result-producing job"; or add "except the D2 diagnosis variants"".
+- Cost if wrong: None for the record.
+- Evidence: research/retro-dogfood-3.reaudit2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md (re-audit 2) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/retro-dogfood-3.reaudit2.diff; previous findings: 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md (re-audit 1) — blocking). The last finding resolved. The retro and the M8 roadmap row were committed in the plugin repository (51c54c2, merged --no-ff as 3511334; not pushed).
+- Why: Auditor, quoted: "the sentence now uses the Ruling's own scope and names the D2 diagnosis exception".
+- Cost if wrong: None for the record.
+- Evidence: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md @ 3511334; research/retro-dogfood-3.reaudit2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
