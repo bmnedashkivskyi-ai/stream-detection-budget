@@ -1,0 +1,14 @@
+split,arm,file,schedule,n_seq,HOTA,DetA,AssA,MOTA,IDF1,IDSW,calls_per_frame,detector_ms_per_frame
+DanceTrack val,every frame (LK),d7_val_gate,every,25,33.76,62.15,19.68,62.85,30.68,258.88,1.0000,40.19
+DanceTrack val,LK stride 4,d19_val_lk4,stride4,25,32.88,58.35,19.83,61.91,32.26,157.76,0.2510,10.09
+DanceTrack val,LK stride 8,d7_val_gate,stride8,25,30.72,54.27,18.54,56.65,31.61,138.25,0.1261,5.07
+DanceTrack val,LK stride 12,d7_val_gate,stride12,25,29.42,51.50,18.01,51.35,30.87,128.98,0.0845,3.40
+DanceTrack val,D9 stride 12,d9_val_gate,stride12,25,30.80,54.18,18.61,54.22,31.53,151.99,0.0845,13.96
+DanceTrack val,D10 stride 12,d19_val_d10,stride12,25,31.38,54.02,19.56,54.49,32.28,126.01,0.0845,13.96
+SportsMOT val,LK stride 8,d10_val_lk,stride8,45,30.45,28.03,34.58,-146.77,30.27,66.92,0.1268,5.48
+SportsMOT val,LK stride 12,d14_val_lk12,stride12,45,28.59,26.73,31.96,-152.49,28.90,69.51,0.0852,3.68
+SportsMOT val,masked LK stride 12,d14_val_lkb,stride12,45,29.22,26.76,33.30,-151.12,29.84,62.15,0.0852,3.68
+SportsMOT val,D10 stride 12,d10_val_gate,stride12,45,30.66,27.73,35.40,-150.03,30.46,63.17,0.0852,14.96
+SportsMOT val,masked LK in D10 stride 12,d15_val_lightb,stride12,45,30.70,27.71,35.51,-149.79,30.44,61.23,0.0852,14.96
+MOT17 train,D10 stride 12,d17_mot17_d10,stride12,7,37.95,39.03,37.78,24.51,45.70,96.98,0.0846,14.13
+MOT17 train,D17 (NanoTrack + LK) stride 12,d17_mot17_sotg,stride12,7,38.50,38.83,38.99,24.82,47.27,91.64,0.0846,3.52

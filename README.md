@@ -1,8 +1,117 @@
 # stream-detection-budget
 
 How often does a video stream need the expensive detector when a cheap
-tracker carries objects between detections? An empirical study run as
-dogfood 3 of the research-orchestrator plugin, with a selected subset of
-its practices.
+tracker carries objects between detections? This repository holds thirteen
+research questions on it, seven tested on held-out data under gates
+committed in advance on public multi-object tracking
+benchmarks, their code, every acceptance gate, the decision ledger and the
+per-sequence results.
 
-Status: not started (M8 of research-orchestrator, ADR-0026).
+Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
+in Video Multi-Object Tracking: Thirteen Research Questions with
+Pre-committed Gates, Mostly Negative").
+
+## Findings
+
+All findings hold only for the setup tested: torchvision Faster R-CNN
+R50-FPN v2 (COCO person) as the expensive detector, a pyramidal
+Lucas–Kanade (LK) carrier, MobileNetV3-Large-FPN as the light detector,
+HOTA (TrackEval) as the primary metric, and the datasets named.
+
+- **When to call the detector (Goals 01–05).** With the LK carrier on
+  DanceTrack, the trigger rules D1 and D3–D6 did not meet their development
+  bars (a 5% relative HOTA margin over stride 16 at 1 in 16, or HOTA not
+  below stride 8 at 1 in 12). D7, a learned call policy, met its
+  development bar on attempt 2 of 2 (after seven D6
+  attempts) and then failed its held-out gate, non-inferiority to
+  stride 8 by 1 HOTA point on DanceTrack val (G-0015); an advantage over
+  stride 12 at about the same calls was not shown.
+- **Carrying boxes between calls (Goals 06–08).** The D10 light carrier at
+  stride 12 kept HOTA not worse than LK at stride 8 by more than one point
+  on SportsMOT val, with fewer identity switches on average and about two
+  thirds of the expensive calls (G-0018, G-0019; a single pre-pinned
+  attempt); MOTA and DetA were worse, and no compute claim is made.
+- **Improving the carrier (Goals 09–11).** A background-motion mask helped
+  plain LK at equal calls on SportsMOT val at stride 12 (G-0029..G-0031;
+  configuration best of 2 on dev), showed no detected HOTA
+  difference inside D10 (G-0032 failed), and a per-track NanoTrack carrier
+  passed its MOT17 gates against D10 only with every CI containing zero
+  (G-0038..G-0040).
+- **Cost (Goals 12–13).** D10 runs its light detector on every non-call
+  frame. A variant with one light frame per interval failed its quality
+  bars on development data, and on DanceTrack val D10 did not show a
+  higher HOTA than LK at stride 4 (G-0045 failed), while spending more
+  cached detector time per frame there (13.959 against 10.086 ms).
+
+Summaries, each claim-audited:
+[`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
+[`research/summary-2026-11-07-goal-05.md`](research/summary-2026-11-07-goal-05.md),
+[`research/summary-2026-12-01-goals-06-12.md`](research/summary-2026-12-01-goals-06-12.md),
+[`research/summary-2026-12-01-goal-13.md`](research/summary-2026-12-01-goal-13.md).
+
+## How the results were obtained
+
+- Each question is a Goal note (`research/goal-*.md`); each attempt to
+  answer it is a direction with a design note (`research/designs/`).
+- Each acceptance gate is a TOML file in `research/gates/`, committed to git
+  before the data it gates existed. Evaluated gates carry a `[result]`
+  table with the value, the command that recomputes it from a committed raw
+  file, and a blind recomputation written by a separate agent.
+- Settings were iterated only on development splits, under attempt budgets
+  and pin rules; held-out gate data were run once, after a recorded pin.
+- Every decision of the author, every results critique and every claim
+  audit is an entry in the append-only `research/LEDGER.md`; design calls
+  delegated to the agent are in `research/decisions-log.md`; process notes
+  (runs, lost compute, review rounds) are in `research/process-log.md`.
+- The work was executed by Anthropic Claude agents in Claude Code with the
+  research-orchestrator plugin, under the author's supervision.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `sdb/` | Pipeline: detection caches, LK and other carriers, schedules, runner, TrackEval wrapper, gate statistics |
+| `scripts/` | Run scripts (dev attempts, gate runs, caches) |
+| `configs/` | Pinned and tried configurations |
+| `results/` | Per-(schedule, phase, sequence) metric CSVs with `.meta.json` (inputs, checksums, commit) and timing files |
+| `research/` | Goals, designs, gates, ledger, decisions log, process log, diagnostics, summaries |
+| `paper/` | Report, bibliography, figure data |
+| `data_manifest/` | Checksums of every download and detection cache |
+| `third_party/TrackEval/` | Vendored TrackEval at commit 12c8791 (MIT) |
+| `tests/` | Unit and golden tests (`pytest`) |
+
+## Reproducing
+
+1. Python 3.12, CUDA 12.4 GPU; `python -m venv .venv && .venv/bin/pip install -r requirements.txt`.
+2. Download the datasets from their providers into `data/` (layout and
+   checksums in `data_manifest/README.md`): DanceTrack
+   (https://github.com/DanceTrack/DanceTrack), SportsMOT
+   (https://github.com/MCG-NJU/SportsMOT), MOT17
+   (https://motchallenge.net/data/MOT17/).
+3. Build the detection caches with the cache scripts in `scripts/`
+   (e.g. `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) and check them
+   against `data_manifest/README.md`.
+4. Re-run any direction with its script (e.g. `scripts/d19_val.sh`) and
+   recompute any gate with the `recompute_cmd` in its `[result]` table,
+   e.g. `.venv/bin/python -m sdb.gate_stats G-0045 results/d19_val_d10.csv results/d19_val_lk4.csv`.
+5. `.venv/bin/python -m pytest -q` runs the test suite.
+
+Results were computed on one RTX 4070 Ti under WSL2. Every job whose
+numbers fed a decision ran twice; tracker and evaluation outputs were
+accepted only when byte-identical, and detection caches when boxes and
+scores matched within 0.01 px and 1e-4 (the diagnosis variants of one
+early direction ran once).
+
+## Data and models
+
+Datasets and model weights are not included and are not covered by this
+repository's licences. Each dataset is available from its provider under
+its own terms, which may restrict redistribution or commercial use; check
+them before use. Model weights come from torchvision and the OpenCV model
+zoo and the NanoTrack repository (sources and checksums in
+`data_manifest/README.md`).
+
+## Licence and citation
+
+Code: MIT (`LICENSE`). Texts, documentation and result tables: CC BY 4.0
+(`LICENSE-TEXTS.md`). Citation metadata: `CITATION.cff`.

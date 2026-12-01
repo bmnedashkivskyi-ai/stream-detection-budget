@@ -2396,3 +2396,38 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The report's wording could outrun the audited claims; the claim audit before commit guards it.
 - Evidence: this branch (publication)
 - Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Ruling · claim-audit: paper/paper.md and README.md — blocking
+- Decision: Verdict lines: "Verdict: blocking" for both (whole artifacts, working tree). paper/paper.md: one ORPHAN (Table 2 caption "within 1e-15"; G-0039 differs from its blind value by 1.83e-15) and TOO BROAD findings: "within each gate both arms ran at one commit" (not G-0017); "no call-triggering schedule beat a fixed stride" (only D1, D3–D7 tried; D2 ran no attempt); "Five Goals asked … the same number of calls" (Goals 04–05 compared 1 in 12 with stride 8); D10 abstract sentence without "single pre-pinned attempt; MOTA and DetA worse"; "the best carrier (D10)"; Goal 09 claims without "best of 2"; "A cheap detector between calls can keep HOTA within a point"; Goal 13 lower HOTA not marked as an ungated observation with its detector times; "N stated for each result" (D9, D15 missing); "every text … passed an adversarial critique"; "dominates the cost" for strided arms; "absolute scores are below those of these trackers"; D9 sentence without best of 1. README.md: title quote out of date; "thirteen pre-registered tests"; trigger and mask bullets too broad; "every run was done twice … byte-identical". All fixed with the auditor's wording, together with the round-2 reviewer's three minor items (D17 cost flag, Table 3 caption, held-out strides). Re-audit: paper/paper.md scoped to paper/paper.reaudit1.diff; README.md whole.
+- Why: Auditor, quoted: "D10 was never shown to be best: D17 and masked D10 showed no difference from it."
+- Cost if wrong: None for the record; nothing is committed until the re-audit is clear.
+- Evidence: paper/paper.reaudit1.diff
+- Source: claim-audit, fresh subagent (opus), 2026-12-01; academic-paper peer review round 2 (Minor Revision).
+
+## 2026-12-01 · Ruling · claim-audit: paper/paper.md and README.md (re-audit 1) — blocking
+- Decision: Verdict lines: "Verdict: blocking" for both (paper/paper.md re-audit of paper/paper.reaudit1.diff; README.md whole; previous findings: 2026-12-01 · Ruling · claim-audit: paper/paper.md and README.md — blocking). All earlier findings resolved except the trigger sentence: "None of the trigger rules tried … beat a fixed stride with the same number of calls, and the one that reached a held-out gate failed it" is TOO BROAD (D3/D4 point estimates were positive but below a +0.05 bar; D5–D7 were tested against stride 8; G-0015 is non-inferiority to stride 8). New: "the tracker's own CPU cost (not measured here)" (minor; CPU time is logged, not counted); README "each refusing to run unless its preconditions hold" (only gate-run and cache scripts). Fixed with the auditor's wording in the abstract (EN, UK), contributions, §5, §7 and README; re-audit scoped to paper/paper.reaudit2.diff (both files).
+- Why: Auditor, quoted: "'failed it' misattributes G-0015, which failed non-inferiority against stride 8 (more calls), not a same-calls beat."
+- Cost if wrong: None for the record.
+- Evidence: paper/paper.reaudit2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: paper/paper.md and README.md (re-audit 2) — blocking
+- Decision: Verdict lines: "Verdict: blocking" for both (re-audit of paper/paper.reaudit2.diff; previous findings: 2026-12-01 · Ruling · claim-audit: paper/paper.md and README.md (re-audit 1) — blocking). The CPU-cost sentence resolved. Not resolved, in text the previous fix added: ORPHAN "a margin of +0.05 HOTA over stride 16" (the gates' 0.05 is a 5% relative margin); TOO BROAD "none of the trigger rules tried (D1, D3–D7) met its pre-registered bar" (D7 met its dev bar and failed its held-out gate); README scripts sentence still too broad (d7_val.sh, d9_val.sh and the cache scripts check less). Fixed with the auditor's wording in the abstract (EN, UK), contributions, §5, §7 and README; re-audit scoped to paper/paper.reaudit3.diff.
+- Why: Auditor, quoted: "'+0.05 HOTA' reads as 0.05 HOTA points, which no gate states."
+- Cost if wrong: None for the record.
+- Evidence: paper/paper.reaudit3.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: paper/paper.md and README.md (re-audit 3) — blocking
+- Decision: Verdict lines: "Verdict: blocking" for both (re-audit of paper/paper.reaudit3.diff; previous findings: 2026-12-01 · Ruling · claim-audit: paper/paper.md and README.md (re-audit 2) — blocking). Resolved: the 5% relative margin, D1 and D3–D6 separated from D7. Not resolved: "D7 met its development bar" without its best-of-N (attempt 2 of 2, after seven D6 attempts); the README scripts row still overstated the refusal conditions. Fixed: the best-of-N added in every place (EN, UK, contributions, §5, README); the scripts row reduced to "Run scripts (dev attempts, gate runs, caches)". Re-audit scoped to paper/paper.reaudit4.diff.
+- Why: Auditor, quoted: "only d16 to d18 (3 of the 10 gate-run scripts d10 to d19) satisfy all three conditions."
+- Cost if wrong: None for the record.
+- Evidence: paper/paper.reaudit4.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: paper/paper.md and README.md (re-audit 4) — clear
+- Decision: Verdict lines: "Verdict: clear" for both (re-audit of paper/paper.reaudit4.diff; previous findings: 2026-12-01 · Ruling · claim-audit: paper/paper.md and README.md (re-audit 3) — blocking). Both previous findings resolved; no ORPHAN, no TOO BROAD. The academic-paper peer review ended at round 2 with "Minor Revision", whose three items were applied (D17 cost flag, Table 3 caption, held-out strides).
+- Why: Auditor, quoted: "The best-of-N is now stated: 2 D7 attempts after 7 D6 attempts."
+- Cost if wrong: None for the record.
+- Evidence: paper/paper.md; README.md; paper/paper.reaudit1.diff … paper/paper.reaudit4.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.

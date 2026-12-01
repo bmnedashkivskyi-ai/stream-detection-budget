@@ -1,0 +1,59 @@
+--- a/paper/paper.md
++++ b/paper/paper.md
+@@ -20,7 +20,7 @@
+ about 30, MOTA about −150). With the LK carrier on DanceTrack,
+ D1 and D3–D6 did not meet their development bars (a 5% relative HOTA
+ margin over stride 16 at 1 in 16, or HOTA not below stride 8 at 1 in 12,
+-on five dev sequences); D7 met its development bar and then failed its
++on five dev sequences); D7 met its development bar on attempt 2 of 2 (after seven D6 attempts) and then failed its
+ held-out gate, non-inferiority to stride 8 by 1 HOTA point on DanceTrack
+ val (G-0015); an advantage over stride 12 at about the same calls was not
+ shown. A carrier that re-anchors Lucas–Kanade (LK)
+@@ -51,7 +51,7 @@
+ HOTA близько 30 і MOTA близько −150. Правила виклику D1 і D3–D6 (з LK на DanceTrack) не досягли
+ своїх порогів на розробці (відносна перевага 5% HOTA над кроком 16 при 1
+ виклику на 16 кадрів або HOTA не нижча за крок 8 при 1 на 12); D7 досяг
+-порогу на розробці, але не довів не-гіршості щодо кроку 8 на DanceTrack
++порогу на розробці з другої спроби (після семи спроб D6), але не довів не-гіршості щодо кроку 8 на DanceTrack
+ val, а перевага над кроком 12 за приблизно тієї ж кількості викликів не
+ показана. Переносник D10, який
+ прив'язує LK-треки до дешевого детектора на кожному кадрі без виклику,
+@@ -112,7 +112,7 @@
+   recomputations and decisions released;
+ - the finding that D1 and D3–D6 did not meet their development bars (a 5% relative HOTA
+   margin over stride 16 at 1 in 16, or HOTA not below stride 8 at 1 in 12,
+-  on five dev sequences); D7 met its development bar and then failed its
++  on five dev sequences); D7 met its development bar on attempt 2 of 2 (after seven D6 attempts) and then failed its
+   held-out gate, non-inferiority to stride 8 by 1 HOTA point on DanceTrack
+   val (G-0015); an advantage over stride 12 at about the same calls was not
+   shown;
+@@ -433,7 +433,7 @@
+ detector and an LK carrier, deciding *when* to call the detector from
+ tracker signals did not pay off with the rules tried: D1 and D3–D6 did not meet their development bars (a 5% relative HOTA
+ margin over stride 16 at 1 in 16, or HOTA not below stride 8 at 1 in 12,
+-on five dev sequences); D7 met its development bar and then failed its
++on five dev sequences); D7 met its development bar on attempt 2 of 2 (after seven D6 attempts) and then failed its
+ held-out gate, non-inferiority to stride 8 by 1 HOTA point on DanceTrack
+ val (G-0015); an advantage over stride 12 at about the same calls was not
+ shown. D10 kept HOTA within a point of LK stride 8 on SportsMOT val
+--- a/README.md
++++ b/README.md
+@@ -22,7 +22,8 @@
+   DanceTrack, the trigger rules D1 and D3–D6 did not meet their development
+   bars (a 5% relative HOTA margin over stride 16 at 1 in 16, or HOTA not
+   below stride 8 at 1 in 12). D7, a learned call policy, met its
+-  development bar and then failed its held-out gate, non-inferiority to
++  development bar on attempt 2 of 2 (after seven D6
++  attempts) and then failed its held-out gate, non-inferiority to
+   stride 8 by 1 HOTA point on DanceTrack val (G-0015); an advantage over
+   stride 12 at about the same calls was not shown.
+ - **Carrying boxes between calls (Goals 06–08).** The D10 light carrier at
+@@ -70,7 +71,7 @@
+ | Path | Contents |
+ |---|---|
+ | `sdb/` | Pipeline: detection caches, LK and other carriers, schedules, runner, TrackEval wrapper, gate statistics |
+-| `scripts/` | Run scripts (dev attempts, gate runs, caches). Most gate-run scripts from D10 on refuse to run unless the pin Ruling, a clean `sdb/` and `configs/` and the manifest checksums hold; the earlier D7 and D9 gate scripts and the cache scripts check less |
++| `scripts/` | Run scripts (dev attempts, gate runs, caches) |
+ | `configs/` | Pinned and tried configurations |
+ | `results/` | Per-(schedule, phase, sequence) metric CSVs with `.meta.json` (inputs, checksums, commit) and timing files |
+ | `research/` | Goals, designs, gates, ledger, decisions log, process log, diagnostics, summaries |
