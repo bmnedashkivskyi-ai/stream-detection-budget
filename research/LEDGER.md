@@ -2249,3 +2249,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the verdict: own and blind values agree to full precision.
 - Evidence: research/gates/G-0046.toml [result]; research/gates/cmds/G-0046_blind.py @ d4ef675; results/d19_val_d10.csv, results/d19_val_lk4.csv
 - Source: research-gate §3, 2026-12-01.
+
+## 2026-12-01 · Ruling · results-critique: G-0045, G-0046 — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: G-0045, G-0046 @ e6699bd). Findings:
+  1. [noise] G-0045's failure is not noise: mean HOTA difference −1.502, bootstrap CI [−2.402, −0.680], 20 of 25 sequences negative; "lower HOTA than LK at stride 4" is an observation, not a gate result — verified by running.
+  2. [noise] G-0046's pass is robust as a mean: −31.75, CI [−42.81, −21.56], 25 of 25 negative — verified by running.
+  3. [best-of-n] Best of 1, single pre-fixed run; stride 4 picked by dev detector time; DanceTrack val third use with D7 and D9 results known — read only.
+  4. [disjointness] Dev ∩ gate = 0 — verified by running.
+  5. [confound] On the DanceTrack val caches D10 spent 13.959 ms of detector time per frame against 10.086 for LK at stride 4 (ratio 1.384); "about the same detector time" must not be used for the DanceTrack result — verified by running.
+  6. [confound] DetA −4.32 (25/25 worse), MOTA −7.42, AssA −0.26 and IDF1 +0.02 with CIs containing 0; reporting G-0046 alone would be selective — verified by running.
+  7. [scope] The Design Note's scope sentence needs both passes; only G-0046 passed; on_fail applies — read only.
+- Why: Critic, quoted: "The block is on claim wording only, mainly findings 5 and 6. The next stage is not blocked: G-0045's on_fail ("close D19 negative") stands, and finding 5 makes the negative firmer, not weaker." Gate verdicts unchanged.
+- Cost if wrong: None for the record; claims wait for the owner's decision.
+- Evidence: research/gates/G-0045.toml, G-0046.toml [result]; research/diagnostics/G-0045_G-0046_critique.py and _output.txt (the critic's script, copied unchanged)
+- Source: results-critique, fresh subagent (opus), 2026-12-01.
+
+## 2026-12-01 · Direction-closed · D19 (Goal 13, direction 1): negative, G-0045 failed (G-0046 passed)
+- Decision: Close D19 negative per G-0045's on_fail: on DanceTrack val (25 sequences, third use), D10 at stride 12 against LK at stride 4, G-0045 failed (−2.4024564929621866, bar > 0); G-0046 passed (−31.749999999999996, bar ≤ 0). Claims wait for the owner's decision on the critique.
+- Why: research-cycle step 7 (fail); on_fail "close D19 (Goal 13 direction 1) negative; document as negative result".
+- Cost if wrong: None for the verdict (blind recompute equal).
+- Evidence: research/gates/G-0045.toml, G-0046.toml; results/d19_val_d10.csv, results/d19_val_lk4.csv
+- Source: 2026-12-01.
