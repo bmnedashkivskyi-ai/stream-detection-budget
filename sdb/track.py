@@ -442,6 +442,44 @@ def parse_lightb_config(path: Path) -> tuple[dict, str]:
     return cfg, hashlib.sha256(raw).hexdigest()
 
 
+LIGHTS_KEYS = ("carrier", "light_model", "light_score", "snap_iou", "snap", "amb_iou", "light_at")
+
+
+def parse_lights_config(path: Path) -> tuple[dict, str]:
+    """Parse and validate a D18 lights carrier config JSON; returns (cfg, sha256 of the bytes).
+
+    Keys (all required, unknown keys rejected; D11's consist_scale / reacq_iou are not accepted):
+    carrier "lights"; the D10 keys with parse_light_config's checks (light_model non-empty str,
+    0 <= light_score <= 1, 0 < snap_iou <= 1, snap "replace" | "blend", 0 < amb_iou <= 1); and
+    light_at, a non-empty strictly increasing list of ints in 1..11 (the frames since the last
+    detector call on which the snap runs). Bools are rejected."""
+    raw = Path(path).read_bytes()
+    cfg = json.loads(raw)
+    if not isinstance(cfg, dict) or set(cfg) != set(LIGHTS_KEYS):
+        raise ValueError(f"{path}: keys must be exactly {list(LIGHTS_KEYS)}, got "
+                         f"{sorted(cfg) if isinstance(cfg, dict) else type(cfg).__name__}")
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    if cfg["carrier"] != "lights":
+        raise ValueError(f"{path}: carrier must be 'lights'")
+    if not isinstance(cfg["light_model"], str) or not cfg["light_model"]:
+        raise ValueError(f"{path}: light_model must be a non-empty string")
+    if not num(cfg["light_score"]) or not 0 <= cfg["light_score"] <= 1:
+        raise ValueError(f"{path}: light_score must satisfy 0 <= light_score <= 1")
+    if not num(cfg["snap_iou"]) or not 0 < cfg["snap_iou"] <= 1:
+        raise ValueError(f"{path}: snap_iou must satisfy 0 < snap_iou <= 1")
+    if cfg["snap"] not in ("replace", "blend"):
+        raise ValueError(f"{path}: snap must be 'replace' or 'blend'")
+    if not num(cfg["amb_iou"]) or not 0 < cfg["amb_iou"] <= 1:
+        raise ValueError(f"{path}: amb_iou must satisfy 0 < amb_iou <= 1")
+    la = cfg["light_at"]
+    if (not isinstance(la, list) or not la
+            or not all(isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 11 for v in la)
+            or any(a >= b for a, b in zip(la, la[1:]))):
+        raise ValueError(f"{path}: light_at must be a non-empty strictly increasing list of ints "
+                         f"in 1..11")
+    return cfg, hashlib.sha256(raw).hexdigest()
+
+
 SOT_KEYS = ("carrier", "model", "min_score")
 SOT_MIN_SIDE = 2   # OC-132: smallest taken / init box side, px (TrackerVit.init raises on 1x1 edge boxes)
 # D16 (OC-121): model files at fixed paths with pinned sha256 (Design Note Grounding)
@@ -715,6 +753,13 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     where bg exists and ["masked_steps"] the steps that took the foreground rule, ["dropped_steps"] those of them
     where at least one kept point was dropped as background (all start at 0).
 
+    carrier "lights" (D18, OC-141, OC-142): exactly "light" (carrier_cfg a parse_lights_config dict;
+    light_dets as for "light") except that the snap runs only on non-call frames t >= 2 whose
+    `since` (frames since the last call, 1 on the frame after a call) is in carrier_cfg["light_at"];
+    on the other non-call frames only the LK step. With a timing dict, timing["light_frames"]
+    counts the non-call frames t >= 2 the snap is due on (any `since` for "light"), whether or not
+    tracks or light boxes exist; with light_at = [1..11] the output is that of "light".
+
     carrier "lightb" (D15, OC-115): on every frame t >= 2 exactly the "lkb" step above (carrier_cfg's
     bg_tol / fg_min, its timing counters), then on non-call frames exactly the "light" snap above
     (carrier_cfg's light_score, snap_iou, snap, amb_iou; light_dets as for "light"; its timing
@@ -763,7 +808,7 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     the "sot" counters plus timing["sotg_ambiguous"] (ambiguous track updates; starts at 0). With
     amb_iou > 1 (a dict passed directly; the parser rejects it) the output is that of "sot"."""
     dense = carrier == "raft"
-    if carrier not in ("lk", "raft", "light", "lkv", "lkb", "lightb", "sot", "sotg"):
+    if carrier not in ("lk", "raft", "light", "lights", "lkv", "lkb", "lightb", "sot", "sotg"):
         raise ValueError(f"unknown carrier {carrier!r}")
     sotg = carrier == "sotg"
     sot = carrier in ("sot", "sotg")
@@ -780,7 +825,7 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
         raise ValueError("snap_hook needs carrier 'light'")
     light_by_frame: dict[int, np.ndarray] = {}
     light_all_by_frame: dict[int, tuple] = {}   # snap_hook only: unfiltered boxes, scores, idx
-    if carrier in ("light", "lightb"):
+    if carrier in ("light", "lights", "lightb"):
         if light_dets is None or carrier_cfg is None:
             raise ValueError(f"carrier {carrier} needs light_dets and carrier_cfg")
         if int(light_dets["n_frames"]) != len(frame_files):
@@ -820,6 +865,9 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
     if carrier in ("lkb", "lightb") and timing is not None:
         for k in ("lk_steps", "bg_frames", "masked_steps", "dropped_steps"):
             timing.setdefault(k, 0)
+    if carrier in ("light", "lights") and timing is not None:
+        timing.setdefault("light_frames", 0)
+    light_at = set(carrier_cfg["light_at"]) if carrier == "lights" else None
     if sot and timing is not None:
         for k in ("sot_updates", "sot_kept", "sot_inits", "sot_init_failed"):
             timing.setdefault(k, 0)
@@ -956,7 +1004,10 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                     del sots[tid]
         else:
             since += 1
-            if carrier in ("light", "lightb") and t >= 2 and tracks:
+            snap_now = carrier in ("light", "lightb") or (carrier == "lights" and since in light_at)
+            if snap_now and t >= 2 and carrier in ("light", "lights") and timing is not None:
+                timing["light_frames"] += 1   # D18: frames the light detector would run on
+            if snap_now and t >= 2 and tracks:
                 pre = np.array([tr.box for tr in tracks], np.float32).reshape(-1, 4)
                 detail = {"pairs": [], "vetoed": [], "snapped": []}
                 has_light = t in light_by_frame

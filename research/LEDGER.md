@@ -1983,3 +1983,178 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A differing frame rate in one copy would go unnoticed.
 - Evidence: scripts/mot17_prepare.sh; commit 9b80447
 - Source: plan docs/superpowers/plans/2026-11-25-d16-sot-carrier.md SDD ledger, quoted: "Task 2: parked — minor 4 (seqinfo frameRate/imWidth/imHeight not compared across the three copies) — Ruling: keep; img1 and gt.txt are compared byte for byte — costs: a differing frame rate in one copy would go unnoticed (only FRCNN's is used)."
+
+## 2026-11-30 · Ruling · Goal 12: a cheaper D10 light carrier at stride 12 vs LK at stride 8, quality and detector time, three gates on MOT17 train (second use)
+- Decision: Open Goal 12 (research/goal-12-cheap-light-carrier.md): a variant of the D10 carrier that runs the light detector on fewer frames, at stride 12, against LK at stride 8. Gates on MOT17 train (7 videos, second use), per-sequence 12-phase mean candidate − 8-phase mean LK stride 8, mean over the videos: HOTA > −1, IDSW ≤ 0, and detector time per frame (expensive calls × the expensive cache's mean ms per frame + light frames × the light cache's mean ms per frame, / frames; LK step not counted) of the candidate < that of LK stride 8. CIs, MOTA and DetA reported, not gated. K = 1, M = 3, up to 3 dev attempts on SportsMOT train, calendar to 2026-12-05.
+- Why: Owner chose "Дешевший D10 (Recommended)", "MOT17 train, друге використання (Recommended)", "Час детекторів з кешів (Recommended)", "Як Goal 07 (Recommended)" and "K=1, 3 спроби, до 2026-12-05 (Recommended)", after being shown the cached SportsMOT train timings (exploratory: expensive 61.8 ms per call, light 12.1 ms per frame; detector time per frame about 7.7 ms for LK stride 8 and 17.2 ms for D10 at stride 12).
+- Cost if wrong: A second use of MOT17 train weakens its independence; the time gate covers cached detector timings on one machine only.
+- Evidence: research/goal-12-cheap-light-carrier.md
+- Source: conversation 2026-11-30 (AskUserQuestion).
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md — blocking
+- Decision: Verdict line: "Verdict: blocking (2 ORPHAN, 2 TOO BROAD)" (whole artifact, working tree). Findings: ORPHAN "((7.72 − 5.15) / 12.05)" (exploratory figures repeated without a label; read only); TOO BROAD "keeps HOTA within 1 point of the LK tracker at stride 8" → "not worse … by more than 1 point (CI lower bound > −1)" (read only); TOO BROAD "saves calls … but not, by the cached timings below, detector time" → exploratory label in the clause (read only); TOO BROAD "the light detector's time was never counted in any result" → "in Goal 11's flow_ms timings" (read only; the D10 outcome note's Compute section reports the cached light timing). Fixed with the auditor's wording; the parenthetical removed; the D10 Compute section added to Prior evidence and the cache timing noise to Risks. Re-audit scoped to research/goal-12-cheap-light-carrier.reaudit1.diff.
+- Why: Auditor, quoted: "Ledger line 964 shows the Goal 07 D10 result cited the light cost from data_manifest/README.md, so "any result" is broader than the Ruling."
+- Cost if wrong: None for the record; the note is not committed until the re-audit is clear.
+- Evidence: research/goal-12-cheap-light-carrier.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (re-audit 1) — blocking
+- Decision: Verdict line: "Verdict: blocking" (re-audit of research/goal-12-cheap-light-carrier.reaudit1.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md — blocking). All four previous findings resolved. One new TOO BROAD in changed text: "so host load while a cache was made moves the cached means" (read only). Fixed with the auditor's narrower wording; re-audit scoped to research/goal-12-cheap-light-carrier.reaudit2.diff.
+- Why: Auditor, quoted: "Nothing records host load for the train cache, and a mean above the median (skew) and a train-versus-val difference (different data) have other explanations."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-12-cheap-light-carrier.reaudit2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (re-audit 2) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-12-cheap-light-carrier.reaudit2.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (re-audit 1) — blocking). The changed timing-noise sentence OK; previous finding resolved.
+- Why: Auditor, quoted: "it no longer attributes the train mean-median gap to host load. It cites a recorded val-B-pass note and says the train cause was not tested."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-12-cheap-light-carrier.md; research/goal-12-cheap-light-carrier.reaudit2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-11-30.
+
+## 2026-11-30 · Goal-opened · A cheaper D10 light carrier at fixed stride 12 vs the LK tracker at stride 8, quality and detector time, gates on MOT17 train
+- Decision: Goal 12 opened (research/goal-12-cheap-light-carrier.md): K = 1, M = 3, up to 3 dev attempts on SportsMOT train, calendar to 2026-12-05; gates on MOT17 train (second use): mean HOTA difference > −1, mean IDSW difference ≤ 0, mean detector time per frame below LK stride 8.
+- Why: Owner Ruling 2026-11-30 "Goal 12: a cheaper D10 light carrier at stride 12 vs LK at stride 8, quality and detector time, three gates on MOT17 train (second use)"; claim audit clear (re-audit 2).
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-12-cheap-light-carrier.md
+- Source: research-cycle step 1.
+
+## 2026-11-30 · Ruling · Goal 12 direction 1 (D18): D10 carrier with the light detector on one fixed frame per interval, against LK stride 8, gated on MOT17 train
+- Decision: Approve the D18 Design Note (research/designs/2026-11-30-sparse-light-carrier.md, OC-141..OC-146): carrier "lights", attempt 01 light_at [6] (one light frame per 12-frame interval); attempts 02/03 keep one light frame; dev pin rule OC-144; gates G-0041 (HOTA > −1), G-0042 (IDSW ≤ 0), G-0043 (detector time below LK stride 8) on MOT17 train.
+- Why: Owner chose "Затвердити, 1 кадр (Recommended)" after the builder check ("Nothing important left").
+- Cost if wrong: One light frame per interval may not hold the quality bars; two would risk the time gate.
+- Evidence: research/designs/2026-11-30-sparse-light-carrier.md; research/decisions-log.md OC-141..OC-146
+- Source: conversation 2026-11-30 (AskUserQuestion).
+
+## 2026-11-30 · Direction-opened · D18 (Goal 12, direction 1 of K = 1): D10 carrier with the light detector on one fixed frame per interval against LK stride 8, gates on MOT17 train
+- Decision: D18 opened under Goal 12; up to 3 dev attempts on SportsMOT train; MOT17 train (second use) only after the pin Ruling.
+- Why: research-cycle step 2; Ruling 2026-11-30 "Goal 12 direction 1 (D18): …".
+- Cost if wrong: As that Ruling.
+- Evidence: research/designs/2026-11-30-sparse-light-carrier.md; research/goal-12-cheap-light-carrier.md
+- Source: research-cycle step 2.
+
+## 2026-11-30 · Gate-committed · G-0041 D18: mean per-sequence HOTA difference of lights stride 12 - LK stride 8 > -1 on MOT17 train
+- Decision: Commit G-0041 before any D18 run: per MOT17 train sequence, 12-phase mean HOTA of the lights carrier at stride 12 minus 8-phase mean HOTA of LK at stride 8; mean over the 7 videos > −1.
+- Why: Owner Ruling 2026-11-30 "Goal 12: a cheaper D10 light carrier at stride 12 vs LK at stride 8, quality and detector time, three gates on MOT17 train (second use)".
+- Cost if wrong: A 7-video mean; CIs reported next to it.
+- Evidence: research/gates/G-0041.toml @ e5d99b96e0d6 sha256:b19b5d169663af4c3e9b4848a90dcd015ee19d1ced948ec1e001a6b4281f73fb
+- Source: research-gate §2, 2026-11-30.
+
+## 2026-11-30 · Gate-committed · G-0042 D18: mean per-sequence IDSW difference of lights stride 12 - LK stride 8 <= 0 on MOT17 train
+- Decision: Commit G-0042 before any D18 run: the same per-sequence phase means of IDSW; mean difference ≤ 0.
+- Why: As for G-0041.
+- Cost if wrong: As for G-0041.
+- Evidence: research/gates/G-0042.toml @ e5d99b96e0d6 sha256:429cdc6af0933aa1c7af0ece2d1b65fbfc3fc21257f164137dd6dd9885549cf7
+- Source: research-gate §2, 2026-11-30.
+
+## 2026-11-30 · Gate-committed · G-0043 D18: mean per-sequence detector time per frame of lights stride 12 - LK stride 8 < 0 on MOT17 train
+- Decision: Commit G-0043 before any D18 run: per row, (calls × expensive_ms + light_frames × light_ms) / frames from the results CSVs, the candidate's timing file and results/d18_mot17_cache_ms.csv (MOT17 cache means, frame 1 excluded); per-sequence phase means; mean difference < 0.
+- Why: As for G-0041 (owner chose "Час детекторів з кешів (Recommended)").
+- Cost if wrong: Cached timings from one machine, batch 1; the LK step and the snap are not counted.
+- Evidence: research/gates/G-0043.toml @ e5d99b96e0d6 sha256:57ed81b40cef23efc5623bf264d8df29685b6e6c8a4cf4e052e2a36a8f1ffff6
+- Source: research-gate §2, 2026-11-30.
+
+## 2026-11-30 · Override · G-0043 withdrawn before any data: schema placeholder in its metric text; replaced by G-0044
+- Decision: G-0043 status "withdrawn", no [result]. Its metric text names the cache files as runs/dets/mot17_train/<seq>.npz, which gate_check reads as an unfilled template placeholder ("schema: metric: still holds the template placeholder"), so it cannot be evaluated as committed. G-0044 commits the same metric, comparison, threshold and data with the path written as SEQ.npz ("SEQ being the sequence name"). The on_pass texts of G-0041 and G-0042 name G-0043; read them as G-0044.
+- Why: Owner chose "Відкликати, замінити G-0044 (Recommended)". No D18 run exists: no code, no result file, no MOT17 timing read.
+- Cost if wrong: None for the bar; the definition is unchanged.
+- Evidence: research/gates/G-0043.toml; research/gates/G-0044.toml
+- Source: conversation 2026-11-30 (AskUserQuestion); research-gate §5.
+
+## 2026-11-30 · Gate-committed · G-0044 D18: mean per-sequence detector time per frame of lights stride 12 - LK stride 8 < 0 on MOT17 train
+- Decision: Commit G-0044 before any D18 run, replacing the withdrawn G-0043 with the same definition: per row, (calls × expensive_ms + light_frames × light_ms) / frames from the results CSVs, the candidate's timing file and results/d18_mot17_cache_ms.csv; per-sequence phase means; mean difference < 0.
+- Why: Override 2026-11-30 "G-0043 withdrawn before any data: schema placeholder in its metric text; replaced by G-0044".
+- Cost if wrong: As for G-0043.
+- Evidence: research/gates/G-0044.toml @ c58b74a26f80 sha256:9b492e9aa858731ffc10514661132b2cec50bac27e4abb46b765ed8e3df68588
+- Source: research-gate §2, 2026-11-30.
+
+## 2026-11-30 · Ruling · gate_check: the withdrawn G-0043 keeps one schema error that no allowed edit can clear
+- Decision: `gate_check.py check` reports "ERROR research/gates/G-0043.toml: schema: metric: still holds the template placeholder" for the withdrawn G-0043. Its metric is frozen once committed (gatelib.transition_errors), and the schema check runs on withdrawn gates too, so the error stays. Before each later evaluation, `check` counts as clean when this is its only error; `evaluate` checks only the gate it evaluates. Noted for the M8 retro as a plugin defect: the placeholder pattern `<[a-z][^<>]*>` also matches a path template such as `<seq>.npz` in a metric, and `record` does not run the schema check before the Gate-committed entry.
+- Why: The alternatives are editing a frozen field (a history error) or deleting a committed gate file (an error); neither is allowed.
+- Cost if wrong: A real new schema error in another gate could be overlooked if the output is read carelessly; each check is read gate by gate.
+- Evidence: research/gates/G-0043.toml; /mnt/e/hobby/research-orchestrator/scripts/gatelib.py (PLACEHOLDER_RE, transition_errors)
+- Source: research-gate §3.1, 2026-11-30.
+
+## 2026-12-01 · Direction-closed · D18 (Goal 12, direction 1): negative on the dev pin rule
+- Decision: Close D18 negative: 3 of 3 dev attempts (configs/d18_attempt01..03.json, light_at [6], [9], [4]; one light frame per 12-frame interval) and none met the pin rule OC-144 against LK stride 8 on the 45 SportsMOT train sequences. proxy-d18 (exploratory dev): hota_ci_lower −1.1286126351046766, −1.2274429186609928, −1.1950129830207619 (bar > −1, failed by all three); idsw_mean 0.8453703703703693, 2.460185185185186, 0.12129629629629643 (bar ≤ 0, failed by all three); time_diff −1.7380359420866733, −1.7502775297381454, −1.7298748836523594 ms per frame (bar < 0, held by all three). MOT17 train was not used; G-0041, G-0042 and G-0044 have no result.
+- Why: research-cycle step 4: budget spent without meeting the proxy criterion.
+- Cost if wrong: A setting with one light frame per interval that passes may exist outside the three tried (other snap parameters); two light frames per interval were not tried (time risk, OC-145).
+- Evidence: research/designs/2026-11-30-sparse-light-carrier.iterations.md; results/d18_dev_attempt01.csv, results/d18_dev_attempt02.csv, results/d18_dev_attempt03.csv; research/diagnostics/d18_attempt0{1,2,3}_diag_output.txt
+- Source: 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/designs/2026-11-30-sparse-light-carrier.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, working tree). No ORPHAN, no TOO BROAD. Non-blocking note kept: the note does not name results/d15_dev_d10.csv, the "D10" comparison of the diagnostic (named in research/diagnostics/d18_attempt_diag.py).
+- Why: Auditor, quoted: "none of the 3 configurations … met the dev pin rule against LK at stride 8 … OK and correctly scoped" and "these are the best of 3 on dev, not a held-out estimate → N is stated; OK".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-11-30-sparse-light-carrier.outcome.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Concept-review · Goal 12 after D18 (K = 1 reached)
+- Decision: Concept review of Goal 12 at K = 1. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: D18 closed negative on the dev pin rule after 3 of 3 attempts with one light frame per interval: each failed the HOTA CI bound and the IDSW condition and held the time condition (exploratory dev hota_ci_lower −1.1286126351046766, −1.2274429186609928, −1.1950129830207619; idsw_mean 0.8453703703703693, 2.460185185185186, 0.12129629629629643); outcome note research/designs/2026-11-30-sparse-light-carrier.outcome.md (claim audit clear). MOT17 train was not used by Goal 12; G-0041, G-0042, G-0044 have no result. Calendar budget runs to 2026-12-05.
+- Cost if wrong: Continuing needs a K raise and a new direction (two light frames per interval, with the time risk of OC-145, or another light-frame choice) within the calendar.
+- Evidence: research/goal-12-cheap-light-carrier.md; research/designs/2026-11-30-sparse-light-carrier.iterations.md; the outcome note above.
+- Source: research-cycle step 8.
+
+## 2026-12-01 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (concept review 1) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-12-cheap-light-carrier.concept1.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (re-audit 2) — clear). The touched D18 Directions line OK; no finding.
+- Why: Auditor, quoted: "The wording is scoped to the dev pin rule and the three attempts; OK."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-12-cheap-light-carrier.concept1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · Goal 12 concept review: refuted within the tested scope
+- Decision: Close Goal 12 as negative within the tested scope; no further direction.
+- Why: Owner chose "Спростовано в межах перевіреного (Recommended)" at the Concept-review 2026-12-01 "Goal 12 after D18 (K = 1 reached)".
+- Cost if wrong: Two light frames per interval and other light-frame choices stay untested.
+- Evidence: research/goal-12-cheap-light-carrier.md; research/designs/2026-11-30-sparse-light-carrier.outcome.md
+- Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Goal-closed · Goal 12 negative within the tested scope
+- Decision: Close Goal 12 negative within its scope: the torchvision Faster R-CNN R50-FPN v2 detector (COCO person) at a fixed stride of 12, the MobileNetV3-Large-FPN light detector, the D10 carrier with the light snap on one fixed frame per 12-frame interval (frames 6, 9, 4 after each call; 3 of 3 dev attempts) against LK at stride 8, on the 45 SportsMOT train sequences (dev): no attempt met the dev pin rule; each failed the HOTA CI bound and the IDSW condition and held the detector-time condition (exploratory dev values in the D18 Direction-closed entry). MOT17 train was not used by Goal 12; G-0041, G-0042, G-0044 have no result.
+- Why: Ruling 2026-12-01 "Goal 12 concept review: refuted within the tested scope".
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-12-cheap-light-carrier.md; research/designs/2026-11-30-sparse-light-carrier.outcome.md; research/designs/2026-11-30-sparse-light-carrier.iterations.md
+- Source: conversation 2026-12-01.
+
+## 2026-12-01 · Ruling · Final review of Goal 12 (branch goal12-cheap-light-carrier): code ready, claim audit blocking on one sentence an earlier audit marked OK
+- Decision: Code: "Ready to merge? Yes"; 0 Critical/Important, 7 Minor (duplicate-job contract gap in _timing_light_frames; --tracker lights accepts schedules other than stride12; d18_attempt.sh meta_ok skips light_dets_sha256; G-0041/G-0042 on_pass name G-0043 (frozen, covered by the Override); compute() docstring; "light" timing files gained light_frames; iteration log gives HOTA and IDSW only for attempts 02/03). No results critique (no gate evaluated). Claim audit: D18 outcome note "Verdict: clear"; Goal 12 note "Verdict: blocking", one TOO BROAD, no ORPHAN: "From these, detector time per frame is an exploratory 7.72 ms for LK stride 8 and an exploratory 17.19 ms for D10 at stride 12." (pooled-mean approximation; the note's own per-sequence definition gives an exploratory 8.350347650692747 for LK stride 8 by proxy-d18). Fixed with the auditor's wording (research/goal-12-cheap-light-carrier.final.diff). The sentence was marked OK by the earlier audits of this note, so the owner decides: commit or another round (claim-audit §3).
+- Why: Reviewer, quoted: "The implementation matches the plan and spec, its key behaviours are pinned by tests, the full suite passes (829), and the dev results reproduce exactly from the committed files." and "This finding is new: the three earlier audits of this note … did not raise it."
+- Cost if wrong: None for any result; the Goal note's grounding figure was an approximation, now labelled as one.
+- Evidence: research/goal-12-cheap-light-carrier.final.diff; research/designs/2026-11-30-sparse-light-carrier.outcome.md
+- Source: final whole-branch review, one dispatch (opus), 2026-12-01.
+
+## 2026-12-01 · Ruling · Final review minors parked (Goal 12 branch)
+- Decision: Keep the 7 code Minors of the final review: none changes a recorded number (the dev results reproduce from the committed files), the MOT17 path was never run, and the carrier is not reused after Goal 12's refutation.
+- Why: Goal 12 is closed; the items are contract gaps, a missing schedule guard, docs and log detail.
+- Cost if wrong: If "lights" is reused with a stride other than 12, light_at entries outside the interval are silently ignored.
+- Evidence: sdb/gate_stats.py; sdb/run_schedules.py; scripts/d18_attempt.sh
+- Source: final whole-branch review, 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (final review) — committed without another round
+- Decision: Commit the fixed sentence (research/goal-12-cheap-light-carrier.final.diff) without another audit round.
+- Why: Owner chose "Комітити виправлення (Recommended)" (claim-audit §3: the only finding was in a sentence earlier audits marked OK, fixed with the auditor's wording).
+- Cost if wrong: The fixed sentence has no re-audit of its own.
+- Evidence: research/goal-12-cheap-light-carrier.final.diff
+- Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Ruling · D18 SDD: G-0044 duplicate-job and corrupt-cache edge cases kept
+- Decision: _timing_light_frames can accept a duplicated job key when the first copy lacks light_frames, and _cache_ms_dev does not catch zipfile.BadZipFile; kept.
+- Why: run_schedules writes one job per key and the caches are sha-checked; a corrupt dev cache stops the run visibly.
+- Cost if wrong: A crash instead of a sentinel on a corrupt dev cache.
+- Evidence: sdb/gate_stats.py; commit 61d0d89
+- Source: plan docs/superpowers/plans/2026-11-30-d18-sparse-light-carrier.md SDD ledger, quoted: "Task 2: parked — minors 1–2 (duplicate-job check bypass when the first copy lacks light_frames; BadZipFile not caught in _cache_ms_dev) — Ruling: keep; run_schedules writes one job per key and the caches are sha-checked, and a corrupt dev cache stops the run visibly — costs: a crash instead of a sentinel on a corrupt dev cache."
+
+## 2026-12-01 · Ruling · D18 SDD: d18_attempt.sh does not compare light_dets_sha256 across A and B
+- Decision: The dev attempt script's meta check omits light_dets_sha256 (d18_mot17.sh compares it); kept with the other Task 2 minors.
+- Why: Both arms read one light cache directory, and A == B on tracker files would catch a difference in output.
+- Cost if wrong: A mixed light cache across A/B on dev would go unnoticed by the meta check.
+- Evidence: scripts/d18_attempt.sh; commit 61d0d89
+- Source: plan docs/superpowers/plans/2026-11-30-d18-sparse-light-carrier.md SDD ledger, quoted: "Task 2: parked — minors 3–7 (G-0044 phase-swap test; compute docstring; resume_flag duplication; full suite after the last edit, rerun by the controller; light_dets_sha256 not compared in d18_attempt.sh) — Ruling: keep; shared code path tested via G-0041/G-0042, scripts copied as the plan asked, both arms read one light cache dir — costs: readability; a mixed light cache across A/B on dev would go unnoticed (A == B on tracker files would still catch a difference in output)."
+
+## 2026-12-01 · Ruling · claim-audit: research/designs/2026-11-30-sparse-light-carrier.outcome.md (final review) — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact @ 5cbecb6, final whole-branch review). In the same dispatch the Goal 12 note (whole artifact @ 5cbecb6) had its Status and Directions lines (the Goal-closed text) marked OK; its only finding, the timing sentence, was fixed and committed by Ruling 2026-12-01 "claim-audit: research/goal-12-cheap-light-carrier.md (final review) — committed without another round".
+- Why: Auditor, quoted: "Status line and Directions line (l.3, l.118): "closed negative … 3 of 3 attempts … each failing the HOTA CI bound and the IDSW condition; MOT17 train not used" → tested: proxy-d18 on dev, 3 attempts; OK".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-11-30-sparse-light-carrier.outcome.md; research/goal-12-cheap-light-carrier.md
+- Source: final whole-branch review, one dispatch (opus), 2026-12-01.

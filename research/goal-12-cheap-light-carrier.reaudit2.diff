@@ -1,0 +1,15 @@
+--- a/research/goal-12-cheap-light-carrier.md
++++ b/research/goal-12-cheap-light-carrier.md
+@@ -93,8 +93,10 @@
+   candidate is slower than LK stride 8; quality may not survive that.
+ - Timing noise in the caches: on SportsMOT train the expensive detector's
+   mean (an exploratory 61.77 ms) is well above its median (an exploratory
+-  42.32 ms) and above the val mean (an exploratory 43.13 ms), so host load
+-  while a cache was made moves the cached means. The light budget above
++  42.32 ms) and above the val mean (an exploratory 43.13 ms);
++  data_manifest/README.md records that other jobs shared the host during
++  the val expensive-detector B pass, and the cause of the train mean-median
++  gap was not tested, so cached means may move with host load. The light budget above
+   depends on the expensive detector's mean, and the time gate on MOT17
+   uses the MOT17 caches' means as recorded.
+ - Domain shift from SportsMOT (dev) to MOT17 (gate).

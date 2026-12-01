@@ -1,0 +1,4 @@
+expensive: 45 sequences, 28574 frames cached, mean 61.77 ms, median 42.32 ms
+light: 45 sequences, 28574 frames cached, mean 12.05 ms, median 11.56 ms
+detector ms per frame: LK stride 8 7.72, D10 stride 12 17.19
+expensive at stride 12: 5.15 ms per frame; light share of frames at equal time with LK stride 8: 0.214

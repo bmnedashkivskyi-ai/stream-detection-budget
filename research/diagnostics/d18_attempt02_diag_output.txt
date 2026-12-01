@@ -1,0 +1,16 @@
+attempt 02 - LK stride 8, HOTA: mean -1.095, 95% CI [-1.227, -0.961], better on 0/45
+attempt 02 - LK stride 8, DetA: mean -0.733, 95% CI [-0.838, -0.646], better on 0/45
+attempt 02 - LK stride 8, AssA: mean -1.644, 95% CI [-1.985, -1.307], better on 3/45
+attempt 02 - LK stride 8, MOTA: mean -5.414, 95% CI [-6.201, -4.654], better on 0/45
+attempt 02 - LK stride 8, IDSW: mean +2.460, 95% CI [+0.959, +4.155], better on 21/45
+attempt 02 - LK stride 12, HOTA: mean +0.322, 95% CI [+0.233, +0.417], better on 39/45
+attempt 02 - LK stride 12, DetA: mean +0.240, 95% CI [+0.168, +0.314], better on 42/45
+attempt 02 - LK stride 12, AssA: mean +0.441, 95% CI [+0.301, +0.582], better on 38/45
+attempt 02 - LK stride 12, MOTA: mean +0.369, 95% CI [+0.272, +0.465], better on 38/45
+attempt 02 - LK stride 12, IDSW: mean -0.135, 95% CI [-0.420, +0.131], better on 22/45
+attempt 02 - D10, HOTA: mean -0.735, 95% CI [-1.121, -0.367], better on 10/45
+attempt 02 - D10, DetA: mean -0.276, 95% CI [-0.506, -0.054], better on 22/45
+attempt 02 - D10, AssA: mean -1.439, 95% CI [-2.152, -0.761], better on 7/45
+attempt 02 - D10, MOTA: mean -0.195, 95% CI [-0.998, +0.631], better on 19/45
+attempt 02 - D10, IDSW: mean +6.576, 95% CI [+3.368, +10.074], better on 18/45
+light frames 28259 of 342888 (0.0824); snap pairs per light frame 15.65

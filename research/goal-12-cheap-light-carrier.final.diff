@@ -1,0 +1,16 @@
+--- a/research/goal-12-cheap-light-carrier.md
++++ b/research/goal-12-cheap-light-carrier.md
+@@ -68,9 +68,10 @@
+   `.venv/bin/python research/diagnostics/g12_cache_timing.py`, output
+   research/diagnostics/g12_cache_timing_output.txt): the expensive detector an exploratory 61.77 ms per frame
+   (median an exploratory 42.32), the light detector an exploratory
+-  12.05 ms per frame. From these, detector time per frame is an
+-  exploratory 7.72 ms for LK stride 8 and an exploratory 17.19 ms for
+-  D10 at stride 12.
++  12.05 ms per frame. From these means, the expensive mean / 8 is an
++  exploratory 7.72 ms and the expensive mean / 12 plus the light mean an
++  exploratory 17.19 ms (an approximation of the detector time per frame
++  defined above).
+ - The D10 outcome note's Compute section reports the cached detector
+   timings (an exploratory 12.39 ms per frame for the light detector and
+   an exploratory 43.13 ms per call for the expensive one on val, "other

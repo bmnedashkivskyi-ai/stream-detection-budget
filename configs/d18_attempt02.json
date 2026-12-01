@@ -1,0 +1,11 @@
+{
+  "carrier": "lights",
+  "light_model": "mobilenet_v3_large_fpn",
+  "light_score": 0.5,
+  "snap_iou": 0.5,
+  "snap": "replace",
+  "amb_iou": 0.3,
+  "light_at": [
+    9
+  ]
+}

@@ -2240,3 +2240,146 @@ def test_sotg_model_checked_again_before_a_run(tmp_path, monkeypatch):
     monkeypatch.setitem(trk.SOT_MODELS, "nano", {"nanotrack_head_sim.onnx": "0" * 64})
     with pytest.raises(ValueError, match="sha256"):
         run_sequence(files, dets, stride_schedule(12), carrier="sotg", carrier_cfg=D17_ATTEMPT01)
+
+
+# ---- D18: carrier "lights" (D10's light carrier, the snap only where since is in light_at; OC-141, OC-142) ----
+from sdb.track import LIGHTS_KEYS, parse_lights_config  # noqa: E402
+
+D18_ATTEMPT01 = {"carrier": "lights", "light_model": "mobilenet_v3_large_fpn", "light_score": 0.5,
+                 "snap_iou": 0.5, "snap": "replace", "amb_iou": 0.3, "light_at": [6]}
+
+
+def _lscfg(**kw):
+    return {**D18_ATTEMPT01, **kw}
+
+
+def _write_ls(tmp_path, cfg=None, **kw):
+    p = tmp_path / "ls.json"
+    p.write_text(json.dumps(cfg if cfg is not None else _lscfg(**kw)))
+    return p
+
+
+def test_lights_config_parses(tmp_path):
+    cfg, sha = parse_lights_config(_write_ls(tmp_path))
+    assert cfg == D18_ATTEMPT01 and set(LIGHTS_KEYS) == set(D18_ATTEMPT01)
+    a01 = ROOT / "configs/d18_attempt01.json"
+    d10 = json.loads((ROOT / "configs/d10_attempt01.json").read_text())
+    assert parse_lights_config(a01) == (D18_ATTEMPT01, hashlib.sha256(a01.read_bytes()).hexdigest())
+    assert json.loads(a01.read_text()) == {**d10, "carrier": "lights", "light_at": [6]}
+    assert parse_lights_config(_write_ls(tmp_path, light_at=[1, 2, 11]))[0]["light_at"] == [1, 2, 11]
+
+
+@pytest.mark.parametrize("bad", [
+    {"carrier": "light"}, {"carrier": "lightb"}, {"light_model": ""}, {"light_score": 1.5},
+    {"snap_iou": 0}, {"snap": "x"}, {"amb_iou": 0}, {"amb_iou": True},
+    {"light_at": []}, {"light_at": [3, 2]}, {"light_at": [2, 2]}, {"light_at": [0, 3]},
+    {"light_at": [12]}, {"light_at": [True]}, {"light_at": [1, True]}, {"light_at": [2.0]},
+    {"light_at": 6}, {"light_at": "6"}, {"light_at": None},
+    {"consist_scale": 2.0}, {"reacq_iou": 0.3}, {"extra": 1}])
+def test_lights_config_rejects(tmp_path, bad):
+    with pytest.raises(ValueError):
+        parse_lights_config(_write_ls(tmp_path, **bad))
+
+
+@pytest.mark.parametrize("key", LIGHTS_KEYS)
+def test_lights_config_missing_key_rejected(tmp_path, key):
+    cfg = _lscfg()
+    del cfg[key]
+    with pytest.raises(ValueError):
+        parse_lights_config(_write_ls(tmp_path, cfg=cfg))
+
+
+def test_lights_requires_light_dets_and_cfg(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path)
+    for kw in (dict(light_dets=None, carrier_cfg=_lscfg()), dict(light_dets=_light_dets(dets), carrier_cfg=None)):
+        with pytest.raises(ValueError):
+            run_sequence(files, dets, stride_schedule(4), carrier="lights", **kw)
+    with pytest.raises(ValueError, match="light"):
+        run_sequence(files, dets, stride_schedule(4), carrier="lights",
+                     light_dets=_light_dets(dets, n_frames=11), carrier_cfg=_lscfg())
+
+
+def test_lights_all_offsets_equal_light_on_a_synthetic_sequence(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path, n_frames=30)
+    ld = _light_dets(dets, shift=3.0, n_frames=30)
+    out = []
+    for carrier, cfg in (("light", _lcfg(amb_iou=0.3)), ("lights", _lscfg(light_at=list(range(1, 12))))):
+        timing = {}
+        rows, n = run_sequence(files, dets, stride_schedule(12), carrier=carrier, light_dets=ld,
+                               carrier_cfg=cfg, timing=timing)
+        write_mot(rows, tmp_path / f"{carrier}.txt")
+        timing.pop("flow_ms")
+        out.append((n, timing))
+    assert (tmp_path / "light.txt").read_bytes() == (tmp_path / "lights.txt").read_bytes()
+    assert out[0] == out[1] and out[0][1]["light_frames"] == 27   # frames 2..30 minus the calls 13 and 25
+    assert out[0][1]["snap_pairs"] > 0
+
+
+def test_light_counts_every_non_call_frame_from_2_as_light_frames(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path, n_frames=13)
+    empty = {**_light_dets(dets, n_frames=13), "boxes": np.zeros((0, 4), np.float32),
+             "scores": np.zeros(0, np.float32), "frame": np.zeros(0, np.int32)}
+    timing = {}
+    run_sequence(files, dets, stride_schedule(12), carrier="light", light_dets=empty,
+                 carrier_cfg=_lcfg(), timing=timing)
+    assert timing["light_frames"] == 11          # frames 2..12; 1 and 13 are calls, no light boxes
+
+
+def test_lights_snaps_only_where_since_is_in_light_at(make_dataset, tmp_path, monkeypatch):
+    files, dets = _light_setup(make_dataset, tmp_path, n_frames=25)
+    import sdb.track as trk
+    real_snap, seen = trk.snap_boxes, []
+
+    def spy(track_boxes, *a, **k):
+        seen.append(len(seen))
+        return real_snap(track_boxes, *a, **k)
+    monkeypatch.setattr(trk, "snap_boxes", spy)
+    ld = _light_dets(dets, shift=2.0, n_frames=25)
+    timing = {}
+    rows, _ = run_sequence(files, dets, stride_schedule(12), carrier="lights", light_dets=ld,
+                           carrier_cfg=_lscfg(light_at=[6]), timing=timing)
+    assert len(seen) == 2                        # frames 7 and 19 only (calls at 1, 13, 25)
+    assert timing["light_frames"] == 2
+    m = np.isin(ld["frame"], [7, 19])            # "light" on a cache holding just those frames
+    only = {**ld, "boxes": ld["boxes"][m], "scores": ld["scores"][m], "frame": ld["frame"][m]}
+    want, _ = run_sequence(files, dets, stride_schedule(12), carrier="light", light_dets=only,
+                           carrier_cfg=_lcfg(amb_iou=0.3))
+    assert rows == want
+
+
+def test_lights_light_frames_counts_without_tracks_or_light_boxes(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path, n_frames=25)
+    nodets = {**dets, "boxes": dets["boxes"][:0], "scores": dets["scores"][:0],
+              "frame": dets["frame"][:0]}
+    timing = {}
+    rows, _ = run_sequence(files, nodets, stride_schedule(12), carrier="lights",
+                           light_dets=_light_dets(nodets, n_frames=25),
+                           carrier_cfg=_lscfg(light_at=[6, 11]), timing=timing)
+    assert rows == [] and timing["light_frames"] == 4   # since 6 and 11 in each of two windows
+
+
+def test_lights_snap_stats_only_on_light_at_frames(make_dataset, tmp_path):
+    files, dets = _light_setup(make_dataset, tmp_path, n_frames=13)
+    ld = _light_dets(dets, shift=2.0, n_frames=13)
+    t6, t_all = {}, {}
+    run_sequence(files, dets, stride_schedule(12), carrier="lights", light_dets=ld,
+                 carrier_cfg=_lscfg(light_at=[6]), timing=t6)
+    run_sequence(files, dets, stride_schedule(12), carrier="lights", light_dets=ld,
+                 carrier_cfg=_lscfg(light_at=list(range(1, 12))), timing=t_all)
+    assert t6["light_frames"] == 1 and t_all["light_frames"] == 11
+    assert 0 < t6["snap_pairs"] < t_all["snap_pairs"]
+
+
+@pytest.mark.skipif(not (SB_IMG.is_dir() and SB_DETS.is_file() and SB_LIGHT.is_file()),
+                    reason="SportsMOT train sequence or its caches absent")
+def test_lights_all_offsets_equal_light_on_a_train_sequence(tmp_path):
+    files = sorted(SB_IMG.glob("*.jpg"))
+    tl, ts = {}, {}
+    rows, _ = run_sequence(files, dict(np.load(SB_DETS)), stride_schedule(12, 0), carrier="lights",
+                           light_dets=dict(np.load(SB_LIGHT)),
+                           carrier_cfg=_lscfg(light_at=list(range(1, 12))), timing=ts)
+    write_mot(rows, tmp_path / "o.txt")
+    assert hashlib.sha256((tmp_path / "o.txt").read_bytes()).hexdigest() == SB_LIGHT_P0_SHA
+    run_sequence(files, dict(np.load(SB_DETS)), stride_schedule(12, 0), carrier="light",
+                 light_dets=dict(np.load(SB_LIGHT)), carrier_cfg=_lcfg(amb_iou=0.3), timing=tl)
+    assert ts["light_frames"] == tl["light_frames"] > 0 and ts["snap_pairs"] == tl["snap_pairs"]

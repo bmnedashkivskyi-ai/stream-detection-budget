@@ -1,0 +1,6 @@
+LK stride 12 - LK stride 8, HOTA: mean -1.417, 95% CI [-1.592, -1.241], n 45
+LK stride 12 - LK stride 8, IDSW: mean +2.595, 95% CI [+0.923, +4.499], n 45
+LK stride 12 - LK stride 8, MOTA: mean -5.783, 95% CI [-6.542, -5.070], n 45
+D10 stride 12 - LK stride 8, HOTA: mean -0.360, 95% CI [-0.728, +0.007], n 45
+D10 stride 12 - LK stride 8, IDSW: mean -4.116, 95% CI [-6.281, -2.024], n 45
+D10 stride 12 - LK stride 8, MOTA: mean -5.219, 95% CI [-6.285, -4.134], n 45
