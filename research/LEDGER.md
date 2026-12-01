@@ -2361,3 +2361,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Edits in the plugin repository from a target session; limited to the retro file and the roadmap row.
 - Evidence: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md
 - Source: conversation 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). 1 ORPHAN ("Five session files … at least one context compaction (session observation)": numbers in a session observation) and 6 TOO BROAD: the D10/SportsMOT sentence breaks the owner's wording for G-0018/G-0019; the G-0045 sentence omits the DanceTrack detector times and best of 1; the D19 Task 1 example was a task-review catch, not a final-review one; the blind-recompute line omits G-0019's one-ulp case; "every run … byte-identical" (caches used a tolerance; earlier audit ruled the same wording too broad); PLACEHOLDER_RE misquoted. Non-blocking: Ledger counts hold at 09ef46a (commands now say so). All fixed with the auditor's wording; re-audit scoped to research/retro-dogfood-3.reaudit1.diff.
+- Why: Auditor, quoted: "The sentence breaks the owner's Ruling "Owner accepts the critic's wording for G-0018 and G-0019"."
+- Cost if wrong: None for the record; the retro is not committed until the re-audit is clear.
+- Evidence: research/retro-dogfood-3.reaudit1.diff
+- Source: claim-audit, fresh subagent (opus), 2026-12-01.

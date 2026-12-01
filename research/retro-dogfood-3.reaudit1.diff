@@ -1,0 +1,86 @@
+--- a/docs/retro-dogfood-3.md
++++ b/docs/retro-dogfood-3.md
+@@ -21,19 +21,22 @@
+ gate files; 15 gates were evaluated and 3 failed (G-0015, G-0032, G-0045),
+ one gate was withdrawn (G-0043), and the rest stayed committed without a
+ result because their direction closed on the dev rule first
+-(`rg -o '^## [0-9-]+ · ([A-Za-z-]+) ·' -r '$1' research/LEDGER.md | sort |
+-uniq -c`: 13 Goal-opened, 13 Goal-closed, 19 Direction-opened, 19
++(`git show 09ef46a:research/LEDGER.md | rg -o '^## [0-9-]+ · ([A-Za-z-]+) ·'
++-r '$1' | sort | uniq -c`: 13 Goal-opened, 13 Goal-closed, 19 Direction-opened, 19
+ Direction-closed, 46 Gate-committed, 15 Gate-evaluated, 13 Concept-review,
+ 1 Override, 2 Parked-finding, 193 Ruling). The starting question (does
+ triggering the detector on tracker confidence beat a fixed stride at equal
+ average cost?) got no positive gate: Goals 01–05 (triggers and a learned
+ call policy) closed without one. The line then moved to carriers at a
+-fixed stride. The D10 light carrier at stride 12 kept HOTA within the
+-non-inferiority bound of LK at stride 8 on SportsMOT val with fewer
+-expensive calls (G-0018, G-0019 passed); a cheaper variant failed on dev
++fixed stride. The D10 light carrier at stride 12 kept HOTA within 1 point of LK at
++stride 8 on SportsMOT val (G-0018; single pre-pinned attempt, 1 of 10) with
++fewer identity switches on average (G-0019), while MOTA and DetA were
++worse; it runs a light detector on every non-call frame, so no compute
++claim is made; a cheaper variant failed on dev
+ (Goal 12), and on DanceTrack val D10 did not beat LK at stride 4 on HOTA
+-(G-0045 failed, −2.4024564929621866) while using more cached detector time
+-there (target summaries `research/summary-2026-12-01-goals-06-12.md`,
++(G-0045 failed, −2.4024564929621866; single pre-fixed run, third use of
++DanceTrack val) while spending 13.959 ms of cached detector time per frame
++against 10.086 for LK at stride 4 (target summaries `research/summary-2026-12-01-goals-06-12.md`,
+ `research/summary-2026-12-01-goal-13.md`, both claim-audited).
+ `gate_check.py check --recompute` reports 46 gates and 1 error, the
+ withdrawn G-0043 (item 2 of "What it missed").
+@@ -60,19 +63,21 @@
+    "7.5× cost" figure in two outcome notes compared unlike quantities
+    (Ledger "Final review: timing is not a cost ratio"). Goal 12: a
+    pooled-mean timing figure in the Goal note that three audits had passed.
+-   D19 Task 1: the gate modes did not check sequence names against the
+-   gate data directory.
+ 4. **Spent data by content shaped a Goal.** For Goal 13 the human was shown
+    that D10's results were already known on MOT17 train and SportsMOT val,
+    and chose DanceTrack val, where neither arm had run (Ledger Ruling
+    2026-12-01 "Goal 13: …").
+ 5. **Blind recompute.** All 15 evaluated gates carry `blind_cmd` and
+-   `blind_value`; all agreed with the Orchestrator's value (two, G-0038 and
+-   G-0039, in the last floating-point digits).
+-6. **Long jobs and A == B.** Every gate and dev run was computed twice and
+-   accepted only when byte-identical; lost runs were resumed from stored
+-   per-job state or re-run, never used partially (target process log,
+-   "Lost compute").
++   `blind_value`; all agreed with the Orchestrator's value: two recorded
++   values (G-0038, G-0039) differ from the blind ones in the last digits,
++   and for G-0019 the first own recompute differed by one ulp and was
++   re-derived in exact arithmetic (Ledger "G-0019 own and blind values
++   differ by one ulp").
++6. **Long jobs and A == B.** From the 2026-11-05 Ruling on, every
++   result-producing job ran twice; CSVs were accepted only when
++   byte-identical and detection caches within a stated tolerance (0.01 px,
++   1e-4); lost runs were resumed from stored per-job state or re-run, never
++   used partially (target process log, "Lost compute").
+ 
+ ## What it missed or made awkward
+ 
+@@ -82,7 +87,7 @@
+    ahead in between. It was cleared before any gate was evaluated (Ledger
+    "claim-audit: research/goal-11-sot-carrier.md (concept review 1) —
+    clear").
+-2. **Gate placeholder check.** `PLACEHOLDER_RE` (`<[a-z][^<>]*>`) matched a
++2. **Gate placeholder check.** `PLACEHOLDER_RE` (`(?<![\w<])<[a-z][^<>]*>`) matched a
+    path template `<seq>.npz` in G-0043's metric. `gate_check.py record` does
+    not run the schema check, so the error showed only after commit. The
+    gate was withdrawn by the human's Override and replaced by G-0044, but the
+@@ -112,11 +117,10 @@
+ 
+ ## Overhead
+ 
+-- Ledger: 334 entries (`rg -c '^## [0-9]{4}-' research/LEDGER.md`), 152 orchestrator calls in
++- Ledger: 334 entries (`git show 09ef46a:research/LEDGER.md | rg -c '^## [0-9]{4}-'`), 152 orchestrator calls in
+   `research/decisions-log.md` (`rg -c '^\| OC-[0-9]+'`).
+-- Five session files in the target's transcript directory; at least one
+-  context compaction (session observation). Token shares by role were not
+-  computed (watch-list item 10).
++- Context compactions happened during the run (session observation).
++  Token shares by role were not computed (watch-list item 10).
+ 
+ ## Watch-list items
+ 
