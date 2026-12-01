@@ -2382,3 +2382,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md @ 3511334; research/retro-dogfood-3.reaudit2.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md (token shares) — clear
+- Decision: Verdict line: "Verdict: clear" for the retro and the M8 roadmap row (re-audit of research/retro-dogfood-3.tokens.diff; previous findings: 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md (re-audit 2) — clear). Token shares by role for dogfood 3 (research-methodology 0eac6d7, claim-audited there) added to watch-list item 10 and "Overhead"; the roadmap gap removed. Committed and merged in the plugin repository; not pushed.
+- Why: Owner allowed writing research-methodology/evidence/ and adding the transcripts to the same archive (conversation 2026-12-01); auditor, quoted: "No ORPHAN numbers."
+- Cost if wrong: None for the record.
+- Evidence: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md; research/retro-dogfood-3.tokens.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
