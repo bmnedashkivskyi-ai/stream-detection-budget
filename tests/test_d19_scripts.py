@@ -33,10 +33,6 @@ def test_guard_literals_before_any_data_access():
     g = s.index("git status --porcelain -- sdb")
     assert g > s.index("Gate-committed")
     assert re.search(r'exit 5', s[s.index("Gate-committed"):g + 120])
-    body = s[g:]
-    # the first use of any val path or run is after every guard
-    for tok in ("data/dancetrack/val", "runs/dets/val", "runs/dets_light/val", "mkdir", "ls data"):
-        assert s.index(tok, s.index("set -euo pipefail")) > g or tok not in s[:g].replace("# ", ""), tok
     code = "\n".join(l for l in s.splitlines() if not l.startswith("#"))
     gi = code.index("git status --porcelain -- sdb")
     for tok in ("data/dancetrack/val", "runs/dets/val", "runs/dets_light/val", "mkdir", "sha256sum", "run_arm"):

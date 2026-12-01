@@ -1509,7 +1509,7 @@ def test_proxy_d18_invalid_inputs_give_sentinels(tmp_path):
 from sdb.gate_stats import BAD_HI as _BAD_HI
 
 D19_GATES = (("G-0045", "HOTA", -1e9), ("G-0046", "IDSW", 1e9))
-D19_SEQS = [f"dancetrack{i:04d}" for i in range(41, 66)]
+from sdb.gate_stats import D19_SEQS
 
 
 def _vals19(seed, k, seqs=D19_SEQS):
@@ -1569,6 +1569,9 @@ def test_d19_gate_sentinels(tmp_path, mode, col, bad):
                               write(tmp_path / f"b{n}.csv", _rows19(bx, "stride4", 4))]) == [bad]
     b_other = _vals19(42, 4, D19_SEQS[:24] + ["dancetrack0099"])   # 25 but a different set
     assert compute(mode, [cand, write(tmp_path / "bo.csv", _rows19(b_other, "stride4", 4))]) == [bad]
+    other = [f"dancetrack{i:04d}" for i in range(41, 66)]   # 25 names, equal in both files, not the val set
+    assert compute(mode, [write(tmp_path / "co.csv", _rows19(_vals19(41, 12, other), "stride12", 12)),
+                          write(tmp_path / "bq.csv", _rows19(_vals19(42, 4, other), "stride4", 4))]) == [bad]
     assert compute(mode, [tmp_path / "none.csv", base]) == [bad]
 
 
@@ -1582,3 +1585,11 @@ def test_d19_modes_cli_value_last_full_precision(tmp_path):
         bad = subprocess.run([sys.executable, "-m", "sdb.gate_stats", mode, str(cand)],
                              capture_output=True, text=True, cwd=Path(__file__).resolve().parents[1])
         assert bad.returncode != 0
+
+
+def test_d19_seqs_equals_val_directory_listing():
+    import os
+    d = Path(__file__).resolve().parents[1] / "data/dancetrack/val"
+    if not d.is_dir():
+        pytest.skip("data/dancetrack/val absent")
+    assert D19_SEQS == sorted(os.listdir(d)) and len(D19_SEQS) == 25

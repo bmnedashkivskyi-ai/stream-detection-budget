@@ -80,11 +80,11 @@ stride8 rows) prints hota_ci_lower (seed 20261125), idsw_mean, time_cand, time_b
 runs/dets/sportsmot_train and runs/dets_light/sportsmot_train, mean ms_per_frame, frame 1 excluded) and
 "pin_ok True|False" last: hota_ci_lower > -1 and idsw_mean <= 0 and time_diff < 0.
 D19 (research/gates/G-0045.toml, G-0046.toml): G-0045, G-0046 CAND BASE, CAND = results/d19_val_d10.csv
-(stride12, 12 phases), BASE = results/d19_val_lk4.csv (stride4, 4 phases), the same 25 DanceTrack val
-sequences in both (other schedules ignored), d = per sequence (CAND phase mean - BASE phase mean) in
+(stride12, 12 phases), BASE = results/d19_val_lk4.csv (stride4, 4 phases), exactly the 25 DanceTrack val
+sequences (D19_SEQS) in both (other schedules ignored), d = per sequence (CAND phase mean - BASE phase mean) in
 sequence-name order: G-0045 = 2.5th percentile of 10000 bootstrap means of the HOTA d (seed 20261125),
 G-0046 = mean of the IDSW d. Sentinels -1e9 (G-0045) / +1e9 (G-0046) on any invalid file, a wrong phase
-count, or a sequence count other than 25 or sets that differ.
+count, or a sequence set other than the 25 of D19_SEQS (data/dancetrack/val).
 """
 from __future__ import annotations
 
@@ -481,6 +481,10 @@ def proxy_d18(base_path, cand_path, dets_dir=None, light_dir=None) -> list:
 
 # D19 (research/gates/G-0045.toml, G-0046.toml): D10 stride12 vs LK stride4 on the 25 DanceTrack val
 # sequences; G-0045 bootstrap 2.5th percentile of the HOTA differences (seed 20261125), G-0046 the IDSW mean
+# The 25 sequence names of data/dancetrack/val (sorted), transcribed from the listing of that directory.
+D19_SEQS = [f"dancetrack{n}" for n in (
+    "0004", "0005", "0007", "0010", "0014", "0018", "0019", "0025", "0026", "0030", "0034", "0035", "0041",
+    "0043", "0047", "0058", "0063", "0065", "0073", "0077", "0079", "0081", "0090", "0094", "0097")]
 D19_GATES = {"G-0045": ("HOTA", BAD), "G-0046": ("IDSW", BAD_HI)}
 
 
@@ -518,7 +522,7 @@ def compute(mode: str, paths, cache_ms=None) -> list[float]:
             raise ValueError(f"{mode} needs two CSVs")
         col, bad = D19_GATES[mode]
         got = _d19_diffs(paths[0], paths[1], col)
-        if got is None or len(got[0]) != N_SEQ:
+        if got is None or got[0] != D19_SEQS:
             return [bad]
         return [_ci_lower(got[1], SEED_D16) if mode == "G-0045" else float(np.mean(got[1]))]
     if mode in D16_GATES or mode in D17_GATES:
