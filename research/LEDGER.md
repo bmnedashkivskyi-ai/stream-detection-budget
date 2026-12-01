@@ -2375,3 +2375,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/retro-dogfood-3.reaudit2.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md (re-audit 2) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/retro-dogfood-3.reaudit2.diff; previous findings: 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md (re-audit 1) — blocking). The last finding resolved. The retro and the M8 roadmap row were committed in the plugin repository (51c54c2, merged --no-ff as 3511334; not pushed).
+- Why: Auditor, quoted: "the sentence now uses the Ruling's own scope and names the D2 diagnosis exception".
+- Cost if wrong: None for the record.
+- Evidence: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md @ 3511334; research/retro-dogfood-3.reaudit2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
