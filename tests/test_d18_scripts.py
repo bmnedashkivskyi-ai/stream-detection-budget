@@ -268,6 +268,7 @@ def test_mot17_script_guards_before_any_data_access_and_writes_cache_ms_after_ch
 
 def test_attempt_script():
     att = ATTEMPT.read_text()
+    assert "git status --porcelain -- sdb configs" in att and "git diff --quiet HEAD -- sdb configs" in att
     g = att.index("git status --porcelain -- sdb")
     assert "git diff --quiet HEAD -- sdb" in att[:g + 60] and "exit 5" in att[g:g + 120]
     assert g < att.index("run() {") and g < att.index("PY=")

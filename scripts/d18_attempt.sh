@@ -8,8 +8,8 @@
 #   run_schedules --resume; a pass without state starts fresh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-git diff --quiet HEAD -- sdb && [ -z "$(git status --porcelain -- sdb)" ] \
-  || { echo "sdb/ dirty; commit first" >&2; exit 5; }
+git diff --quiet HEAD -- sdb configs && [ -z "$(git status --porcelain -- sdb configs)" ] \
+  || { echo "sdb/ or configs/ dirty; commit first" >&2; exit 5; }
 NN=${1:?usage: scripts/d18_attempt.sh NN}
 [[ "$NN" =~ ^[0-9][0-9]$ ]] || { echo "NN must be two digits, got '$NN'" >&2; exit 2; }
 CFG=configs/d18_attempt$NN.json

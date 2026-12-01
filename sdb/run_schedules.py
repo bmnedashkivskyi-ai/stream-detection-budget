@@ -347,6 +347,11 @@ def main(argv=None) -> int:
             carrier_cfg, carrier_sha = parse(a.carrier_config)
         except (ValueError, OSError) as e:
             ap.error(str(e))
+        if a.tracker == "lights":  # D18: every light_at offset must fall inside each stride interval
+            bad = [q for q in a.schedules if q not in STRIDES or max(carrier_cfg["light_at"]) >= STRIDES[q]]
+            if bad:
+                ap.error(f"--tracker lights: light_at {carrier_cfg['light_at']} needs stride schedules longer "
+                         f"than its largest offset; not {', '.join(bad)}")
         light = (str(a.light_dets), carrier_cfg)
     elif a.tracker == "lkv":
         if a.carrier_config is None:
