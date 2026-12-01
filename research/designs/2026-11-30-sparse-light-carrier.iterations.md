@@ -38,3 +38,18 @@ All numbers below are exploratory dev numbers.
   reason did not hold.
 
 ## Attempt 03 (configs/d18_attempt03.json: light_at [4]; OC-148, logged before the run)
+- Run: `scripts/d18_attempt.sh 03`, 2026-11-30 21:42 to 2026-12-01 02:10 UTC, 4 h 28 min for A and B,
+  no host failure. Final: exit 0, 540 rows, A == B, sha256 23569c1f….
+- proxy-d18: hota_ci_lower −1.1950129830207619, idsw_mean 0.12129629629629643, time_cand
+  6.620472767040391, time_base 8.350347650692747, time_diff −1.7298748836523594 → **pin_ok False**.
+- Diagnostics (research/diagnostics/d18_attempt03_diag_output.txt):
+  - against LK stride 8: HOTA −1.066 [−1.195, −0.935], 0/45; IDSW +0.121 [−0.763, +1.174], fewer on
+    26/45;
+  - against LK stride 12: HOTA +0.351 [+0.193, +0.512]; IDSW −2.474 [−3.726, −1.343];
+  - light frames 28,709 of 342,888 (0.0837); snap pairs per light frame 16.88.
+
+## Budget spent
+Three attempts, none pinned: each failed the HOTA CI bound (−1.13, −1.23, −1.20), and attempts 01
+and 03 also failed IDSW (+0.85, +0.12; attempt 02 +2.46); the time condition held in all three.
+D18 closes negative on the dev pin rule; MOT17 train is not used and G-0041, G-0042, G-0044 stay
+without a result.

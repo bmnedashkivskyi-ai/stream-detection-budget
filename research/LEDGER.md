@@ -2074,3 +2074,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A real new schema error in another gate could be overlooked if the output is read carelessly; each check is read gate by gate.
 - Evidence: research/gates/G-0043.toml; /mnt/e/hobby/research-orchestrator/scripts/gatelib.py (PLACEHOLDER_RE, transition_errors)
 - Source: research-gate §3.1, 2026-11-30.
+
+## 2026-12-01 · Direction-closed · D18 (Goal 12, direction 1): negative on the dev pin rule
+- Decision: Close D18 negative: 3 of 3 dev attempts (configs/d18_attempt01..03.json, light_at [6], [9], [4]; one light frame per 12-frame interval) and none met the pin rule OC-144 against LK stride 8 on the 45 SportsMOT train sequences. proxy-d18 (exploratory dev): hota_ci_lower −1.1286126351046766, −1.2274429186609928, −1.1950129830207619 (bar > −1, failed by all three); idsw_mean 0.8453703703703693, 2.460185185185186, 0.12129629629629643 (bar ≤ 0, failed by all three); time_diff −1.7380359420866733, −1.7502775297381454, −1.7298748836523594 ms per frame (bar < 0, held by all three). MOT17 train was not used; G-0041, G-0042 and G-0044 have no result.
+- Why: research-cycle step 4: budget spent without meeting the proxy criterion.
+- Cost if wrong: A setting with one light frame per interval that passes may exist outside the three tried (other snap parameters); two light frames per interval were not tried (time risk, OC-145).
+- Evidence: research/designs/2026-11-30-sparse-light-carrier.iterations.md; results/d18_dev_attempt01.csv, results/d18_dev_attempt02.csv, results/d18_dev_attempt03.csv; research/diagnostics/d18_attempt0{1,2,3}_diag_output.txt
+- Source: 2026-12-01.
