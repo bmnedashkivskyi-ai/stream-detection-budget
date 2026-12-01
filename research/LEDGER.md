@@ -2298,3 +2298,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing needs a K raise and gate data on which neither arm's result is known.
 - Evidence: research/goal-13-equal-compute.md; the outcome note above.
 - Source: research-cycle step 8.
+
+## 2026-12-01 · Ruling · claim-audit: research/goal-13-equal-compute.md (concept review 1) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-13-equal-compute.concept1.diff; previous findings: 2026-12-01 · Ruling · claim-audit: research/goal-13-equal-compute.md — clear). The D19 Directions line OK.
+- Why: Auditor, quoted: "It does not claim the Goal itself is refuted."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-13-equal-compute.concept1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · Goal 13 concept review: refuted within the tested scope
+- Decision: Close Goal 13 as negative within the tested scope; no further direction.
+- Why: Owner chose "Спростовано в межах перевіреного (Recommended)" at the Concept-review 2026-12-01 "Goal 13 after D19 (K = 1 reached)".
+- Cost if wrong: Other strides for LK, other datasets and an end-to-end time measure stay untested.
+- Evidence: research/goal-13-equal-compute.md; research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md
+- Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Goal-closed · Goal 13 negative within the tested scope
+- Decision: Close Goal 13 negative within its scope: the torchvision Faster R-CNN R50-FPN v2 detector (COCO person), the D10 light carrier (configs/d10_attempt01.json) at a fixed stride of 12 against the LK tracker at a fixed stride of 4, one run fixed in advance on DanceTrack val (25 sequences, third use). G-0045 failed (−2.4024564929621866, bar > 0); G-0046 passed (−31.749999999999996, bar ≤ 0). In the critic's wording accepted by the owner: HOTA lower (mean −1.502, CI [−2.402, −0.680]) as an observation; fewer identity switches with DetA and MOTA worse and AssA and IDF1 about equal; on the DanceTrack val caches D10 spent 13.959 ms of detector time per frame against 10.086 for LK at stride 4, so the arms did not run at about the same detector time there.
+- Why: Ruling 2026-12-01 "Goal 13 concept review: refuted within the tested scope".
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-13-equal-compute.md; research/goal-13-equal-compute.closure.diff; research/gates/G-0045.toml, G-0046.toml; research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md
+- Source: conversation 2026-12-01.

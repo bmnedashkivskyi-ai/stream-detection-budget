@@ -209,3 +209,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-12-01: D19 Task 3: G-0045 failed (HOTA CI lower −2.40), G-0046 passed (IDSW −31.75), each evaluated once; blind recompute (sonnet) equal to full precision; check --recompute clean (G-0043 residual only).
 - 2026-12-01: D19 results critique (opus) blocking (claims), 7 findings; D19 Direction-closed negative.
 - 2026-12-01: D19 outcome note claim audit (sonnet) blocking (2 TOO BROAD, 1 minor), fixed, scoped re-audit clear; Goal 13 Concept-review at K = 1.
+- 2026-12-01: Goal 13 refuted within the tested scope (owner); Goal-closed.
