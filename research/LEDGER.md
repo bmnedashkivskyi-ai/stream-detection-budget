@@ -2095,3 +2095,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: Continuing needs a K raise and a new direction (two light frames per interval, with the time risk of OC-145, or another light-frame choice) within the calendar.
 - Evidence: research/goal-12-cheap-light-carrier.md; research/designs/2026-11-30-sparse-light-carrier.iterations.md; the outcome note above.
 - Source: research-cycle step 8.
+
+## 2026-12-01 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (concept review 1) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/goal-12-cheap-light-carrier.concept1.diff; previous findings: 2026-11-30 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (re-audit 2) — clear). The touched D18 Directions line OK; no finding.
+- Why: Auditor, quoted: "The wording is scoped to the dev pin rule and the three attempts; OK."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-12-cheap-light-carrier.concept1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · Goal 12 concept review: refuted within the tested scope
+- Decision: Close Goal 12 as negative within the tested scope; no further direction.
+- Why: Owner chose "Спростовано в межах перевіреного (Recommended)" at the Concept-review 2026-12-01 "Goal 12 after D18 (K = 1 reached)".
+- Cost if wrong: Two light frames per interval and other light-frame choices stay untested.
+- Evidence: research/goal-12-cheap-light-carrier.md; research/designs/2026-11-30-sparse-light-carrier.outcome.md
+- Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Goal-closed · Goal 12 negative within the tested scope
+- Decision: Close Goal 12 negative within its scope: the torchvision Faster R-CNN R50-FPN v2 detector (COCO person) at a fixed stride of 12, the MobileNetV3-Large-FPN light detector, the D10 carrier with the light snap on one fixed frame per 12-frame interval (frames 6, 9, 4 after each call; 3 of 3 dev attempts) against LK at stride 8, on the 45 SportsMOT train sequences (dev): no attempt met the dev pin rule; each failed the HOTA CI bound and the IDSW condition and held the detector-time condition (exploratory dev values in the D18 Direction-closed entry). MOT17 train was not used by Goal 12; G-0041, G-0042, G-0044 have no result.
+- Why: Ruling 2026-12-01 "Goal 12 concept review: refuted within the tested scope".
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-12-cheap-light-carrier.md; research/designs/2026-11-30-sparse-light-carrier.outcome.md; research/designs/2026-11-30-sparse-light-carrier.iterations.md
+- Source: conversation 2026-12-01.

@@ -199,3 +199,4 @@ Skipped: 6 (parallel variants). Minimal: 7.
 - 2026-11-30: D18 Task 3 attempt 02: 18:01 to 21:42 UTC, 3 h 41 min, exit 0, no host stop, 540 rows, A == B; pin_ok False (HOTA CI lower −1.23, IDSW +2.46). OC-148: attempt 03 light_at [4].
 - 2026-11-30/12-01: D18 Task 3 attempt 03: 21:42 to 02:10 UTC, 4 h 28 min, exit 0, no host stop, 540 rows, A == B; pin_ok False (HOTA CI lower −1.20, IDSW +0.12). Budget of 3 spent; D18 Direction-closed negative; MOT17 not used.
 - 2026-12-01: D18 outcome note claim audit (sonnet) clear; Goal 12 Concept-review at K = 1.
+- 2026-12-01: Goal 12 refuted within the tested scope (owner); Goal-closed.
