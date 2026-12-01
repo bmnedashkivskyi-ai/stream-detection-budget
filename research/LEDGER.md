@@ -2389,3 +2389,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md; research/retro-dogfood-3.tokens.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · Publication: technical report via academic-research-skills, repository prepared, not pushed
+- Decision: Write an English technical report (arXiv-style preprint, 8–12 pages) with academic-research-skills academic-paper, from the claim-audited summaries, gate [result] values and Ledger entries as declared provenance, claim-audited before commit; prepare this repository for publication (README with conclusions, licences MIT for code and CC BY 4.0 for texts, reproduction notes, checks for secrets, personal data and dataset or model redistribution); nothing is pushed until the owner says so separately.
+- Why: Owner chose "Технічний звіт / arXiv-препринт (Recommended)", "Підготувати, не пушити (Recommended)" and "MIT (код) + CC BY 4.0 (тексти) (Recommended)".
+- Cost if wrong: The report's wording could outrun the audited claims; the claim audit before commit guards it.
+- Evidence: this branch (publication)
+- Source: conversation 2026-12-01 (AskUserQuestion).
