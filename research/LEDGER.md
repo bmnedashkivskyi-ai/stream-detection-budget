@@ -2354,3 +2354,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/retro-input-dogfood-3.md; research/retro-input-dogfood-3.goal13.reaudit1.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · The Orchestrator writes the M8 retro in the plugin repository
+- Decision: Write docs/retro-dogfood-3.md in /mnt/e/hobby/research-orchestrator (read-only for this project under CLAUDE.md until now), claim-audited, and mark the M8 roadmap row; nothing pushed. Token shares by role (watch-list item 10) stay uncomputed: writing research-methodology/evidence/ was not authorised.
+- Why: Owner wrote "добре, пиши ретро сам у репозиторії плагіна".
+- Cost if wrong: Edits in the plugin repository from a target session; limited to the retro file and the roadmap row.
+- Evidence: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md
+- Source: conversation 2026-12-01.
