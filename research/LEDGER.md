@@ -2235,3 +2235,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As for G-0045.
 - Evidence: research/gates/G-0046.toml @ a5449ab2cae3 sha256:71ba64c4d36092eb64adb379c2acfabccdd746141ef1177bc31b1fd30d67be18
 - Source: research-gate §2, 2026-12-01.
+
+## 2026-12-01 · Gate-evaluated · G-0045 D19: paired bootstrap 95% CI lower bound of the mean per-sequence HOTA difference of D10 stride 12 - LK stride 4 > 0 on DanceTrack val — failed
+- Decision: G-0045 value -2.4024564929621866 against the bar > 0: failed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0045 results/d19_val_d10.csv results/d19_val_lk4.csv`; blind recompute (fresh subagent, one brief for G-0045 and G-0046) gave -2.4024564929621866 (research/gates/cmds/G-0045_blind.py).
+- Why: on_fail: "close D19 (Goal 13 direction 1) negative; document as negative result". Blind brief, quoted: "Blind recompute of two gate values. ... write your own Python script at the given path, using only the raw files named in the metric text (you may list the names in data/dancetrack/val; do not read inside it; do not import from the repository's sdb package; do not read any other file in research/). Each script must print the value last, on its own line, at full precision" followed by each gate's metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0045.toml [result]; research/gates/cmds/G-0045_blind.py @ d4ef675; results/d19_val_d10.csv, results/d19_val_lk4.csv
+- Source: research-gate §3, 2026-12-01.
+
+## 2026-12-01 · Gate-evaluated · G-0046 D19: mean per-sequence IDSW difference of D10 stride 12 - LK stride 4 <= 0 on DanceTrack val — passed
+- Decision: G-0046 value -31.749999999999996 against the bar <= 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0046 results/d19_val_d10.csv results/d19_val_lk4.csv`; blind recompute (fresh subagent, one brief for G-0045 and G-0046) gave -31.749999999999996 (research/gates/cmds/G-0046_blind.py).
+- Why: on_pass: "with the other of G-0045/G-0046: results-critique, claim audit, then report D19 (Goal 13 direction 1) within its scope; a pass of only one is reported as such". Blind brief, quoted: "Blind recompute of two gate values. ... write your own Python script at the given path, using only the raw files named in the metric text (you may list the names in data/dancetrack/val; do not read inside it; do not import from the repository's sdb package; do not read any other file in research/). Each script must print the value last, on its own line, at full precision" followed by each gate's metric text verbatim.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0046.toml [result]; research/gates/cmds/G-0046_blind.py @ d4ef675; results/d19_val_d10.csv, results/d19_val_lk4.csv
+- Source: research-gate §3, 2026-12-01.
