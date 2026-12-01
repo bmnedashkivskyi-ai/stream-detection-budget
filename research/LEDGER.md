@@ -2207,3 +2207,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As that Ruling.
 - Evidence: research/goal-13-equal-compute.md
 - Source: research-cycle step 1.
+
+## 2026-12-01 · Ruling · Goal 13 direction 1 (D19): D10 at stride 12 vs LK at stride 4, both fixed, gated on DanceTrack val
+- Decision: Approve the D19 Design Note (research/designs/2026-12-01-equal-time-d10-vs-lk4.md, OC-149..OC-152): stride 4 added to run_schedules, gate modes G-0045 (HOTA CI lower bound > 0) and G-0046 (IDSW ≤ 0), scripts/d19_val.sh with four passes and A == B; a mismatch stops for the owner; detector time reported after the run.
+- Why: Owner chose "Затвердити (Recommended)" after one builder-check round (7 questions, all settled from the code and the D17/D18 conventions).
+- Cost if wrong: The single run on DanceTrack val decides the direction.
+- Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.md; research/decisions-log.md OC-149..OC-152
+- Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Direction-opened · D19 (Goal 13, direction 1 of K = 1): D10 at stride 12 vs LK at stride 4, gates on DanceTrack val
+- Decision: D19 opened under Goal 13; no dev attempts; one run on DanceTrack val after the gates are committed.
+- Why: research-cycle step 2; Ruling 2026-12-01 "Goal 13 direction 1 (D19): …".
+- Cost if wrong: As that Ruling.
+- Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.md; research/goal-13-equal-compute.md
+- Source: research-cycle step 2.

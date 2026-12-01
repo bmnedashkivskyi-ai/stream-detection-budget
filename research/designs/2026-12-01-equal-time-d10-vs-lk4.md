@@ -1,6 +1,6 @@
 # Design Note: D10 at stride 12 vs LK at stride 4, at about the same detector time, gated on DanceTrack val
 
-Date: 2026-12-01 · Status: draft after one builder-check round (calls OC-149..OC-152)
+Date: 2026-12-01 · Status: approved by the owner after one builder-check round (calls OC-149..OC-152)
 Goal: research/goal-13-equal-compute.md (direction 1 of K = 1, "D19")
 
 ## Hypothesis

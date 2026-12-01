@@ -78,3 +78,4 @@ within the tested scope).
 
 ## Directions
 <Appended as they open. Each line: date · Design Note path · outcome.>
+- 2026-12-01 · research/designs/2026-12-01-equal-time-d10-vs-lk4.md · open (D19)
