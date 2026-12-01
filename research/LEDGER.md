@@ -2326,3 +2326,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A config edited before a future run by this script would go unnoticed by its guard.
 - Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md; research/goal-13-equal-compute.md; scripts/d19_val.sh
 - Source: final whole-branch review, one dispatch (opus), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/goal-13-equal-compute.md (final review) — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact @ 9476bb6, final whole-branch review); the D19 outcome note's verdict in the same dispatch was also "Verdict: clear" (Ruling 2026-12-01 "Final review of Goal 13 (branch goal13-equal-compute): code ready, results critique clear, claim audit clear").
+- Why: Auditor, quoted: "Status line (3): … tested: G-0045/G-0046 [result]; cache timings; OK".
+- Cost if wrong: None for the record.
+- Evidence: research/goal-13-equal-compute.md
+- Source: final whole-branch review, one dispatch (opus), 2026-12-01.
