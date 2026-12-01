@@ -2081,3 +2081,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A setting with one light frame per interval that passes may exist outside the three tried (other snap parameters); two light frames per interval were not tried (time risk, OC-145).
 - Evidence: research/designs/2026-11-30-sparse-light-carrier.iterations.md; results/d18_dev_attempt01.csv, results/d18_dev_attempt02.csv, results/d18_dev_attempt03.csv; research/diagnostics/d18_attempt0{1,2,3}_diag_output.txt
 - Source: 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/designs/2026-11-30-sparse-light-carrier.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, working tree). No ORPHAN, no TOO BROAD. Non-blocking note kept: the note does not name results/d15_dev_d10.csv, the "D10" comparison of the diagnostic (named in research/diagnostics/d18_attempt_diag.py).
+- Why: Auditor, quoted: "none of the 3 configurations … met the dev pin rule against LK at stride 8 … OK and correctly scoped" and "these are the best of 3 on dev, not a held-out estimate → N is stated; OK".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-11-30-sparse-light-carrier.outcome.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Concept-review · Goal 12 after D18 (K = 1 reached)
+- Decision: Concept review of Goal 12 at K = 1. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: D18 closed negative on the dev pin rule after 3 of 3 attempts with one light frame per interval: each failed the HOTA CI bound and the IDSW condition and held the time condition (exploratory dev hota_ci_lower −1.1286126351046766, −1.2274429186609928, −1.1950129830207619; idsw_mean 0.8453703703703693, 2.460185185185186, 0.12129629629629643); outcome note research/designs/2026-11-30-sparse-light-carrier.outcome.md (claim audit clear). MOT17 train was not used by Goal 12; G-0041, G-0042, G-0044 have no result. Calendar budget runs to 2026-12-05.
+- Cost if wrong: Continuing needs a K raise and a new direction (two light frames per interval, with the time risk of OC-145, or another light-frame choice) within the calendar.
+- Evidence: research/goal-12-cheap-light-carrier.md; research/designs/2026-11-30-sparse-light-carrier.iterations.md; the outcome note above.
+- Source: research-cycle step 8.

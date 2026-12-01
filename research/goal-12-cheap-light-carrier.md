@@ -115,4 +115,4 @@ within the tested scope).
 
 ## Directions
 <Appended as they open. Each line: date · Design Note path · outcome.>
-- 2026-11-30 · research/designs/2026-11-30-sparse-light-carrier.md · open (D18)
+- 2026-11-30 · research/designs/2026-11-30-sparse-light-carrier.md · closed negative 2026-12-01 on the dev pin rule (D18; 3 of 3 attempts with one light frame per interval, each failed the HOTA CI bound and the IDSW condition; MOT17 not used)
