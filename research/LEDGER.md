@@ -2221,3 +2221,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: As that Ruling.
 - Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.md; research/goal-13-equal-compute.md
 - Source: research-cycle step 2.
+
+## 2026-12-01 · Gate-committed · G-0045 D19: paired bootstrap 95% CI lower bound of the mean per-sequence HOTA difference of D10 stride 12 - LK stride 4 > 0 on DanceTrack val
+- Decision: Commit G-0045 before any D19 run: per DanceTrack val sequence, 12-phase mean HOTA of D10 at stride 12 minus 4-phase mean HOTA of LK at stride 4; 2.5th percentile of 10,000 bootstrap means (seed 20261125) > 0.
+- Why: Owner Ruling 2026-12-01 "Goal 13: the D10 light carrier at stride 12 vs LK at stride 4 at about the same detector time, two gates on DanceTrack val (third use)".
+- Cost if wrong: A third use of DanceTrack val.
+- Evidence: research/gates/G-0045.toml @ a5449ab2cae3 sha256:77fbf1e51ad8409e2d2ad7bf039e88554d1c0e0ea56673d874705d932704765d
+- Source: research-gate §2, 2026-12-01.
+
+## 2026-12-01 · Gate-committed · G-0046 D19: mean per-sequence IDSW difference of D10 stride 12 - LK stride 4 <= 0 on DanceTrack val
+- Decision: Commit G-0046 before any D19 run: the same per-sequence phase means of IDSW; mean difference ≤ 0.
+- Why: As for G-0045.
+- Cost if wrong: As for G-0045.
+- Evidence: research/gates/G-0046.toml @ a5449ab2cae3 sha256:71ba64c4d36092eb64adb379c2acfabccdd746141ef1177bc31b1fd30d67be18
+- Source: research-gate §2, 2026-12-01.
