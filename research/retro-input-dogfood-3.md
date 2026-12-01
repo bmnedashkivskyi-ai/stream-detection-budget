@@ -5,14 +5,16 @@ research-orchestrator repository (this project cannot write there). Each
 item follows /mnt/e/hobby/research-orchestrator/docs/dogfood-3-watchlist.md
 and points to the evidence in this repository. It reports what happened,
 not research results; for those see research/summary-2026-11-06-goals-01-04.md,
-research/summary-2026-11-07-goal-05.md and
-research/summary-2026-12-01-goals-06-12.md.
+research/summary-2026-11-07-goal-05.md,
+research/summary-2026-12-01-goals-06-12.md and
+research/summary-2026-12-01-goal-13.md.
 
 ## Scale of the run
-- 12 Goals, 18 directions (D1–D18), 44 gate files (G-0001..G-0044), all
+- 13 Goals, 19 directions (D1–D19), 46 gate files (G-0001..G-0046), all
   between 2026-11-05 and 2026-12-01 (research/LEDGER.md).
-- 13 gates evaluated: G-0015, G-0017, G-0018, G-0019, G-0029..G-0034,
-  G-0038..G-0040 (2 failed: G-0015, G-0032). One gate withdrawn (G-0043).
+- 15 gates evaluated: G-0015, G-0017, G-0018, G-0019, G-0029..G-0034,
+  G-0038..G-0040, G-0045, G-0046 (3 failed: G-0015, G-0032, G-0045). One
+  gate withdrawn (G-0043).
   The rest stay committed without a result because their direction closed
   on the dev rule first.
 
@@ -77,7 +79,7 @@ audits had cleared, but an ORPHAN was among them, so the normal path
 ## 7. Blind recompute
 Every evaluated gate has `blind_cmd` and `blind_value` in its `[result]`,
 written by a fresh subagent from the metric text and raw files only. All
-13 agreed with the Orchestrator's value; two (G-0038, G-0039) differed
+15 agreed with the Orchestrator's value; two (G-0038, G-0039) differed
 only in the last floating-point digits (summation order), recorded in
 their Gate-evaluated entries.
 
@@ -98,8 +100,11 @@ their Gate-evaluated entries.
 ## 9. Data freshness
 Benchmarks, splits, detector weights and model checksums were fixed before
 any gate number (data_manifest/README.md, Goal notes). Spent data was
-tracked by content: DanceTrack val 2 uses, SportsMOT val 3 uses, MOT17
-train 1 use (summary of Goals 06–12, Data use). Gate-data timings were not
+tracked by content: DanceTrack val 3 uses, SportsMOT val 3 uses, MOT17
+train 1 use (summary of Goals 06–12, Data use; Goal 13 for the third
+DanceTrack use). The rule shaped Goal 13: MOT17 train and SportsMOT val
+were ruled out as its gate data because D10's results on them were
+already known (Ledger Ruling 2026-12-01 "Goal 13: …"). Gate-data timings were not
 read before a pin (Goal 12 design, OC-143; the MOT17 cache timings stayed
 unread).
 
@@ -125,6 +130,19 @@ that repository's evidence/tokens.csv, which this project may not write.
 - **Late audit findings.** Final whole-branch audits found problems that
   earlier scoped audits had passed (Goal 11: a rounding ORPHAN and the
   timing comparison; Goal 12: the pooled-mean figure).
+- **Manifest format.** The DanceTrack val cache checksums were recorded in
+  a per-section list format, while the D19 run script's `manifest_check`
+  reads `<sha256>  <path>` lines (scripts/d19_val.sh). The Orchestrator
+  re-hashed all 50 files, found them equal to the recorded values and added
+  path-form lines (data_manifest/README.md, 2026-12-01).
+- **Pending claim-audit and Ruling titles.** `gate_check` clears pending
+  results events only on a Ruling whose title starts with `claim-audit:`
+  and ends with `— clear` (gatelib.py `unaudited_results`,
+  `CLEAR_AUDIT_PREFIX`/`CLEAR_AUDIT_SUFFIX`). After the final reviews of
+  the Goal 12 and Goal 13 branches were each recorded as one combined
+  Ruling, `check` reported a pending event, and an extra
+  `claim-audit: … (final review) — clear` Ruling was appended each time
+  (research/process-log.md, 2026-12-01).
 - **Subagent hand-off.** Implementers sometimes committed before a final
   full-suite run or showed RED only as an ImportError; reviewers flagged
   it, and the Orchestrator re-ran the suite (process log, D18 Task 2).

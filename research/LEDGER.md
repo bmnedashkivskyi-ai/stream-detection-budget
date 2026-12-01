@@ -2333,3 +2333,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/goal-13-equal-compute.md
 - Source: final whole-branch review, one dispatch (opus), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/summary-2026-12-01-goal-13.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, working tree). No ORPHAN, no TOO BROAD.
+- Why: Auditor, quoted: "OK (scoped to the pair, with limits stated; the arms are not equal-time, which the summary says in the previous section)".
+- Cost if wrong: None for the record.
+- Evidence: research/summary-2026-12-01-goal-13.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/retro-input-dogfood-3.md (Goal 13 update) — blocking
+- Decision: Verdict line: "Verdict: blocking" (re-audit of research/retro-input-dogfood-3.goal13.diff; previous findings: 2026-12-01 · Ruling · claim-audit: research/retro-input-dogfood-3.md (re-audit 1) — clear). Findings (read only): TOO BROAD / unsupported "Pending claim-audit and Ruling titles" paragraph (the gate_check rule, "left the event pending twice", "The plugin does not prescribe one manifest line format"); minor counterfactual "its first run would have stopped". Fixed: the gate_check rule now cites gatelib.py (unaudited_results, CLEAR_AUDIT_PREFIX/SUFFIX), the observation is recorded in research/process-log.md 2026-12-01 and cited, the counterfactual and the plugin-prescription sentence removed. Re-audit scoped to research/retro-input-dogfood-3.goal13.reaudit1.diff.
+- Why: Auditor, quoted: "no Ledger entry, process-log line or the watchlist says that gate_check reported the event pending after the combined Ruling, or states the exact-title rule".
+- Cost if wrong: None for the record.
+- Evidence: research/retro-input-dogfood-3.goal13.reaudit1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/retro-input-dogfood-3.md (Goal 13 update, re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/retro-input-dogfood-3.goal13.reaudit1.diff; previous findings: 2026-12-01 · Ruling · claim-audit: research/retro-input-dogfood-3.md (Goal 13 update) — blocking). Both previous findings resolved.
+- Why: Auditor, quoted: "the rule now cites gatelib.py, the pending observation cites process-log line 214, and the plugin-prescription sentence is gone".
+- Cost if wrong: None for the record.
+- Evidence: research/retro-input-dogfood-3.md; research/retro-input-dogfood-3.goal13.reaudit1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
