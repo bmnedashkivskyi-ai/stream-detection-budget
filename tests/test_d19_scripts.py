@@ -39,6 +39,11 @@ def test_guard_literals_before_any_data_access():
         assert code.index(tok) > gi, tok
 
 
+def test_clean_check_covers_sdb_and_configs():
+    s = VAL.read_text()
+    assert "git status --porcelain -- sdb configs" in s and "git diff --quiet HEAD -- sdb configs" in s
+
+
 def test_manifest_check_before_any_run_and_covers_both_caches():
     s = _src()
     m = s.index("manifest_check data_manifest/README.md runs/dets/val runs/dets_light/val || exit $?")

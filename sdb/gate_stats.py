@@ -676,7 +676,9 @@ def main(argv=None) -> int:
                                     "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "proxy-d18",
                                     "proxy-d11", "proxy-d15", "proxy-d16", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
-                    help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
+                    help="G-0001..G-0015: exactly one CSV; G-0016 and later gate modes and proxy-d8 .. "
+                         "proxy-d18: exactly two CSVs, in the order the module docstring gives; "
+                         "proxy/proxy-s8/validity: one or more, concatenated")
     ap.add_argument("--sha", help="validity: expected trigger config sha256")
     ap.add_argument("--budget", type=int, choices=[12, 16], default=16,
                     help="validity: trigger cap 1 + (frames - 1) // budget")

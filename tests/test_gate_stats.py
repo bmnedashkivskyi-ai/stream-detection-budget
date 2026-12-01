@@ -1506,7 +1506,6 @@ def test_proxy_d18_invalid_inputs_give_sentinels(tmp_path):
 
 
 # ---- D19: G-0045, G-0046 (CAND stride12, 12 phases, vs BASE stride4, 4 phases; 25 sequences) ----
-from sdb.gate_stats import BAD_HI as _BAD_HI
 
 D19_GATES = (("G-0045", "HOTA", -1e9), ("G-0046", "IDSW", 1e9))
 from sdb.gate_stats import D19_SEQS

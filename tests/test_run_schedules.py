@@ -1015,6 +1015,19 @@ def test_lights_runner_argument_errors(tmp_path, make_dataset):
     assert not (tmp_path / "runs").exists()
 
 
+def test_lights_light_at_must_fit_every_requested_stride(tmp_path, make_dataset):
+    seqs, cfg, cache = _lights_setup(tmp_path, make_dataset)
+    late = tmp_path / "late.json"                # frame 9 after a call never comes at stride 8
+    late.write_text(json.dumps(LIGHTS01 | {"light_at": [9]}))
+    with pytest.raises(SystemExit):
+        main(_lights_args(tmp_path, seqs, late, cache, schedules=("stride8",)))
+    with pytest.raises(SystemExit):              # mixed: fits 12, not 8
+        main(_lights_args(tmp_path, seqs, late, cache, schedules=("stride12", "stride8")))
+    with pytest.raises(SystemExit):              # every frame is a call: no light frame exists
+        main(_lights_args(tmp_path, seqs, cfg, cache, schedules=("every",)))
+    assert not (tmp_path / "runs").exists()
+
+
 def test_lights_runner_model_mismatch_before_any_job(tmp_path, make_dataset):
     seqs, cfg, cache = _lights_setup(tmp_path, make_dataset, model="mobilenet_v3_large_320_fpn")
     with pytest.raises(RuntimeError, match="model"):

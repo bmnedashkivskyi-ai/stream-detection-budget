@@ -18,8 +18,8 @@ for g in G-0045 G-0046; do
   grep -qE "^## .*Gate-committed · $g" research/LEDGER.md \
     || { echo "research/LEDGER.md has no 'Gate-committed · $g' heading; refusing" >&2; exit 5; }
 done
-git diff --quiet HEAD -- sdb && [ -z "$(git status --porcelain -- sdb)" ] \
-  || { echo "sdb/ dirty; commit first" >&2; exit 5; }
+git diff --quiet HEAD -- sdb configs && [ -z "$(git status --porcelain -- sdb configs)" ] \
+  || { echo "sdb/ or configs/ dirty; commit first" >&2; exit 5; }
 echo "HEAD $(git rev-parse HEAD)"
 PY=".venv/bin/python -X faulthandler"
 SEQS=$(ls data/dancetrack/val | LC_ALL=C sort | tr '\n' ' ')
