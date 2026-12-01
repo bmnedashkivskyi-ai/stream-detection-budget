@@ -2186,3 +2186,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: research/summary-2026-12-01-goals-06-12.md; research/summary-2026-12-01-goals-06-12.reaudit2.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · Goal 13: the D10 light carrier at stride 12 vs LK at stride 4 at about the same detector time, two gates on DanceTrack val (third use)
+- Decision: Open Goal 13 (research/goal-13-equal-compute.md): D10 (configs/d10_attempt01.json) at stride 12 against LK at stride 4, both fixed. Gates on DanceTrack val (25 sequences, third use), per-sequence 12-phase mean D10 − 4-phase mean LK stride 4: HOTA paired bootstrap 95% CI lower bound > 0 (seed 20261125); mean IDSW difference ≤ 0. Detector time reported, not gated. K = 1, M = 3, no dev attempts, calendar to 2026-12-05.
+- Why: Owner chose "DanceTrack val, 3-тє (Recommended)", "HOTA CI>0, IDSW≤0, час лише звіт (Recommended)" and "K=1, без спроб на dev, до 12-05 (Recommended)", after being told that D10's results are already known on MOT17 train and SportsMOT val, and shown the exploratory dev times (D10 at stride 12 and LK at stride 4 about equal).
+- Cost if wrong: A third use of DanceTrack val; the time equality holds on dev timings only.
+- Evidence: research/goal-13-equal-compute.md
+- Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Ruling · claim-audit: research/goal-13-equal-compute.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact, working tree). No ORPHAN, no TOO BROAD. Notes kept: the grounding script reads gitignored caches (sha256 in data_manifest/README.md); "D10 is close to" D9 is loose wording in a risk line.
+- Why: Auditor, quoted: "every figure is labelled exploratory in its own clause, and the sentences do not claim equal time on DanceTrack".
+- Cost if wrong: None for the record.
+- Evidence: research/goal-13-equal-compute.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Goal-opened · The D10 light carrier at stride 12 vs LK at stride 4 at about the same detector time, gates on DanceTrack val
+- Decision: Goal 13 opened (research/goal-13-equal-compute.md): K = 1, M = 3, no dev attempts, calendar to 2026-12-05; gates on DanceTrack val (third use): HOTA paired bootstrap 95% CI lower bound > 0 and mean IDSW difference ≤ 0, D10 at stride 12 − LK at stride 4.
+- Why: Owner Ruling 2026-12-01 "Goal 13: the D10 light carrier at stride 12 vs LK at stride 4 at about the same detector time, two gates on DanceTrack val (third use)"; claim audit clear.
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-13-equal-compute.md
+- Source: research-cycle step 1.
