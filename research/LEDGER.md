@@ -2277,3 +2277,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: The outcome note reports the IDSW pass next to worse detection metrics; a reader who skips them could take it as a tracking gain.
 - Evidence: research/diagnostics/G-0045_G-0046_critique_output.txt
 - Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Ruling · claim-audit: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree); no ORPHAN. Findings: TOO BROAD "Stride 4 was chosen because it matched D10's detector time on SportsMOT train cached timings" (exploratory diagnostic unlabelled; verified by running); TOO BROAD "On these caches the light detector costs more relative to the expensive one than on the SportsMOT train caches" (comparison with an unlabelled exploratory figure; verified by running); minor unsourced "Each arm was computed twice and accepted only when … byte-identical" (read only). Fixed with the auditor's wording; the A == B sentence now cites scripts/d19_val.sh and the process log. Re-audit scoped to research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.reaudit1.diff.
+- Why: Auditor, quoted: "label the SportsMOT timing statements … as exploratory (or drop the SportsMOT comparison), and add a tracked source for the A == B statement".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md (re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.reaudit1.diff; previous findings: 2026-12-01 · Ruling · claim-audit: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md — blocking). All three previous findings resolved.
+- Why: Auditor, quoted: "labels the diagnostic exploratory in the same clause" and "the sentence now cites scripts/d19_val.sh, scripts/ab_check.sh, and the process-log entry".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-01 · Concept-review · Goal 13 after D19 (K = 1 reached)
+- Decision: Concept review of Goal 13 at K = 1. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted.
+- Why: D19 closed negative: on DanceTrack val G-0045 failed (−2.4024564929621866, bar > 0) and G-0046 passed (−31.749999999999996, bar ≤ 0); outcome note research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md (results critique blocking (claims), ruled by the owner; claim audit clear). On the DanceTrack val caches D10 spent 13.959 ms of detector time per frame against 10.086 for LK at stride 4. Calendar budget runs to 2026-12-05.
+- Cost if wrong: Continuing needs a K raise and gate data on which neither arm's result is known.
+- Evidence: research/goal-13-equal-compute.md; the outcome note above.
+- Source: research-cycle step 8.

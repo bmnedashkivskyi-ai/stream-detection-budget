@@ -1,0 +1,35 @@
+--- a/research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md
++++ b/research/designs/2026-12-01-equal-time-d10-vs-lk4.outcome.md
+@@ -13,11 +13,13 @@
+   light detector on every non-call frame) with the torchvision Faster
+   R-CNN R50-FPN v2 detector at a fixed stride of 12, all 12 phases.
+ - LK: the LK tracker with the same expensive detector at a fixed stride of
+-  4, all 4 phases. Stride 4 was chosen because it matched D10's detector
+-  time on SportsMOT train cached timings (research/goal-13-equal-compute.md).
+-- Each arm was computed twice and accepted only when its CSV and tracker
+-  files were byte-identical (results/d19_val_d10.csv,
+-  results/d19_val_lk4.csv).
++  4, all 4 phases. Stride 4 was chosen because, on SportsMOT train cached
++  timings, an exploratory diagnostic gave about equal detector time for it
++  and D10 (research/goal-13-equal-compute.md).
++- Each arm was computed twice by scripts/d19_val.sh, which stops unless the
++  A and B CSV and tracker files are byte-identical (scripts/ab_check.sh);
++  the run exited 0 with "A == B (both arms)" (research/process-log.md,
++  2026-12-01) and wrote results/d19_val_d10.csv and results/d19_val_lk4.csv.
+ 
+ ## Gate results (per sequence, 12-phase mean of D10 − 4-phase mean of LK stride 4)
+ 
+@@ -34,10 +36,9 @@
+ (the critic's script), output
+ research/diagnostics/G-0045_G-0046_critique_output.txt, with the G-0044
+ definition on the DanceTrack val caches: D10 13.959 ms per frame, LK at
+-stride 4 10.086 ms per frame (ratio 1.384). On these caches the light
+-detector costs more relative to the expensive one than on the SportsMOT
+-train caches, so the two arms did not spend about the same detector time
+-here. The cache timings come from separate cache runs and are not a
++stride 4 10.086 ms per frame (ratio 1.384). Unlike the exploratory
++SportsMOT train result that chose stride 4, the two arms did not spend
++about the same detector time here. The cache timings come from separate cache runs and are not a
+ controlled measurement; the trackers' CPU time is not counted.
+ 
+ ## Other metrics (not gated; same source)
