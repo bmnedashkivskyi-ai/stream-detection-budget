@@ -2368,3 +2368,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record; the retro is not committed until the re-audit is clear.
 - Evidence: research/retro-dogfood-3.reaudit1.diff
 - Source: claim-audit, fresh subagent (opus), 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md (re-audit 1) — blocking
+- Decision: Verdict line: "Verdict: blocking" (re-audit of research/retro-dogfood-3.reaudit1.diff; previous findings: 2026-12-01 · Ruling · claim-audit: /mnt/e/hobby/research-orchestrator/docs/retro-dogfood-3.md — blocking). Six previous findings resolved; one not: "every result-producing job ran twice" still too broad (the D2 diagnosis variants ran once; verified by running). Fixed with the Ruling's own scope and the exception named; re-audit scoped to research/retro-dogfood-3.reaudit2.diff.
+- Why: Auditor, quoted: "use the Ruling's scope, not "every result-producing job"; or add "except the D2 diagnosis variants"".
+- Cost if wrong: None for the record.
+- Evidence: research/retro-dogfood-3.reaudit2.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
