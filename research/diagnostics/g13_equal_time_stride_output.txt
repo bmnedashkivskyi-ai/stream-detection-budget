@@ -1,0 +1,8 @@
+D10 stride 12: 16.604 ms per frame (light frames = frames - calls)
+LK stride 2: 32.985 ms per frame
+LK stride 3: 22.036 ms per frame
+LK stride 4: 16.562 ms per frame
+LK stride 5: 13.277 ms per frame
+LK stride 6: 11.088 ms per frame
+LK stride 7: 9.523 ms per frame
+LK stride 8: 8.350 ms per frame
