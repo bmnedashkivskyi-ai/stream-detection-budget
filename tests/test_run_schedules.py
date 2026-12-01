@@ -310,7 +310,7 @@ def test_raft_runner_argument_errors(tmp_path, make_dataset, capsys):
     with pytest.raises(SystemExit):              # trigger not supported with raft
         main(_raft_args(tmp_path, seqs, cfg, cache, schedules=("trigger",))
              + ["--trigger-config", str(dummy)])
-    assert "supports every/stride8/stride12/stride16 only" in capsys.readouterr().err
+    assert "supports every/stride4/stride8/stride12/stride16 only" in capsys.readouterr().err
     wrong = tmp_path / "flow" / "s1.0_u12"       # directory does not match the config
     wrong.mkdir()
     with pytest.raises(SystemExit):
@@ -1025,3 +1025,51 @@ def test_summarize_timing_copies_light_frames():
     from sdb.run_schedules import summarize_timing
     assert summarize_timing({"light_frames": 7}, 5)["light_frames"] == 7
     assert "light_frames" not in summarize_timing({}, 5)
+
+
+# ---- D19: stride4 ----
+def test_phases_of_stride4_and_strides_unchanged():
+    from sdb.run_schedules import STRIDES, phases_of
+    assert phases_of("stride4") == [0, 1, 2, 3]
+    assert phases_of("stride8") == list(range(8)) and phases_of("stride12") == list(range(12))
+    assert phases_of("stride16") == list(range(16)) and phases_of("every") == [-1]
+    assert STRIDES == {"stride4": 4, "stride8": 8, "stride12": 12, "stride16": 16}
+
+
+def test_stride4_schedule_calls_frame_one_and_every_fourth_from_phase():
+    from types import SimpleNamespace
+    from sdb.track import stride_schedule
+    for ph in range(4):
+        sch = stride_schedule(4, ph)
+        called = [f for f in range(1, 41) if sch(SimpleNamespace(frame=f))]
+        assert called == [f for f in range(1, 41) if (f - 1) % 4 == ph]
+    assert stride_schedule(4, 0)(SimpleNamespace(frame=1))
+
+
+def test_stride4_lk_rows_phases_and_calls(tmp_path, make_dataset):
+    import csv
+    seqs = make_dataset(tmp_path, n_seq=1)
+    out = tmp_path / "o.csv"
+    assert main(["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+                 "--schedules", "stride4", "--runs", str(tmp_path / "runs"),
+                 "--out", str(out), "--workers", "2"]) == 0
+    rows = list(csv.DictReader(open(out, newline="")))
+    assert [(r["schedule"], int(r["phase"])) for r in rows] == [("stride4", p) for p in range(4)]
+    for r in rows:   # 40 frames: frame 1 (always called) and frames 1+p, 1+p+4, ... <= 40
+        assert int(r["calls"]) == len({1} | set(range(1 + int(r["phase"]), 41, 4)))
+    for p in range(4):
+        assert (tmp_path / "runs" / f"stride4_p{p}" / f"{seqs[0]}.txt").exists()
+
+
+def test_light_runner_stride4_supported(tmp_path, make_dataset):
+    seqs, cfg, cache = _light_setup(tmp_path, make_dataset)
+    assert main(_light_args(tmp_path, seqs, cfg, cache, schedules=("stride4",))) == 0
+
+
+def test_stride4_still_rejects_trigger_with_carriers(tmp_path, make_dataset, capsys):
+    seqs, cfg, cache = _light_setup(tmp_path, make_dataset)
+    dummy = tmp_path / "trig.json"
+    dummy.write_text("{}")
+    with pytest.raises(SystemExit):
+        main(_light_args(tmp_path, seqs, cfg, cache, schedules=("trigger",)) + ["--trigger-config", str(dummy)])
+    assert "supports every/stride4/stride8/stride12/stride16 only" in capsys.readouterr().err

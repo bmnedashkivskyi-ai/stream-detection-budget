@@ -1503,3 +1503,82 @@ def test_proxy_d18_invalid_inputs_give_sentinels(tmp_path):
     (dd / "v_020.npz").unlink()
     v = proxy_d18(f["base"], f["cand"], dets_dir=dd, light_dir=dl)
     assert v[4] == 1e9 and v[5] is False
+
+
+# ---- D19: G-0045, G-0046 (CAND stride12, 12 phases, vs BASE stride4, 4 phases; 25 sequences) ----
+from sdb.gate_stats import BAD_HI as _BAD_HI
+
+D19_GATES = (("G-0045", "HOTA", -1e9), ("G-0046", "IDSW", 1e9))
+D19_SEQS = [f"dancetrack{i:04d}" for i in range(41, 66)]
+
+
+def _vals19(seed, k, seqs=D19_SEQS):
+    rng = np.random.default_rng(seed)
+    return {q: {"HOTA": list(rng.normal(50, 5, k)), "IDSW": list(rng.integers(0, 30, k).astype(float))}
+            for q in reversed(seqs)}
+
+
+def _rows19(vals, schedule, k, drop=None):
+    return [dict(schedule=schedule, phase=p, seq=q, calls=1, frames=100, HOTA=c["HOTA"][p], DetA=0,
+                 AssA=0, MOTA=0, IDF1=0, IDSW=c["IDSW"][p], config_sha256="")
+            for q, c in vals.items() for p in range(k) if drop != (q, p)]
+
+
+def _d19_files(tmp_path):
+    a, b = _vals19(41, 12), _vals19(42, 4)
+    return a, b, write(tmp_path / "d10.csv", _rows19(a, "stride12", 12)), write(tmp_path / "lk4.csv", _rows19(b, "stride4", 4))
+
+
+def test_g0045_equals_direct_numpy_bootstrap_with_seed(tmp_path):
+    a, b, cand, base = _d19_files(tmp_path)
+    d = np.array([np.mean(a[q]["HOTA"]) - np.mean(b[q]["HOTA"]) for q in sorted(a)])
+    assert len(d) == 25
+    rng = np.random.default_rng(20261125)
+    means = np.array([d[rng.integers(0, 25, 25)].mean() for _ in range(10000)])
+    assert compute("G-0045", [cand, base]) == [pytest.approx(float(np.percentile(means, 2.5)), abs=1e-9)]
+
+
+def test_g0046_equals_direct_numpy_mean(tmp_path):
+    a, b, cand, base = _d19_files(tmp_path)
+    d = np.array([np.mean(a[q]["IDSW"]) - np.mean(b[q]["IDSW"]) for q in sorted(a)])
+    assert compute("G-0046", [cand, base]) == [pytest.approx(float(np.mean(d)), abs=1e-12)]
+
+
+def test_d19_gates_ignore_other_schedules(tmp_path):
+    a, b, cand, base = _d19_files(tmp_path)
+    ref = [compute(m, [cand, base]) for m, _, _ in D19_GATES]
+    c2 = write(tmp_path / "c_x.csv", _rows19(a, "stride12", 12) + _rows19(a, "stride8", 8) + _rows19(a, "every", 1))
+    b2 = write(tmp_path / "b_x.csv", _rows19(b, "stride4", 4) + _rows19(a, "stride12", 12))
+    assert [compute(m, [c2, b2]) for m, _, _ in D19_GATES] == ref
+
+
+@pytest.mark.parametrize("mode,col,bad", D19_GATES)
+def test_d19_gate_sentinels(tmp_path, mode, col, bad):
+    a, b, cand, base = _d19_files(tmp_path)
+    assert compute(mode, [cand, base]) != [bad]
+    assert compute(mode, [write(tmp_path / "mc.csv", _rows19(a, "stride12", 12, drop=(D19_SEQS[3], 11))), base]) == [bad]
+    assert compute(mode, [cand, write(tmp_path / "mb.csv", _rows19(b, "stride4", 4, drop=(D19_SEQS[7], 3)))]) == [bad]
+    # a stride12 file as BASE and a stride4 file as CAND (and vice versa)
+    assert compute(mode, [cand, write(tmp_path / "b12.csv", _rows19(a, "stride12", 12))]) == [bad]
+    assert compute(mode, [write(tmp_path / "c4.csv", _rows19(b, "stride4", 4)), base]) == [bad]
+    assert compute(mode, [base, cand]) == [bad]
+    for n in (24, 26):
+        seqs = D19_SEQS[:n] if n == 24 else D19_SEQS + ["dancetrack0099"]
+        ax, bx = _vals19(41, 12, seqs), _vals19(42, 4, seqs)
+        assert compute(mode, [write(tmp_path / f"c{n}.csv", _rows19(ax, "stride12", 12)),
+                              write(tmp_path / f"b{n}.csv", _rows19(bx, "stride4", 4))]) == [bad]
+    b_other = _vals19(42, 4, D19_SEQS[:24] + ["dancetrack0099"])   # 25 but a different set
+    assert compute(mode, [cand, write(tmp_path / "bo.csv", _rows19(b_other, "stride4", 4))]) == [bad]
+    assert compute(mode, [tmp_path / "none.csv", base]) == [bad]
+
+
+def test_d19_modes_cli_value_last_full_precision(tmp_path):
+    a, b, cand, base = _d19_files(tmp_path)
+    for mode, _, _ in D19_GATES:
+        p = subprocess.run([sys.executable, "-m", "sdb.gate_stats", mode, str(cand), str(base)],
+                           capture_output=True, text=True, cwd=Path(__file__).resolve().parents[1])
+        assert p.returncode == 0, p.stderr
+        assert p.stdout.strip().splitlines()[-1] == repr(compute(mode, [cand, base])[0])
+        bad = subprocess.run([sys.executable, "-m", "sdb.gate_stats", mode, str(cand)],
+                             capture_output=True, text=True, cwd=Path(__file__).resolve().parents[1])
+        assert bad.returncode != 0

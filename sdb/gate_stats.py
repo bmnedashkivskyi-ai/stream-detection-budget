@@ -79,6 +79,12 @@ is missing. proxy-d18 BASE CAND (dev, 45 SportsMOT train sequences, BASE = resul
 stride8 rows) prints hota_ci_lower (seed 20261125), idsw_mean, time_cand, time_base, time_diff (E, L from
 runs/dets/sportsmot_train and runs/dets_light/sportsmot_train, mean ms_per_frame, frame 1 excluded) and
 "pin_ok True|False" last: hota_ci_lower > -1 and idsw_mean <= 0 and time_diff < 0.
+D19 (research/gates/G-0045.toml, G-0046.toml): G-0045, G-0046 CAND BASE, CAND = results/d19_val_d10.csv
+(stride12, 12 phases), BASE = results/d19_val_lk4.csv (stride4, 4 phases), the same 25 DanceTrack val
+sequences in both (other schedules ignored), d = per sequence (CAND phase mean - BASE phase mean) in
+sequence-name order: G-0045 = 2.5th percentile of 10000 bootstrap means of the HOTA d (seed 20261125),
+G-0046 = mean of the IDSW d. Sentinels -1e9 (G-0045) / +1e9 (G-0046) on any invalid file, a wrong phase
+count, or a sequence count other than 25 or sets that differ.
 """
 from __future__ import annotations
 
@@ -473,6 +479,22 @@ def proxy_d18(base_path, cand_path, dets_dir=None, light_dir=None) -> list:
     return [h, i, tc, tb, td, bool(h > -1 and i <= 0 and td < 0)]
 
 
+# D19 (research/gates/G-0045.toml, G-0046.toml): D10 stride12 vs LK stride4 on the 25 DanceTrack val
+# sequences; G-0045 bootstrap 2.5th percentile of the HOTA differences (seed 20261125), G-0046 the IDSW mean
+D19_GATES = {"G-0045": ("HOTA", BAD), "G-0046": ("IDSW", BAD_HI)}
+
+
+def _d19_diffs(cand_path, base_path, col: str):
+    """Sorted seqs and d = mean `col` of the 12 stride12 rows (cand) - mean of the 4 stride4 rows (base)
+    per sequence; None if either file is invalid or the sequence sets differ."""
+    t = _hota_by_phase(cand_path, "stride12", 12, col)
+    b = _hota_by_phase(base_path, "stride4", 4, col)
+    if t is None or b is None or set(t) != set(b):
+        return None
+    seqs = sorted(t)
+    return seqs, np.array([np.mean(t[q]) - np.mean(b[q]) for q in seqs])
+
+
 def compute(mode: str, paths, cache_ms=None) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
     and proxy-d8 (mean diff, CI lower bound); proxy-d15, proxy-d16: three floats and pin_ok."""
@@ -491,6 +513,14 @@ def compute(mode: str, paths, cache_ms=None) -> list[float]:
         if got is None or got[0] != D16_SEQS:
             return [bad]
         return [float(np.mean(got[1]))]
+    if mode in D19_GATES:
+        if len(paths) != 2:
+            raise ValueError(f"{mode} needs two CSVs")
+        col, bad = D19_GATES[mode]
+        got = _d19_diffs(paths[0], paths[1], col)
+        if got is None or len(got[0]) != N_SEQ:
+            return [bad]
+        return [_ci_lower(got[1], SEED_D16) if mode == "G-0045" else float(np.mean(got[1]))]
     if mode in D16_GATES or mode in D17_GATES:
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
@@ -639,7 +669,7 @@ def main(argv=None) -> int:
                                     "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                                     "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
                                     "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
-                                    "G-0041", "G-0042", "G-0044", "proxy-d18",
+                                    "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "proxy-d18",
                                     "proxy-d11", "proxy-d15", "proxy-d16", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="gate modes: exactly one CSV; proxy/validity: one or more, concatenated")
@@ -652,7 +682,7 @@ def main(argv=None) -> int:
                   "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                   "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
                   "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
-                  "G-0041", "G-0042", "G-0044",
+                  "G-0041", "G-0042", "G-0044", "G-0045", "G-0046",
                   "proxy-d8", "proxy-d10", "proxy-d11", "proxy-d15", "proxy-d16", "proxy-d18"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
