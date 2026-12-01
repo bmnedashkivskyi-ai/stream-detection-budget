@@ -2130,3 +2130,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: If "lights" is reused with a stride other than 12, light_at entries outside the interval are silently ignored.
 - Evidence: sdb/gate_stats.py; sdb/run_schedules.py; scripts/d18_attempt.sh
 - Source: final whole-branch review, 2026-12-01.
+
+## 2026-12-01 · Ruling · claim-audit: research/goal-12-cheap-light-carrier.md (final review) — committed without another round
+- Decision: Commit the fixed sentence (research/goal-12-cheap-light-carrier.final.diff) without another audit round.
+- Why: Owner chose "Комітити виправлення (Recommended)" (claim-audit §3: the only finding was in a sentence earlier audits marked OK, fixed with the auditor's wording).
+- Cost if wrong: The fixed sentence has no re-audit of its own.
+- Evidence: research/goal-12-cheap-light-carrier.final.diff
+- Source: conversation 2026-12-01 (AskUserQuestion).
+
+## 2026-12-01 · Ruling · D18 SDD: G-0044 duplicate-job and corrupt-cache edge cases kept
+- Decision: _timing_light_frames can accept a duplicated job key when the first copy lacks light_frames, and _cache_ms_dev does not catch zipfile.BadZipFile; kept.
+- Why: run_schedules writes one job per key and the caches are sha-checked; a corrupt dev cache stops the run visibly.
+- Cost if wrong: A crash instead of a sentinel on a corrupt dev cache.
+- Evidence: sdb/gate_stats.py; commit 61d0d89
+- Source: plan docs/superpowers/plans/2026-11-30-d18-sparse-light-carrier.md SDD ledger, quoted: "Task 2: parked — minors 1–2 (duplicate-job check bypass when the first copy lacks light_frames; BadZipFile not caught in _cache_ms_dev) — Ruling: keep; run_schedules writes one job per key and the caches are sha-checked, and a corrupt dev cache stops the run visibly — costs: a crash instead of a sentinel on a corrupt dev cache."
+
+## 2026-12-01 · Ruling · D18 SDD: d18_attempt.sh does not compare light_dets_sha256 across A and B
+- Decision: The dev attempt script's meta check omits light_dets_sha256 (d18_mot17.sh compares it); kept with the other Task 2 minors.
+- Why: Both arms read one light cache directory, and A == B on tracker files would catch a difference in output.
+- Cost if wrong: A mixed light cache across A/B on dev would go unnoticed by the meta check.
+- Evidence: scripts/d18_attempt.sh; commit 61d0d89
+- Source: plan docs/superpowers/plans/2026-11-30-d18-sparse-light-carrier.md SDD ledger, quoted: "Task 2: parked — minors 3–7 (G-0044 phase-swap test; compute docstring; resume_flag duplication; full suite after the last edit, rerun by the controller; light_dets_sha256 not compared in d18_attempt.sh) — Ruling: keep; shared code path tested via G-0041/G-0042, scripts copied as the plan asked, both arms read one light cache dir — costs: readability; a mixed light cache across A/B on dev would go unnoticed (A == B on tracker files would still catch a difference in output)."
