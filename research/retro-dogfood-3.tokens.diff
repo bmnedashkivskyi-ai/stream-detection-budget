@@ -1,0 +1,49 @@
+--- a/docs/retro-dogfood-3.md
++++ b/docs/retro-dogfood-3.md
+@@ -121,7 +121,15 @@
+ - Ledger: 334 entries (`git show 09ef46a:research/LEDGER.md | rg -c '^## [0-9]{4}-'`), 152 orchestrator calls in
+   `research/decisions-log.md` (`rg -c '^\| OC-[0-9]+'`).
+ - Context compactions happened during the run (session observation).
+-  Token shares by role were not computed (watch-list item 10).
++- Tokens (research-methodology `evidence/inventory.md` rows P13-9 and
++  P13-10, from `evidence/tokens_by_role.csv`): run totals 34337455
++  uncached input, 749251701 cache read, 3825806 output. The Orchestrator's
++  main sessions took 0.602 of uncached input, 0.809 of cache reads and
++  0.501 of output; subagent shares of output: implementer 0.205, claim
++  audit 0.106 (plus 0.020 for audits whose description names the retro),
++  final code review 0.054, task review 0.053, builder check 0.021, results
++  critique 0.019. The main sessions include writing this retro, and the
++  last session is cut at the archive time (2026-12-01T20:11:55Z).
+ 
+ ## Watch-list items
+ 
+@@ -164,10 +172,15 @@
+    before any gate number; spent data was tracked by content (DanceTrack
+    val 3 uses, SportsMOT val 3, MOT17 train 1) and decided Goal 13's gate
+    data. Gate-data timings were not read before a pin (Goal 12, OC-143).
+-10. **Process measurement.** Transcripts are kept. Token shares by role
+-    were not computed: the scripts in
+-    `research-methodology/evidence/scripts/` read that repository's
+-    `evidence/tokens.csv`, and writing it was not authorised in this run.
++10. **Process measurement.** The transcripts were archived in
++    `~/prjs/research-methodology-transcripts/` and added to
++    research-methodology's token summary as run `dogfood-3` (research-
++    methodology 0eac6d7, claim-audited there); shares are in "Overhead".
++    Subagent output is reliable in this run (1.44 visible characters per
++    logged output token in subagents, 1.70 in main sessions; P13-10), so,
++    unlike dogfood 1 and 2, output shares by role are measured. For the
++    three earlier runs the Orchestrator's share of uncached input was
++    0.605, 0.471 and 0.461 (P13-1); here it is 0.602.
+ 
+ ## Input for the next plugin milestone
+ 
+diff --git a/docs/roadmap.md b/docs/roadmap.md
+index 88b49f7..bea8d32 100644
+--- a/docs/roadmap.md
++++ b/docs/roadmap.md
+@@ -16,4 +16,4 @@
+ | **M6.6 Dogfood 2b fixes** | Close `docs/retro-dogfood-2b.md` "Input for the next plugin milestone" 1–5 (`docs/plans/2026-11-03-m6-6-dogfood-2b-fixes.md`): claim-audit obligations in `check` and a SessionStart hook (ADR-0022), exclusions after a gate's data started (ADR-0023), resource step in long-job, variant worktree cleanup, execution mode in every plan || ✅ 2026-11-03: ADR-0022/0023; `pending claim-audit` in `check` and the SessionStart hook; long-job resource step and ADR-0023 rule; variant worktree cleanup; plan mode in research-cycle. Live run L-green-14 PASS 8/8 (hook output and the pending line seen). Known gaps: C9, C10, J3, V3 show no RED (guards only); claim-audit at 604 of 605 words |
+ | **M7. Hand-off to B** | Internal methodology playbook, English, in its own repository `/home/consul/prjs/research-methodology` (ADR-0024; created 2026-11-03 with CLAUDE.md, README stub and Ledger). Evidence: autoresearch history and the three dogfood retros/Ledgers; kickoff `docs/m7-kickoff-prompt.md` | ✅ 2026-11-04: playbook committed in research-methodology (e053338, main), claim-audited; evidence inventory `evidence/inventory.md` |
+ | **M7.5 claim-audit stop rule** | Scoped re-audits and a human stop rule for claim-audit (ADR-0025, `docs/plans/2026-11-04-m7-5-claim-audit-stop-rule.md`), from M7's 54 verdicts (35 blocking); M7.1 playbook polish in research-methodology (59adf1a) | ✅ 2026-11-04: §3 scope and stop rule, brief `Scope` field; A4 RED on the old skill (A), A4/A5 green 2/2 each, A1/A2 regression pass; claim-audit at 680 of 680 words. Known gaps: A5 shows no RED (guard only); the scoped re-audit has not run live |
+-| **M8. Dogfood 3, selected practices** | New target `/home/consul/prjs/stream-detection-budget` (ADR-0026): detector calls versus tracking accuracy in video streams; the human selects adopt / minimal / skip for the playbook's 13 practices. Kickoff `docs/m8-kickoff-prompt.md`, watch-list `docs/dogfood-3-watchlist.md` | ✅ 2026-12-01: retro `docs/retro-dogfood-3.md` against the watch-list, claim-audited (whole artifact blocking, two scoped re-audits, clear). 13 Goals, 19 directions, 15 gates evaluated (3 failed), 1 withdrawn. Known gaps: token shares by role not computed (watch-list item 10); "Input for the next plugin milestone" 1–5 open |
++| **M8. Dogfood 3, selected practices** | New target `/home/consul/prjs/stream-detection-budget` (ADR-0026): detector calls versus tracking accuracy in video streams; the human selects adopt / minimal / skip for the playbook's 13 practices. Kickoff `docs/m8-kickoff-prompt.md`, watch-list `docs/dogfood-3-watchlist.md` | ✅ 2026-12-01: retro `docs/retro-dogfood-3.md` against the watch-list, claim-audited (whole artifact blocking, two scoped re-audits, clear). 13 Goals, 19 directions, 15 gates evaluated (3 failed), 1 withdrawn. Token shares by role added from research-methodology 0eac6d7. Known gaps: "Input for the next plugin milestone" 1–5 open |
