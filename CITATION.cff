@@ -6,4 +6,5 @@ authors:
     given-names: Bogdan
 date-released: 2026-12-01
 license: MIT
+repository-code: "https://github.com/bmnedashkivskyi-ai/stream-detection-budget"
 type: software
