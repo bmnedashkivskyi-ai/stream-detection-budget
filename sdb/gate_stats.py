@@ -85,6 +85,12 @@ sequences (D19_SEQS) in both (other schedules ignored), d = per sequence (CAND p
 sequence-name order: G-0045 = 2.5th percentile of 10000 bootstrap means of the HOTA d (seed 20261125),
 G-0046 = mean of the IDSW d. Sentinels -1e9 (G-0045) / +1e9 (G-0046) on any invalid file, a wrong phase
 count, or a sequence set other than the 25 of D19_SEQS (data/dancetrack/val).
+D20 (research/gates/G-0047.toml, G-0048.toml): G-0047, G-0048 CAND BASE, CAND = results/d20_train2_d10.csv
+(stride12, 12 phases), BASE = results/d20_train2_lk8.csv (stride8, 8 phases), exactly the 20 DanceTrack train2
+sequences (D20_SEQS) in both (other schedules ignored), d = per sequence (CAND phase mean - BASE phase mean) in
+sequence-name order: G-0047 = 2.5th percentile of 10000 bootstrap means of the HOTA d (seed 20261202),
+G-0048 = mean of the IDSW d. Sentinels -1e9 (G-0047) / +1e9 (G-0048) on any invalid file, a wrong phase
+count, or a sequence set other than the 20 of D20_SEQS.
 """
 from __future__ import annotations
 
@@ -499,6 +505,15 @@ def _d19_diffs(cand_path, base_path, col: str):
     return seqs, np.array([np.mean(t[q]) - np.mean(b[q]) for q in seqs])
 
 
+# D20 (research/gates/G-0047.toml, G-0048.toml): D10 stride12 vs LK stride8 on the 20 DanceTrack train2
+# sequences; G-0047 bootstrap 2.5th percentile of the HOTA differences (seed 20261202), G-0048 the IDSW mean
+SEED_D20 = 20261202
+D20_SEQS = [f"dancetrack{n}" for n in (
+    "0052", "0053", "0055", "0057", "0061", "0062", "0066", "0068", "0069", "0072", "0074", "0075", "0080",
+    "0082", "0083", "0086", "0087", "0096", "0098", "0099")]
+D20_GATES = {"G-0047": ("HOTA", BAD), "G-0048": ("IDSW", BAD_HI)}
+
+
 def compute(mode: str, paths, cache_ms=None) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
     and proxy-d8 (mean diff, CI lower bound); proxy-d15, proxy-d16: three floats and pin_ok."""
@@ -517,6 +532,14 @@ def compute(mode: str, paths, cache_ms=None) -> list[float]:
         if got is None or got[0] != D16_SEQS:
             return [bad]
         return [float(np.mean(got[1]))]
+    if mode in D20_GATES:
+        if len(paths) != 2:
+            raise ValueError(f"{mode} needs two CSVs")
+        col, bad = D20_GATES[mode]
+        got = _d10_diffs(paths[0], paths[1], col)
+        if got is None or got[0] != D20_SEQS:
+            return [bad]
+        return [_ci_lower(got[1], SEED_D20) if mode == "G-0047" else float(np.mean(got[1]))]
     if mode in D19_GATES:
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
@@ -673,7 +696,7 @@ def main(argv=None) -> int:
                                     "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                                     "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
                                     "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
-                                    "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "proxy-d18",
+                                    "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "G-0047", "G-0048", "proxy-d18",
                                     "proxy-d11", "proxy-d15", "proxy-d16", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="G-0001..G-0015: exactly one CSV; G-0016 and later gate modes and proxy-d8 .. "
@@ -688,7 +711,7 @@ def main(argv=None) -> int:
                   "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                   "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
                   "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
-                  "G-0041", "G-0042", "G-0044", "G-0045", "G-0046",
+                  "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "G-0047", "G-0048",
                   "proxy-d8", "proxy-d10", "proxy-d11", "proxy-d15", "proxy-d16", "proxy-d18"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")

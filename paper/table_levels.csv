@@ -5,6 +5,8 @@ DanceTrack val,LK stride 8,d7_val_gate,stride8,25,30.72,54.27,18.54,56.65,31.61,
 DanceTrack val,LK stride 12,d7_val_gate,stride12,25,29.42,51.50,18.01,51.35,30.87,128.98,0.0845,3.40
 DanceTrack val,D9 stride 12,d9_val_gate,stride12,25,30.80,54.18,18.61,54.22,31.53,151.99,0.0845,13.96
 DanceTrack val,D10 stride 12,d19_val_d10,stride12,25,31.38,54.02,19.56,54.49,32.28,126.01,0.0845,13.96
+DanceTrack train2,LK stride 8,d20_train2_lk8,stride8,20,27.27,51.88,15.40,48.57,27.36,147.50,0.1260,5.39
+DanceTrack train2,D10 stride 12,d20_train2_d10,stride12,20,29.09,52.60,17.15,48.56,29.28,130.88,0.0843,14.45
 SportsMOT val,LK stride 8,d10_val_lk,stride8,45,30.45,28.03,34.58,-146.77,30.27,66.92,0.1268,5.48
 SportsMOT val,LK stride 12,d14_val_lk12,stride12,45,28.59,26.73,31.96,-152.49,28.90,69.51,0.0852,3.68
 SportsMOT val,masked LK stride 12,d14_val_lkb,stride12,45,29.22,26.76,33.30,-151.12,29.84,62.15,0.0852,3.68

@@ -20,6 +20,8 @@ ARMS = [  # split, label, file, schedule, light detector used
     ("DanceTrack val", "LK stride 12", "d7_val_gate", "stride12", False),
     ("DanceTrack val", "D9 stride 12", "d9_val_gate", "stride12", True),
     ("DanceTrack val", "D10 stride 12", "d19_val_d10", "stride12", True),
+    ("DanceTrack train2", "LK stride 8", "d20_train2_lk8", "stride8", False),
+    ("DanceTrack train2", "D10 stride 12", "d20_train2_d10", "stride12", True),
     ("SportsMOT val", "LK stride 8", "d10_val_lk", "stride8", False),
     ("SportsMOT val", "LK stride 12", "d14_val_lk12", "stride12", False),
     ("SportsMOT val", "masked LK stride 12", "d14_val_lkb", "stride12", False),
@@ -29,6 +31,7 @@ ARMS = [  # split, label, file, schedule, light detector used
     ("MOT17 train", "D17 (NanoTrack + LK) stride 12", "d17_mot17_sotg", "stride12", False),
 ]
 CACHE = {"data/dancetrack/val": ("runs/dets/val", "runs/dets_light/val"),
+         "data/dancetrack/train2": ("runs/dets/train2", "runs/dets_light/train2"),
          "data/sportsmot/val": ("runs/dets/sportsmot_val", "runs/dets_light/sportsmot_val"),
          "data/mot17/train": ("runs/dets/mot17_train", "runs/dets_light/mot17_train")}
 KEYS = ("HOTA", "DetA", "AssA", "MOTA", "IDF1", "IDSW")

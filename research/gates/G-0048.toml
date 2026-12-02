@@ -1,0 +1,28 @@
+id = "G-0048"
+title = "D20: mean per-sequence IDSW difference of D10 stride 12 - LK stride 8 <= 0 on DanceTrack train2"
+status = "passed"
+plan = "docs/superpowers/plans/2026-12-02-d20-replication-train2.md"
+design_note = "research/designs/2026-12-02-d20-replication-train2.md"
+
+stage = "no dev iteration (both arms fixed, owner Ruling 2026-12-02) -> DanceTrack train2 (20 sequences, first use), one run"
+metric = """
+Raw files: (1) results/d20_train2_d10.csv, written by sdb.run_schedules with the light carrier (--tracker light) and configs/d10_attempt01.json, light caches runs/dets_light/train2, schedule stride12, on DanceTrack train2; (2) results/d20_train2_lk8.csv, written by sdb.run_schedules with the LK tracker (--tracker lk), schedule stride8, on DanceTrack train2 at the same commit; both one row per (schedule, phase, seq) with columns schedule, phase, seq, calls, frames, HOTA, DetA, AssA, MOTA, IDF1, IDSW (TrackEval). The sequences are the 20 DanceTrack train2 sequences listed in data_manifest/README.md: dancetrack0052, dancetrack0053, dancetrack0055, dancetrack0057, dancetrack0061, dancetrack0062, dancetrack0066, dancetrack0068, dancetrack0069, dancetrack0072, dancetrack0074, dancetrack0075, dancetrack0080, dancetrack0082, dancetrack0083, dancetrack0086, dancetrack0087, dancetrack0096, dancetrack0098, dancetrack0099. If file (1) does not have exactly these 20 sequences with exactly 12 stride12 rows (phases 0..11) each, or file (2) does not have exactly these 20 sequences with exactly 8 stride8 rows (phases 0..7) each, the value is 1000000000.0. Per sequence: C = mean of IDSW over the 12 stride12 rows of file (1); B = mean of IDSW over the 8 stride8 rows of file (2). Rows of other schedules do not enter the value.
+Order sequences by seq name ascending; d = array of (C - B) per sequence in that order (length 20). Value = mean of d, in identity switches per sequence (TrackEval CLEAR IDSW counts, not normalised).
+"""
+comparison = "<="
+threshold = 0.0
+threshold_derivation = """
+Same owner Ruling (the G-0019 bar): no more identity switches on average than LK stride 8.
+"""
+on_pass = "with the other of G-0047/G-0048: results-critique, claim audit, then report D20 (Goal 14 direction 1) within its scope; a pass of only one is reported as such"
+on_fail = "close D20 (Goal 14 direction 1) negative; document as negative result"
+
+[result]
+value = -16.620833333333337
+recomputed_from = "results/d20_train2_d10.csv"
+recompute_cmd = ".venv/bin/python -m sdb.gate_stats G-0048 results/d20_train2_d10.csv results/d20_train2_lk8.csv"
+verdict = "passed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0048_blind.py"
+blind_value = -16.620833333333337
+date = 2026-12-02

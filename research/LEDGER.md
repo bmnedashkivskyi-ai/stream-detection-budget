@@ -2466,3 +2466,150 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: README.uk.md; README.md; paper/paper.md; paper/readme.reaudit1.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-02; owner: "Прибрати лише «Anthropic Claude / Claude Code», а саму згадку про мовні моделі лишити".
+
+## 2026-12-02 · Ruling · Goal 14: fresh-data replication of Goal 07 (D10 at stride 12 vs LK at stride 8) on DanceTrack train2
+- Decision: Open Goal 14 (research/goal-14-replication-train2.md): D10 (configs/d10_attempt01.json) at stride 12 against LK at stride 8, both fixed. Gates on DanceTrack train2 (train2.zip, first use), per-sequence 12-phase mean D10 − 8-phase mean LK stride 8: HOTA paired bootstrap 95% CI lower bound > −1; mean IDSW difference ≤ 0 (the G-0018 and G-0019 bars). Calls, MOTA, DetA and AssA reported, not gated. K = 1, M = 3, no dev attempts, calendar to 2026-12-06.
+- Why: Owner chose "DanceTrack train2 (Recommended)" and "Як Goal 13 (Recommended)" (K = 1, no dev attempts, the G-0018/G-0019 bars, one run), after being told that DanceTrack train1, DanceTrack val, SportsMOT train and val and MOT17 train are spent, and that DanceTrack is a different domain from SportsMOT.
+- Cost if wrong: A different domain from Goal 07; a fail does not say whether D10 fails on SportsMOT-like data.
+- Evidence: research/goal-14-replication-train2.md
+- Source: conversation 2026-12-02 (AskUserQuestion).
+
+## 2026-12-02 · Ruling · claim-audit: research/goal-14-replication-train2.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact). No ORPHAN, no TOO BROAD.
+- Why: Auditor, quoted: "No unevaluated, exploratory or ungated results appear in the note."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-14-replication-train2.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-02.
+
+## 2026-12-02 · Goal-opened · Fresh-data replication of Goal 07 (D10 at stride 12 vs LK at stride 8), gates on DanceTrack train2
+- Decision: Goal 14 opened (research/goal-14-replication-train2.md): K = 1, M = 3, no dev attempts, calendar to 2026-12-06; gates on DanceTrack train2 (first use): HOTA paired bootstrap 95% CI lower bound > −1 and mean IDSW difference ≤ 0, D10 at stride 12 − LK at stride 8.
+- Why: Owner Ruling 2026-12-02 "Goal 14: fresh-data replication of Goal 07 (D10 at stride 12 vs LK at stride 8) on DanceTrack train2"; claim audit clear.
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-14-replication-train2.md
+- Source: research-cycle step 1.
+
+## 2026-12-02 · Ruling · Goal 14 direction 1 (D20): D10 at stride 12 vs LK at stride 8, both fixed, gated on DanceTrack train2
+- Decision: Approve the D20 Design Note (research/designs/2026-12-02-d20-replication-train2.md, OC-153..OC-157): train2.zip downloaded and its sequence list recorded before the gates; gate modes G-0047 (HOTA CI lower bound > −1, seed 20261202) and G-0048 (IDSW ≤ 0); scripts/d20_caches.sh and scripts/d20_train2.sh with A == B; a mismatch stops for the owner; calls, MOTA, DetA and AssA reported after the run.
+- Why: Owner chose "Затвердити (Recommended)" after the five steps were listed.
+- Cost if wrong: Goal 14's only direction.
+- Evidence: research/designs/2026-12-02-d20-replication-train2.md; research/decisions-log.md
+- Source: conversation 2026-12-02 (AskUserQuestion).
+
+## 2026-12-02 · Direction-opened · D20: D10 at stride 12 vs LK at stride 8 on DanceTrack train2
+- Decision: Open direction 1 of Goal 14 as in its approved Design Note; no dev attempts; gates G-0047 and G-0048 on DanceTrack train2.
+- Why: Owner Ruling 2026-12-02 "Goal 14 direction 1 (D20): D10 at stride 12 vs LK at stride 8, both fixed, gated on DanceTrack train2".
+- Cost if wrong: One of K = 1 directions.
+- Evidence: research/designs/2026-12-02-d20-replication-train2.md
+- Source: research-cycle step 2.
+
+## 2026-12-02 · Gate-committed · G-0047 D20: paired bootstrap 95% CI lower bound of the mean per-sequence HOTA difference of D10 stride 12 - LK stride 8 > -1 on DanceTrack train2
+- Decision: Commit G-0047 before any detector or tracker run on DanceTrack train2: per train2 sequence (20), 12-phase mean HOTA of D10 at stride 12 minus 8-phase mean HOTA of LK at stride 8; 2.5th percentile of 10,000 bootstrap means (seed 20261202) > −1.
+- Why: Owner Ruling 2026-12-02 "Goal 14: fresh-data replication of Goal 07 (D10 at stride 12 vs LK at stride 8) on DanceTrack train2".
+- Cost if wrong: The first use of DanceTrack train2.
+- Evidence: research/gates/G-0047.toml @ f2a71095359a sha256:362af5d9ef5fa106601827057ece8107d738e5cee95508ec6deb24ce229e5f47
+- Source: research-gate §2, 2026-12-02.
+
+## 2026-12-02 · Gate-committed · G-0048 D20: mean per-sequence IDSW difference of D10 stride 12 - LK stride 8 <= 0 on DanceTrack train2
+- Decision: Commit G-0048 before any detector or tracker run on DanceTrack train2: per train2 sequence (20), 12-phase mean IDSW of D10 at stride 12 minus 8-phase mean IDSW of LK at stride 8; mean ≤ 0.
+- Why: Owner Ruling 2026-12-02 "Goal 14: fresh-data replication of Goal 07 (D10 at stride 12 vs LK at stride 8) on DanceTrack train2".
+- Cost if wrong: As G-0047.
+- Evidence: research/gates/G-0048.toml @ f2a71095359a sha256:4b9309dbda5444a79612b5375d363c7a26703caf661bfb22ce528a1ac5e3cd55
+- Source: research-gate §2, 2026-12-02.
+
+## 2026-12-02 · Gate-evaluated · G-0047 D20: paired bootstrap 95% CI lower bound of the mean per-sequence HOTA difference of D10 stride 12 - LK stride 8 > -1 on DanceTrack train2 — passed
+- Decision: G-0047 value 1.0910399749951183 against the bar > -1: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0047 results/d20_train2_d10.csv results/d20_train2_lk8.csv`; blind recompute (fresh subagent, one brief for G-0047 and G-0048) gave 1.0910399749951183 (research/gates/cmds/G-0047_blind.py).
+- Why: on_pass: "with the other of G-0047/G-0048: results-critique, claim audit, then report D20 (Goal 14 direction 1) within its scope; a pass of only one is reported as such". Blind brief, quoted: "Blind recomputation of two quantities ... You get only the metric definitions and the raw files. Do not read anything else in research/, sdb/gate_stats.py, the Ledger, any gate file, any report or summary; do not use any existing project code to compute the values. Write your own Python (numpy and the csv module ...) and run it." with each gate's metric text in a file and the raw files results/d20_train2_d10.csv and results/d20_train2_lk8.csv.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0047.toml [result]; research/gates/cmds/G-0047_blind.py @ b28eb0a; results/d20_train2_d10.csv, results/d20_train2_lk8.csv
+- Source: research-gate §3, 2026-12-02.
+
+## 2026-12-02 · Gate-evaluated · G-0048 D20: mean per-sequence IDSW difference of D10 stride 12 - LK stride 8 <= 0 on DanceTrack train2 — passed
+- Decision: G-0048 value -16.620833333333337 against the bar <= 0: passed. Own recompute `.venv/bin/python -m sdb.gate_stats G-0048 results/d20_train2_d10.csv results/d20_train2_lk8.csv`; blind recompute (same brief) gave -16.620833333333337 (research/gates/cmds/G-0048_blind.py).
+- Why: on_pass as G-0047. Blind brief as G-0047.
+- Cost if wrong: None for the verdict: own and blind values agree to full precision.
+- Evidence: research/gates/G-0048.toml [result]; research/gates/cmds/G-0048_blind.py @ b28eb0a; results/d20_train2_d10.csv, results/d20_train2_lk8.csv
+- Source: research-gate §3, 2026-12-02.
+
+## 2026-12-02 · Ruling · results-critique: G-0047, G-0048 — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: G-0047, G-0048 @ f6d3ef0). Findings:
+  1. [noise] G-0047's pass is not inside the noise: mean HOTA difference +1.816, bootstrap CI [1.091, 2.541], t lower 1.013, smallest leave-one-out lower bound 0.952, 3 of 20 sequences negative — verified by running.
+  2. [noise] G-0048's pass is robust as a mean: −16.62, CI [−22.21, −11.39], 20 of 20 negative; about 11% fewer switches than LK stride 8 (ratio 0.887) — verified by running.
+  3. [best-of-n] Best of 1, both arms fixed; configs/d10_attempt01.json is attempt 1 of N = 10 on SportsMOT train; the same config failed G-0045 against LK at stride 4 on DanceTrack val (D19), and Goal 14 took the Goal 07 comparator after that result was known; a claim must name the D19 failure — read only.
+  4. [disjointness] Gate ∩ dev = 0, gate ∩ train1 = 0, gate ∩ val = 0 — verified by running.
+  5. [confound] D10 makes 0.669 of LK stride 8's expensive calls but runs the light detector on 18,385.6 of 20,077 frames per pass; no timing compares the arms (D10's flow_ms covers the LK step only; LK has no timing file); no cost, speed or "fewer detector calls" saving is supported — verified by running.
+  6. [confound] The HOTA gain is in association: AssA +1.74 [1.10, 2.48], IDF1 +1.92 [1.12, 2.76]; DetA +0.72 [−0.15, 1.58]; MOTA −0.01 [−1.97, 1.96], 13 of 20 negative; G-0047/G-0048 without MOTA and DetA would read as a general tracking gain — verified by running.
+  7. [scope] The gate is non-inferiority; "better on HOTA" is not gated and may be stated only as an observation; "as on SportsMOT val" holds only as "both bars passed on both datasets", in a different domain, with the D19 failure against stride 4; data_manifest/README.md stated 19,377 frames, the correct total is 20,077 (corrected in ad41247) — verified by running.
+- Why: Critic, quoted: "The block applies to claim wording only, mainly findings 3, 5, 6 and 7. Both gate verdicts stay passed (I cannot change them)."
+- Cost if wrong: None for the record.
+- Evidence: research/diagnostics/G-0047_G-0048_critique.py (the critic's script, verbatim) and its output research/diagnostics/G-0047_G-0048_critique_output.txt; results/d20_train2_d10.csv, results/d20_train2_lk8.csv
+- Source: results-critique, fresh subagent (opus), 2026-12-02.
+
+## 2026-12-02 · Ruling · D20 results critique: claims only with the critic's conditions
+- Decision: Every text stating the D20 result follows findings 3, 5, 6 and 7: non-inferiority as gated, with "higher HOTA" only as an observation with its CI; the D19 failure against LK at stride 4 on DanceTrack val named next to it; no cost, speed or call-saving claim, and expensive calls reported only beside the light-detector frame count; MOTA and DetA reported beside AssA, IDF1 and IDSW; frame total 20,077.
+- Why: Same decision the owner took for D19 (Ruling 2026-12-01 "D19 results critique: claims only with the critic's conditions"); it only narrows wording, and the owner delegates such calls (decisions-log practice).
+- Cost if wrong: The owner may want a different wording; nothing is published before the claim audit and the owner's review.
+- Evidence: research/LEDGER.md (2026-12-02 · Ruling · results-critique: G-0047, G-0048 — blocking (claims))
+- Source: research-cycle step 5, 2026-12-02.
+
+## 2026-12-02 · Ruling · claim-audit: research/designs/2026-12-02-d20-replication-train2.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact). Numbers: no ORPHAN. Claims: one TOO BROAD: "The difference is in association (AssA and IDF1 higher); DetA and MOTA show no detected difference (CIs containing 0)." Fixed: "AssA and IDF1 were higher (CIs above 0); DetA (+0.717, CI [−0.152, 1.575]) and MOTA (−0.014, CI [−1.973, 1.960]) show no detected difference." No attribution of the HOTA difference to association is claimed. Re-audit scoped to that sentence.
+- Why: Auditor, quoted: "\"No detected difference\" does not mean no difference, so the test does not show that the whole HOTA difference lies in association."
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-12-02-d20-replication-train2.outcome.md
+- Source: claim-audit, fresh subagent (opus), 2026-12-02.
+
+## 2026-12-02 · Ruling · claim-audit: research/designs/2026-12-02-d20-replication-train2.outcome.md (re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of research/designs/2026-12-02-d20-replication-train2.outcome.reaudit1.diff; previous findings: 2026-12-02 · Ruling · claim-audit: research/designs/2026-12-02-d20-replication-train2.outcome.md — blocking). The previous finding is resolved; no ORPHAN, no TOO BROAD.
+- Why: Auditor, quoted: "the sentence now states only metric-level results and no longer says where the HOTA difference lies".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-12-02-d20-replication-train2.outcome.md; research/designs/2026-12-02-d20-replication-train2.outcome.reaudit1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (opus), 2026-12-02.
+
+## 2026-12-02 · Direction-closed · D20 (Goal 14, direction 1): positive within the tested scope, G-0047 and G-0048 passed
+- Decision: Close D20 positive within the tested scope per on_pass: on DanceTrack train2 (20 sequences, first use), D10 at stride 12 against LK at stride 8, G-0047 passed (1.0910399749951183, bar > −1) and G-0048 passed (−16.620833333333337, bar ≤ 0). Claims follow the critic's conditions (Ruling 2026-12-02 "D20 results critique: claims only with the critic's conditions") and the outcome note (claim audit clear).
+- Why: research-cycle step 7 (pass); on_pass "with the other of G-0047/G-0048: results-critique, claim audit, then report D20 (Goal 14 direction 1) within its scope".
+- Cost if wrong: None for the verdict (blind recompute equal).
+- Evidence: research/gates/G-0047.toml, G-0048.toml; results/d20_train2_d10.csv, results/d20_train2_lk8.csv; research/designs/2026-12-02-d20-replication-train2.outcome.md
+- Source: 2026-12-02.
+
+## 2026-12-02 · Concept-review · Goal 14 after D20 (K = 1 reached)
+- Decision: Concept review of Goal 14 at K = 1. Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or close.
+- Why: D20 closed positive within the tested scope: on DanceTrack train2 G-0047 passed (1.0910399749951183, bar > −1) and G-0048 passed (−16.620833333333337, bar ≤ 0); outcome note research/designs/2026-12-02-d20-replication-train2.outcome.md (results critique blocking (claims), conditions applied; claim audit clear). The same D10 configuration failed against LK at stride 4 on DanceTrack val (G-0045, Goal 13).
+- Cost if wrong: None for the record.
+- Evidence: research/goal-14-replication-train2.md; the outcome note above.
+- Source: research-cycle step 8.
+
+## 2026-12-02 · Ruling · results-critique: G-0047, G-0048 (final review) — clear
+- Decision: Verdict line: "Verdict: clear" (results-critique: G-0047, G-0048 @ f6d3ef0, final whole-branch review). Findings 2, 4 and 5 covered by Ruling 2026-12-02 "D20 results critique: claims only with the critic's conditions"; finding 6 (new, not blocking): both result metas record git_dirty true at cd4e94b, the run script guards only sdb/ and configs/, and nothing records what was dirty; tracked files did not change between cd4e94b and f6d3ef0 except the results.
+- Why: Reviewer, quoted: "I cannot change a gate's verdict. Both stay passed."
+- Cost if wrong: None for the record.
+- Evidence: results/d20_train2_d10.csv.meta.json, results/d20_train2_lk8.csv.meta.json
+- Source: final whole-branch review, fresh subagent (opus), 2026-12-02.
+
+## 2026-12-02 · Ruling · claim-audit: Direction-closed D20, Concept-review Goal 14 and the Goal 14 Directions line (final review) — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact). No ORPHAN, no TOO BROAD. Code review of the branch: Approved, no Critical or Important finding (Minor: git status not logged beside the meta; smoke SEQS not checked against the listing; a fixture name list; a hard-coded mode name).
+- Why: Reviewer, quoted: "The sentence claims nothing broader than the gates".
+- Cost if wrong: None for the record.
+- Evidence: research/LEDGER.md (2026-12-02 · Direction-closed · D20 …; 2026-12-02 · Concept-review · Goal 14 after D20 (K = 1 reached)); research/goal-14-replication-train2.md
+- Source: final whole-branch review, fresh subagent (opus), 2026-12-02.
+
+## 2026-12-02 · Ruling · Correction to 2026-12-02 · Direction-closed · D20 (Goal 14, direction 1): positive within the tested scope, G-0047 and G-0048 passed
+- Decision: That entry is read together with this caveat, which the critic's conditions require beside every statement of the D20 result: the same D10 configuration failed against LK at stride 4 on DanceTrack val (G-0045, Goal 13; −2.4024564929621866, bar > 0), and Goal 14 used the Goal 07 comparator (stride 8) after that result was known. The run's metas record git_dirty true with sdb/ and configs/ clean; what else was dirty is not recorded.
+- Why: Final review, quoted: "this one does not name the G-0045 failure beside the result, as Ruling \"D20 results critique: claims only with the critic's conditions\" asks."
+- Cost if wrong: None for the record.
+- Evidence: research/gates/G-0045.toml; research/designs/2026-12-02-d20-replication-train2.outcome.md
+- Source: final whole-branch review, 2026-12-02.
+
+## 2026-12-02 · Goal-closed · Goal 14 positive within the tested scope
+- Decision: Close Goal 14 positive within the tested scope: on DanceTrack train2 (20 sequences, first use), D10 at stride 12 against LK at stride 8 passed both Goal 07 bars (G-0047 1.0910399749951183 > −1; G-0048 −16.620833333333337 ≤ 0), with the critic's conditions (non-inferiority as gated; higher mean HOTA only as an observation; no cost or call-saving claim; MOTA and DetA beside AssA, IDF1 and IDSW; the D19 failure against LK at stride 4 on DanceTrack val named beside it). The owner also asked to add Goal 14 to the report and both READMEs, claim-audited, and to publish them to the public copy.
+- Why: Owner chose "Закрити позитивним (Recommended)" and "Оновити і опублікувати (Recommended)" at the Concept-review.
+- Cost if wrong: A replication on one further dataset in another domain; DanceTrack train2 is now spent.
+- Evidence: research/goal-14-replication-train2.md; research/designs/2026-12-02-d20-replication-train2.outcome.md
+- Source: conversation 2026-12-02 (AskUserQuestion).
+
+## 2026-12-02 · Ruling · claim-audit: paper/paper.md, README.md, README.uk.md and CITATION.cff (Goal 14 update) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of paper/paper.goal14.diff; previous findings: 2026-12-02 · Ruling · claim-audit: README.uk.md, README.md and paper/paper.md (re-audit 1) — clear). Goal 14 added to the report (title "Fourteen Research Questions", abstracts, contributions, §3.3, Tables 1–3, new §4.5 and Table 5, discussion, conclusion), both READMEs and CITATION.cff; "the one robust positive result" narrowed to "the one robust positive change to the LK carrier itself". paper/make_levels.py gained the two train2 arms; paper.tex and paper.pdf rebuilt (11 pages).
+- Why: Auditor, quoted: "The UK translation matches in numbers and scope".
+- Cost if wrong: None for the record.
+- Evidence: paper/paper.goal14.diff; paper/paper.md; README.md; README.uk.md; paper/table_levels.csv
+- Source: claim-audit scoped re-audit, fresh subagent (opus), 2026-12-02; owner chose "Оновити і опублікувати (Recommended)".

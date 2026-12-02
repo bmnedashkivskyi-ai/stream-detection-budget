@@ -1,0 +1,8 @@
+--- a/research/designs/2026-12-02-d20-replication-train2.outcome.md (audited text)
++++ b/research/designs/2026-12-02-d20-replication-train2.outcome.md
+@@ What this licenses @@
+-direction. The difference is in association (AssA and IDF1 higher); DetA
+-and MOTA show no detected difference (CIs containing 0).
++direction. AssA and IDF1 were higher (CIs above 0); DetA (+0.717, CI
++[−0.152, 1.575]) and MOTA (−0.014, CI [−1.973, 1.960]) show no detected
++difference.

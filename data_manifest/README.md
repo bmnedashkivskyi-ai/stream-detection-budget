@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | DanceTrack train1.zip (3,606,300,312 B) | data/raw/train1.zip, unpacked to data/dancetrack/train1/ (20 sequences) | https://huggingface.co/datasets/noahcao/dancetrack (resolve/main/train1.zip) | 70a66f10d8d71df94d03059fc4f966cb719e61e8e7136d2886fd6345ed1ff6dd (checked) | Annotations CC BY 4.0; videos and images for non-commercial research only (DanceTrack README, "Agreement") |
 | DanceTrack val.zip (4,209,785,614 B) | data/raw/val.zip, unpacked to data/dancetrack/val/ (25 sequences); downloaded 2026-11-06 for G-0015 only (Ledger Ruling "D7 attempt 02 pinned for G-0015 on DanceTrack val") | same, resolve/main/val.zip | 90ba30973761ce0b81a9654c11086d87537392475ac8bc666d842e645641277c (checked) | as above |
+| DanceTrack train2.zip (3,299,320,948 B) | data/raw/train2.zip, unpacked to data/dancetrack/train2/ (20 sequences); downloaded 2026-12-02 for G-0047 and G-0048 only (Goal 14, D20) | same, resolve/main/train2.zip | f676e8c6ac2a2d7566f1702d588311eafd4c90cc5416bb70f36a192d1e365af4 (checked) | as above |
 | Faster R-CNN R50-FPN v2 COCO weights | /home/consul/.cache/torch/hub/checkpoints/fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth | https://download.pytorch.org/models/fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth | dd69338a24b8d7381807e247652bdc356325bcbaf1cd3e092e00e0a1a58706bf | torchvision BSD-3-Clause; weights trained on COCO (COCO images under their own Flickr terms) |
 | ResNet-18 ImageNet-1K V1 weights (46,830,571 B), appearance embedding | /home/consul/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth | https://download.pytorch.org/models/resnet18-f37072fd.pth (torchvision `ResNet18_Weights.IMAGENET1K_V1`) | f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec | torchvision BSD-3-Clause; weights trained on ImageNet-1K (ImageNet terms of access, non-commercial research) |
 
@@ -439,3 +440,55 @@ f838c8aaebb494df4c0f7edb8aa3cf93b853b9ee64f86902eb9b58ffbbfd424e  runs/dets_ligh
 7a07b9138d30b3fde07af7af2b5d3c6b7e52a904cd59c2abf4322837547cc71c  runs/dets_light/val/dancetrack0094.npz
 099b20f1b0792f4cb8a46a64b63708a75e2da9c5a249f354707108e19c2b6203  runs/dets_light/val/dancetrack0097.npz
 ```
+
+## DanceTrack train2 (Goal 14 gate data, first use)
+
+- 2026-12-02: train2.zip downloaded, sha256 checked against the Hugging Face LFS id, unpacked. 20 sequences, none shared with train1 or val. Sequences (sorted) and frames (seqLength in seqinfo.ini), 20,077 frames in total (corrected 2026-12-02 from a mis-added 19,377):
+  dancetrack0052 1203, dancetrack0053 1204, dancetrack0055 1203, dancetrack0057 622, dancetrack0061 1203,
+  dancetrack0062 1203, dancetrack0066 1202, dancetrack0068 1203, dancetrack0069 1403, dancetrack0072 1203,
+  dancetrack0074 1203, dancetrack0075 803, dancetrack0080 1201, dancetrack0082 603, dancetrack0083 603,
+  dancetrack0086 603, dancetrack0087 1003, dancetrack0096 603, dancetrack0098 1203, dancetrack0099 603.
+  Only the directory listing and seqinfo.ini were read before the gates G-0047 and G-0048 were committed.
+
+- 2026-12-02: train2 caches by scripts/d20_caches.sh @ 66b140a (expensive runs/dets/train2, light runs/dets_light/train2; B in <dir>_check): sdb.compare_dets MATCH on all 20 sequences for both models. sha256 of the A files:
+
+a2a070b1a84e0bcb18be9ada3ae1ce4dc5999c9065538f2d3bbb9fe6a3a52f37  runs/dets/train2/dancetrack0052.npz
+2395ff27551efaa7b0e908fb6e486dde5895b4c76abe28280ecbc057861bcc1d  runs/dets/train2/dancetrack0053.npz
+e8a9b89ff2a9072c652070f82cbbe113f12339333df03c493e8460319abb97e7  runs/dets/train2/dancetrack0055.npz
+78a52ae2b24c0e83a0db74a853a97785b3e06235c2e361673e5c73512b4b3953  runs/dets/train2/dancetrack0057.npz
+4d18f9f434f877ba1dfc8247e5eb8361f98bbfeb0021caeb0bf04ff948446ef3  runs/dets/train2/dancetrack0061.npz
+ef4b7059ac082e43354f4bd84e02a5cbc19ab47db8752d74c1c47f74bb992a06  runs/dets/train2/dancetrack0062.npz
+805b93793b3a83bbb13a3dc98569a2101e0e6519d2124ecb53557d1c6163cea5  runs/dets/train2/dancetrack0066.npz
+1abb8095f2c6071241fd924116900fbc2fe11b81d089cb04cb390ab61c729c40  runs/dets/train2/dancetrack0068.npz
+ae5061258400e2ed6ddfbaea84d31e2111232b0496066917e7e7d57abd3ef1e8  runs/dets/train2/dancetrack0069.npz
+bb9712f1ba76c8beb964bb711641cb2f4de1cebc76ad7edcadefb7d91427f479  runs/dets/train2/dancetrack0072.npz
+82660493935c6d0aa2686f0a6e9fcac9d6fe8522f55185d51eaefb76a6737ba5  runs/dets/train2/dancetrack0074.npz
+61bb91b3e6baa8864f0c84d3a1fd7ad0c66ec1fe3f1116d537de1c4c02c8cc62  runs/dets/train2/dancetrack0075.npz
+8580acc376fddde30d7632b132c1bcd03d54080fbefe52f868bcae2bac14514f  runs/dets/train2/dancetrack0080.npz
+5994b4bb21d2933b602054b48a2d9c1e1be69235710c36f03113c33c500bce30  runs/dets/train2/dancetrack0082.npz
+4f029dbaf3d532571a061e76e38a5dd86b8c2fcf02e27c7c68a8eb27aacd8448  runs/dets/train2/dancetrack0083.npz
+c851b9914556c317ac4bc10c825104db4930eb1782b16d6327999f1fb28f8afd  runs/dets/train2/dancetrack0086.npz
+2f2a367c183a9e3d785fc9d9bb245913935dafbf189dda2d2f85ca85fbeb7345  runs/dets/train2/dancetrack0087.npz
+90fae0e888c5fbd3b24d267b20779d8f38099363213e57df5a735de97d435c16  runs/dets/train2/dancetrack0096.npz
+bc096459e2b4aee968d2cd2cfacb73f3ee812c0604adfe71d907c813cccfc109  runs/dets/train2/dancetrack0098.npz
+ed58b45279e608f31cd3d43c7ec4a1e68ebfa64434c895bb9294b6210029771e  runs/dets/train2/dancetrack0099.npz
+eafc2fa0cfbfe3eb7ef0e4974b81e53274e355b78b76e3f6e411c01679accad0  runs/dets_light/train2/dancetrack0052.npz
+efd2fabfae85710378523028d77fa679539d9244f2abfb8895c58a492e6d1500  runs/dets_light/train2/dancetrack0053.npz
+ad0334c5d0e76f5e7dc6eaf5329abee3512fe35fdf7cccd365b4ef0eeddd9581  runs/dets_light/train2/dancetrack0055.npz
+c5c1e8889607185a336eef7c507f65ee2d7214e83d19742105232693e77346e2  runs/dets_light/train2/dancetrack0057.npz
+144ddc5e889b8e53bf02278e565c0f1cb3ec5bd039e8470119fb9548fc3ab100  runs/dets_light/train2/dancetrack0061.npz
+43f69b792958089c855fb03a6f74d0a4d7c548fb1b65903695ed199aab3423d2  runs/dets_light/train2/dancetrack0062.npz
+a68ad38925afabe1bfba6d1db5a459af076c3dfb285d1eb19f0570de71980510  runs/dets_light/train2/dancetrack0066.npz
+eb744cfaf56292b746251a10dd7402b90cd25a665bb9f971c9ab381b52927edc  runs/dets_light/train2/dancetrack0068.npz
+985a30fdcf730fffa7f7c920efe54f6ab354d20516d0e1b4d00b9e82aa5c6f03  runs/dets_light/train2/dancetrack0069.npz
+cf7510a2cde9f59c3f096dc39d478c661abeb9c3f2daba89251d7d3d19d693cd  runs/dets_light/train2/dancetrack0072.npz
+008a5d687182f1a6618e0e4a0aa2089049cd707045e1416fb37ea373cb5bd0d1  runs/dets_light/train2/dancetrack0074.npz
+0d68ca002d661dd3e786e48db0023f916949a9d0877c92144ea4f4eb97f19ddc  runs/dets_light/train2/dancetrack0075.npz
+5ce867055229eb9d782174bbc6dfeeebe68d8110491697e2d91ba1c6c38a9510  runs/dets_light/train2/dancetrack0080.npz
+18a437ceebe8dfec9740bc1e69c7fbb0408a62c9a01de2d18a2631a4435a672a  runs/dets_light/train2/dancetrack0082.npz
+79b3e02fb686cb42e2501e050ae127fd7b140be1ca13478550d9fbfef2b50249  runs/dets_light/train2/dancetrack0083.npz
+1438749e99b04ab11916ce5930262d80aaf8de555cbeec3a9b470d521f4e6323  runs/dets_light/train2/dancetrack0086.npz
+8e56f9a913016be2731e8c29289085fd1b01ec78f33869eadbc5fd5d4bd7cb1c  runs/dets_light/train2/dancetrack0087.npz
+b502a674dc5cbc6eab25b7e9488e73f2a5a4856651ac69bb99aaeac1ad874112  runs/dets_light/train2/dancetrack0096.npz
+4e5f4073c70374080b31b5d15946283c304048b205be96aa5b810b27d56e302b  runs/dets_light/train2/dancetrack0098.npz
+085b5e8bca877c5035fdd111f7a3ee2cc088dc8e2981124c2653c8f068d6ecc9  runs/dets_light/train2/dancetrack0099.npz

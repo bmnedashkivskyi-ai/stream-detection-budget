@@ -1,0 +1,19 @@
+nseq 20 {12} {8}
+dev∩gate 0 train1∩gate 0 val∩gate 0
+HOTA: mean 1.816 CI [1.091,2.541] t-lo 1.013 neg 3/20 min -1.432 max 5.464
+  LOO min lower 0.952048712246214
+  per-seq [2.26, 3.13, 3.89, 2.67, 1.31, 3.69, 2.14, 1.21, 2.99, 2.76, 2.6, 1.22, 5.46, -1.43, -1.18, 0.63, 2.06, 0.66, -0.22, 0.48]
+  lower over 20 seeds 1.0590275522048982
+  per-phase mean-diff range: C phases 1.5827069865633163 2.1628402278760923  B phases 1.4774525860020873 2.1857515519040867
+DetA: mean 0.717 CI [-0.152,1.575] t-lo -0.235 neg 7/20 min -3.129 max 3.871
+AssA: mean 1.742 CI [1.099,2.482] t-lo 0.986 neg 3/20 min -0.908 max 6.906
+MOTA: mean -0.014 CI [-1.973,1.960] t-lo -2.173 neg 13/20 min -10.125 max 8.876
+IDF1: mean 1.920 CI [1.116,2.758] t-lo 1.025 neg 3/20 min -1.186 max 5.988
+IDSW: mean -16.621 CI [-22.211,-11.385] t-lo -22.614 neg 20/20 min -40.000 max -2.000
+  rel IDSW 0.8873163841807908
+calls: mean -41.785 CI [-46.742,-36.454] t-lo -47.417 neg 20/20 min -58.417 max -25.083
+calls C 1691.416666666667 B 2527.125 frames 20077.0 ratio 0.669304710557122
+timing keys ['tracker', 'jobs'] njobs 240
+light frames per pass-mean 18385.583333333332
+flow_ms_mean mean 20.04815219014064
+snap_vetoed/snap_pairs 0.44831488640986933

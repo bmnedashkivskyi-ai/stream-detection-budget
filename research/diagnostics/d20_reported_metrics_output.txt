@@ -1,0 +1,9 @@
+sequences 20
+HOTA: D10 29.088  LK8 27.272  diff 1.816  boot95 [1.091, 2.541]  sequences with D10 lower 3 of 20
+DetA: D10 52.600  LK8 51.883  diff 0.717  boot95 [-0.152, 1.575]  sequences with D10 lower 7 of 20
+AssA: D10 17.145  LK8 15.404  diff 1.742  boot95 [1.099, 2.482]  sequences with D10 lower 3 of 20
+MOTA: D10 48.559  LK8 48.573  diff -0.014  boot95 [-1.973, 1.960]  sequences with D10 lower 13 of 20
+IDF1: D10 29.279  LK8 27.359  diff 1.920  boot95 [1.116, 2.758]  sequences with D10 lower 3 of 20
+IDSW: D10 130.879  LK8 147.500  diff -16.621  boot95 [-22.211, -11.385]  sequences with D10 lower 20 of 20
+calls (sum over sequences of the phase-mean calls): D10 1691.42  LK8 2527.12  ratio 0.6693
+frames 20077

@@ -3,14 +3,14 @@
 **English** | [Українська](README.uk.md)
 
 How often does a video stream need the expensive detector when a cheap
-tracker carries objects between detections? This repository holds thirteen
-research questions on it, seven tested on held-out data under gates
+tracker carries objects between detections? This repository holds fourteen
+research questions on it, eight tested on held-out data under gates
 committed in advance on public multi-object tracking
 benchmarks, their code, every acceptance gate, the decision ledger and the
 per-sequence results.
 
 Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
-in Video Multi-Object Tracking: Thirteen Research Questions with
+in Video Multi-Object Tracking: Fourteen Research Questions with
 Pre-committed Gates, Mostly Negative").
 
 ## Findings
@@ -46,12 +46,24 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
   bars on development data, and on DanceTrack val D10 did not show a
   higher HOTA than LK at stride 4 (G-0045 failed), while spending more
   cached detector time per frame there (13.959 against 10.086 ms).
+- **Fresh-data replication (Goal 14).** On DanceTrack train2, a split no
+  earlier Goal had used (20 sequences, dancers rather than sports), D10 at
+  stride 12 against LK at stride 8, both fixed in advance and run once,
+  passed the same two bars as in Goal 07: HOTA not worse by more than one
+  point (G-0047, CI lower bound 1.091) and fewer identity switches on
+  average (G-0048, −16.62 per sequence, fewer on all 20 sequences). Its
+  mean HOTA was higher (+1.816, CI [1.091, 2.541]), an observation, not the
+  gated direction; DetA and MOTA show no detected difference. The same
+  configuration had lower HOTA than LK at stride 4 on DanceTrack val (Goal
+  13), and Goal 14 used the stride-8 comparator after that was known. No
+  cost claim is made: D10 runs the light detector on about 92% of frames.
 
 Summaries, each claim-audited:
 [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
 [`research/summary-2026-11-07-goal-05.md`](research/summary-2026-11-07-goal-05.md),
 [`research/summary-2026-12-01-goals-06-12.md`](research/summary-2026-12-01-goals-06-12.md),
-[`research/summary-2026-12-01-goal-13.md`](research/summary-2026-12-01-goal-13.md).
+[`research/summary-2026-12-01-goal-13.md`](research/summary-2026-12-01-goal-13.md);
+Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](research/designs/2026-12-02-d20-replication-train2.outcome.md).
 
 ## How the results were obtained
 
@@ -79,6 +91,11 @@ published one. Because of this, `gate_check.py check` from the
 research-orchestrator plugin cannot verify the Gate-committed records of
 this copy directly.
 
+Work added after the first publication (from Goal 14 on, 2026-12-02) is
+copied into this repository as content. Commit hashes that research/
+quotes for that work belong to the working history and are not in the
+map; the files they name are here.
+
 ## Repository layout
 
 | Path | Contents |
@@ -98,7 +115,7 @@ this copy directly.
 1. Python 3.12, CUDA 12.4 GPU; `python -m venv .venv && .venv/bin/pip install -r requirements.txt`.
 2. Download the datasets from their providers into `data/` (layout and
    checksums in `data_manifest/README.md`): DanceTrack
-   (https://github.com/DanceTrack/DanceTrack), SportsMOT
+   (https://github.com/DanceTrack/DanceTrack; train1, train2 and val), SportsMOT
    (https://github.com/MCG-NJU/SportsMOT), MOT17
    (https://motchallenge.net/data/MOT17/).
 3. Build the detection caches with the cache scripts in `scripts/`
