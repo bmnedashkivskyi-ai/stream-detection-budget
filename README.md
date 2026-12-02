@@ -66,6 +66,16 @@ Summaries, each claim-audited:
 - The work was executed by Anthropic Claude agents in Claude Code with the
   research-orchestrator plugin, under the author's supervision.
 
+## Commit hashes
+
+This repository's history was rewritten once before publication to change
+the commit author; file contents are unchanged. Commit hashes quoted in
+`research/` (the Ledger, gate records, process log) refer to the original
+history; `research/commit-map.txt` maps each original hash to its
+published one. Because of this, `gate_check.py check` from the
+research-orchestrator plugin cannot verify the Gate-committed records of
+this copy directly.
+
 ## Repository layout
 
 | Path | Contents |
