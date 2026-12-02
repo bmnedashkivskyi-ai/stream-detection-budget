@@ -1,5 +1,7 @@
 # stream-detection-budget
 
+**English** | [Українська](README.uk.md)
+
 How often does a video stream need the expensive detector when a cheap
 tracker carries objects between detections? This repository holds thirteen
 research questions on it, seven tested on held-out data under gates
@@ -34,9 +36,11 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
 - **Improving the carrier (Goals 09–11).** A background-motion mask helped
   plain LK at equal calls on SportsMOT val at stride 12 (G-0029..G-0031;
   configuration best of 2 on dev), showed no detected HOTA
-  difference inside D10 (G-0032 failed), and a per-track NanoTrack carrier
-  passed its MOT17 gates against D10 only with every CI containing zero
-  (G-0038..G-0040).
+  difference inside D10 (G-0032 failed), and a carrier running NanoTrack
+  on each track with an LK fallback where tracks overlap, without D10's
+  light detector, passed its three mean-difference gates against D10 on 7
+  MOT17 train videos with every bootstrap 95% CI containing zero
+  (G-0038..G-0040); no effect of the tracker itself is shown.
 - **Cost (Goals 12–13).** D10 runs its light detector on every non-call
   frame. A variant with one light frame per interval failed its quality
   bars on development data, and on DanceTrack val D10 did not show a
@@ -63,13 +67,12 @@ Summaries, each claim-audited:
   audit is an entry in the append-only `research/LEDGER.md`; design calls
   delegated to the agent are in `research/decisions-log.md`; process notes
   (runs, lost compute, review rounds) are in `research/process-log.md`.
-- The work was executed by Anthropic Claude agents in Claude Code with the
-  research-orchestrator plugin, under the author's supervision.
 
 ## Commit hashes
 
-This repository's history was rewritten once before publication to change
-the commit author; file contents are unchanged. Commit hashes quoted in
+This repository's history was rewritten before publication to change
+the commit author and to remove co-author lines from commit messages;
+file contents are unchanged. Commit hashes quoted in
 `research/` (the Ledger, gate records, process log) refer to the original
 history; `research/commit-map.txt` maps each original hash to its
 published one. Because of this, `gate_check.py check` from the

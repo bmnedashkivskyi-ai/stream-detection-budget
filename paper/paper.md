@@ -513,7 +513,7 @@ video; no new data about people were collected.
 
 **Author contributions (CRediT).** Bogdan Nedashkivskyi: conceptualization,
 methodology, supervision, validation, writing – review and editing.
-Language-model agents (Anthropic Claude, via Claude Code) carried out
+Language-model agents carried out
 software, investigation, formal analysis and writing – original draft under
 the author's direction; they are tools, not authors.
 
@@ -522,8 +522,8 @@ the author's direction; they are tools, not authors.
 **Funding.** None.
 
 **Use of AI tools.** Code, experiment execution, analysis and the first
-draft of this report were produced by Anthropic Claude agents in Claude
-Code, using the research-orchestrator plugin, under the author's
+draft of this report were produced by language-model agents, using the
+research-orchestrator plugin, under the author's
 supervision. All gate values were recomputed blind by separate agents, and
 all texts stating results were audited claim by claim against committed
 sources before release.

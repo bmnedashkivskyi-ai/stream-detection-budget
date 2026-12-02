@@ -1,0 +1,192 @@
+diff --git a/README.md b/README.md
+index 6ab53a0..9e2b3af 100644
+--- a/README.md
++++ b/README.md
+@@ -1,5 +1,7 @@
+ # stream-detection-budget
+ 
++**English** | [Українська](README.uk.md)
++
+ How often does a video stream need the expensive detector when a cheap
+ tracker carries objects between detections? This repository holds thirteen
+ research questions on it, seven tested on held-out data under gates
+@@ -34,9 +36,11 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
+ - **Improving the carrier (Goals 09–11).** A background-motion mask helped
+   plain LK at equal calls on SportsMOT val at stride 12 (G-0029..G-0031;
+   configuration best of 2 on dev), showed no detected HOTA
+-  difference inside D10 (G-0032 failed), and a per-track NanoTrack carrier
+-  passed its MOT17 gates against D10 only with every CI containing zero
+-  (G-0038..G-0040).
++  difference inside D10 (G-0032 failed), and a carrier running NanoTrack
++  on each track with an LK fallback where tracks overlap, without D10's
++  light detector, passed its three mean-difference gates against D10 on 7
++  MOT17 train videos with every bootstrap 95% CI containing zero
++  (G-0038..G-0040); no effect of the tracker itself is shown.
+ - **Cost (Goals 12–13).** D10 runs its light detector on every non-call
+   frame. A variant with one light frame per interval failed its quality
+   bars on development data, and on DanceTrack val D10 did not show a
+@@ -63,8 +67,6 @@ Summaries, each claim-audited:
+   audit is an entry in the append-only `research/LEDGER.md`; design calls
+   delegated to the agent are in `research/decisions-log.md`; process notes
+   (runs, lost compute, review rounds) are in `research/process-log.md`.
+-- The work was executed by Anthropic Claude agents in Claude Code with the
+-  research-orchestrator plugin, under the author's supervision.
+ 
+ ## Repository layout
+ 
+diff --git a/README.uk.md b/README.uk.md
+new file mode 100644
+index 0000000..951e13c
+--- /dev/null
++++ b/README.uk.md
+@@ -0,0 +1,126 @@
++# stream-detection-budget
++
++[English](README.md) | **Українська**
++
++Як часто відеопотоку потрібен дорогий детектор, якщо між детекціями об'єкти
++переносить дешевий трекер? Цей репозиторій містить тринадцять дослідницьких
++питань на цю тему, сім із яких перевірено на відкладених даних за гейтами,
++зафіксованими заздалегідь, на публічних бенчмарках трекінгу багатьох
++об'єктів; а також їхній код, усі гейти прийняття, журнал рішень і
++результати по кожній послідовності.
++
++Звіт: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
++in Video Multi-Object Tracking: Thirteen Research Questions with
++Pre-committed Gates, Mostly Negative"; англійською, з анотацією
++українською).
++
++## Висновки
++
++Усі висновки стосуються лише перевіреної конфігурації: torchvision Faster
++R-CNN R50-FPN v2 (клас person з COCO) як дорогий детектор, пірамідальний
++переносник Лукаса–Канаде (LK), MobileNetV3-Large-FPN як легкий детектор,
++HOTA (TrackEval) як основна метрика і названі набори даних.
++
++- **Коли викликати детектор (Goals 01–05).** З переносником LK на
++  DanceTrack правила запуску D1 і D3–D6 не досягли своїх порогів на даних
++  розробки (відносна перевага 5% HOTA над кроком 16 при 1 виклику з 16 або
++  HOTA не нижче кроку 8 при 1 з 12). D7, навчена політика викликів, досягла
++  свого порогу розробки на спробі 2 з 2 (після семи спроб D6), а потім не
++  пройшла свій гейт на відкладених даних: не гірше за крок 8 більш ніж на
++  1 пункт HOTA на DanceTrack val (G-0015); перевагу над кроком 12 при
++  приблизно тій самій кількості викликів не показано.
++- **Перенесення рамок між викликами (Goals 06–08).** Легкий переносник D10
++  з кроком 12 тримав HOTA не гіршою за LK з кроком 8 більш ніж на один
++  пункт на SportsMOT val, у середньому з меншою кількістю перемикань
++  ідентичності і приблизно двома третинами дорогих викликів (G-0018,
++  G-0019; одна заздалегідь зафіксована спроба); MOTA і DetA були гіршими,
++  твердження про обчислювальну вартість не робиться.
++- **Покращення переносника (Goals 09–11).** Маска фонового руху допомогла
++  звичайному LK за рівної кількості викликів на SportsMOT val з кроком 12
++  (G-0029..G-0031; конфігурація — найкраща з 2 на даних розробки), не
++  показала виявленої різниці HOTA всередині D10 (G-0032 не пройдено), а
++  переносник, що запускає NanoTrack на кожному треку з переходом на LK
++  там, де треки перекриваються, і без легкого детектора D10, пройшов свої
++  три гейти різниці середніх проти D10 на 7 відео MOT17 train, причому
++  кожен бутстреп-інтервал 95% містив нуль (G-0038..G-0040); ефекту самого
++  трекера не показано.
++- **Вартість (Goals 12–13).** D10 запускає свій легкий детектор на кожному
++  кадрі без виклику дорогого. Варіант з одним легким кадром на інтервал не
++  досяг порогів якості на даних розробки, а на DanceTrack val D10 не
++  показав вищої HOTA, ніж LK з кроком 4 (G-0045 не пройдено), витрачаючи
++  там більше кешованого часу детектора на кадр (13,959 проти 10,086 мс).
++
++Підсумки, кожен пройшов аудит тверджень (англійською):
++[`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
++[`research/summary-2026-11-07-goal-05.md`](research/summary-2026-11-07-goal-05.md),
++[`research/summary-2026-12-01-goals-06-12.md`](research/summary-2026-12-01-goals-06-12.md),
++[`research/summary-2026-12-01-goal-13.md`](research/summary-2026-12-01-goal-13.md).
++
++## Як отримано результати
++
++- Кожне питання — це нотатка Goal (`research/goal-*.md`); кожна спроба
++  відповісти на нього — напрям (direction) з нотаткою дизайну
++  (`research/designs/`).
++- Кожен гейт прийняття — це файл TOML у `research/gates/`, закомічений у
++  git до появи даних, які він оцінює. Оцінені гейти мають таблицю
++  `[result]` зі значенням, командою, що перераховує його із закоміченого
++  сирого файлу, і сліпим перерахунком, виконаним окремим агентом.
++- Параметри підбиралися лише на розбиттях для розробки, з бюджетом спроб і
++  правилами фіксації; відкладені дані гейтів запускалися один раз, після
++  записаної фіксації.
++- Кожне рішення автора, кожна критика результатів і кожен аудит тверджень
++  — це запис у журналі `research/LEDGER.md`, до якого лише дописують;
++  рішення щодо дизайну, делеговані агенту, — у `research/decisions-log.md`;
++  робочі нотатки (запуски, втрачені обчислення, раунди рецензій) — у
++  `research/process-log.md`.
++
++## Структура репозиторію
++
++| Шлях | Вміст |
++|---|---|
++| `sdb/` | Конвеєр: кеші детекцій, LK та інші переносники, розклади, запуск, обгортка TrackEval, статистика гейтів |
++| `scripts/` | Скрипти запуску (спроби розробки, запуски гейтів, кеші) |
++| `configs/` | Зафіксовані та випробувані конфігурації |
++| `results/` | CSV з метриками для кожної комбінації (розклад, фаза, послідовність) з `.meta.json` (входи, контрольні суми, коміт) і файли часу |
++| `research/` | Goals, дизайни, гейти, журнал, журнал рішень, журнал процесу, діагностика, підсумки |
++| `paper/` | Звіт, бібліографія, дані для рисунка |
++| `data_manifest/` | Контрольні суми кожного завантаження і кешу детекцій |
++| `third_party/TrackEval/` | TrackEval, вбудований на коміті 12c8791 (MIT) |
++| `tests/` | Модульні й еталонні тести (`pytest`) |
++
++## Відтворення
++
++1. Python 3.12, GPU з CUDA 12.4; `python -m venv .venv && .venv/bin/pip install -r requirements.txt`.
++2. Завантажте набори даних від їхніх постачальників у `data/` (структура
++   і контрольні суми — у `data_manifest/README.md`): DanceTrack
++   (https://github.com/DanceTrack/DanceTrack), SportsMOT
++   (https://github.com/MCG-NJU/SportsMOT), MOT17
++   (https://motchallenge.net/data/MOT17/).
++3. Побудуйте кеші детекцій скриптами кешів із `scripts/`
++   (наприклад, `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) і
++   перевірте їх за `data_manifest/README.md`.
++4. Перезапустіть будь-який напрям його скриптом (наприклад,
++   `scripts/d19_val.sh`) і перерахуйте будь-який гейт командою
++   `recompute_cmd` з його таблиці `[result]`, наприклад
++   `.venv/bin/python -m sdb.gate_stats G-0045 results/d19_val_d10.csv results/d19_val_lk4.csv`.
++5. `.venv/bin/python -m pytest -q` запускає набір тестів.
++
++Результати обчислено на одній RTX 4070 Ti під WSL2. Кожне завдання, числа
++якого вплинули на рішення, запускалося двічі; виходи трекера й оцінювання
++приймалися лише за побайтового збігу, а кеші детекцій — коли рамки й
++оцінки збігалися з точністю до 0,01 пікселя і 1e-4 (діагностичні варіанти
++одного раннього напряму запускалися один раз).
++
++## Дані та моделі
++
++Набори даних і ваги моделей не включено, і ліцензії цього репозиторію на
++них не поширюються. Кожен набір даних доступний у свого постачальника на
++його власних умовах, які можуть обмежувати поширення або комерційне
++використання; перевірте їх перед використанням. Ваги моделей походять з
++torchvision, зоопарку моделей OpenCV і репозиторію NanoTrack (джерела й
++контрольні суми — у `data_manifest/README.md`).
++
++## Ліцензія та цитування
++
++Код: MIT (`LICENSE`). Тексти, документація і таблиці результатів: CC BY 4.0
++(`LICENSE-TEXTS.md`). Метадані для цитування: `CITATION.cff`.
+diff --git a/paper/paper.md b/paper/paper.md
+index cfc7a20..6c4e64d 100644
+--- a/paper/paper.md
++++ b/paper/paper.md
+@@ -513,7 +513,7 @@ video; no new data about people were collected.
+ 
+ **Author contributions (CRediT).** Bogdan Nedashkivskyi: conceptualization,
+ methodology, supervision, validation, writing – review and editing.
+-Language-model agents (Anthropic Claude, via Claude Code) carried out
++Language-model agents carried out
+ software, investigation, formal analysis and writing – original draft under
+ the author's direction; they are tools, not authors.
+ 
+@@ -522,8 +522,8 @@ the author's direction; they are tools, not authors.
+ **Funding.** None.
+ 
+ **Use of AI tools.** Code, experiment execution, analysis and the first
+-draft of this report were produced by Anthropic Claude agents in Claude
+-Code, using the research-orchestrator plugin, under the author's
++draft of this report were produced by language-model agents, using the
++research-orchestrator plugin, under the author's
+ supervision. All gate values were recomputed blind by separate agents, and
+ all texts stating results were audited claim by claim against committed
+ sources before release.

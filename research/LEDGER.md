@@ -2431,3 +2431,38 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: paper/paper.md; README.md; paper/paper.reaudit1.diff … paper/paper.reaudit4.diff
 - Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-01.
+
+## 2026-12-02 · Ruling · Publication copy with rewritten author; CLAUDE.md removed there
+- Decision: Publish from a separate copy, /home/consul/prjs/stream-detection-budget-public, cloned from main at 41d95eb: author and committer of every commit rewritten to "b.m.nedashkivskyi <b.m.nedashkivskyi@gmail.com>" (git filter-branch; every tree unchanged, checked pair by pair), research/commit-map.txt mapping each original hash to its published one, a README section explaining it, and CLAUDE.md removed from that copy's tree (it stays in this working repository for future sessions). No remote, nothing pushed.
+- Why: Owner chose "Переписати автора в копії" and "Прибрати CLAUDE.md з дерева", and gave the author name and email.
+- Cost if wrong: Commit hashes quoted in research/ do not resolve directly in the copy; gate_check cannot verify its Gate-committed records without the map.
+- Evidence: /home/consul/prjs/stream-detection-budget-public (main f3da68c), research/commit-map.txt there
+- Source: conversation 2026-12-02 (AskUserQuestion and the owner's message).
+
+## 2026-12-02 · Ruling · Publication copy pushed to GitHub
+- Decision: Push the publication copy's main (f3da68c) to git@github.com:bmnedashkivskyi-ai/stream-detection-budget.git, a public repository that was empty before the push. The working repository stays without a remote.
+- Why: The owner gave the repository address after being told nothing would be pushed without a separate go-ahead; this overrides the project's "Nothing is pushed" for this copy.
+- Cost if wrong: The history, report and data records are public; deleting the repository would not withdraw copies already made.
+- Evidence: https://github.com/bmnedashkivskyi-ai/stream-detection-budget (main f3da68c)
+- Source: conversation 2026-12-02.
+
+## 2026-12-02 · Ruling · Publication copy: co-author trailers removed, repository recreated
+- Decision: Changes 2026-12-02 · Ruling · Publication copy pushed to GitHub. In the publication copy every "Co-Authored-By" line was removed from the commit messages (git filter-branch --msg-filter; author, committer and every tree unchanged, checked pair by pair against this repository), research/commit-map.txt regenerated for the new hashes, and main (e03b34a) pushed to git@github.com:bmnedashkivskyi-ai/stream-detection-budget.git, which the owner had deleted and recreated empty. GitHub's contributors list shows only bmnedashkivskyi-ai. Commits made in the publication copy carry no co-author trailer.
+- Why: Owner: "прибрати з контрибьюторів claude, проект розроблявся з використанням декількох llm. тому наразі хочу бачити в контрибьюторах тільки автора ідеї без виконавців." The README still states that the work was executed by Claude agents under the author's supervision.
+- Cost if wrong: Hashes f3da68c and the earlier commit map no longer exist on GitHub; any link to them is broken.
+- Evidence: https://github.com/bmnedashkivskyi-ai/stream-detection-budget (main e03b34a); research/commit-map.txt there
+- Source: conversation 2026-12-02.
+
+## 2026-12-02 · Ruling · claim-audit: README.uk.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, README.uk.md, the new Ukrainian translation of README.md). Numbers: no ORPHAN. Claims: one TOO BROAD, the NanoTrack bullet (G-0038..G-0040): the carrier "sotg" was named "NanoTrack" alone, without its LK fallback on overlapping tracks and without saying that it lacks D10's light detector. Fixed in README.uk.md and in the same sentence of README.md: the carrier described with the LK fallback and without the light detector, "three mean-difference gates", "7 MOT17 train videos", "every bootstrap 95% CI containing zero", "no effect of the tracker itself is shown". The line "The work was executed by Anthropic Claude agents …" removed from both READMEs on the owner's instruction (no result stated). Re-audit scoped to paper/readme.reaudit1.diff.
+- Why: Auditor, quoted: "The text names \"NanoTrack\" alone and omits the LK fallback. The two arms also differ in more than the tracker (the D10 light-detector snap is absent in sotg), so no tracker effect is shown."
+- Cost if wrong: None for the record.
+- Evidence: README.uk.md; README.md; paper/readme.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-02; owner: "Прибрати \"Роботу виконували агенти Anthropic Claude у Claude Code з плагіном research-orchestrator під наглядом автора.\""
+
+## 2026-12-02 · Ruling · claim-audit: README.uk.md, README.md and paper/paper.md (re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear" (re-audit of paper/readme.reaudit1.diff; previous findings: 2026-12-02 · Ruling · claim-audit: README.uk.md — blocking). The NanoTrack finding is resolved; no ORPHAN, no TOO BROAD. The diff also removes the model and product name from the report's CRediT and AI-use paragraphs ("Language-model agents carried out …", "produced by language-model agents"), on the owner's choice; it states no result. paper.tex and paper.pdf rebuilt with paper/build.sh (11 pages).
+- Why: Auditor, quoted: "the carrier is described accurately, including the confound, so OK."
+- Cost if wrong: None for the record.
+- Evidence: README.uk.md; README.md; paper/paper.md; paper/readme.reaudit1.diff
+- Source: claim-audit scoped re-audit, fresh subagent (sonnet), 2026-12-02; owner: "Прибрати лише «Anthropic Claude / Claude Code», а саму згадку про мовні моделі лишити".
