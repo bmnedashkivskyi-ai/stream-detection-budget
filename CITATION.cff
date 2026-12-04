@@ -4,7 +4,16 @@ title: "Detector Calls and Box Carriers in Video Multi-Object Tracking: Fifteen 
 authors:
   - family-names: Nedashkivskyi
     given-names: Bogdan
-date-released: 2026-12-01
+version: "1.0"
+date-released: 2026-12-04
 license: MIT
 repository-code: "https://github.com/bmnedashkivskyi-ai/stream-detection-budget"
 type: software
+keywords:
+  - multi-object tracking
+  - adaptive detection
+  - detection scheduling
+  - optical flow
+  - negative results
+  - pre-registration
+  - HOTA
