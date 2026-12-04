@@ -12,7 +12,7 @@ expensive detector only when the tracker seems to need it, and carrying
 boxes between calls with something better than a point tracker. We report
 fifteen research questions ("Goals") on these levers, asked in sequence
 under one protocol. Acceptance gates were committed to version control
-before their data existed, settings were iterated only on a development
+before their candidate arm ran on the gate data, settings were iterated only on a development
 split, and each held-out gate was evaluated once and recomputed blind by a
 separate agent. Nine Goals reached a gate (eight on held-out data); six
 closed on their development bars. The detector is an unfiltered COCO-person Faster R-CNN,
@@ -49,7 +49,7 @@ per-sequence results are released.
 детектор лише тоді, коли трекер цього потребує, і переносити рамки між
 викликами чимось кращим за точковий трекер Лукаса–Канаде (LK). П'ятнадцять
 дослідницьких питань пройшли один протокол: пороги прийняття фіксувалися
-в системі контролю версій до появи даних, налаштування підбиралися лише
+в системі контролю версій до запуску кандидата на даних порогу, налаштування підбиралися лише
 на наборі для розробки, а кожен поріг на відкладених даних оцінювався
 один раз і незалежно перераховувався. Дев'ять питань дійшли до порогу
 (вісім — на відкладених даних), шість закрилися на порогах розробки. Детектор не фільтрує хибні
@@ -101,8 +101,8 @@ This report collects fifteen research questions on these two levers,
 asked in sequence on public multi-object tracking (MOT) benchmarks. Its
 value lies less in any single method than in how the answers were obtained
 and in the fact that most of them are negative. Each question had its
-acceptance bars written into version control before the data that would
-test them existed; settings were tuned only on a separate development
+acceptance bars written into version control before the candidate ran on
+the data that would test it; settings were tuned only on a separate development
 split; each held-out bar was evaluated once, with the value recomputed by
 an agent that saw only the metric definition and the raw files; every gate
 evaluation was read by an adversarial critic; and texts stating results
@@ -206,7 +206,9 @@ metrics are averaged over phases, then over sequences.
 Each research question is a *Goal* with a fixed number of allowed
 directions. Each direction is written as a design note and approved before
 any run. Each gate is a single number with a threshold, written as a file
-and committed to git before the data it gates exists; a gate file cannot be
+and committed to git before its candidate arm runs on the gate data (the
+reference arm can come from an earlier run: in G-0017, for example, the LK
+stride 8 results were committed three days before the gate); a gate file cannot be
 edited afterwards, and a gate that cannot be evaluated as written can only
 be withdrawn by the author's recorded decision before any of its data exists
 (one gate was). Within a direction, settings are iterated only on a

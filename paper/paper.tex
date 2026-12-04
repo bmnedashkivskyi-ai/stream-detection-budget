@@ -87,38 +87,39 @@ expensive detector only when the tracker seems to need it, and carrying
 boxes between calls with something better than a point tracker. We
 report fifteen research questions (``Goals'') on these levers, asked in
 sequence under one protocol. Acceptance gates were committed to version
-control before their data existed, settings were iterated only on a
-development split, and each held-out gate was evaluated once and
-recomputed blind by a separate agent. Nine Goals reached a gate (eight
-on held-out data); six closed on their development bars. The detector is
-an unfiltered COCO-person Faster R-CNN, so on SportsMOT every arm works
-in a false-positive-dominated regime (HOTA about 30, MOTA about −150).
-With the LK carrier on DanceTrack, D1 and D3--D6 did not meet their
-development bars (a 5\% relative HOTA margin over stride 16 at 1 in 16,
-or HOTA not below stride 8 at 1 in 12, on five dev sequences); D7 met
-its development bar on attempt 2 of 2 (after seven D6 attempts) and then
-failed its held-out gate, non-inferiority to stride 8 by 1 HOTA point on
-DanceTrack val (G-0015); an advantage over stride 12 at about the same
-calls was not shown. A carrier that re-anchors Lucas--Kanade (LK) tracks
-to a cheap detector on every non-call frame (D10) kept HOTA within one
-point of LK at stride 8 on SportsMOT val with about two thirds of the
-expensive calls (a single pre-pinned attempt; MOTA and DetA were worse),
-and the same non-inferiority and identity-switch bars passed again on a
-fresh split in another domain, DanceTrack train2 (single pre-fixed run),
-but it runs the cheap detector on almost every frame; a cheaper variant
-failed its development bars, and on DanceTrack val D10 did not show a
-higher HOTA than LK at stride 4 while spending more cached detector
-time. Timed live end to end on the DanceTrack train2 frames (detector
-and tracker run serially, batch 1, one phase, one run on one RTX 4070
-Ti, torch default detector settings), D10 at stride 12 did not show less
-time per frame than LK at stride 8; it took a measured 10.4 ms per frame
-more, mostly detector time. The one robust positive change to the LK
-carrier itself is a background-motion mask that improved plain LK at
-equal calls (stride 12) on SportsMOT val (HOTA +0.63, video-clustered
-95\% CI {[}0.275, 0.952{]}; the configuration was the best of two
-development attempts). Other carrier changes passed only inside the
-noise or showed no difference. Code, gates, decision ledger and
-per-sequence results are released.
+control before their candidate arm ran on the gate data, settings were
+iterated only on a development split, and each held-out gate was
+evaluated once and recomputed blind by a separate agent. Nine Goals
+reached a gate (eight on held-out data); six closed on their development
+bars. The detector is an unfiltered COCO-person Faster R-CNN, so on
+SportsMOT every arm works in a false-positive-dominated regime (HOTA
+about 30, MOTA about −150). With the LK carrier on DanceTrack, D1 and
+D3--D6 did not meet their development bars (a 5\% relative HOTA margin
+over stride 16 at 1 in 16, or HOTA not below stride 8 at 1 in 12, on
+five dev sequences); D7 met its development bar on attempt 2 of 2 (after
+seven D6 attempts) and then failed its held-out gate, non-inferiority to
+stride 8 by 1 HOTA point on DanceTrack val (G-0015); an advantage over
+stride 12 at about the same calls was not shown. A carrier that
+re-anchors Lucas--Kanade (LK) tracks to a cheap detector on every
+non-call frame (D10) kept HOTA within one point of LK at stride 8 on
+SportsMOT val with about two thirds of the expensive calls (a single
+pre-pinned attempt; MOTA and DetA were worse), and the same
+non-inferiority and identity-switch bars passed again on a fresh split
+in another domain, DanceTrack train2 (single pre-fixed run), but it runs
+the cheap detector on almost every frame; a cheaper variant failed its
+development bars, and on DanceTrack val D10 did not show a higher HOTA
+than LK at stride 4 while spending more cached detector time. Timed live
+end to end on the DanceTrack train2 frames (detector and tracker run
+serially, batch 1, one phase, one run on one RTX 4070 Ti, torch default
+detector settings), D10 at stride 12 did not show less time per frame
+than LK at stride 8; it took a measured 10.4 ms per frame more, mostly
+detector time. The one robust positive change to the LK carrier itself
+is a background-motion mask that improved plain LK at equal calls
+(stride 12) on SportsMOT val (HOTA +0.63, video-clustered 95\% CI
+{[}0.275, 0.952{]}; the configuration was the best of two development
+attempts). Other carrier changes passed only inside the noise or showed
+no difference. Code, gates, decision ledger and per-sequence results are
+released.
 
 \textbf{Анотація (українською).} Запуск детектора людей на кожному кадрі
 визначає більшу частину вартості трекінгу «виявлення, потім
@@ -126,35 +127,35 @@ per-sequence results are released.
 детектор лише тоді, коли трекер цього потребує, і переносити рамки між
 викликами чимось кращим за точковий трекер Лукаса--Канаде (LK).
 П'ятнадцять дослідницьких питань пройшли один протокол: пороги прийняття
-фіксувалися в системі контролю версій до появи даних, налаштування
-підбиралися лише на наборі для розробки, а кожен поріг на відкладених
-даних оцінювався один раз і незалежно перераховувався. Дев'ять питань
-дійшли до порогу (вісім --- на відкладених даних), шість закрилися на
-порогах розробки. Детектор не фільтрує хибні спрацьовування класу
-«людина», тож на SportsMOT усі варіанти працюють за HOTA близько 30 і
-MOTA близько −150. Правила виклику D1 і D3--D6 (з LK на DanceTrack) не
-досягли своїх порогів на розробці (відносна перевага 5\% HOTA над кроком
-16 при 1 виклику на 16 кадрів або HOTA не нижча за крок 8 при 1 на 12);
-D7 досяг порогу на розробці з другої спроби (після семи спроб D6), але
-не довів не-гіршості щодо кроку 8 на DanceTrack val, а перевага над
-кроком 12 за приблизно тієї ж кількості викликів не показана. Переносник
-D10, який прив'язує LK-треки до дешевого детектора на кожному кадрі без
-виклику, утримав HOTA в межах одного пункту від LK з кроком 8 на
-SportsMOT val, роблячи близько двох третин дорогих викликів (єдина
-спроба; MOTA і DetA гірші), і ті самі пороги не-гіршості та перемикань
-ідентичності знову пройдено на нових даних з іншого домену, DanceTrack
-train2 (один заздалегідь зафіксований прогін), але дешевий детектор
-працює майже на кожному кадрі; дешевший варіант не втримав якість, а на
-DanceTrack val D10 не показав вищої HOTA, ніж LK з кроком 4, витрачаючи
-більше часу детекторів. За наскрізним вимірюванням часу на кадрах
-DanceTrack train2 (детектор і трекер послідовно, batch 1, одна фаза,
-один прогін, одна RTX 4070 Ti, стандартні налаштування torch) D10 з
-кроком 12 не показав меншого часу на кадр, ніж LK з кроком 8: виміряно
-на 10,4 мс на кадр більше, переважно через детектори. Єдина надійна
-позитивна зміна самого LK --- маска руху фону, що покращила звичайний LK
-за однакових викликів (крок 12) на SportsMOT val (HOTA +0.63; найкраща з
-двох спроб на розробці). Код, пороги, журнал рішень і сирі результати
-відкрито.
+фіксувалися в системі контролю версій до запуску кандидата на даних
+порогу, налаштування підбиралися лише на наборі для розробки, а кожен
+поріг на відкладених даних оцінювався один раз і незалежно
+перераховувався. Дев'ять питань дійшли до порогу (вісім --- на
+відкладених даних), шість закрилися на порогах розробки. Детектор не
+фільтрує хибні спрацьовування класу «людина», тож на SportsMOT усі
+варіанти працюють за HOTA близько 30 і MOTA близько −150. Правила
+виклику D1 і D3--D6 (з LK на DanceTrack) не досягли своїх порогів на
+розробці (відносна перевага 5\% HOTA над кроком 16 при 1 виклику на 16
+кадрів або HOTA не нижча за крок 8 при 1 на 12); D7 досяг порогу на
+розробці з другої спроби (після семи спроб D6), але не довів не-гіршості
+щодо кроку 8 на DanceTrack val, а перевага над кроком 12 за приблизно
+тієї ж кількості викликів не показана. Переносник D10, який прив'язує
+LK-треки до дешевого детектора на кожному кадрі без виклику, утримав
+HOTA в межах одного пункту від LK з кроком 8 на SportsMOT val, роблячи
+близько двох третин дорогих викликів (єдина спроба; MOTA і DetA гірші),
+і ті самі пороги не-гіршості та перемикань ідентичності знову пройдено
+на нових даних з іншого домену, DanceTrack train2 (один заздалегідь
+зафіксований прогін), але дешевий детектор працює майже на кожному
+кадрі; дешевший варіант не втримав якість, а на DanceTrack val D10 не
+показав вищої HOTA, ніж LK з кроком 4, витрачаючи більше часу
+детекторів. За наскрізним вимірюванням часу на кадрах DanceTrack train2
+(детектор і трекер послідовно, batch 1, одна фаза, один прогін, одна RTX
+4070 Ti, стандартні налаштування torch) D10 з кроком 12 не показав
+меншого часу на кадр, ніж LK з кроком 8: виміряно на 10,4 мс на кадр
+більше, переважно через детектори. Єдина надійна позитивна зміна самого
+LK --- маска руху фону, що покращила звичайний LK за однакових викликів
+(крок 12) на SportsMOT val (HOTA +0.63; найкраща з двох спроб на
+розробці). Код, пороги, журнал рішень і сирі результати відкрито.
 
 \textbf{Keywords:} multi-object tracking; adaptive detection; detection
 scheduling; optical flow; negative results; pre-registration; HOTA.
@@ -183,15 +184,16 @@ This report collects fifteen research questions on these two levers,
 asked in sequence on public multi-object tracking (MOT) benchmarks. Its
 value lies less in any single method than in how the answers were
 obtained and in the fact that most of them are negative. Each question
-had its acceptance bars written into version control before the data
-that would test them existed; settings were tuned only on a separate
-development split; each held-out bar was evaluated once, with the value
-recomputed by an agent that saw only the metric definition and the raw
-files; every gate evaluation was read by an adversarial critic; and
-texts stating results were audited claim by claim against their sources.
-Under these rules several results that would usually be reported as wins
-became ``passed, but inside the noise'', and one cost comparison was
-withdrawn because its two timings did not measure the same work.
+had its acceptance bars written into version control before the
+candidate ran on the data that would test it; settings were tuned only
+on a separate development split; each held-out bar was evaluated once,
+with the value recomputed by an agent that saw only the metric
+definition and the raw files; every gate evaluation was read by an
+adversarial critic; and texts stating results were audited claim by
+claim against their sources. Under these rules several results that
+would usually be reported as wins became ``passed, but inside the
+noise'', and one cost comparison was withdrawn because its two timings
+did not measure the same work.
 
 The results hold for one operating regime, which the reader should keep
 in mind throughout: an off-the-shelf COCO-person detector without score
@@ -308,15 +310,17 @@ phases, then over sequences.
 Each research question is a \emph{Goal} with a fixed number of allowed
 directions. Each direction is written as a design note and approved
 before any run. Each gate is a single number with a threshold, written
-as a file and committed to git before the data it gates exists; a gate
-file cannot be edited afterwards, and a gate that cannot be evaluated as
-written can only be withdrawn by the author's recorded decision before
-any of its data exists (one gate was). Within a direction, settings are
-iterated only on a development (dev) split, under an attempt budget and
-a pin rule; the first attempt that meets the pin rule is pinned by a
-recorded decision, and only then is the held-out gate data run, once. A
-direction that spends its budget without meeting the pin rule closes
-negative and its gates stay without a result.
+as a file and committed to git before its candidate arm runs on the gate
+data (the reference arm can come from an earlier run: in G-0017, for
+example, the LK stride 8 results were committed three days before the
+gate); a gate file cannot be edited afterwards, and a gate that cannot
+be evaluated as written can only be withdrawn by the author's recorded
+decision before any of its data exists (one gate was). Within a
+direction, settings are iterated only on a development (dev) split,
+under an attempt budget and a pin rule; the first attempt that meets the
+pin rule is pinned by a recorded decision, and only then is the held-out
+gate data run, once. A direction that spends its budget without meeting
+the pin rule closes negative and its gates stay without a result.
 
 The evaluating agent recomputes each gate value from the committed raw
 file; a separate agent, given only the metric text and the raw file,

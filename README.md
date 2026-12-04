@@ -80,7 +80,8 @@ Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research
 - Each question is a Goal note (`research/goal-*.md`); each attempt to
   answer it is a direction with a design note (`research/designs/`).
 - Each acceptance gate is a TOML file in `research/gates/`, committed to git
-  before the data it gates existed. Evaluated gates carry a `[result]`
+  before its candidate arm ran on the gate data (a reference arm could
+  come from an earlier run, e.g. LK stride 8 in G-0017). Evaluated gates carry a `[result]`
   table with the value, the command that recomputes it from a committed raw
   file, and a blind recomputation written by a separate agent.
 - Settings were iterated only on development splits, under attempt budgets

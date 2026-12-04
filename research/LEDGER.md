@@ -2822,3 +2822,17 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A reader may take every arm of every gate as produced after the gate.
 - Evidence: research/LEDGER.md (2026-12-04 · Ruling · claim-audit: paper/arxiv_metadata.md — blocking); `git log --diff-filter=A --format='%ci' -- research/gates/G-0017.toml results/d7_val_gate.csv`
 - Source: claim-audit of paper/arxiv_metadata.md, 2026-12-04.
+
+## 2026-12-04 · Ruling · Narrow "gates committed before their data existed" in the report and READMEs
+- Decision: The owner chose to narrow the wording named in 2026-12-04 · Parked-finding · Report and README wording "gates committed before their data existed" is too broad for G-0017. paper/paper.md (English and Ukrainian abstracts, introduction, §3.2) and both READMEs now say a gate was committed before its candidate arm ran on the gate data, and that a reference arm could come from an earlier run (example: LK stride 8 in G-0017). The arXiv abstract (paper/arxiv_metadata.md) already uses the candidate-arm wording and is unchanged.
+- Why: Owner, verbatim: "так звужуй". Gate files that name a results file committed before the gate: G-0016, G-0017, G-0020 to G-0028, G-0035 to G-0044, so the narrowing is stated generally, with G-0017 as the example.
+- Cost if wrong: The report understates the protocol for gates whose arms all ran after the gate; no number changes.
+- Evidence: paper/paper.g0017.diff; paper/readme.g0017.diff; `for g in research/gates/G-*.toml; ...` (gate commit date against first commit of each results/*.csv the gate names)
+- Source: owner, 2026-12-04.
+
+## 2026-12-04 · Ruling · claim-audit: paper/paper.md, README.md, README.uk.md (G-0017 wording re-audit) — clear
+- Decision: Verdict line: "Verdict: clear". Scope: paper/paper.g0017.diff and paper/readme.g0017.diff. Previous finding (2026-12-04 · Parked-finding · Report and README wording "gates committed before their data existed" is too broad for G-0017) "resolved". No ORPHAN, no TOO BROAD.
+- Why: Auditor, quoted: "G-0016, G-0017, G-0020 to G-0028: the only earlier-committed file is the LK stride 8 reference (d7_val_gate.csv, d10_val_lk.csv, 2026-11-06 / 2026-11-12), never the candidate." Note from the auditor, outside the diff: "G-0001 to G-0014: the result files have no first-commit time in git (git log finds none), so the git history cannot show gate-before-data for them."
+- Cost if wrong: None for the record.
+- Evidence: paper/paper.g0017.diff; paper/readme.g0017.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-04.
