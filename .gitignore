@@ -6,3 +6,6 @@ runs/
 __pycache__/
 .superpowers/
 third_party/TrackEval/error_log.txt
+paper/arxiv/main.pdf
+paper/arxiv/main.log
+paper/arxiv/main.aux

@@ -2794,3 +2794,31 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: track_ms of every arm includes this small overhead.
 - Evidence: sdb/e2e_time.py; results/d21_e2e_time.csv
 - Source: plan docs/superpowers/plans/2026-12-03-d21-end-to-end-time.md, SDD ledger line "Ruling: Minor 1 (resume does not refuse changed inputs) fixed in Task 2 (refuse when previous meta's sha256s, limit or kept rows' frames differ) — cheap, prevents mixing smoke rows into the gate file — none. Minor 3 (timing dict on LK arms) kept: both gated arms carry it, output unchanged — a small equal overhead in track_ms."
+
+## 2026-12-04 · Ruling · claim-audit: paper/arxiv_metadata.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, first audit). No ORPHAN. TOO BROAD: (1) "gates committed before their data existed" (G-0017 reused LK stride 8 val rows made before the gate); (2) causal "so" for the SportsMOT false-positive regime; (3) trigger sentence lacked six rules tried, 1 in 12, best of 2 after 7, stride 12 condition (Ruling 2026-11-07); (4) D10 "within one point" misreads non-inferiority, MOTA/DetA and the Goal 14 comparator timing missing; (5) G-0045 clause lacked cached detector times and third use (Ruling 2026-12-01); (6) G-0049 clause lacked "one process" and "under WSL2"; (7) mask sentence lacked stride 12 and second use.
+- Why: Auditor, quoted: "G-0017 (committed 2026-11-09) uses results/d7_val_gate.csv as its LK stride 8 arm, and that file was committed on 2026-11-06."
+- Cost if wrong: None for the record; the abstract was rewritten (paper/arxiv_metadata.reaudit1.diff).
+- Evidence: paper/arxiv_metadata.md; paper/arxiv_metadata.reaudit1.diff
+- Source: claim-audit, fresh subagent (opus), 2026-12-04.
+
+## 2026-12-04 · Ruling · claim-audit: paper/arxiv_metadata.md (re-audit 1) — blocking
+- Decision: Verdict line: "Verdict: blocking". All seven previous findings "RESOLVED". New TOO BROAD: the DanceTrack val clause kept "third use" but dropped "single pre-fixed run / best of 1" required by Ruling 2026-12-01 "D19 results critique: claims only with the critic's conditions".
+- Why: Auditor, quoted: "That is a minor scope omission on a negative result, but the rule is mechanical."
+- Cost if wrong: None for the record; fixed (paper/arxiv_metadata.reaudit2.diff; the closing sentence on released code was dropped to stay under 1920 characters).
+- Evidence: paper/arxiv_metadata.reaudit2.diff
+- Source: claim-audit, fresh subagent (opus), 2026-12-04.
+
+## 2026-12-04 · Ruling · claim-audit: paper/arxiv_metadata.md (re-audit 2) — clear
+- Decision: Verdict line: "Verdict: clear". Previous finding resolved; abstract 1873 characters (limit 1920).
+- Why: Auditor, quoted: "A single pre-fixed run is therefore best of 1, with N stated."
+- Cost if wrong: None for the record.
+- Evidence: paper/arxiv_metadata.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-04.
+
+## 2026-12-04 · Parked-finding · Report and README wording "gates committed before their data existed" is too broad for G-0017
+- Decision: The arXiv abstract audit found that G-0017's LK stride 8 arm (results/d7_val_gate.csv, 2026-11-06) predates the gate (2026-11-09); the candidate arm D9 ran after the gate. paper/paper.md (abstract, §3.2) and the READMEs still say gates were committed before the data they gate existed. Not changed yet; waits for the owner's decision.
+- Why: Found outside the report's own audits; the report's earlier audits passed this sentence.
+- Cost if wrong: A reader may take every arm of every gate as produced after the gate.
+- Evidence: research/LEDGER.md (2026-12-04 · Ruling · claim-audit: paper/arxiv_metadata.md — blocking); `git log --diff-filter=A --format='%ci' -- research/gates/G-0017.toml results/d7_val_gate.csv`
+- Source: claim-audit of paper/arxiv_metadata.md, 2026-12-04.
