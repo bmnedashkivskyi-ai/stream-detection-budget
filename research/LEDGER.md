@@ -2787,3 +2787,10 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: paper/paper.md; README.md; README.uk.md; paper/goal15.reaudit1.diff
 - Source: claim-audit, fresh subagent (sonnet), 2026-12-04.
+
+## 2026-12-04 · Ruling · D21 harness: timing dict on every arm kept (promoted from the D21 plan ledger)
+- Decision: The tracker stage passes a timing dict to run_sequence on every arm (LK arms included), as the harness was built; it adds a small per-frame bookkeeping cost inside track_ms and does not change the tracker output.
+- Why: Both gated arms carry it, so it does not favour either; the Task 1 review rated it Minor.
+- Cost if wrong: track_ms of every arm includes this small overhead.
+- Evidence: sdb/e2e_time.py; results/d21_e2e_time.csv
+- Source: plan docs/superpowers/plans/2026-12-03-d21-end-to-end-time.md, SDD ledger line "Ruling: Minor 1 (resume does not refuse changed inputs) fixed in Task 2 (refuse when previous meta's sha256s, limit or kept rows' frames differ) — cheap, prevents mixing smoke rows into the gate file — none. Minor 3 (timing dict on LK arms) kept: both gated arms carry it, output unchanged — a small equal overhead in track_ms."
