@@ -2,6 +2,8 @@
 
 **English** | [Українська](README.uk.md)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
+
 How often does a video stream need the expensive detector when a cheap
 tracker carries objects between detections? This repository holds fifteen
 research questions on it, eight tested on held-out data and one timed end
@@ -156,3 +158,5 @@ zoo and the NanoTrack repository (sources and checksums in
 
 Code: MIT (`LICENSE`). Texts, documentation and result tables: CC BY 4.0
 (`LICENSE-TEXTS.md`). Citation metadata: `CITATION.cff`.
+Archived on Zenodo: DOI [10.5281/zenodo.24841574](https://doi.org/10.5281/zenodo.24841574)
+(all versions; v1.0 is 10.5281/zenodo.24841575).

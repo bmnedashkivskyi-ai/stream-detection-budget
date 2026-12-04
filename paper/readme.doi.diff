@@ -1,0 +1,38 @@
+diff --git a/README.md b/README.md
+index 2be9d03..c1da39c 100644
+--- a/README.md
++++ b/README.md
+@@ -2,6 +2,8 @@
+ 
+ **English** | [Українська](README.uk.md)
+ 
++[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
++
+ How often does a video stream need the expensive detector when a cheap
+ tracker carries objects between detections? This repository holds fifteen
+ research questions on it, eight tested on held-out data and one timed end
+@@ -140,3 +142,5 @@ zoo and the NanoTrack repository (sources and checksums in
+ 
+ Code: MIT (`LICENSE`). Texts, documentation and result tables: CC BY 4.0
+ (`LICENSE-TEXTS.md`). Citation metadata: `CITATION.cff`.
++Archived on Zenodo: DOI [10.5281/zenodo.24841574](https://doi.org/10.5281/zenodo.24841574)
++(all versions; v1.0 is 10.5281/zenodo.24841575).
+diff --git a/README.uk.md b/README.uk.md
+index 36df52d..1ec1dd3 100644
+--- a/README.uk.md
++++ b/README.uk.md
+@@ -2,6 +2,8 @@
+ 
+ [English](README.md) | **Українська**
+ 
++[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
++
+ Як часто відеопотоку потрібен дорогий детектор, якщо між детекціями об'єкти
+ переносить дешевий трекер? Цей репозиторій містить п'ятнадцять дослідницьких
+ питань на цю тему, вісім із яких перевірено на відкладених даних, а одне —
+@@ -150,3 +152,5 @@ torchvision, зоопарку моделей OpenCV і репозиторію Na
+ 
+ Код: MIT (`LICENSE`). Тексти, документація і таблиці результатів: CC BY 4.0
+ (`LICENSE-TEXTS.md`). Метадані для цитування: `CITATION.cff`.
++Архів на Zenodo: DOI [10.5281/zenodo.24841574](https://doi.org/10.5281/zenodo.24841574)
++(усі версії; v1.0 — 10.5281/zenodo.24841575).

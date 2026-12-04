@@ -6,6 +6,14 @@ authors:
     given-names: Bogdan
 version: "1.0"
 date-released: 2026-12-04
+doi: 10.5281/zenodo.24841574
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24841574
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: 10.5281/zenodo.24841575
+    description: "Version 1.0"
 license: MIT
 repository-code: "https://github.com/bmnedashkivskyi-ai/stream-detection-budget"
 type: software
