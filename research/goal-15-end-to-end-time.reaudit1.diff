@@ -1,0 +1,30 @@
+--- a/research/goal-15-end-to-end-time.md
++++ b/research/goal-15-end-to-end-time.md
+@@ -1,14 +1,15 @@
+ # Goal Note: End-to-end time per frame of D10 at stride 12 vs LK at stride 8 (live pipeline, DanceTrack train2 frames)
+ 
+-Date: 2026-12-03 · Status: open
++Date: 2026-12-03 · Status: draft until committed with its `Goal-opened` entry
+ 
+ Commit this note and record a `Goal-opened` Ledger entry before the
+ first direction under it (spec §4.6, ADR-0006). The numbers below are
+ fixed at commit time; changing them is a human Ruling in the Ledger.
+ 
+ ## Question
+-Every cost statement so far comes from detector timings cached in separate
+-cache runs, without the CPU work of the carriers. Does the D10 carrier
++Every cost statement so far counts cached detector time only, from separate
++cache runs; the LK-step flow_ms in the timing files is not part of any
++reported cost. Does the D10 carrier
+ (configs/d10_attempt01.json) at a fixed stride of 12 take less wall-clock
+ time per frame than the LK tracker at a fixed stride of 8, when the whole
+ pipeline runs live in one process: frame decode, the torchvision Faster
+@@ -18,7 +19,7 @@
+ are the ones of Goals 07 and 14; nothing is tuned.
+ 
+ ## What counts as an answer
+-- Positive: the pre-committed gate passes: per DanceTrack train2 sequence
++- Positive: the gate, to be committed before any timing run, passes: per DanceTrack train2 sequence
+   (20), end-to-end ms per frame of D10 minus that of LK stride 8; upper
+   bound of the paired bootstrap 95% CI of the mean difference < 0.
+ - Negative: it fails. Scope: this machine (RTX 4070 Ti, WSL2), batch 1,

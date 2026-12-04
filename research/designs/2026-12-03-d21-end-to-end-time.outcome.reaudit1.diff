@@ -1,0 +1,13 @@
+--- a/research/designs/2026-12-03-d21-end-to-end-time.outcome.md
++++ b/research/designs/2026-12-03-d21-end-to-end-time.outcome.md
+@@ -22,8 +22,8 @@
+ - The harness stops with a non-zero exit and writes no row for a
+   sequence whose checks fail (tracker output of every gated repeat
+   byte-identical to the D20 phase-0 files, live boxes within 0.01 px and
+-  1e-4 of the caches, calls and light frames as scheduled); the run exited
+-  0 with all 180 rows.
++  1e-4 of the caches, calls and light frames as scheduled); the run wrote
++  all 180 rows.
+ 
+ ## Gate result
+ 

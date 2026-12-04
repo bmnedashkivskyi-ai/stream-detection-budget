@@ -1668,3 +1668,108 @@ def test_d20_modes_cli_value_last_full_precision(tmp_path):
         bad = subprocess.run([sys.executable, "-m", "sdb.gate_stats", mode, str(cand)],
                              capture_output=True, text=True, cwd=Path(__file__).resolve().parents[1])
         assert bad.returncode != 0
+
+
+# ---- D21: G-0049 (one CSV of sdb.e2e_time; per seq median of 3 repeats, d10_s12 - lk_s8; upper 97.5) ----
+
+from sdb.gate_stats import D21_SEQS, SEED_D21
+
+D21_FIELDS = ["seq", "arm", "repeat", "frames", "calls", "light_frames", "decode_ms", "det_ms",
+              "track_ms", "e2e_ms_per_frame"]
+
+
+def _d21_vals(seqs, seed=61):
+    rng = np.random.default_rng(seed)
+    return {q: {"d10_s12": list(rng.normal(20.0, 3.0, 3)), "lk_s8": list(rng.normal(19.0, 3.0, 3))}
+            for q in seqs}
+
+
+def _d21_rows(vals, extra=True, skip=None, add=None):
+    rows = []
+    for q, arms in vals.items():
+        for r in (1, 2, 3):
+            for arm in (("d10_s12", "lk_s8") if r % 2 else ("lk_s8", "d10_s12")):
+                if skip == (q, arm, r):
+                    continue
+                rows.append(dict(seq=q, arm=arm, repeat=r, frames=100, calls=9, light_frames=91,
+                                 decode_ms=1.0, det_ms=2.0, track_ms=3.0,
+                                 e2e_ms_per_frame=repr(float(arms[arm][r - 1]))))
+        if extra:
+            for i, arm in enumerate(("lk_s4", "lk_s12", "lk_s1")):
+                rows.append(dict(seq=q, arm=arm, repeat=1, frames=100, calls=1, light_frames=0,
+                                 decode_ms=1.0, det_ms=2.0, track_ms=3.0, e2e_ms_per_frame=repr(7.0 + i)))
+    if add is not None:
+        rows.append(add)
+    return rows
+
+
+def _d21_write(path, rows):
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=D21_FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+    return path
+
+
+def test_d21_constants_match_gate_text():
+    import re
+    import tomllib
+    g = tomllib.loads((Path(__file__).resolve().parents[1] / "research/gates/G-0049.toml").read_text())
+    names = re.findall(r"dancetrack\d{4}", g["metric"])
+    assert D21_SEQS == sorted(set(names)) and len(D21_SEQS) == 20 and SEED_D21 == 20261203
+    assert "default_rng(20261203)" in g["metric"] and "97.5" in g["metric"]
+
+
+def test_g0049_equals_direct_numpy(tmp_path):
+    v = _d21_vals(D21_SEQS)
+    p = _d21_write(tmp_path / "d21.csv", _d21_rows(v))
+    d = np.array([np.median(v[q]["d10_s12"]) - np.median(v[q]["lk_s8"]) for q in sorted(v)])
+    idx = np.random.default_rng(20261203).integers(0, 20, size=(10000, 20))
+    want = float(np.percentile(d[idx].mean(axis=1), 97.5))
+    assert compute("G-0049", [p]) == [want]
+
+
+def test_g0049_ignores_extra_arms(tmp_path):
+    v = _d21_vals(D21_SEQS)
+    ref = compute("G-0049", [_d21_write(tmp_path / "a.csv", _d21_rows(v))])
+    assert compute("G-0049", [_d21_write(tmp_path / "b.csv", _d21_rows(v, extra=False))]) == ref
+    odd = dict(seq="dancetrack0100", arm="lk_s4", repeat=1, frames=1, calls=1, light_frames=0,
+               decode_ms=0.0, det_ms=0.0, track_ms=0.0, e2e_ms_per_frame="1e12")
+    assert compute("G-0049", [_d21_write(tmp_path / "c.csv", _d21_rows(v, add=odd))]) == ref
+
+
+def test_g0049_sentinels(tmp_path):
+    v = _d21_vals(D21_SEQS)
+    good = compute("G-0049", [_d21_write(tmp_path / "g.csv", _d21_rows(v))])
+    assert good != [1e9]
+    bad = lambda name, rows: compute("G-0049", [_d21_write(tmp_path / name, rows)])  # noqa: E731
+    assert bad("s19.csv", _d21_rows(_d21_vals(D21_SEQS[:19]))) == [1e9]
+    assert bad("s21.csv", _d21_rows(_d21_vals(D21_SEQS + ["dancetrack0100"]))) == [1e9]
+    assert bad("other.csv", _d21_rows(_d21_vals(D21_SEQS[:19] + ["dancetrack0100"]))) == [1e9]
+    for arm in ("d10_s12", "lk_s8"):   # 2 repeats of a gated arm
+        assert bad(f"r2_{arm}.csv", _d21_rows(v, skip=(D21_SEQS[4], arm, 3))) == [1e9]
+        four = dict(seq=D21_SEQS[4], arm=arm, repeat=4, frames=100, calls=9, light_frames=0,
+                    decode_ms=1.0, det_ms=2.0, track_ms=3.0, e2e_ms_per_frame="20.0")
+        assert bad(f"r4_{arm}.csv", _d21_rows(v, add=four)) == [1e9]
+        dup = dict(four, repeat=1)   # 4 rows, repeat 1 twice
+        assert bad(f"dup_{arm}.csv", _d21_rows(v, add=dup)) == [1e9]
+        dup2 = dict(four, repeat=2)  # 3 rows but repeats 1, 2, 2
+        assert bad(f"dup2_{arm}.csv", _d21_rows(v, skip=(D21_SEQS[4], arm, 3), add=dup2)) == [1e9]
+    nan = dict(seq=D21_SEQS[0], arm="lk_s8", repeat=3, frames=100, calls=9, light_frames=0,
+               decode_ms=1.0, det_ms=2.0, track_ms=3.0, e2e_ms_per_frame="nan")
+    assert bad("nan.csv", _d21_rows(v, skip=(D21_SEQS[0], "lk_s8", 3), add=nan)) == [1e9]
+    assert compute("G-0049", [tmp_path / "missing.csv"]) == [1e9]
+    (tmp_path / "hdr.csv").write_text("seq,arm,repeat\n")
+    assert compute("G-0049", [tmp_path / "hdr.csv"]) == [1e9]
+
+
+def test_g0049_cli_value_last_full_precision(tmp_path):
+    p = _d21_write(tmp_path / "d21.csv", _d21_rows(_d21_vals(D21_SEQS)))
+    root = Path(__file__).resolve().parents[1]
+    r = subprocess.run([sys.executable, "-m", "sdb.gate_stats", "G-0049", str(p)],
+                       capture_output=True, text=True, cwd=root)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.strip().splitlines()[-1] == repr(compute("G-0049", [p])[0])
+    two = subprocess.run([sys.executable, "-m", "sdb.gate_stats", "G-0049", str(p), str(p)],
+                         capture_output=True, text=True, cwd=root)
+    assert two.returncode != 0

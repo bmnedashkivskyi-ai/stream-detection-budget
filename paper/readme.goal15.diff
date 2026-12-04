@@ -1,0 +1,109 @@
+diff --git a/CITATION.cff b/CITATION.cff
+index 68bffca..a69ac53 100644
+--- a/CITATION.cff
++++ b/CITATION.cff
+@@ -1,6 +1,6 @@
+ cff-version: 1.2.0
+ message: "If you use this work, please cite it as below."
+-title: "Detector Calls and Box Carriers in Video Multi-Object Tracking: Fourteen Research Questions with Pre-committed Gates, Mostly Negative"
++title: "Detector Calls and Box Carriers in Video Multi-Object Tracking: Fifteen Research Questions with Pre-committed Gates, Mostly Negative"
+ authors:
+   - family-names: Nedashkivskyi
+     given-names: Bogdan
+diff --git a/README.md b/README.md
+index b1ea887..6619f05 100644
+--- a/README.md
++++ b/README.md
+@@ -3,14 +3,14 @@
+ **English** | [Українська](README.uk.md)
+ 
+ How often does a video stream need the expensive detector when a cheap
+-tracker carries objects between detections? This repository holds fourteen
+-research questions on it, eight tested on held-out data under gates
+-committed in advance on public multi-object tracking
++tracker carries objects between detections? This repository holds fifteen
++research questions on it, eight tested on held-out data and one timed end
++to end under gates committed in advance on public multi-object tracking
+ benchmarks, their code, every acceptance gate, the decision ledger and the
+ per-sequence results.
+ 
+ Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
+-in Video Multi-Object Tracking: Fourteen Research Questions with
++in Video Multi-Object Tracking: Fifteen Research Questions with
+ Pre-committed Gates, Mostly Negative").
+ 
+ ## Findings
+@@ -57,13 +57,23 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
+   configuration had lower HOTA than LK at stride 4 on DanceTrack val (Goal
+   13), and Goal 14 used the stride-8 comparator after that was known. No
+   cost claim is made: D10 runs the light detector on about 92% of frames.
++- **End-to-end time (Goal 15).** Timed live on the frames of the same 20
++  DanceTrack train2 sequences (detector stage, then the whole tracker,
++  serially; batch 1, phase 0, one run, one RTX 4070 Ti, torch default detector
++  settings), D10 at stride 12
++  did not show less time per frame than LK at stride 8 (G-0049 failed, CI
++  upper bound 10.758 ms). In this setup it took 10.395 ms per frame more on
++  average, more on all 20 sequences, mostly detector time; the tracker
++  stage (which also decodes every frame again on the CPU) took about 10 ms
++  per frame in every arm. Pipelined or batched deployment was not tested.
+ 
+ Summaries, each claim-audited:
+ [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
+ [`research/summary-2026-11-07-goal-05.md`](research/summary-2026-11-07-goal-05.md),
+ [`research/summary-2026-12-01-goals-06-12.md`](research/summary-2026-12-01-goals-06-12.md),
+ [`research/summary-2026-12-01-goal-13.md`](research/summary-2026-12-01-goal-13.md);
+-Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](research/designs/2026-12-02-d20-replication-train2.outcome.md).
++Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](research/designs/2026-12-02-d20-replication-train2.outcome.md);
++Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md).
+ 
+ ## How the results were obtained
+ 
+diff --git a/README.uk.md b/README.uk.md
+index 695e7d4..1fc9af6 100644
+--- a/README.uk.md
++++ b/README.uk.md
+@@ -3,14 +3,14 @@
+ [English](README.md) | **Українська**
+ 
+ Як часто відеопотоку потрібен дорогий детектор, якщо між детекціями об'єкти
+-переносить дешевий трекер? Цей репозиторій містить чотирнадцять дослідницьких
+-питань на цю тему, вісім із яких перевірено на відкладених даних за гейтами,
+-зафіксованими заздалегідь, на публічних бенчмарках трекінгу багатьох
++переносить дешевий трекер? Цей репозиторій містить п'ятнадцять дослідницьких
++питань на цю тему, вісім із яких перевірено на відкладених даних, а одне —
++наскрізним вимірюванням часу, за гейтами, зафіксованими заздалегідь, на публічних бенчмарках трекінгу багатьох
+ об'єктів; а також їхній код, усі гейти прийняття, журнал рішень і
+ результати по кожній послідовності.
+ 
+ Звіт: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
+-in Video Multi-Object Tracking: Fourteen Research Questions with
++in Video Multi-Object Tracking: Fifteen Research Questions with
+ Pre-committed Gates, Mostly Negative"; англійською, з анотацією
+ українською).
+ 
+@@ -62,13 +62,24 @@ HOTA (TrackEval) як основна метрика і названі набор
+   обрав порівняння з кроком 8 уже після того, як це стало відомо.
+   Твердження про вартість не робиться: D10 запускає легкий детектор
+   приблизно на 92% кадрів.
++- **Наскрізний час (Goal 15).** За вимірюванням наживо на кадрах тих самих
++  20 послідовностей DanceTrack train2 (спершу етап детектора, потім увесь
++  трекер, послідовно; batch 1, фаза 0, один прогін, одна RTX 4070 Ti, стандартні налаштування
++  torch) D10
++  з кроком 12 не показав меншого часу на кадр, ніж LK з кроком 8 (G-0049 не
++  пройдено, верхня межа CI 10,758 мс). У цій установці він витрачав у
++  середньому на 10,395 мс на кадр більше, більше на всіх 20 послідовностях,
++  переважно через детектори; етап трекера (який ще раз декодує кожен кадр
++  на CPU) займав близько 10 мс на кадр у кожному варіанті. Конвеєрне або
++  пакетне розгортання не перевірялося.
+ 
+ Підсумки, кожен пройшов аудит тверджень (англійською):
+ [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
+ [`research/summary-2026-11-07-goal-05.md`](research/summary-2026-11-07-goal-05.md),
+ [`research/summary-2026-12-01-goals-06-12.md`](research/summary-2026-12-01-goals-06-12.md),
+ [`research/summary-2026-12-01-goal-13.md`](research/summary-2026-12-01-goal-13.md);
+-Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](research/designs/2026-12-02-d20-replication-train2.outcome.md).
++Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](research/designs/2026-12-02-d20-replication-train2.outcome.md);
++Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md).
+ 
+ ## Як отримано результати
+ 

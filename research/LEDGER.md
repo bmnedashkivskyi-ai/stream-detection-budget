@@ -2613,3 +2613,177 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: paper/paper.goal14.diff; paper/paper.md; README.md; README.uk.md; paper/table_levels.csv
 - Source: claim-audit scoped re-audit, fresh subagent (opus), 2026-12-02; owner chose "Оновити і опублікувати (Recommended)".
+
+## 2026-12-03 · Ruling · Correction to 2026-11-05 · Ruling · Dev attempts as base CSV plus per-attempt trigger CSV; validity check on every result CSV (promoted from plan workspace)
+- Decision: That entry says results/d1_dev_base.csv was "run once". It was run twice: runs/d1_dev/check/d1_dev_base_A.csv (written 2026-11-05 11:49) and d1_dev_base_B.csv (11:58), both at commit 1ae9874, are byte-identical to each other and to the committed results/d1_dev_base.csv (sha256 c3bf577eac779d869c34707a14aa4b5bf4625d535da3a9edd28c57e4ac29d9d1 for all three). The D1 outcome note's "Each run was computed twice" stands. Only the CSVs were compared now; the A and B tracker directories (runs/d1_dev/base_A, base_B) exist but were not compared in this check.
+- Why: A claim-audit of README.uk.md on 2026-12-02 noted the conflict between that Ledger line and the D1 outcome note.
+- Cost if wrong: None for any gate or result; D1 closed on dev with no gate evaluated.
+- Evidence: results/d1_dev_base.csv; runs/d1_dev/check/d1_dev_base_A.csv, d1_dev_base_B.csv (gitignored; checksums above)
+- Source: check by the Orchestrator, 2026-12-03 (`sha256sum results/d1_dev_base.csv runs/d1_dev/check/d1_dev_base_A.csv runs/d1_dev/check/d1_dev_base_B.csv`).
+
+## 2026-12-03 · Ruling · Goal 15: end-to-end time per frame, D10 at stride 12 vs LK at stride 8, live pipeline on DanceTrack train2 frames
+- Decision: Open Goal 15 (research/goal-15-end-to-end-time.md): one gate on DanceTrack train2 frames (20 sequences, no labels): per sequence, end-to-end ms per frame of D10 (configs/d10_attempt01.json) at stride 12 minus LK at stride 8, live in one process (frame decode, expensive detector on call frames, light detector on D10's other frames, tracker); paired bootstrap 95% CI upper bound of the mean difference < 0. LK at strides 4 and 12 and every-frame detection timed the same way, reported, not gated. K = 1, M = 3, no algorithm tuning, a harness check on 2 DanceTrack train1 dev sequences allowed, calendar to 2026-12-08.
+- Why: Owner chose "D10 s12 vs LK s8, час (Recommended)" and "K = 1, до 2026-12-08 (Recommended)", after being told that every cost statement so far uses cached detector time from separate cache runs and that the cached times on train2 favour LK at stride 8.
+- Cost if wrong: The answer is about this machine, batch 1 and phase 0 only; a fail does not say whether a batched or pipelined deployment favours either arm.
+- Evidence: research/goal-15-end-to-end-time.md
+- Source: conversation 2026-12-03 (AskUserQuestion).
+
+## 2026-12-03 · Ruling · claim-audit: research/goal-15-end-to-end-time.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact). Findings: BLOCKING "Status: open" and "pre-committed gate" stated while the note was uncommitted with no Goal-opened entry; TOO BROAD/PREMATURE "Positive: the pre-committed gate passes"; TOO BROAD "Every cost statement so far comes from detector timings cached in separate cache runs, without the CPU work of the carriers." No ORPHAN.
+- Why: Auditor, quoted: "results/d20_train2_d10.csv.timing.json (and other tracked *.timing.json) hold flow_ms (LK step CPU time) for D10, and the note's own line 42-43 says so."
+- Cost if wrong: None for the record; the note was fixed (research/goal-15-end-to-end-time.reaudit1.diff).
+- Evidence: research/goal-15-end-to-end-time.md; research/goal-15-end-to-end-time.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-03.
+
+## 2026-12-03 · Ruling · claim-audit: research/goal-15-end-to-end-time.md — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit of research/goal-15-end-to-end-time.reaudit1.diff and the three blocking findings, each "resolved"). No ORPHAN, no TOO BROAD.
+- Why: Auditor, quoted: "The note makes no pass or fail statement about a gate with no `[result]`."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-15-end-to-end-time.md; research/goal-15-end-to-end-time.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-03.
+
+## 2026-12-03 · Goal-opened · End-to-end time per frame of D10 at stride 12 vs LK at stride 8 (live pipeline, DanceTrack train2 frames)
+- Decision: Goal 15 opened (research/goal-15-end-to-end-time.md): K = 1, M = 3, no algorithm tuning, calendar to 2026-12-08; one gate on DanceTrack train2 frames: per-sequence end-to-end ms per frame D10 at stride 12 − LK at stride 8, paired bootstrap 95% CI upper bound < 0.
+- Why: Owner Ruling 2026-12-03 "Goal 15: end-to-end time per frame, D10 at stride 12 vs LK at stride 8, live pipeline on DanceTrack train2 frames"; claim audit clear.
+- Cost if wrong: As that Ruling.
+- Evidence: research/goal-15-end-to-end-time.md
+- Source: research-cycle step 1.
+
+## 2026-12-03 · Ruling · Goal 15 direction 1 (D21): live end-to-end time per frame, D10 at stride 12 vs LK at stride 8, gated on DanceTrack train2 frames
+- Decision: Approve the D21 Design Note (research/designs/2026-12-03-d21-end-to-end-time.md, OC-158..OC-164): harness sdb/e2e_time.py (detector stage live on GPU, tracker stage run_sequence on the cached dets), phase 0, gated arms 3 repeats with alternating order and per-sequence medians, report arms LK strides 4, 12 and every frame once; tracker output byte-identical to the D20 phase-0 files and live boxes within 0.01 px / 1e-4 of the cache, else no result; gate G-0049 (CI upper bound < 0, seed 20261203); harness check on 2 train1 dev sequences.
+- Why: Owner chose "Затвердити (Recommended)" after the design was summarised, including that the double decode on detector frames counts against D10.
+- Cost if wrong: Goal 15's only direction.
+- Evidence: research/designs/2026-12-03-d21-end-to-end-time.md; research/decisions-log.md
+- Source: conversation 2026-12-03 (AskUserQuestion).
+
+## 2026-12-03 · Direction-opened · D21: live end-to-end time per frame, D10 at stride 12 vs LK at stride 8 on DanceTrack train2 frames
+- Decision: Open direction 1 of Goal 15 as in its approved Design Note; no algorithm tuning; gate G-0049 on DanceTrack train2 frames.
+- Why: Owner Ruling 2026-12-03 "Goal 15 direction 1 (D21): live end-to-end time per frame, D10 at stride 12 vs LK at stride 8, gated on DanceTrack train2 frames".
+- Cost if wrong: One of K = 1 directions.
+- Evidence: research/designs/2026-12-03-d21-end-to-end-time.md
+- Source: research-cycle step 2.
+
+## 2026-12-03 · Gate-committed · G-0049 D21: paired bootstrap 95% CI upper bound of the mean per-sequence end-to-end ms per frame difference of D10 stride 12 - LK stride 8 < 0 on DanceTrack train2 frames
+- Decision: Commit G-0049 before any timing run: per train2 sequence (20), median over 3 repeats of end-to-end ms per frame of D10 at stride 12 minus that of LK at stride 8, phase 0, live; 97.5th percentile of 10,000 bootstrap means (seed 20261203) < 0.
+- Why: Owner Ruling 2026-12-03 "Goal 15: end-to-end time per frame, D10 at stride 12 vs LK at stride 8, live pipeline on DanceTrack train2 frames".
+- Cost if wrong: The only gate of Goal 15.
+- Evidence: research/gates/G-0049.toml @ de75b96d07f1 sha256:6ec072935bce4aeaa0ef9d98060f2b1ced56797a2e13dc0d1441342fc3695261
+- Source: research-gate §2, 2026-12-03.
+
+## 2026-12-03 · Ruling · D21 harness runs the detectors with torch defaults, not enable_deterministic (amends OC-160)
+- Decision: sdb/e2e_time.py no longer calls detect.enable_deterministic(); the detectors run with torch's default settings and the meta records "deterministic": false. Tolerances of check (b) (0.01 px, 1e-4) and the caches are unchanged. Gate G-0049 is not affected (its metric names no such setting).
+- Why: OC-160 said "enable_deterministic() as the cache runs", but the train1 and train2 cache runs used the scripts' default DETERMINISTIC=0 (scripts/d20_caches.sh, scripts/d10_caches.sh; the data_manifest train2 entry records no --deterministic). The first harness check (train1 dev dancetrack0006, 200 frames) stopped on check (b) with max |dbox| 0.0345 px at frame 1 in deterministic mode; with defaults the second harness check passed (a), (b) and (c) on both sequences, 18 rows. No timing value was read.
+- Cost if wrong: Times measure the default (non-deterministic cuDNN) configuration only; a deterministic deployment could be slower or faster.
+- Evidence: commit adef650; scripts/d20_caches.sh; data_manifest/README.md (DanceTrack train2 section)
+- Source: plan docs/superpowers/plans/2026-12-03-d21-end-to-end-time.md, SDD ledger line "Ruling: drop enable_deterministic from the harness (OC-160 said "as the cache runs"; the train1 and train2 cache runs used default settings, DETERMINISTIC=0) — keeps the timed detector configuration the same as the caches the tracker reference came from, and the default is the realistic deployment setting — cost if wrong: deterministic-mode timing would differ; not the question asked. Promote to Ledger."
+
+## 2026-12-03 · Gate-evaluated · G-0049 failed (D21: end-to-end ms per frame, D10 stride 12 − LK stride 8, CI upper bound 10.75822463844893, bar < 0)
+- Decision: G-0049 failed: value 10.75822463844893 (97.5th percentile of the bootstrap means of the per-sequence median end-to-end ms per frame difference D10 at stride 12 − LK at stride 8, 20 DanceTrack train2 sequences), bar < 0. The blind recompute gave 10.75822463844893.
+- Why: on_fail: "close D21 (Goal 15 direction 1) negative; document as negative result". Blind brief, quoted: "Blind recomputation of one quantity. You get only the metric definition and the raw file. Do not read anything else in research/, sdb/ (no project code at all), the Ledger, any gate file, any report or summary, and do not use any existing project code to compute the value." with the G-0049 metric text in a file and the raw file results/d21_e2e_time.csv.
+- Cost if wrong: The only gate of Goal 15.
+- Evidence: research/gates/G-0049.toml; results/d21_e2e_time.csv (sha256 3f93ceeedf560a27fb7a024e498e2225ffb97b511d0854285fa6a4cd49c8939a); research/gates/cmds/G-0049_recompute.txt, G-0049_blind.txt, G-0049_blind.py
+- Source: research-gate §3, 2026-12-03.
+
+## 2026-12-03 · Ruling · D21 results critique (G-0049) — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: G-0049 @ 531c1e0). Findings:
+  1. [noise] Gate value reproduces at 10.758; mean per-sequence difference +10.40 ms/frame, CI [10.03, 10.76], all 20 positive (min 9.32, max 12.25), least favourable pairing +8.88; one run, drift across runs not sampled; does not affect the fail — verified by running `.venv/bin/python research/diagnostics/G-0049_critique.py results/d21_e2e_time.csv`.
+  2. [best-of-n] N = 1 for the gate, arms fixed, 3 repeats with median; two dev harness checks with no timing value read; no "best of N" qualifier needed — read only.
+  3. [disjointness] Dev and gate share 0 sequences; train2 was already the gate data of G-0047/G-0048, whose results picked this pairing; a claim must not call train2 fresh data — verified by running a set intersection (output: 0 20).
+  4. [confound] Both arms time the same kinds of work; without decode the difference is +8.86 [8.64, 9.11], detector forward +8.47, tracker +0.39 [0.24, 0.58]. (b) About 10 ms/frame of track_ms is a second, CPU-side read and decode of every frame, shared with the GPU decode in a real pipeline: absolute per-arm end-to-end figures and ratios or percentages built from them must name this duplicate CPU decode, or be quoted as a difference or by component. (c) Times describe torch's default (non-deterministic) mode only — verified by running `.venv/bin/python research/diagnostics/G-0049_critique.py results/d21_e2e_time.csv`.
+  5. [scope] Tested: 20 train2 sequences, phase 0, batch 1, one process, serial stages, one RTX 4070 Ti under WSL2, one run. The fail licenses "did not show less time"; "D10 is about 10 ms/frame slower" is a measured difference in this setup, not the gate's verdict; no extension to other phases, hardware, batching or pipelined deployment, or to absolute pipeline cost; LK strides 4, 12 and every frame are descriptive (one repeat, no gate) — read only.
+  Not checked: whether checks (a)–(c) passed beyond the row count and commit message; GPU clock, thermal state and host load (not in the meta).
+- Why: Critic, quoted: "This blocks claims. About 10 ms/frame of track_ms (D10 10.81, LK8 10.42, LK s1 9.42) is a second, CPU-side read and decode of every frame." and "The verdict covers claims only. on_fail (\"close D21 negative; document as negative result\") still applies, and nothing above weakens it."
+- Cost if wrong: None for the gate; claims wait for the owner's decision.
+- Evidence: research/gates/G-0049.toml; results/d21_e2e_time.csv; research/diagnostics/G-0049_critique.py, G-0049_critique_output.txt
+- Source: results-critique, fresh subagent (opus), 2026-12-03.
+
+## 2026-12-04 · Ruling · D21 results critique: claims only with the critic's conditions
+- Decision: Claims from D21 follow all five findings of the 2026-12-03 critique: the gate verdict is stated as "did not show less time" (G-0049 failed); "D10 about 10 ms per frame slower" is a measured difference in this setup, not the gate's verdict; absolute per-arm end-to-end figures and ratios built from them name the duplicate CPU read and decode of every frame in the tracker stage, or are given as differences or by component; train2 is not called fresh data (it was G-0047/G-0048's gate data, which picked the pairing); times hold for torch's default mode, phase 0, batch 1, one process, serial stages, one RTX 4070 Ti under WSL2, one run; LK strides 4, 12 and every frame are descriptive only.
+- Why: Owner chose "З умовами критика (Recommended)" after the conditions were listed.
+- Cost if wrong: None for the gate; the wording of the D21 outcome and the report.
+- Evidence: research/LEDGER.md (2026-12-03 · Ruling · D21 results critique (G-0049) — blocking (claims))
+- Source: conversation 2026-12-04 (AskUserQuestion).
+
+## 2026-12-04 · Ruling · claim-audit: research/designs/2026-12-03-d21-end-to-end-time.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact). Finding: ORPHAN "the run exited 0 with all 180 rows", the "exited 0" part (no allowed source records the exit status). No TOO BROAD; every measured figure reproduced.
+- Why: Auditor, quoted: "None of the allowed sources records the exit status: the gate, the Ledger, the design notes, the CSV meta and data_manifest are all silent on it."
+- Cost if wrong: None for the record; the clause was removed (research/designs/2026-12-03-d21-end-to-end-time.outcome.reaudit1.diff).
+- Evidence: research/designs/2026-12-03-d21-end-to-end-time.outcome.md; research/designs/2026-12-03-d21-end-to-end-time.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (opus), 2026-12-04.
+
+## 2026-12-04 · Ruling · claim-audit: research/designs/2026-12-03-d21-end-to-end-time.outcome.md — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit of the reaudit1 diff and the ORPHAN finding, "RESOLVED"). No ORPHAN, no TOO BROAD.
+- Why: Auditor, quoted: "It is not a result figure, and it no longer claims anything about this run's exit status."
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-12-03-d21-end-to-end-time.outcome.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-04.
+
+## 2026-12-04 · Direction-closed · D21 (Goal 15, direction 1): negative, G-0049 failed
+- Decision: Close D21 negative: on the frames of the 20 DanceTrack train2 sequences, one RTX 4070 Ti under WSL2, batch 1, one process, phase 0, torch's default detector settings, one run, D10 at stride 12 did not show less end-to-end time per frame than LK at stride 8 (G-0049, CI upper bound 10.75822463844893, bar < 0). train2 is not fresh data (G-0047/G-0048 gate data, which picked the pairing).
+- Why: on_fail: "close D21 (Goal 15 direction 1) negative; document as negative result".
+- Cost if wrong: Goal 15's only direction.
+- Evidence: research/gates/G-0049.toml; research/designs/2026-12-03-d21-end-to-end-time.outcome.md
+- Source: research-cycle step 7 (fail).
+
+## 2026-12-04 · Concept-review · Goal 15 after D21 (K = 1 reached)
+- Decision: Concept review of Goal 15 at K = 1 (one negative direction). Nothing opens or runs until the owner chooses continue (with a Ruling raising K), revise, or refuted (close negative within the tested scope).
+- Why: research-cycle step 8: K = 1 reached.
+- Cost if wrong: None; the owner decides.
+- Evidence: research/goal-15-end-to-end-time.md; research/designs/2026-12-03-d21-end-to-end-time.outcome.md
+- Source: research-cycle step 8.
+
+## 2026-12-04 · Ruling · D21 final review: results critique (G-0049) — clear
+- Decision: Verdict line: "Verdict: clear" (results-critique: G-0049 @ 531c1e0, final review). Findings 1 [noise], 2 [best-of-n], 3 [disjointness], 4 [confound], 5 [scope], each "covered by Ruling 2026-12-04 · Ruling · D21 results critique: claims only with the critic's conditions". Not checked: whether about 10 ms/frame of track_ms is CPU frame loading (needs a timing run); GPU clocks, thermal state, host load, driver version (not in the meta).
+- Why: Critic, quoted: "The margin over the threshold of 0 is about 10 ms/frame, far outside the noise." and "Pipelining matters: with overlap, D10 would be roughly max(GPU ≈ 15.5, CPU ≈ 10.8) against LK8 max(≈ 5.5, ≈ 10.4), a much smaller gap."
+- Cost if wrong: None for the gate.
+- Evidence: research/gates/G-0049.toml; results/d21_e2e_time.csv
+- Source: final review, fresh subagent (opus), 2026-12-04.
+
+## 2026-12-04 · Ruling · claim-audit: Direction-closed D21, Concept-review Goal 15 and the Goal 15 Directions line (final review) — blocking
+- Decision: Verdict line: "Verdict: blocking". Finding: TOO BROAD, the Direction-closed sentence "on the frames of the 20 DanceTrack train2 sequences, one RTX 4070 Ti under WSL2, batch 1, one process, phase 0, torch's default detector settings, one run, D10 at stride 12 did not show less end-to-end time per frame than LK at stride 8" omits the serial-stages condition the owner's 2026-12-04 Ruling requires. All numbers sourced; the Concept-review and Directions line OK. Code review of the branch: Approved, no Critical or Important, 5 Minor (scripts/ not in the clean-tree guard; resume does not compare git_commit or versions; driver version not in the meta; "deterministic" hard-coded; sequence names checked indirectly), none affecting this run (git_dirty false, not resumed).
+- Why: Auditor, quoted: "add the \"serial stages\" condition, which the owner's 2026-12-04 Ruling requires and which is not implied by \"one process\"".
+- Cost if wrong: None for the record; corrected by the next entry.
+- Evidence: research/LEDGER.md (2026-12-04 · Direction-closed · D21 (Goal 15, direction 1): negative, G-0049 failed)
+- Source: final review, fresh subagent (opus), 2026-12-04.
+
+## 2026-12-04 · Ruling · Correction to 2026-12-04 · Direction-closed · D21 (Goal 15, direction 1): negative, G-0049 failed
+- Decision: That entry's scope reads with the detector and tracker stages run serially (not pipelined): on the frames of the 20 DanceTrack train2 sequences, one RTX 4070 Ti under WSL2, batch 1, one process with the detector stage and the tracker stage run serially (not pipelined), phase 0, torch's default detector settings, one run, D10 at stride 12 did not show less end-to-end time per frame than LK at stride 8.
+- Why: Final-review claim audit (TOO BROAD) and the owner's Ruling 2026-12-04 "D21 results critique: claims only with the critic's conditions".
+- Cost if wrong: None.
+- Evidence: research/designs/2026-12-03-d21-end-to-end-time.outcome.md ("detector stage then tracker stage (serial)")
+- Source: claim-audit fix, 2026-12-04.
+
+## 2026-12-04 · Ruling · claim-audit: Correction to Direction-closed D21 (serial stages) — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit of the correction entry and the final-review TOO BROAD finding, "RESOLVED"). No ORPHAN, no TOO BROAD.
+- Why: Auditor, quoted: "The run itself is serial. `sdb/e2e_time.py` `time_arm` calls `detector_stage(...)` to completion, then starts `t0 = _now()` and runs `_track(...)`."
+- Cost if wrong: None for the record.
+- Evidence: research/LEDGER.md (2026-12-04 · Ruling · Correction to 2026-12-04 · Direction-closed · D21 …)
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-04.
+
+## 2026-12-04 · Ruling · Goal 15 concept review: close negative
+- Decision: Close Goal 15 negative within the tested scope (owner's choice at the K = 1 concept review).
+- Why: Owner chose "Закрити негативною (Recommended)" after the D21 result, its setup (serial stages, batch 1, phase 0, one RTX 4070 Ti) and the critic's unmeasured note on pipelining were summarised.
+- Cost if wrong: A pipelined or decode-once deployment is not tested; it would need a new Goal.
+- Evidence: research/designs/2026-12-03-d21-end-to-end-time.outcome.md; research/LEDGER.md (2026-12-04 · Concept-review · Goal 15 after D21 (K = 1 reached))
+- Source: conversation 2026-12-04 (AskUserQuestion).
+
+## 2026-12-04 · Goal-closed · Goal 15: negative within the tested scope
+- Decision: Goal 15 (research/goal-15-end-to-end-time.md) closed negative: on the frames of the 20 DanceTrack train2 sequences, one RTX 4070 Ti under WSL2, batch 1, one process with the detector and tracker stages run serially, phase 0, torch's default detector settings, one run, D10 at stride 12 did not show less end-to-end time per frame than LK at stride 8 (G-0049 failed).
+- Why: Owner Ruling 2026-12-04 "Goal 15 concept review: close negative".
+- Cost if wrong: As that Ruling.
+- Evidence: research/gates/G-0049.toml; research/designs/2026-12-03-d21-end-to-end-time.outcome.md
+- Source: research-cycle step 8.
+
+## 2026-12-04 · Ruling · claim-audit: paper/paper.md, README.md, README.uk.md, CITATION.cff (Goal 15 changes) and Goal-closed Goal 15 — blocking
+- Decision: Verdict line: "Verdict: blocking" (scope: paper/paper.goal15.diff, paper/readme.goal15.diff, and the Goal-closed entry). No ORPHAN. TOO BROAD: abstract EN and UK, §1 contributions, §5 and §7 Goal 15 sentences lacked conditions of the owner's critique Ruling (GPU, torch default settings, batch 1, phase 0, one run; §5 also serial stages); §3.3 "Goals 14 and 15 had no dev runs" contradicted by Goal 15's two harness checks; README EN and UK lacked torch default settings; minor: "(Table 6)" cited for a figure not in Table 6. Goal-closed entry OK.
+- Why: Auditor, quoted: "several Goal 15 summary sentences leave out conditions that the owner's Ruling \"2026-12-04 · Ruling · D21 results critique: claims only with the critic's conditions\" and its serial-stages correction require, and §3.3 says Goal 15 had no dev runs."
+- Cost if wrong: None for the record; fixed (paper/goal15.reaudit1.diff).
+- Evidence: paper/paper.goal15.diff; paper/readme.goal15.diff; paper/goal15.reaudit1.diff
+- Source: claim-audit, fresh subagent (opus), 2026-12-04.
+
+## 2026-12-04 · Ruling · claim-audit: paper/paper.md, README.md, README.uk.md (Goal 15 changes) — clear
+- Decision: Verdict line: "Verdict: clear" (scoped re-audit of paper/goal15.reaudit1.diff and every previous finding, each "RESOLVED"). No ORPHAN, no TOO BROAD.
+- Why: Auditor, quoted: "It omits torch default settings, but §3.4 states them and the sentence is a scope statement, not a finding, so I did not block on it."
+- Cost if wrong: None for the record.
+- Evidence: paper/paper.md; README.md; README.uk.md; paper/goal15.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-04.

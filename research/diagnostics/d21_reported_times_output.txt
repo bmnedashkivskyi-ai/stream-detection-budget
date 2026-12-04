@@ -1,0 +1,14 @@
+sequences 20, frames 20077
+arm      e2e     det   decode  track   calls  light_frames  (ms per frame; mean over sequences)
+lk_s1     50.979  39.729  1.828  9.422   20077             0
+lk_s4     20.542  10.133  0.459  9.949    5025             0
+lk_s8     15.897   5.248  0.232 10.416    2522             0
+lk_s12    14.667   3.592  0.156 10.919    1686             0
+d10_s12   26.292  13.721  1.765 10.810    1686         18391
+repeat spread d10_s12: mean 0.0548, max 0.1514 ((max-min)/median of 3)
+repeat spread lk_s8: mean 0.0114, max 0.0208 ((max-min)/median of 3)
+D10 - LK8 e2e: mean 10.3948 CI [10.0317, 10.7582], D10 slower on 20 of 20
+D10 - LK8 det_ms per frame: mean 8.4737
+D10 - LK8 decode_ms per frame: mean 1.5326
+D10 - LK8 track_ms per frame: mean 0.3944
+ratio D10 / LK8 e2e (means): 1.6539

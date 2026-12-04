@@ -1,0 +1,16 @@
+n seqs 20 {'d10_s12': 60, 'lk_s1': 20, 'lk_s12': 20, 'lk_s4': 20, 'lk_s8': 60}
+e2e: mean 10.395 min 9.323 max 12.249 n<0 0 CI [10.032,10.758]
+e2e recomputed: mean 10.395 min 9.323 max 12.249 n<0 0 CI [10.032,10.758]
+no decode: mean 8.863 min 8.209 max 10.313 n<0 0 CI [8.642,9.114]
+det only: mean 8.474 min 8.038 max 10.075 n<0 0 CI [8.320,8.680]
+decode only: mean 1.533 min 0.806 max 2.444 n<0 0 CI [1.297,1.772]
+track only: mean 0.394 min -0.029 max 1.602 n<0 1 CI [0.240,0.584]
+d10_s12 dec/f 1.77 det/f 14.02 trk/f 10.81 e2e 26.60 calls 1686 light 18391 frames 20077
+lk_s1 dec/f 1.83 det/f 39.73 trk/f 9.42 e2e 50.98 calls 20077 light 0 frames 20077
+lk_s12 dec/f 0.16 det/f 3.59 trk/f 10.92 e2e 14.67 calls 1686 light 0 frames 20077
+lk_s4 dec/f 0.46 det/f 10.13 trk/f 9.95 e2e 20.54 calls 5025 light 0 frames 20077
+lk_s8 dec/f 0.23 det/f 5.25 trk/f 10.42 e2e 15.90 calls 2522 light 0 frames 20077
+d10_s12 repeat range max 3.651 mean 1.336 by repeat [26.758, 26.362, 26.666]
+lk_s8 repeat range max 0.431 mean 0.175 by repeat [15.893, 15.875, 15.93]
+heavy det ms/call (lk_s1) 39.73, dec ms/call 1.83
+min over seqs of (min d10 - max lk8): 8.882

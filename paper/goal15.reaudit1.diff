@@ -1,0 +1,97 @@
+--- a/paper/paper.md
++++ b/paper/paper.md
+@@ -33,7 +33,8 @@
+ cheaper variant failed its development bars, and on DanceTrack val D10 did
+ not show a higher HOTA than LK at stride 4 while spending more cached
+ detector time. Timed live end to end on the DanceTrack train2 frames
+-(detector and tracker run serially, batch 1, one phase, one run), D10 at
++(detector and tracker run serially, batch 1, one phase, one run on one
++RTX 4070 Ti, torch default detector settings), D10 at
+ stride 12 did not show less time per frame than LK at stride 8; it took a
+ measured 10.4 ms per frame more, mostly detector time. The one robust positive change to the LK carrier itself is a background-motion mask
+ that improved plain LK at equal calls (stride 12) on SportsMOT val (HOTA
+@@ -69,7 +70,7 @@
+ DanceTrack val D10 не показав вищої HOTA, ніж LK з кроком 4, витрачаючи
+ більше часу детекторів. За наскрізним вимірюванням часу на кадрах
+ DanceTrack train2 (детектор і трекер послідовно, batch 1, одна фаза,
+-один прогін) D10 з кроком 12 не показав меншого часу на кадр, ніж LK з
++один прогін, одна RTX 4070 Ti, стандартні налаштування torch) D10 з кроком 12 не показав меншого часу на кадр, ніж LK з
+ кроком 8: виміряно на 10,4 мс на кадр більше, переважно через детектори.
+ Єдина надійна позитивна зміна самого LK — маска
+ руху фону, що покращила звичайний LK за однакових викликів (крок 12) на
+@@ -129,8 +130,9 @@
+   shown;
+ - the finding that the D10 carrier saves expensive calls but,
+   by cached timings, not detector time, and, timed live end to end with
+-  serial stages on DanceTrack train2 frames, did not show less time per
+-  frame than LK at stride 8; and that its non-inferiority to LK
++  serial stages (batch 1, phase 0, one run, one RTX 4070 Ti, torch default
++  settings) on DanceTrack train2 frames, did not show less time per frame
++  than LK at stride 8; and that its non-inferiority to LK
+   at stride 8 passed again on a fresh split in another domain (DanceTrack
+   train2), while on DanceTrack val it had lower HOTA than LK at stride 4;
+ - one robust positive result: background-motion masking of LK improved
+@@ -230,7 +232,7 @@
+ ## 3.3 Data use and statistics
+ 
+ Dev data were DanceTrack train subsets (Goals 01–06) and the 45 SportsMOT
+-train sequences (Goals 07–13); Goals 14 and 15 had no dev runs. Gate data were
++train sequences (Goals 07–13); Goal 14 had no dev runs; Goal 15's only dev runs were two harness checks on two DanceTrack train1 sequences, with no timing value read. Gate data were
+ DanceTrack val (25 sequences), SportsMOT val (45 sequences), MOT17 train
+ (7 videos) and DanceTrack train2 (20 sequences, 20,077 frames, none shared
+ with the train1 dev and training sequences or with val). A
+@@ -505,7 +507,7 @@
+ frame against a bar of 0 (G-0049 failed). In this setup D10 took 10.395
+ ms per frame more on average (CI [10.032, 10.758]), and more on all 20
+ sequences; most of the difference is detector time, because the light
+-detector ran on 18,391 of the 20,077 frames (Table 6). The double decode
++detector ran on 18,391 of the 20,077 frames; Table 6 gives the parts. The double decode
+ on detector frames counts against D10, but without the detector-stage
+ decode the difference is still +8.863 ms per frame. The tracker stage took about 10 ms per frame
+ in every arm, a share that cached detector timings do not show; it
+@@ -535,8 +537,9 @@
+ shown. D10 kept HOTA within a point of LK stride 8 on SportsMOT val
+ with fewer expensive calls, and passed the same bars on fresh DanceTrack
+ train2 data, but its light detector runs on almost every frame, and timed
+-end to end on those frames it did not show less time per frame than LK
+-at stride 8. On the one split where D10 was compared with a denser stride chosen
++end to end on those frames (serial stages, batch 1, phase 0, one run, one
++RTX 4070 Ti, torch default settings) it did not show less time per frame
++than LK at stride 8. On the one split where D10 was compared with a denser stride chosen
+ for about the same development detector time (LK at stride 4 on DanceTrack
+ val), D10 had lower HOTA (−1.50, an ungated observation) and, on that
+ split's caches, spent more detector time (13.959 against 10.086 ms). The one robust
+@@ -590,7 +593,8 @@
+ timed end to end under gates committed in advance, no trigger rule tried passed a pre-registered
+ held-out gate against a fixed stride (the one that reached a gate, D7,
+ failed it), and a light-detector carrier reduced expensive calls but, by cached
+-timings, not detector time, and timed live end to end (serial stages) it
++timings, not detector time, and timed live end to end (serial stages, batch 1,
++phase 0, one run, one RTX 4070 Ti, torch default settings) it
+ did not show less time per frame than LK at stride 8; its non-inferiority
+ to LK at stride 8 passed again on fresh DanceTrack train2 data, while on DanceTrack val it had lower
+ HOTA than LK at stride 4 (−1.50, an ungated observation) while spending more cached
+--- a/README.md
++++ b/README.md
+@@ -59,7 +59,8 @@
+   cost claim is made: D10 runs the light detector on about 92% of frames.
+ - **End-to-end time (Goal 15).** Timed live on the frames of the same 20
+   DanceTrack train2 sequences (detector stage, then the whole tracker,
+-  serially; batch 1, phase 0, one run, one RTX 4070 Ti), D10 at stride 12
++  serially; batch 1, phase 0, one run, one RTX 4070 Ti, torch default detector
++  settings), D10 at stride 12
+   did not show less time per frame than LK at stride 8 (G-0049 failed, CI
+   upper bound 10.758 ms). In this setup it took 10.395 ms per frame more on
+   average, more on all 20 sequences, mostly detector time; the tracker
+--- a/README.uk.md
++++ b/README.uk.md
+@@ -64,7 +64,8 @@
+   приблизно на 92% кадрів.
+ - **Наскрізний час (Goal 15).** За вимірюванням наживо на кадрах тих самих
+   20 послідовностей DanceTrack train2 (спершу етап детектора, потім увесь
+-  трекер, послідовно; batch 1, фаза 0, один прогін, одна RTX 4070 Ti) D10
++  трекер, послідовно; batch 1, фаза 0, один прогін, одна RTX 4070 Ti, стандартні налаштування
++  torch) D10
+   з кроком 12 не показав меншого часу на кадр, ніж LK з кроком 8 (G-0049 не
+   пройдено, верхня межа CI 10,758 мс). У цій установці він витрачав у
+   середньому на 10,395 мс на кадр більше, більше на всіх 20 послідовностях,

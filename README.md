@@ -3,14 +3,14 @@
 **English** | [Українська](README.uk.md)
 
 How often does a video stream need the expensive detector when a cheap
-tracker carries objects between detections? This repository holds fourteen
-research questions on it, eight tested on held-out data under gates
-committed in advance on public multi-object tracking
+tracker carries objects between detections? This repository holds fifteen
+research questions on it, eight tested on held-out data and one timed end
+to end under gates committed in advance on public multi-object tracking
 benchmarks, their code, every acceptance gate, the decision ledger and the
 per-sequence results.
 
 Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
-in Video Multi-Object Tracking: Fourteen Research Questions with
+in Video Multi-Object Tracking: Fifteen Research Questions with
 Pre-committed Gates, Mostly Negative").
 
 ## Findings
@@ -57,13 +57,23 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
   configuration had lower HOTA than LK at stride 4 on DanceTrack val (Goal
   13), and Goal 14 used the stride-8 comparator after that was known. No
   cost claim is made: D10 runs the light detector on about 92% of frames.
+- **End-to-end time (Goal 15).** Timed live on the frames of the same 20
+  DanceTrack train2 sequences (detector stage, then the whole tracker,
+  serially; batch 1, phase 0, one run, one RTX 4070 Ti, torch default detector
+  settings), D10 at stride 12
+  did not show less time per frame than LK at stride 8 (G-0049 failed, CI
+  upper bound 10.758 ms). In this setup it took 10.395 ms per frame more on
+  average, more on all 20 sequences, mostly detector time; the tracker
+  stage (which also decodes every frame again on the CPU) took about 10 ms
+  per frame in every arm. Pipelined or batched deployment was not tested.
 
 Summaries, each claim-audited:
 [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
 [`research/summary-2026-11-07-goal-05.md`](research/summary-2026-11-07-goal-05.md),
 [`research/summary-2026-12-01-goals-06-12.md`](research/summary-2026-12-01-goals-06-12.md),
 [`research/summary-2026-12-01-goal-13.md`](research/summary-2026-12-01-goal-13.md);
-Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](research/designs/2026-12-02-d20-replication-train2.outcome.md).
+Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](research/designs/2026-12-02-d20-replication-train2.outcome.md);
+Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md).
 
 ## How the results were obtained
 

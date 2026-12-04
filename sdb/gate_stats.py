@@ -91,6 +91,11 @@ sequences (D20_SEQS) in both (other schedules ignored), d = per sequence (CAND p
 sequence-name order: G-0047 = 2.5th percentile of 10000 bootstrap means of the HOTA d (seed 20261202),
 G-0048 = mean of the IDSW d. Sentinels -1e9 (G-0047) / +1e9 (G-0048) on any invalid file, a wrong phase
 count, or a sequence set other than the 20 of D20_SEQS.
+D21 (research/gates/G-0049.toml): G-0049 CSV, CSV = results/d21_e2e_time.csv (sdb.e2e_time; one row per
+(seq, arm, repeat)). Only rows of arms d10_s12 and lk_s8 enter: exactly the 20 sequences of D21_SEQS, each
+with exactly 3 rows of each of the two arms, repeats 1, 2, 3, and finite e2e_ms_per_frame; otherwise +1e9.
+d = per sequence (median of the 3 d10_s12 e2e_ms_per_frame - median of the 3 lk_s8) in sequence-name
+order; value = 97.5th percentile of 10000 bootstrap means (seed 20261203), ms per frame.
 """
 from __future__ import annotations
 
@@ -514,6 +519,52 @@ D20_SEQS = [f"dancetrack{n}" for n in (
 D20_GATES = {"G-0047": ("HOTA", BAD), "G-0048": ("IDSW", BAD_HI)}
 
 
+# D21 (research/gates/G-0049.toml): live end-to-end ms per frame, d10_s12 - lk_s8, on the frames of the 20
+# DanceTrack train2 sequences; upper bound (97.5th percentile) of 10000 bootstrap means, seed 20261203
+SEED_D21 = 20261203
+D21_SEQS = [f"dancetrack{n}" for n in (
+    "0052", "0053", "0055", "0057", "0061", "0062", "0066", "0068", "0069", "0072", "0074", "0075", "0080",
+    "0082", "0083", "0086", "0087", "0096", "0098", "0099")]
+D21_ARMS = ("d10_s12", "lk_s8")
+
+
+def _ci_upper(d: np.ndarray, seed: int) -> float:
+    n = len(d)
+    idx = np.random.default_rng(seed).integers(0, n, size=(10000, n))
+    return float(np.percentile(d[idx].mean(axis=1), 97.5))
+
+
+def g0049(path) -> float:
+    """G-0049 value of one sdb.e2e_time CSV, or BAD_HI (see the module docstring)."""
+    vals: dict = {}
+    try:
+        with open(path, newline="") as fh:
+            rd = csv.DictReader(fh)
+            if not {"seq", "arm", "repeat", "e2e_ms_per_frame"} <= set(rd.fieldnames or []):
+                return BAD_HI
+            for r in rd:
+                if r["arm"] not in D21_ARMS:
+                    continue   # other arms do not enter the value
+                v = float(r["e2e_ms_per_frame"])
+                if not math.isfinite(v):
+                    return BAD_HI
+                vals.setdefault(r["seq"], {}).setdefault(r["arm"], []).append((int(r["repeat"]), v))
+    except (OSError, ValueError, TypeError, KeyError, csv.Error):
+        return BAD_HI
+    if sorted(vals) != D21_SEQS:
+        return BAD_HI
+    d = []
+    for q in D21_SEQS:
+        med = {}
+        for arm in D21_ARMS:
+            got = vals[q].get(arm, [])
+            if sorted(rp for rp, _ in got) != [1, 2, 3]:
+                return BAD_HI
+            med[arm] = float(np.median([v for _, v in got]))
+        d.append(med["d10_s12"] - med["lk_s8"])
+    return _ci_upper(np.array(d), SEED_D21)
+
+
 def compute(mode: str, paths, cache_ms=None) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
     and proxy-d8 (mean diff, CI lower bound); proxy-d15, proxy-d16: three floats and pin_ok."""
@@ -532,6 +583,10 @@ def compute(mode: str, paths, cache_ms=None) -> list[float]:
         if got is None or got[0] != D16_SEQS:
             return [bad]
         return [float(np.mean(got[1]))]
+    if mode == "G-0049":
+        if len(paths) != 1:
+            raise ValueError(f"{mode} needs one CSV")
+        return [g0049(paths[0])]
     if mode in D20_GATES:
         if len(paths) != 2:
             raise ValueError(f"{mode} needs two CSVs")
@@ -696,10 +751,10 @@ def main(argv=None) -> int:
                                     "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                                     "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
                                     "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
-                                    "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "G-0047", "G-0048", "proxy-d18",
+                                    "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "G-0047", "G-0048", "G-0049", "proxy-d18",
                                     "proxy-d11", "proxy-d15", "proxy-d16", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
-                    help="G-0001..G-0015: exactly one CSV; G-0016 and later gate modes and proxy-d8 .. "
+                    help="G-0001..G-0015 and G-0049: exactly one CSV; G-0016..G-0048 gate modes and proxy-d8 .. "
                          "proxy-d18: exactly two CSVs, in the order the module docstring gives; "
                          "proxy/proxy-s8/validity: one or more, concatenated")
     ap.add_argument("--sha", help="validity: expected trigger config sha256")
