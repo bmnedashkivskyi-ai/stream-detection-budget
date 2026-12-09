@@ -1,0 +1,31 @@
+--- /tmp/claude-1000/-home-consul-prjs-stream-detection-budget/827bcd17-a745-43df-8ecb-728204f7d7e3/scratchpad/outcome.before.md	2026-12-08 08:03:51.855077724 +0000
++++ research/designs/2026-12-07-d22-call-timing-oracle.outcome.md	2026-12-08 08:03:51.858910538 +0000
+@@ -29,7 +29,7 @@
+   exploratory 91.1 calls per sequence against an exploratory 91.41 for the
+   phase mean).
+ - `scripts/d22_oracle.sh` computed every part twice (tables, stride arms,
+-  oracle arms); A and B were byte-identical. 6 h 21 min wall on CPU.
++  oracle arms); A and B were byte-identical.
+ - A separate agent recomputed the 1 in 12 gain and its CI from the two raw
+   CSVs with its own script; it agreed to every digit.
+ 
+@@ -63,12 +63,13 @@
+   phase the oracle adds an exploratory +1.01, with a CI lower bound of an
+   exploratory −0.004; at 1 in 16, an exploratory +0.34 with a CI that
+   spans 0.
+-- Part of the gain is a second use of GT: the oracle calls on frames where
+-  the detector happens to be closer to GT (at 1 in 12, mean own-detection
+-  error an exploratory 0.1691 at oracle call frames, an exploratory 0.2014
+-  at stride phase-0 call frames, an exploratory 0.2025 over all frames). A
+-  policy without GT sees neither the phase that suits the sequence nor
+-  where the detector is right.
++- The oracle's call frames have lower own-detection error than the
++  stride's (at 1 in 12, mean own-detection error an exploratory 0.1691 at
++  oracle call frames, an exploratory 0.2014 at stride phase-0 call frames,
++  an exploratory 0.2025 over all frames), a signal only GT gives, which may
++  account for part of the gain; how much was not measured. The oracle's
++  phase choice and call frames both use GT, which a policy without GT does
++  not have.
+ - The gain is mostly detection (DetA, an exploratory +4.93) rather than
+   association (AssA, an exploratory +1.86); IDSW was lower than the phase
+   mean on an exploratory 14 of 20 sequences at 1 in 12.

@@ -1773,3 +1773,410 @@ def test_g0049_cli_value_last_full_precision(tmp_path):
     two = subprocess.run([sys.executable, "-m", "sdb.gate_stats", "G-0049", str(p), str(p)],
                          capture_output=True, text=True, cwd=root)
     assert two.returncode != 0
+
+
+# ---- D23: pin-d23 (train1 threshold sweep), G-0050..G-0052 (train2, RT-DETR, pinned det_score) ----
+
+import json as _json23  # noqa: E402
+
+import sdb.gate_stats as _gs  # noqa: E402
+from sdb.gate_stats import D23_SEQS, D23_THRESHOLDS, D23_TRAIN1_SEQS, SEED_D23  # noqa: E402
+
+D23_GATES = (("G-0050", -1e9), ("G-0051", 1e9), ("G-0052", -1e9))
+_T2_SHA = {q: f"{i + 1:064x}" for i, q in enumerate(D23_SEQS)}
+
+
+def _manifest(tmp_path, sha=None, extra=(), drop=None, name="d23_train2_rtdetr.sha256"):
+    sha = _T2_SHA if sha is None else sha
+    lines = [f"{h}  runs/dets_rtdetr/train2/{q}.npz" for q, h in sha.items() if q != drop] + list(extra)
+    p = tmp_path / name
+    p.write_text("".join(x + "\n" for x in lines))
+    return p
+
+
+_CARRIER_BYTES = b'{"carrier": "d10 fixture"}\n'
+_CARRIER_SHA = __import__("hashlib").sha256(_CARRIER_BYTES).hexdigest()
+_LIGHT_SHA = {q: f"{i + 300:064x}" for i, q in enumerate(D23_SEQS)}
+
+
+def _light_readme(path, sha=None, extra=(), drop=None):
+    """A data_manifest/README.md stand-in: prose, other caches, and the 20 train2 light lines."""
+    sha = _LIGHT_SHA if sha is None else sha
+    lines = ["# data manifest", "", "```", f"{'a' * 64}  runs/dets_light/train1/dancetrack0001.npz",
+             f"{'b' * 64}  runs/dets/train2/{D23_SEQS[0]}.npz"]
+    lines += [f"{h}  runs/dets_light/train2/{q}.npz" for q, h in sha.items() if q != drop] + list(extra) + ["```"]
+    Path(path).write_text("".join(x + "\n" for x in lines))
+    return Path(path)
+
+
+def _aux23(d):
+    """The D10 carrier config and light README the CAND meta is checked against, in directory d."""
+    c = Path(d) / "d10_attempt01.json"
+    c.write_bytes(_CARRIER_BYTES)
+    return c, _light_readme(Path(d) / "README.md")
+
+
+def _meta(csv_path, det_score=0.5, dets=None, tracker="lk", drop_key=None, commit="c0ffee"):
+    m = {"tracker": tracker, "det_score": det_score, "dets_sha256": dict(_T2_SHA if dets is None else dets),
+         "argv": [], "config_sha256": None, "git_commit": commit}
+    if tracker == "light":
+        m["carrier_config_sha256"] = _CARRIER_SHA
+        m["light_dets_sha256"] = dict(_LIGHT_SHA)
+    if drop_key:
+        del m[drop_key]
+    Path(str(csv_path) + ".meta.json").write_text(_json23.dumps(m))
+    return csv_path
+
+
+def _d23_files(tmp_path, seqs=D23_SEQS, tag=""):
+    """D10 file (stride12) and LK file (every, stride4/8/12/16), metas at 0.5 on the train2 manifest."""
+    d10 = {q: c for q, c in _vals19(71, 12, seqs).items()}
+    lk = {k: _vals19(72 + k, k, seqs) for k in (4, 8, 12, 16)}
+    every = _vals19(90, 1, seqs)
+    lk_rows = [dict(r, phase=-1) for r in _rows19(every, "every", 1)]
+    for k in (4, 8, 12, 16):
+        lk_rows += _rows19(lk[k], f"stride{k}", k)
+    cand = _meta(write(tmp_path / f"d10{tag}.csv", _rows19(d10, "stride12", 12)), tracker="light")
+    base = _meta(write(tmp_path / f"lk{tag}.csv", lk_rows))
+    return d10, lk, cand, base
+
+
+def _c23(mode, paths, man, t=0.5, carrier=None, light=None):
+    c, r = _aux23(Path(man).parent)
+    return compute(mode, paths, det_score=t, manifest=man, carrier=carrier or c, light_manifest=light or r)
+
+
+def _direct23(d):
+    n = len(d)
+    idx = np.random.default_rng(20261208).integers(0, n, size=(10000, n))
+    return float(np.percentile(d[idx].mean(axis=1), 2.5))
+
+
+def test_d23_constants():
+    assert SEED_D23 == 20261208 and D23_SEQS == D20_SEQS and len(D23_SEQS) == 20
+    assert D23_THRESHOLDS == (0.3, 0.4, 0.5, 0.6, 0.7)
+    assert len(D23_TRAIN1_SEQS) == 20 and D23_TRAIN1_SEQS == sorted(D23_TRAIN1_SEQS)
+    assert not set(D23_TRAIN1_SEQS) & set(D23_SEQS)
+    assert str(_gs.D23_MANIFEST).endswith("data_manifest/d23_train2_rtdetr.sha256")
+    import os
+    d = Path(__file__).resolve().parents[1] / "data/dancetrack/train1"
+    if d.is_dir():
+        assert D23_TRAIN1_SEQS == sorted(x for x in os.listdir(d) if not x.startswith("."))
+
+
+def test_g0050_g0051_equal_direct_numpy(tmp_path):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    man = _manifest(tmp_path)
+    q = sorted(D23_SEQS)
+    dh = np.array([np.mean(d10[s]["HOTA"]) - np.mean(lk[8][s]["HOTA"]) for s in q])
+    di = np.array([np.mean(d10[s]["IDSW"]) - np.mean(lk[8][s]["IDSW"]) for s in q])
+    assert _c23("G-0050", [cand, base], man) == [pytest.approx(_direct23(dh), abs=1e-9)]
+    assert _c23("G-0051", [cand, base], man) == [pytest.approx(float(np.mean(di)), abs=1e-12)]
+
+
+def test_g0052_equals_direct_numpy(tmp_path):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    man = _manifest(tmp_path)
+    d = np.array([np.mean(lk[8][s]["HOTA"]) - np.mean(lk[12][s]["HOTA"]) for s in sorted(D23_SEQS)])
+    assert _c23("G-0052", [base], man) == [pytest.approx(_direct23(d), abs=1e-9)]
+
+
+def test_d23_gates_det_score_other_than_pinned_value(tmp_path):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    man = _manifest(tmp_path)
+    good = {m: _c23(m, [cand, base] if m != "G-0052" else [base], man) for m, _ in D23_GATES}
+    assert all(good[m] != [b] for m, b in D23_GATES)
+    for m, b in D23_GATES:   # files made at 0.5, mode told 0.6 (or nothing)
+        assert _c23(m, [cand, base] if m != "G-0052" else [base], man, t=0.6) == [b]
+        assert _c23(m, [cand, base] if m != "G-0052" else [base], man, t=None) == [b]
+    _meta(base, det_score=0.6)   # LK made at another threshold
+    for m, b in D23_GATES:
+        assert _c23(m, [cand, base] if m != "G-0052" else [base], man) == [b]
+    _meta(base)
+    _meta(cand, det_score=0.4, tracker="light")   # D10 made at another threshold
+    for m, b in D23_GATES[:2]:
+        assert _c23(m, [cand, base], man) == [b]
+    assert _c23("G-0052", [base], man) == good["G-0052"]
+
+
+def test_d23_gates_meta_missing_or_incomplete(tmp_path):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    man = _manifest(tmp_path)
+    for key in ("det_score", "dets_sha256", "tracker"):
+        _meta(base, drop_key=key)
+        for m, b in D23_GATES:
+            assert _c23(m, [cand, base] if m != "G-0052" else [base], man) == [b], (key, m)
+    Path(str(base) + ".meta.json").unlink()
+    for m, b in D23_GATES:
+        assert _c23(m, [cand, base] if m != "G-0052" else [base], man) == [b]
+    _meta(base)
+    Path(str(base) + ".meta.json").write_text("not json")
+    for m, b in D23_GATES:
+        assert _c23(m, [cand, base] if m != "G-0052" else [base], man) == [b]
+
+
+def test_d23_gates_tracker_in_meta(tmp_path):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    man = _manifest(tmp_path)
+    _meta(cand, tracker="lk")   # the D10 arm must be the light carrier
+    for m, b in D23_GATES[:2]:
+        assert _c23(m, [cand, base], man) == [b]
+    _meta(cand, tracker="light")
+    _meta(base, tracker="light")   # the LK arm must be lk
+    for m, b in D23_GATES:
+        assert _c23(m, [cand, base] if m != "G-0052" else [base], man) == [b]
+
+
+def test_d23_gates_dets_sha_must_equal_train2_manifest(tmp_path):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    man = _manifest(tmp_path)
+    train1 = {q: f"{i + 100:064x}" for i, q in enumerate(D23_TRAIN1_SEQS)}   # made on train1 caches
+    one_off = dict(_T2_SHA, **{D23_SEQS[5]: "f" * 64})
+    for dets in (train1, one_off, {}):
+        _meta(base, dets=dets)
+        for m, b in D23_GATES:
+            assert _c23(m, [cand, base] if m != "G-0052" else [base], man) == [b]
+        _meta(base)
+        _meta(cand, dets=dets, tracker="light")
+        for m, b in D23_GATES[:2]:
+            assert _c23(m, [cand, base], man) == [b]
+        _meta(cand, tracker="light")
+    # the manifest itself: missing, 19 lines, an extra line, another directory, a duplicate
+    bad_mans = [tmp_path / "absent.sha256",
+                _manifest(tmp_path, drop=D23_SEQS[0], name="m19"),
+                _manifest(tmp_path, extra=[f"{'e' * 64}  runs/dets_rtdetr/train2/dancetrack0100.npz"], name="m21"),
+                _manifest(tmp_path, extra=["junk"], name="mjunk"),
+                _manifest(tmp_path, extra=[f"{_T2_SHA[D23_SEQS[0]]}  runs/dets_rtdetr/train2/{D23_SEQS[0]}.npz"],
+                          name="mdup")]
+    other_dir = tmp_path / "mdir"
+    other_dir.write_text("".join(f"{h}  runs/dets/train2/{q}.npz\n" for q, h in _T2_SHA.items()))
+    bad_mans.append(other_dir)
+    for bm in bad_mans:
+        for m, b in D23_GATES:
+            assert _c23(m, [cand, base] if m != "G-0052" else [base], bm) == [b], (bm.name, m)
+
+
+def test_d23_gates_seq_set_and_phases(tmp_path):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    man = _manifest(tmp_path)
+    for n, seqs in (("19", D23_SEQS[:19]), ("other", [f"dancetrack{i:04d}" for i in range(1, 21)])):
+        sha = {q: f"{i + 1:064x}" for i, q in enumerate(seqs)}
+        m2 = _manifest(tmp_path, sha=sha, name=f"man{n}")
+        _, _, c2, b2 = _d23_files(tmp_path, seqs, tag=n)
+        _meta(c2, dets=sha, tracker="light")
+        _meta(b2, dets=sha)
+        for m, b in D23_GATES:
+            assert _c23(m, [c2, b2] if m != "G-0052" else [b2], m2) == [b], (n, m)
+    # a missing phase in the D10 stride12, the LK stride8 or the LK stride12 rows
+    c_miss = _meta(write(tmp_path / "cm.csv", _rows19(d10, "stride12", 12, drop=(D23_SEQS[3], 11))), tracker="light")
+    for m, b in D23_GATES[:2]:
+        assert _c23(m, [c_miss, base], man) == [b]
+    every = [dict(r, phase=-1) for r in _rows19(_vals19(90, 1, D23_SEQS), "every", 1)]
+    for k_drop in (8, 12):
+        rows = list(every)
+        for k in (4, 8, 12, 16):
+            rows += _rows19(lk[k], f"stride{k}", k, drop=(D23_SEQS[2], k - 1) if k == k_drop else None)
+        bm = _meta(write(tmp_path / f"lk_m{k_drop}.csv", rows))
+        assert _c23("G-0052", [bm], man) == [-1e9]
+        if k_drop == 8:
+            for m, b in D23_GATES[:2]:
+                assert _c23(m, [cand, bm], man) == [b]
+    # swapped order: the LK file as CAND
+    for m, b in D23_GATES[:2]:
+        assert _c23(m, [base, cand], man) == [b]
+    assert _c23("G-0052", [cand], man) == [-1e9]
+
+
+def _cand_meta(cand, **kw):
+    """Rewrite the CAND meta (light carrier) with fields replaced (None drops the key)."""
+    p = Path(str(cand) + ".meta.json")
+    m = _json23.loads(p.read_text())
+    for k, v in kw.items():
+        if v is None:
+            m.pop(k, None)
+        else:
+            m[k] = v
+    p.write_text(_json23.dumps(m))
+
+
+def test_d23_d10_meta_carrier_config_must_be_d10_attempt01(tmp_path):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    man = _manifest(tmp_path)
+    good = {m: _c23(m, [cand, base] if m != "G-0052" else [base], man) for m, _ in D23_GATES}
+    assert all(good[m] != [b] for m, b in D23_GATES)
+    for v in ("0" * 64, None):   # another carrier config, or none recorded
+        _cand_meta(cand, carrier_config_sha256=v)
+        for m, b in D23_GATES[:2]:
+            assert _c23(m, [cand, base], man) == [b], (v, m)
+        assert _c23("G-0052", [base], man) == good["G-0052"]
+        _meta(cand, tracker="light")
+    other = tmp_path / "other.json"   # the config file itself differs from what the meta records
+    other.write_bytes(b'{"carrier": "other"}\n')
+    for m, b in D23_GATES[:2]:
+        assert _c23(m, [cand, base], man, carrier=other) == [b]
+        assert _c23(m, [cand, base], man, carrier=tmp_path / "absent.json") == [b]
+    assert str(_gs.D23_CARRIER).endswith("configs/d10_attempt01.json")
+
+
+def test_d23_d10_meta_light_dets_must_equal_readme_train2_lines(tmp_path):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    man = _manifest(tmp_path)
+    for v in (dict(_LIGHT_SHA, **{D23_SEQS[7]: "f" * 64}), {q: _LIGHT_SHA[q] for q in D23_SEQS[:19]}, None):
+        _cand_meta(cand, light_dets_sha256=v)
+        for m, b in D23_GATES[:2]:
+            assert _c23(m, [cand, base], man) == [b], (m, v and len(v))
+        _meta(cand, tracker="light")
+    bad = [_light_readme(tmp_path / "r19.md", drop=D23_SEQS[3]),
+           _light_readme(tmp_path / "rdup.md",
+                         extra=[f"{_LIGHT_SHA[D23_SEQS[0]]}  runs/dets_light/train2/{D23_SEQS[0]}.npz"]),
+           _light_readme(tmp_path / "r21.md", extra=[f"{'e' * 64}  runs/dets_light/train2/dancetrack0100.npz"]),
+           _light_readme(tmp_path / "roff.md", sha=dict(_LIGHT_SHA, **{D23_SEQS[9]: "d" * 64})),
+           tmp_path / "absent.md"]
+    for r in bad:
+        for m, b in D23_GATES[:2]:
+            assert _c23(m, [cand, base], man, light=r) == [b], (r.name, m)
+    assert _c23("G-0050", [cand, base], man) != [-1e9]
+    assert str(_gs.D23_LIGHT_MANIFEST).endswith("data_manifest/README.md")
+
+
+def test_d23_d10_and_lk_metas_same_git_commit(tmp_path):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    man = _manifest(tmp_path)
+    good = _c23("G-0052", [base], man)
+    for cand_c, base_c in (("c0ffee", "beef"), (None, "c0ffee"), ("c0ffee", None), (None, None), ("", "")):
+        _cand_meta(cand, git_commit=cand_c)
+        _meta(base, commit=base_c) if base_c is not None else _meta(base, drop_key="git_commit")
+        for m, b in D23_GATES[:2]:
+            assert _c23(m, [cand, base], man) == [b], (cand_c, base_c, m)
+        _meta(cand, tracker="light")
+        _meta(base)
+    _meta(base, commit="beef")   # G-0052 reads only the LK file: its commit alone does not matter
+    assert _c23("G-0052", [base], man) == good
+
+
+def test_d23_real_light_readme_has_the_20_train2_lines():
+    readme = Path(__file__).resolve().parents[1] / "data_manifest/README.md"
+    if readme.is_file():
+        got = _gs._d23_light_manifest(readme)
+        assert got is not None and sorted(got) == D23_SEQS
+
+
+def test_d23_gates_cli(tmp_path, monkeypatch, capsys):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    monkeypatch.setattr(_gs, "D23_MANIFEST", _manifest(tmp_path))
+    c, r = _aux23(tmp_path)
+    monkeypatch.setattr(_gs, "D23_CARRIER", c)
+    monkeypatch.setattr(_gs, "D23_LIGHT_MANIFEST", r)
+    for m, _ in D23_GATES:
+        args = [m, str(cand), str(base)] if m != "G-0052" else [m, str(base)]
+        assert main(args + ["--det-score", "0.5"]) == 0
+        out = capsys.readouterr().out.strip().splitlines()
+        assert out[-1] == repr(_c23(m, [Path(a) for a in args[1:]], _gs.D23_MANIFEST)[0])
+        with pytest.raises(SystemExit) as e:   # --det-score required
+            main(args)
+        assert e.value.code == 2
+        wrong = [m, str(cand)] if m != "G-0052" else [m, str(base), str(base)]
+        with pytest.raises(SystemExit) as e:   # wrong CSV count
+            main(wrong + ["--det-score", "0.5"])
+        assert e.value.code == 2
+    with pytest.raises(SystemExit) as e:   # --det-score only for the D23 gate modes
+        main(["G-0047", str(cand), str(base), "--det-score", "0.5"])
+    assert e.value.code == 2
+
+
+def test_d23_gates_cli_default_manifest_absent_gives_sentinel(tmp_path, monkeypatch, capsys):
+    d10, lk, cand, base = _d23_files(tmp_path)
+    monkeypatch.setattr(_gs, "D23_MANIFEST", tmp_path / "absent.sha256")
+    assert main(["G-0051", str(cand), str(base), "--det-score", "0.5"]) == 0
+    assert capsys.readouterr().out.strip().splitlines()[-1] == repr(1e9)
+
+
+# pin-d23: five CSVs (schedule every, 20 train1 sequences), positions 0.3 .. 0.7
+
+_T1_SHA = {q: f"{i + 500:064x}" for i, q in enumerate(D23_TRAIN1_SEQS)}
+
+
+def _every_rows(h, seqs=D23_TRAIN1_SEQS):
+    return [dict(schedule="every", phase=-1, seq=q, calls=100, frames=100, HOTA=h[q], DetA=0, AssA=0,
+                 MOTA=0, IDF1=0, IDSW=0, config_sha256="") for q in seqs]
+
+
+def _sweep(tmp_path, means=(40.0, 41.0, 43.0, 42.0, 39.0), seed=5):
+    rng = np.random.default_rng(seed)
+    paths = []
+    for t, mu in zip(D23_THRESHOLDS, means):
+        noise = rng.normal(0, 1, 20)
+        noise -= noise.mean()
+        h = {q: float(mu + noise[i]) for i, q in enumerate(D23_TRAIN1_SEQS)}
+        p = write(tmp_path / f"every_t{t}.csv", _every_rows(h))
+        _meta(p, det_score=t, dets=_T1_SHA)
+        paths.append(p)
+    return paths
+
+
+def _pin_cli(paths, capsys):
+    try:
+        rc = main(["pin-d23", *map(str, paths)])
+    except SystemExit as e:
+        rc = e.code
+    c = capsys.readouterr()
+    return rc, c.out.strip().splitlines(), c.err
+
+
+def test_pin_d23_prints_means_and_pin(tmp_path, capsys):
+    paths = _sweep(tmp_path)
+    rc, out, _ = _pin_cli(paths, capsys)
+    assert rc == 0 and len(out) == 6
+    for line, t, p in zip(out, D23_THRESHOLDS, paths):
+        with open(p, newline="") as fh:
+            want = float(np.mean([float(r["HOTA"]) for r in sorted(csv.DictReader(fh), key=lambda r: r["seq"])]))
+        assert line == f"det_score={t!r} mean_hota={want!r}"
+    assert out[-1] == "pin=0.5"
+
+
+def test_pin_d23_ties_go_to_lower_threshold_and_edges(tmp_path, capsys):
+    h = {q: 40.0 + i * 0.25 for i, q in enumerate(D23_TRAIN1_SEQS)}
+    for case, means in (("tie", (1.0, 2.0, 2.0, 2.0, 1.0)), ("low", (5.0, 4.0, 3.0, 2.0, 1.0)),
+                        ("high", (1.0, 2.0, 3.0, 4.0, 5.0)), ("flat", (0.0,) * 5)):
+        d = tmp_path / case
+        d.mkdir()
+        paths = []
+        for t, mu in zip(D23_THRESHOLDS, means):
+            p = write(d / f"t{t}.csv", _every_rows({q: v + mu for q, v in h.items()}))
+            paths.append(_meta(p, det_score=t, dets=_T1_SHA))
+        rc, out, _ = _pin_cli(paths, capsys)
+        want = {"tie": "0.4", "low": "0.3", "high": "0.7", "flat": "0.3"}[case]
+        assert rc == 0 and out[-1] == f"pin={want}", case
+
+
+def test_pin_d23_rejects_bad_inputs(tmp_path, capsys):
+    paths = _sweep(tmp_path)
+    assert _pin_cli(paths, capsys)[0] == 0
+    assert _pin_cli(paths[:4], capsys)[0] == 2
+    assert _pin_cli(paths + [paths[0]], capsys)[0] == 2
+    assert _pin_cli([paths[1], paths[0], *paths[2:]], capsys)[0] == 2   # meta det_score != position
+    h = {q: 40.0 for q in D23_TRAIN1_SEQS}
+
+    def variant(name, rows=None, **meta):
+        p = write(tmp_path / f"{name}.csv", rows if rows is not None else _every_rows(h))
+        _meta(p, **{"det_score": 0.5, "dets": _T1_SHA, **meta})
+        return _pin_cli([*paths[:2], p, *paths[3:]], capsys)
+
+    assert variant("ok")[0] == 0
+    assert variant("t", det_score=0.6)[0] == 2
+    assert variant("trk", tracker="light")[0] == 2
+    assert variant("sha", dets=dict(_T1_SHA, **{D23_TRAIN1_SEQS[0]: "a" * 64}))[0] == 2   # other caches
+    assert variant("s19", rows=_every_rows(h, D23_TRAIN1_SEQS[:19]),
+                   dets={q: _T1_SHA[q] for q in D23_TRAIN1_SEQS[:19]})[0] == 2
+    assert variant("train2", rows=_every_rows({q: 40.0 for q in D23_SEQS}, D23_SEQS), dets=_T2_SHA)[0] == 2
+    assert variant("dup", rows=_every_rows(h) + _every_rows(h)[:1])[0] == 2
+    other = _every_rows(h) + [dict(_every_rows(h)[0], schedule="stride8", phase=0)]
+    assert variant("sched", rows=other)[0] == 2
+    nan = _every_rows(dict(h, **{D23_TRAIN1_SEQS[3]: float("nan")}))
+    assert variant("nan", rows=nan)[0] == 2
+    p = write(tmp_path / "nometa.csv", _every_rows(h))
+    assert _pin_cli([*paths[:2], p, *paths[3:]], capsys)[0] == 2
+    assert _pin_cli([*paths[:2], tmp_path / "absent.csv", *paths[3:]], capsys)[0] == 2
+    with pytest.raises(SystemExit) as e:
+        main(["pin-d23", *map(str, paths), "--det-score", "0.5"])
+    assert e.value.code == 2

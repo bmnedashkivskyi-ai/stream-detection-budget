@@ -2383,3 +2383,29 @@ def test_lights_all_offsets_equal_light_on_a_train_sequence(tmp_path):
     run_sequence(files, dict(np.load(SB_DETS)), stride_schedule(12, 0), carrier="light",
                  light_dets=dict(np.load(SB_LIGHT)), carrier_cfg=_lcfg(amb_iou=0.3), timing=tl)
     assert ts["light_frames"] == tl["light_frames"] > 0 and ts["snap_pairs"] == tl["snap_pairs"]
+
+
+# --- D23: det_score parameter ---
+
+def test_det_score_default_is_det_score_and_identical(make_dataset, tmp_path):
+    import inspect
+    from sdb.track import DET_SCORE
+    assert inspect.signature(run_sequence).parameters["det_score"].default == DET_SCORE == 0.5
+    names = make_dataset(tmp_path, n_seq=1, n_frames=12)
+    files = sorted((tmp_path / names[0] / "img1").glob("*.jpg"))
+    dets = dict(np.load(tmp_path / f"{names[0]}.npz"))
+    a = run_sequence(files, dets, stride_schedule(4))
+    b = run_sequence(files, dets, stride_schedule(4), det_score=0.5)
+    assert a == b and len(a[0]) > 0
+
+
+def test_det_score_high_drops_detections(make_dataset, tmp_path):
+    names = make_dataset(tmp_path, n_seq=1, n_frames=12)
+    files = sorted((tmp_path / names[0] / "img1").glob("*.jpg"))
+    dets = dict(np.load(tmp_path / f"{names[0]}.npz"))
+    dets["scores"] = dets["scores"].copy()
+    dets["scores"][::3] = 0.97                     # one of the three boxes per frame stays
+    lo, _ = run_sequence(files, dets, stride_schedule(4))
+    hi, _ = run_sequence(files, dets, stride_schedule(4), det_score=0.95)
+    assert len({r[1] for r in hi}) < len({r[1] for r in lo})
+    assert len(hi) < len(lo)

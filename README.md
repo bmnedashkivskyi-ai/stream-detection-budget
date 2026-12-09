@@ -5,20 +5,21 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
 
 How often does a video stream need the expensive detector when a cheap
-tracker carries objects between detections? This repository holds fifteen
-research questions on it, eight tested on held-out data and one timed end
+tracker carries objects between detections? This repository holds seventeen
+research questions on it, nine tested on held-out data and one timed end
 to end under gates committed in advance on public multi-object tracking
 benchmarks, their code, every acceptance gate, the decision ledger and the
 per-sequence results.
 
 Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
-in Video Multi-Object Tracking: Fifteen Research Questions with
+in Video Multi-Object Tracking: Seventeen Research Questions with
 Pre-committed Gates, Mostly Negative").
 
 ## Findings
 
 All findings hold only for the setup tested: torchvision Faster R-CNN
-R50-FPN v2 (COCO person) as the expensive detector, a pyramidal
+R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goal 17
+only), a pyramidal
 Lucas–Kanade (LK) carrier, MobileNetV3-Large-FPN as the light detector,
 HOTA (TrackEval) as the primary metric, and the datasets named.
 
@@ -30,6 +31,19 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
   attempts) and then failed its held-out gate, non-inferiority to
   stride 8 by 1 HOTA point on DanceTrack val (G-0015); an advantage over
   stride 12 at about the same calls was not shown.
+- **An oracle bound for call timing (Goal 16).** Exploratory, on the 20
+  DanceTrack train1 dev sequences, with no gate: an oracle schedule that
+  reads ground truth (GT), the GT-selected best of a schedule family scored
+  on the same GT, beat the phase-mean stride at 1 in 12 by an exploratory
+  +3.12 HOTA (CI [2.16, 4.15]), but the best GT-chosen phase only by an
+  exploratory +1.04 (CI [0.45, 1.67]) at 1 in 8, an exploratory +1.01 (CI
+  [−0.004, 1.93]) at 1 in 12 and an exploratory +0.34 (CI [−0.67, 1.22])
+  at 1 in 16. Its call frames had lower own-detection error than the
+  stride's (at 1 in 12, an exploratory 0.1691 against an exploratory
+  0.2014), a signal only GT gives, whose share of the gain was not
+  measured. By the author's rule the call-timing line was reopened, with
+  the exploratory oracle − best-phase contrast at 1 in 12 (about +1 HOTA,
+  CI lower bound about 0) taken as the ceiling for a call policy.
 - **Carrying boxes between calls (Goals 06–08).** The D10 light carrier at
   stride 12 kept HOTA not worse than LK at stride 8 by more than one point
   on SportsMOT val, with fewer identity switches on average and about two
@@ -68,6 +82,20 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
   average, more on all 20 sequences, mostly detector time; the tracker
   stage (which also decodes every frame again on the CPU) took about 10 ms
   per frame in every arm. Pipelined or batched deployment was not tested.
+- **A stronger expensive detector (Goal 17).** With RT-DETR R50 (COCO-only
+  weights) at a score threshold of 0.6, the best of 5 on train1 and not
+  separable there from 0.5, on DanceTrack train2 in its second gate use
+  (the Faster R-CNN result of Goal 14 there was known): D10 at stride 12
+  against LK at stride 8 passed non-inferiority (G-0050, CI lower bound
+  1.476 against −1) and had fewer identity switches on average (G-0051,
+  −12.00 per sequence), and LK lost HOTA from stride 8 to stride 12
+  (G-0052, CI lower bound 1.382 against 0); the rest of the LK stride curve
+  is reported, not gated. This is fewer expensive calls, not less compute:
+  D10's light detector ran on 91.6% of sequence-phase frames. It is a weak
+  replication of Goal 14 on the same sequences (per-sequence differences
+  correlate, r = 0.835), not independent evidence, and does not show that
+  the stronger detector raised HOTA at strides 8–12 (the gated arms' mean
+  HOTA barely moved).
 
 Summaries, each claim-audited:
 [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
@@ -75,7 +103,9 @@ Summaries, each claim-audited:
 [`research/summary-2026-12-01-goals-06-12.md`](research/summary-2026-12-01-goals-06-12.md),
 [`research/summary-2026-12-01-goal-13.md`](research/summary-2026-12-01-goal-13.md);
 Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](research/designs/2026-12-02-d20-replication-train2.outcome.md);
-Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md).
+Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md);
+Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](research/designs/2026-12-07-d22-call-timing-oracle.outcome.md);
+Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md).
 
 ## How the results were obtained
 
@@ -151,7 +181,7 @@ Datasets and model weights are not included and are not covered by this
 repository's licences. Each dataset is available from its provider under
 its own terms, which may restrict redistribution or commercial use; check
 them before use. Model weights come from torchvision and the OpenCV model
-zoo and the NanoTrack repository (sources and checksums in
+zoo and the NanoTrack repository and, for RT-DETR R50, Hugging Face (sources and checksums in
 `data_manifest/README.md`).
 
 ## Licence and citation

@@ -96,13 +96,36 @@ D21 (research/gates/G-0049.toml): G-0049 CSV, CSV = results/d21_e2e_time.csv (sd
 with exactly 3 rows of each of the two arms, repeats 1, 2, 3, and finite e2e_ms_per_frame; otherwise +1e9.
 d = per sequence (median of the 3 d10_s12 e2e_ms_per_frame - median of the 3 lk_s8) in sequence-name
 order; value = 97.5th percentile of 10000 bootstrap means (seed 20261203), ms per frame.
+D23 (RT-DETR, research/gates/G-0050..G-0052.toml; seed 20261208, 10000 draws of rng.integers over the
+sequences in name order, 2.5th percentile):
+pin-d23 CSV_0.3 CSV_0.4 CSV_0.5 CSV_0.6 CSV_0.7 (dev sweep): each CSV holds only schedule every rows
+(phase -1), one per sequence, exactly the 20 train1 sequences (D23_TRAIN1_SEQS), finite HOTA; its
+<csv>.meta.json has tracker lk, det_score equal to its position's threshold and the same dets_sha256 as
+the other four; otherwise exit 2. Prints "det_score=<t> mean_hota=<repr>" per threshold and last
+"pin=<t>": the highest mean per-sequence HOTA, ties to the lower threshold.
+G-0050, G-0051 CAND BASE --det-score T: CAND = results/d23_train2_d10.csv (stride12, 12 phases, meta tracker
+light), BASE = results/d23_train2_lk.csv (stride8, 8 phases, meta tracker lk; other schedules ignored);
+d = per sequence CAND phase mean - BASE phase mean; G-0050 = CI lower of the HOTA d, G-0051 = mean of the
+IDSW d. G-0052 LKFILE --det-score T: d = 8-phase-mean stride8 - 12-phase-mean stride12 HOTA of the LK file;
+CI lower. Sentinels -1e9 (G-0050, G-0052) / +1e9 (G-0051) on: an invalid file, a wrong phase count, a
+sequence set other than the 20 of D23_SEQS (train2), a missing or unreadable <csv>.meta.json, a meta
+det_score other than T, a meta tracker other than the arm's, or a meta dets_sha256 other than the lines of
+data_manifest/d23_train2_rtdetr.sha256 (D23_MANIFEST: exactly one "<sha256>  runs/dets_rtdetr/train2/<seq>.npz"
+line per D23_SEQS sequence and nothing else; written by scripts/d23_train2.sh after compare_dets).
+G-0050 and G-0051 are also the sentinel unless the CAND meta's carrier_config_sha256 is the sha256 of
+configs/d10_attempt01.json (D23_CARRIER), its light_dets_sha256 equals the 20 train2 light lines
+"<sha256>  runs/dets_light/train2/<seq>.npz" of data_manifest/README.md (D23_LIGHT_MANIFEST: exactly one per
+D23_SEQS sequence, no other train2 light line), and the CAND and BASE metas name the same non-empty
+git_commit.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -565,7 +588,159 @@ def g0049(path) -> float:
     return _ci_upper(np.array(d), SEED_D21)
 
 
-def compute(mode: str, paths, cache_ms=None) -> list[float]:
+# D23 (research/gates/G-0050..G-0052.toml): RT-DETR at the pinned det_score on the 20 DanceTrack train2
+# sequences; pin-d23 picks det_score on the 20 train1 sequences
+SEED_D23 = 20261208
+D23_SEQS = [f"dancetrack{n}" for n in (
+    "0052", "0053", "0055", "0057", "0061", "0062", "0066", "0068", "0069", "0072", "0074", "0075", "0080",
+    "0082", "0083", "0086", "0087", "0096", "0098", "0099")]
+D23_TRAIN1_SEQS = [f"dancetrack{n}" for n in (
+    "0001", "0002", "0006", "0008", "0012", "0015", "0016", "0020", "0023", "0024", "0027", "0029", "0032",
+    "0033", "0037", "0039", "0044", "0045", "0049", "0051")]
+D23_THRESHOLDS = (0.3, 0.4, 0.5, 0.6, 0.7)
+D23_GATES = {"G-0050": BAD, "G-0051": BAD_HI, "G-0052": BAD}
+D23_MANIFEST = Path(__file__).resolve().parents[1] / "data_manifest/d23_train2_rtdetr.sha256"
+_D23_LINE = re.compile(r"([0-9a-f]{64})  runs/dets_rtdetr/train2/(dancetrack\d{4})\.npz")
+D23_CARRIER = Path(__file__).resolve().parents[1] / "configs/d10_attempt01.json"
+D23_LIGHT_MANIFEST = Path(__file__).resolve().parents[1] / "data_manifest/README.md"
+_D23_LIGHT = re.compile(r"([0-9a-f]{64})  runs/dets_light/train2/(dancetrack\d{4})\.npz")
+
+
+def _d23_manifest(path):
+    """{seq: sha256} from the train2 RT-DETR manifest, or None unless it has exactly one well-formed
+    line per D23_SEQS sequence and nothing else (blank lines aside)."""
+    try:
+        lines = [x for x in Path(path).read_text().splitlines() if x.strip()]
+    except (OSError, UnicodeDecodeError):
+        return None
+    out = {}
+    for x in lines:
+        m = _D23_LINE.fullmatch(x)
+        if m is None or m.group(2) in out:
+            return None
+        out[m.group(2)] = m.group(1)
+    return out if sorted(out) == D23_SEQS else None
+
+
+def _d23_light_manifest(path):
+    """{seq: sha256} from the "<sha256>  runs/dets_light/train2/<seq>.npz" lines of the data README, or
+    None unless there is exactly one such line per D23_SEQS sequence and no other (other lines ignored)."""
+    try:
+        lines = Path(path).read_text().splitlines()
+    except (OSError, UnicodeDecodeError):
+        return None
+    out = {}
+    for x in lines:
+        if "runs/dets_light/train2/" not in x:
+            continue
+        m = _D23_LIGHT.fullmatch(x.strip())
+        if m is None or m.group(2) in out:
+            return None
+        out[m.group(2)] = m.group(1)
+    return out if sorted(out) == D23_SEQS else None
+
+
+def _d23_d10_meta_ok(cand_path, base_path, carrier, light_manifest) -> bool:
+    """The D10 (CAND) meta names the D10 carrier config and the manifest light caches, and was made at
+    the same git commit as the LK (BASE) meta."""
+    c, b = _meta_of(cand_path), _meta_of(base_path)
+    light = _d23_light_manifest(light_manifest)
+    try:
+        carrier_sha = hashlib.sha256(Path(carrier).read_bytes()).hexdigest()
+    except OSError:
+        return False
+    if c is None or b is None or light is None:
+        return False
+    commit = c.get("git_commit")
+    return (c.get("carrier_config_sha256") == carrier_sha and c.get("light_dets_sha256") == light
+            and isinstance(commit, str) and commit != "" and b.get("git_commit") == commit)
+
+
+def _meta_of(csv_path):
+    """The run meta written next to a run_schedules CSV, or None."""
+    try:
+        m = json.loads(Path(str(csv_path) + ".meta.json").read_text())
+    except (OSError, ValueError, UnicodeDecodeError):
+        return None
+    return m if isinstance(m, dict) else None
+
+
+def _d23_meta_ok(csv_path, tracker: str, det_score, man: dict) -> bool:
+    m = _meta_of(csv_path)
+    if m is None or det_score is None:
+        return False
+    ds = m.get("det_score")
+    return (m.get("tracker") == tracker and isinstance(ds, (int, float)) and not isinstance(ds, bool)
+            and float(ds) == float(det_score) and m.get("dets_sha256") == man)
+
+
+def d23_gate(mode: str, paths, det_score, manifest=None, carrier=None, light_manifest=None) -> float:
+    """G-0050 / G-0051 (CAND BASE) or G-0052 (LKFILE) value, or the mode's sentinel. manifest, carrier,
+    light_manifest default to D23_MANIFEST, D23_CARRIER, D23_LIGHT_MANIFEST."""
+    bad = D23_GATES[mode]
+    man = _d23_manifest(D23_MANIFEST if manifest is None else manifest)
+    if man is None:
+        return bad
+    arms = (("light", "lk") if mode != "G-0052" else ("lk",))
+    if len(paths) != len(arms) or not all(_d23_meta_ok(p, t, det_score, man) for p, t in zip(paths, arms)):
+        return bad
+    if mode == "G-0052":
+        a = _hota_by_phase(paths[0], "stride8", 8)
+        b = _hota_by_phase(paths[0], "stride12", 12)
+        if a is None or b is None or sorted(a) != D23_SEQS or sorted(b) != D23_SEQS:
+            return bad
+        return _ci_lower(np.array([np.mean(a[q]) - np.mean(b[q]) for q in D23_SEQS]), SEED_D23)
+    if not _d23_d10_meta_ok(paths[0], paths[1], D23_CARRIER if carrier is None else carrier,
+                            D23_LIGHT_MANIFEST if light_manifest is None else light_manifest):
+        return bad
+    got = _d10_diffs(paths[0], paths[1], "HOTA" if mode == "G-0050" else "IDSW")
+    if got is None or got[0] != D23_SEQS:
+        return bad
+    return _ci_lower(got[1], SEED_D23) if mode == "G-0050" else float(np.mean(got[1]))
+
+
+def pin_d23(paths):
+    """([(t, mean HOTA of schedule every over the 20 train1 sequences)], pinned t), or (None, reason)."""
+    if len(paths) != len(D23_THRESHOLDS):
+        return None, f"pin-d23 takes {len(D23_THRESHOLDS)} CSVs (thresholds {D23_THRESHOLDS}), got {len(paths)}"
+    means, dets = [], None
+    for t, p in zip(D23_THRESHOLDS, paths):
+        m = _meta_of(p)
+        if m is None:
+            return None, f"{p}: no readable {p}.meta.json"
+        ds = m.get("det_score")
+        if (not isinstance(ds, (int, float)) or isinstance(ds, bool) or float(ds) != t
+                or m.get("tracker") != "lk"):
+            return None, f"{p}: meta det_score {ds!r} / tracker {m.get('tracker')!r}, need {t!r} / 'lk'"
+        if dets is None:
+            dets = m.get("dets_sha256")
+        if not isinstance(dets, dict) or sorted(dets) != D23_TRAIN1_SEQS or m.get("dets_sha256") != dets:
+            return None, f"{p}: meta dets_sha256 not the train1 caches of the first CSV"
+        h: dict = {}
+        try:
+            with open(p, newline="") as fh:
+                rd = csv.DictReader(fh)
+                if not {"schedule", "phase", "seq", "HOTA"} <= set(rd.fieldnames or []):
+                    return None, f"{p}: missing columns"
+                for r in rd:
+                    v = float(r["HOTA"])
+                    if r["schedule"] != "every" or int(r["phase"]) != -1 or r["seq"] in h or not math.isfinite(v):
+                        return None, f"{p}: row {r['schedule']} {r['phase']} {r['seq']} not one finite every row"
+                    h[r["seq"]] = v
+        except (OSError, ValueError, TypeError, csv.Error) as e:
+            return None, f"{p}: {e}"
+        if sorted(h) != D23_TRAIN1_SEQS:
+            return None, f"{p}: sequences are not the 20 train1 sequences"
+        means.append((t, float(np.mean([h[q] for q in D23_TRAIN1_SEQS]))))
+    best = means[0]
+    for t, v in means[1:]:
+        if v > best[1]:   # ties keep the lower threshold
+            best = (t, v)
+    return means, best[0]
+
+
+def compute(mode: str, paths, cache_ms=None, det_score=None, manifest=None, carrier=None,
+            light_manifest=None) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
     and proxy-d8 (mean diff, CI lower bound); proxy-d15, proxy-d16: three floats and pin_ok."""
     if mode in D18_GATES or mode == D18_TIME_GATE or mode == "proxy-d18":
@@ -583,6 +758,8 @@ def compute(mode: str, paths, cache_ms=None) -> list[float]:
         if got is None or got[0] != D16_SEQS:
             return [bad]
         return [float(np.mean(got[1]))]
+    if mode in D23_GATES:
+        return [d23_gate(mode, paths, det_score, manifest, carrier, light_manifest)]
     if mode == "G-0049":
         if len(paths) != 1:
             raise ValueError(f"{mode} needs one CSV")
@@ -752,6 +929,7 @@ def main(argv=None) -> int:
                                     "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
                                     "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
                                     "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "G-0047", "G-0048", "G-0049", "proxy-d18",
+                                    "G-0050", "G-0051", "G-0052", "pin-d23",
                                     "proxy-d11", "proxy-d15", "proxy-d16", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="G-0001..G-0015 and G-0049: exactly one CSV; G-0016..G-0048 gate modes and proxy-d8 .. "
@@ -761,12 +939,26 @@ def main(argv=None) -> int:
     ap.add_argument("--budget", type=int, choices=[12, 16], default=16,
                     help="validity: trigger cap 1 + (frames - 1) // budget")
     ap.add_argument("--expect-seqs", nargs="+", help="validity: exact sequence set")
+    ap.add_argument("--det-score", type=float, help="G-0050..G-0052 only (required): the pinned threshold")
     a = ap.parse_args(argv)
+    if (a.mode in D23_GATES) != (a.det_score is not None):
+        ap.error("--det-score is required for G-0050..G-0052 and only for them")
+    if a.mode == "pin-d23":
+        if len(a.csv) != len(D23_THRESHOLDS):
+            ap.error(f"pin-d23 takes exactly {len(D23_THRESHOLDS)} CSVs, one per threshold {D23_THRESHOLDS}")
+        means, pin = pin_d23(a.csv)
+        if means is None:
+            print(f"pin-d23: {pin}", file=sys.stderr)
+            return 2
+        for t, v in means:
+            print(f"det_score={t!r} mean_hota={v!r}")
+        print(f"pin={pin!r}")
+        return 0
     if a.mode in ("G-0016", "G-0017", "G-0018", "G-0019", "G-0020", "G-0021", "G-0022",
                   "G-0023", "G-0024", "G-0025", "G-0026", "G-0027", "G-0028",
                   "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
                   "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
-                  "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "G-0047", "G-0048",
+                  "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "G-0047", "G-0048", "G-0050", "G-0051",
                   "proxy-d8", "proxy-d10", "proxy-d11", "proxy-d15", "proxy-d16", "proxy-d18"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
@@ -808,7 +1000,7 @@ def main(argv=None) -> int:
         print(f"proxy_d11_mota_diff {got[5]!r}")
         print(f"pin_ok {got[6]}")
         return 0
-    v = compute(a.mode, a.csv)
+    v = compute(a.mode, a.csv, det_score=a.det_score)
     if a.mode in ("proxy-d15", "proxy-d16"):
         print(f"hota_ci_lower {v[0]!r}")
         print(f"mota_mean {v[1]!r}")

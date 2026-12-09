@@ -492,3 +492,9 @@ cf7510a2cde9f59c3f096dc39d478c661abeb9c3f2daba89251d7d3d19d693cd  runs/dets_ligh
 b502a674dc5cbc6eab25b7e9488e73f2a5a4856651ac69bb99aaeac1ad874112  runs/dets_light/train2/dancetrack0096.npz
 4e5f4073c70374080b31b5d15946283c304048b205be96aa5b810b27d56e302b  runs/dets_light/train2/dancetrack0098.npz
 085b5e8bca877c5035fdd111f7a3ee2cc088dc8e2981124c2653c8f068d6ecc9  runs/dets_light/train2/dancetrack0099.npz
+
+## RT-DETR R50 (Goal 17, D23)
+
+- Weights: Hugging Face PekingU/rtdetr_r50vd, revision df939e661d8c52e80608d1ec566561aabd25a4e7, model.safetensors sha256 5263d5521eff3e356f6cd8a371fd5dfb891725beda5f713674f79669115cdc64 (in ~/.cache/huggingface/hub, not in git). Trained on COCO 2017 per the model card; licence Apache-2.0 (card metadata and body; the repository has no LICENSE file). Loaded with transformers 4.47.1 (huggingface_hub 0.36.2, tokenizers 0.21.4, safetensors 0.8.0 installed with it).
+- train1 caches (dev, 20 sequences, threshold sweep only): runs/dets_rtdetr/train1, built twice by scripts/d23_dev.sh on 2026-12-08 (A and B, `sdb.compare_dets` MATCH, max_dbox 0.0, max_dscore 0.0 on all 20); sha256 lines in data_manifest/d23_train1_rtdetr.sha256. Dev is all 20 train1 sequences (OC-171), as in Goal 16.
+- train2 caches (gate data, 20 sequences): runs/dets_rtdetr/train2, built twice by scripts/d23_train2.sh on 2026-12-08 after G-0050..G-0052 were committed (A and B, `sdb.compare_dets` MATCH, max_dbox 0.0, max_dscore 0.0 on all 20; 0 MISMATCH lines in the run log); sha256 lines in data_manifest/d23_train2_rtdetr.sha256 (written by the script after the comparison).

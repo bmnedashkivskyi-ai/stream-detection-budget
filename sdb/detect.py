@@ -16,6 +16,11 @@ Output: <out_dir>/<seq>.npz with
 --model (D9): resnet50_fpn_v2 (default, the expensive detector), mobilenet_v3_large_fpn
 (the light carrier's detector) or mobilenet_v3_large_320_fpn; each with its COCO_V1 weights
 and the weights' own transforms.
+--model rtdetr_r50vd (D23): transformers RTDetrForObjectDetection with its own
+RTDetrImageProcessor, PekingU/rtdetr_r50vd at the pinned revision, fp32 with TF32 off;
+post-processed with threshold MIN_SCORE to the original (height, width): it keeps scores > MIN_SCORE
+(strict, as transformers' post_process_object_detection; not >=); boxes clipped to the frame,
+person = the checkpoint's own id2label "person" id.
 """
 from __future__ import annotations
 
@@ -48,6 +53,11 @@ MODELS = {
     "mobilenet_v3_large_320_fpn": (fasterrcnn_mobilenet_v3_large_320_fpn,
                                    FasterRCNN_MobileNet_V3_Large_320_FPN_Weights),
 }
+# D23: Hugging Face RT-DETR (Ledger 2026-12-08 Ruling "Goal 17 detector"), not in MODELS
+RTDETR = "rtdetr_r50vd"
+RTDETR_REPO = "PekingU/rtdetr_r50vd"
+RTDETR_REVISION = "df939e661d8c52e80608d1ec566561aabd25a4e7"
+MODEL_CHOICES = sorted([*MODELS, RTDETR])
 
 
 def build_model(name: str, pretrained: bool = True):
@@ -60,7 +70,53 @@ def build_model(name: str, pretrained: bool = True):
     return ctor(weights=weights, weights_backbone=None, box_score_thresh=MIN_SCORE), weights
 
 
+def person_label_id(config) -> int:
+    """The checkpoint's own class id whose label is "person" (not torchvision's 1)."""
+    ids = [int(k) for k, v in config.id2label.items() if v == "person"]
+    if len(ids) != 1:
+        raise ValueError(f"id2label has {len(ids)} 'person' entries, want 1")
+    return ids[0]
+
+
+class RTDetrDetector:
+    """RT-DETR on one uint8 CHW CPU frame -> person (boxes, scores) at full resolution; scores > MIN_SCORE
+    only (strict: transformers' post-processing drops a score equal to the threshold).
+
+    The constructor sets the process-global flags torch.backends.cuda.matmul.allow_tf32 and
+    torch.backends.cudnn.allow_tf32 to False (fp32 inference); they stay off for the process."""
+
+    def __init__(self, model, processor, device: str):
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        self.model = model.float().eval().to(device)
+        self.processor = processor
+        self.device = device
+        self.person = person_label_id(model.config)
+
+    def __call__(self, img):
+        h, w = int(img.shape[-2]), int(img.shape[-1])
+        pix = self.processor(images=img, return_tensors="pt")["pixel_values"]
+        out = self.model(pixel_values=pix.to(self.device, torch.float32))
+        r = self.processor.post_process_object_detection(out, threshold=MIN_SCORE,
+                                                         target_sizes=[(h, w)])[0]
+        keep = r["labels"] == self.person
+        b = r["boxes"][keep].float().cpu().numpy()
+        b[:, 0::2] = b[:, 0::2].clip(0, w)
+        b[:, 1::2] = b[:, 1::2].clip(0, h)
+        return b, r["scores"][keep].float().cpu().numpy()
+
+
+def load_rtdetr(device: str) -> RTDetrDetector:
+    from transformers import RTDetrForObjectDetection, RTDetrImageProcessor
+    model = RTDetrForObjectDetection.from_pretrained(RTDETR_REPO, revision=RTDETR_REVISION,
+                                                     torch_dtype=torch.float32)
+    proc = RTDetrImageProcessor.from_pretrained(RTDETR_REPO, revision=RTDETR_REVISION)
+    return RTDetrDetector(model, proc, device)
+
+
 def load_model(device: str, name: str = DEFAULT_MODEL):
+    if name == RTDETR:
+        return load_rtdetr(device), None
     model, weights = build_model(name)
     model.eval().to(device)
     return model, weights.transforms()
@@ -87,19 +143,24 @@ def detect_sequence(seq_dir: Path, out_path: Path, model, transform, device: str
     paths = frame_paths(seq_dir)
     if limit:
         paths = paths[:limit]
+    hf = isinstance(model, RTDetrDetector)  # its processor works on host frames
     boxes, scores, frames, ms = [], [], [], []
     for i, p in enumerate(paths, start=1):
-        img = decode_jpeg(read_file(str(p)), device=device)
+        img = decode_jpeg(read_file(str(p)), device="cpu" if hf else device)
         if device.startswith("cuda"):
             torch.cuda.synchronize()
         t0 = time.perf_counter()
-        out = model([transform(img)])[0]
+        if hf:
+            b, s = model(img)  # person only, post-processed, on host
+        else:
+            out = model([transform(img)])[0]
         if device.startswith("cuda"):
             torch.cuda.synchronize()
         ms.append((time.perf_counter() - t0) * 1000.0)
-        keep = out["labels"] == COCO_PERSON
-        b = out["boxes"][keep].float().cpu().numpy()
-        s = out["scores"][keep].float().cpu().numpy()
+        if not hf:
+            keep = out["labels"] == COCO_PERSON
+            b = out["boxes"][keep].float().cpu().numpy()
+            s = out["scores"][keep].float().cpu().numpy()
         boxes.append(b)
         scores.append(s)
         frames.append(np.full(len(s), i, np.int32))
@@ -132,7 +193,7 @@ def main(argv=None) -> int:
     ap.add_argument("--deterministic", action="store_true",
                     help="torch.use_deterministic_algorithms(True) and cudnn deterministic "
                          "(OC-084 fallback; default off)")
-    ap.add_argument("--model", choices=sorted(MODELS), default=DEFAULT_MODEL)
+    ap.add_argument("--model", choices=MODEL_CHOICES, default=DEFAULT_MODEL)
     a = ap.parse_args(argv)
     if a.deterministic:
         enable_deterministic()

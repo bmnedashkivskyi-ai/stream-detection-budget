@@ -7,7 +7,7 @@ and the box moves by the median displacement and scales by the median
 ratio of pairwise point distances. Each track carries a confidence equal
 to the fraction of its grid points that survived the last flow step.
 
-At a detector call, tracks and detections (score >= DET_SCORE) are matched
+At a detector call, tracks and detections (score >= det_score, default DET_SCORE) are matched
 by IoU with the Hungarian algorithm (IoU >= IOU_MATCH). A matched track
 takes the detection box; an unmatched detection starts a new track; a
 track unmatched for MAX_MISSES consecutive detector calls is removed.
@@ -706,7 +706,7 @@ def load_gray(path: Path, s: float = FLOW_SCALE) -> np.ndarray:
 def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
                  signal=None, timing: dict | None = None, carrier: str = "lk",
                  flow=None, carrier_cfg: dict | None = None, light_dets: dict | None = None,
-                 snap_hook=None):
+                 snap_hook=None, det_score: float = DET_SCORE):
     """Track one sequence. dets: npz-like with boxes, scores, frame.
 
     Returns (rows, n_calls) where rows are MOT rows
@@ -852,7 +852,7 @@ def run_sequence(frame_files: list[Path], dets: dict, schedule: Schedule,
         size = (img0.shape[1], img0.shape[0])
         fs = carrier_cfg["flow_scale"]
     by_frame: dict[int, np.ndarray] = {}
-    keep = dets["scores"] >= DET_SCORE
+    keep = dets["scores"] >= det_score  # D23: DET_SCORE unless given
     for f in np.unique(dets["frame"][keep]):
         by_frame[int(f)] = dets["boxes"][keep & (dets["frame"] == f)]
     tracks: list[Track] = []

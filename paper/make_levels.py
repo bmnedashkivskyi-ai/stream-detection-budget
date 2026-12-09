@@ -4,6 +4,9 @@ IDSW, expensive calls per frame, and detector ms per frame (calls x E + light_fr
 with E, L the per-sequence mean ms_per_frame of the expensive and light cache (frame 1 excluded);
 light_frames from the timing file when present, else frames - calls for light-detector carriers,
 0 otherwise. Reads committed results/*.csv and the local caches (sha256 in data_manifest/README.md).
+Rows whose split names RT-DETR (Goal 17) use the RT-DETR expensive cache (EXPENSIVE below) and leave
+the detector-ms column empty: RT-DETR's stored ms_per_frame includes CPU pre- and post-processing, so it
+is not comparable with the torchvision caches, and no claim uses it.
 Usage: .venv/bin/python paper/make_levels.py > paper/table_levels.csv"""
 import csv
 import json
@@ -22,6 +25,12 @@ ARMS = [  # split, label, file, schedule, light detector used
     ("DanceTrack val", "D10 stride 12", "d19_val_d10", "stride12", True),
     ("DanceTrack train2", "LK stride 8", "d20_train2_lk8", "stride8", False),
     ("DanceTrack train2", "D10 stride 12", "d20_train2_d10", "stride12", True),
+    ("DanceTrack train2 (RT-DETR)", "every frame (LK)", "d23_train2_lk", "every", False),
+    ("DanceTrack train2 (RT-DETR)", "LK stride 4", "d23_train2_lk", "stride4", False),
+    ("DanceTrack train2 (RT-DETR)", "LK stride 8", "d23_train2_lk", "stride8", False),
+    ("DanceTrack train2 (RT-DETR)", "LK stride 12", "d23_train2_lk", "stride12", False),
+    ("DanceTrack train2 (RT-DETR)", "LK stride 16", "d23_train2_lk", "stride16", False),
+    ("DanceTrack train2 (RT-DETR)", "D10 stride 12", "d23_train2_d10", "stride12", True),
     ("SportsMOT val", "LK stride 8", "d10_val_lk", "stride8", False),
     ("SportsMOT val", "LK stride 12", "d14_val_lk12", "stride12", False),
     ("SportsMOT val", "masked LK stride 12", "d14_val_lkb", "stride12", False),
@@ -34,6 +43,7 @@ CACHE = {"data/dancetrack/val": ("runs/dets/val", "runs/dets_light/val"),
          "data/dancetrack/train2": ("runs/dets/train2", "runs/dets_light/train2"),
          "data/sportsmot/val": ("runs/dets/sportsmot_val", "runs/dets_light/sportsmot_val"),
          "data/mot17/train": ("runs/dets/mot17_train", "runs/dets_light/mot17_train")}
+EXPENSIVE = {"DanceTrack train2 (RT-DETR)": "runs/dets_rtdetr/train2"}  # split -> expensive cache; ms left empty
 KEYS = ("HOTA", "DetA", "AssA", "MOTA", "IDF1", "IDSW")
 
 
@@ -48,6 +58,10 @@ for split, label, f, sched, light in ARMS:
     meta = json.load(open(path + ".meta.json"))
     data = meta["argv"][meta["argv"].index("--data") + 1]
     ed, ld = CACHE[data]
+    no_ms = split in EXPENSIVE
+    if no_ms:
+        ed = EXPENSIVE[split]
+        assert meta["argv"][meta["argv"].index("--dets") + 1] == ed, (path, ed)
     lf = {}
     tp = path + ".timing.json"
     if os.path.exists(tp):
@@ -63,8 +77,11 @@ for split, label, f, sched, light in ARMS:
         for k in KEYS:
             per[q][k].append(float(r[k]))
         per[q]["cpf"].append(calls / frames)
+        if no_ms:
+            continue
         t = calls * cache_ms(ed, q) + (nl * cache_ms(ld, q) if nl else 0.0)
         per[q]["ms"].append(t / frames)
     seqs = sorted(per)
-    m = {k: np.mean([np.mean(per[q][k]) for q in seqs]) for k in (*KEYS, "cpf", "ms")}
-    w.writerow([split, label, f, sched, len(seqs), *(f"{m[k]:.2f}" for k in KEYS), f"{m['cpf']:.4f}", f"{m['ms']:.2f}"])
+    m = {k: np.mean([np.mean(per[q][k]) for q in seqs]) for k in (*KEYS, "cpf", *(() if no_ms else ("ms",)))}
+    ms = "" if no_ms else f"{m['ms']:.2f}"
+    w.writerow([split, label, f, sched, len(seqs), *(f"{m[k]:.2f}" for k in KEYS), f"{m['cpf']:.4f}", ms])

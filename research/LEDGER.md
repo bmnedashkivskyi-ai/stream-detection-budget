@@ -2836,3 +2836,311 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: paper/paper.g0017.diff; paper/readme.g0017.diff
 - Source: claim-audit, fresh subagent (sonnet), 2026-12-04.
+
+## 2026-12-07 · Ruling · Project budget: 3 more Goals (Goals 16–18) before a project review
+- Decision: At most three new Goals (Goal 16, Goal 17, Goal 18) open before a project review. Goals 01–15 opened before this Ruling and do not count. When Goal 18 has opened, no further Goal opens until the owner records a `Project review: …` Ruling to stop the project or raise the budget (ADR-0030).
+- Why: M9 plans two Goals (A2 oracle bound for call timing as Goal 16, A1 stronger pipeline as Goal 17); the owner chose one spare Goal, for example if A1 is revised.
+- Cost if wrong: Set too low, one more Ruling per raise; set too high, Goals open without a review stop.
+- Evidence: /mnt/e/hobby/research-orchestrator/docs/decisions/0030-project-budget.md
+- Source: conversation 2026-12-07, owner chose "3 more (Goals 16–18)".
+
+## 2026-12-07 · Ruling · Goal 16 design: segment-DP oracle, budgets 1 in 8, 12, 16, all 20 train1 sequences, oracle bound only
+- Decision: Goal 16 (A2) bounds call timing with an oracle that reads dev ground truth: a segment DP picks, per sequence and budget, the call set (frame 1 always called; same or fewer calls than every phase of the fixed stride) with the least total carried-box error against GT; the real LK tracker then runs that schedule and is scored with HOTA. Budgets 1 in 8, 1 in 12 and 1 in 16, each against the all-phase mean of the fixed stride. Data: all 20 DanceTrack train1 sequences (5 dev sequences of D1–D5, 15 training sequences of Goal 05), never gate data. No learned policy in this Goal.
+- Why: The owner chose "Segment DP (Recommended)", "1 in 8, 12, 16 (Recommended)", "All 20 train1 (Recommended)", "Oracle bound only (Recommended)". A paired CI over 20 sequences is tighter than over 5; a policy is worth a Goal only if the bound is large.
+- Cost if wrong: The DP optimises a box-error proxy, not HOTA, and starts every segment from fresh detections, so its gain understates the best schedule's; a small gain then closes a line that a HOTA-aware schedule could have kept open. Noticed if a later HOTA-aware schedule beats the DP oracle on the same sequences.
+- Evidence: research/goal-16-call-timing-oracle.md
+- Source: conversation 2026-12-07, owner's answers to the four Goal 16 design questions.
+
+## 2026-12-07 · Ruling · Goal 16 decision rule: reopen at CI lower ≥ +1.0, close at CI upper < +1.0, at 1 in 12
+- Decision: At 1 in 12, per sequence gain = HOTA(oracle) − HOTA(LK fixed stride 12, mean of its 12 phases); mean over the 20 train1 sequences; paired bootstrap 95% CI, 10,000 resamples over sequences, fixed seed. CI lower bound ≥ +1.0 HOTA: the call-timing line is reopened. CI upper bound < +1.0: the line is closed for this oracle, carrier, detector and data. Otherwise inconclusive and the owner decides. 1 in 8 and 1 in 16 are reported, not decisive. Every number is exploratory (dev data, GT read); no gate is produced.
+- Why: Owner chose "1 point at 1 in 12 (Recommended)"; one point is the D10 non-inferiority margin, and 1 in 12 is the operating point of the held-out gates. Fixed before any oracle number exists.
+- Cost if wrong: A heuristic oracle below +1.0 closes a line that a better oracle could reopen (see the design Ruling above); a bar of one point may be too low if a real policy recovers only a small part of an oracle's gain.
+- Evidence: research/goal-16-call-timing-oracle.md
+- Source: conversation 2026-12-07, owner chose "1 point at 1 in 12 (Recommended)".
+
+## 2026-12-07 · Goal-opened · Goal 16: oracle bound for call timing with the LK carrier on dev
+- Decision: Open Goal 16 (research/goal-16-call-timing-oracle.md): on the 20 DanceTrack train1 sequences, HOTA of a segment-DP oracle schedule that reads GT minus HOTA of the all-phase fixed stride at the same call count, LK carrier, existing train1 detection cache, budgets 1 in 8, 12, 16; decision rule at 1 in 12 as in the Ruling above. K = 1, M = 3, CPU only, to 2026-12-09. Exploratory by construction, no gate. First Goal of the project budget of 2026-12-07 (1 of 3).
+- Why: Goals 01–05 tried six call rules without a positive result and never measured how much timing could gain; the bound says whether the line is worth reopening.
+- Cost if wrong: A few CPU hours; one Goal of the budget.
+- Evidence: research/goal-16-call-timing-oracle.md
+- Source: conversation 2026-12-07, owner chose K = 1, to 2026-12-09.
+
+## 2026-12-07 · Direction-opened · D22: segment-DP call-timing oracle vs fixed stride (LK, train1 dev)
+- Decision: Open D22 as written in its approved Design Note: per sequence a table e(a, t) of box error of frame a's detections (score ≥ 0.5) moved by flow_box for up to 64 frames; DP with at most 1 + floor((n − 1)/k) calls, frame 1 called, gaps ≤ 4k, minimum total error; the unchanged LK tracker scored on that schedule at k = 8, 12, 16; LK fixed stride 8, 12, 16 all phases re-run; 20 train1 sequences; no iteration, no gate; decision by the owner's Goal 16 rule (seed 20261207); validity checks 1–4 as hard assertions; A == B, ≤ 4 workers.
+- Why: The tracker's reported boxes between calls are exactly the last call's detections moved by flow_box, so the table gives every schedule's total box error exactly and the DP is optimal for it.
+- Cost if wrong: A few CPU hours; the oracle ignores identities (named risk).
+- Evidence: research/designs/2026-12-07-d22-call-timing-oracle.md; research/decisions-log.md OC-165..OC-168
+- Source: conversation 2026-12-07, owner: "yes".
+
+## 2026-12-07 · Ruling · D22 results critique — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: none (D22 exploratory; decided by Ruling "2026-12-07 · Ruling · Goal 16 decision rule") @ 804a395). Findings: 1. [noise] at 1 in 12 oracle − 12-phase-mean stride +3.124, paired bootstrap 95% CI [2.160, 4.149]; CI lower 2.148–2.198 over 20 other seeds; leave-one-out 2.803–3.330; 19 of 20 sequences gain; 1 in 8 +2.746 [2.082, 3.476], 1 in 16 +2.587 [2.038, 3.174]; A == B for CSVs, tables, schedules, summary; the owner's rule gives "reopen" — verified by running. 2. [best-of-n] one oracle configuration, no iteration; DP recomputed independently equals oracle_err on 60 of 60 (sequence, budget); check 3 holds on all; check 1 spot-checked on 4 sequences against written tracker files (≤ 1e-4, 0.01 px rounding); but the oracle is a GT selection over a large schedule family scored on the same GT; per-sequence phase HOTA SD mean 1.317, range mean 4.19; oracle on average 2.97 phase-SDs above the phase mean; no claim may present +3.1 as "room for timing" without saying it is the GT-selected best of a schedule family — verified by running. 3. [disjointness] train1 dev ∩ (val ∪ train2) = 0 — verified by running. 4. [confound] calls and frames favour the stride (oracle −0.31 calls vs mean phase, ≤ min-phase calls on every sequence); same caches, tracker, carrier; d22 stride rows equal d8_dev_base on 400 overlapping rows; metas say git_dirty: true (minor, A == B agree); a second GT channel: oracle call frames have mean own-detection error e(a,a) 0.169 vs 0.201 at stride call frames and 0.203 over all frames, so part of the gain is calling where the detector happens to be right; on dancetrack0051 oracle12 32.17 vs every-frame 27.90 (d5_dev_base, older code) — verified by running. 5. [scope] at 1 in 12 best phase − phase mean +2.110 [1.541, 2.735]; oracle − best phase +1.014 [−0.004, 1.933] (CI includes 0); 1 in 16 oracle − best phase +0.342 [−0.672, 1.224]; 1 in 8 +1.035 [0.446, 1.670]; gain mostly DetA (+4.93) vs AssA (+1.86); IDSW better on 14 of 20; any claim must report the oracle-minus-best-phase contrast next to the decision-rule number; before the reopen outcome opens a policy Goal the owner should see that the timing-specific part is about +1.0 with a lower bound near 0 — verified by running. No finding covered by a Ruling.
+- Why: Critic, quoted: "Two-thirds of the decision-rule gain at 1 in 12 comes from choosing one of the 12 phase offsets with GT, which contains no timing information." and "part of the gain is 'call on frames where the detector happens to be right', which only GT reveals. It is not timing relative to tracker drift."
+- Cost if wrong: None for the record. Claims from D22 are blocked until the owner decides; the owner's decision rule is unchanged (it gives "reopen").
+- Evidence: results/d22_stride_dev.csv, results/d22_oracle_dev.csv, results/d22_oracle_summary.csv, results/d22_oracle_schedules.json @ 804a395; critic scripts in the session scratchpad (crit.py, crit2.py, dp.py, chk1.py), not committed. Independent recomputation (practice 8, separate agent, own script from the two raw CSVs): k = 12 gain 3.1240500814132828, CI [2.159556051556699, 4.1494591812246915], equal to sdb.oracle_report to every digit; checks passed. git_dirty at run time: research/process-log.md had an uncommitted note (git status at launch).
+- Source: results-critique, fresh subagent (opus), 2026-12-07.
+
+## 2026-12-08 · Ruling · D22 claims: accept the critic's conditions
+- Decision: Every text that states a D22 number gives the decision-rule gain (oracle − 12-phase-mean stride at 1 in 12, +3.124 [2.160, 4.149]) together with the oracle − best-phase contrast (+1.014 [−0.004, 1.933] at 1 in 12; +1.035 [0.446, 1.670] at 1 in 8; +0.342 [−0.672, 1.224] at 1 in 16), calls the oracle a GT-selected best of a schedule family scored on the same GT, says it is exploratory on 20 dev sequences, and names the detection-quality channel (oracle call frames: own-detection error 0.169 vs 0.201 at stride call frames). This decides the finding of 2026-12-07 · Ruling · D22 results critique — blocking (claims).
+- Why: Owner chose "Прийняти умови критика (Recommended)".
+- Cost if wrong: Texts understate the room for call timing if the best-phase reference is itself unfair to a real policy; noticed if a non-GT policy later beats the best phase.
+- Evidence: research/LEDGER.md (2026-12-07 · Ruling · D22 results critique — blocking (claims))
+- Source: conversation 2026-12-08, owner's answer.
+
+## 2026-12-08 · Ruling · Goal 16 outcome: call-timing line reopened, ceiling taken as about +1 HOTA over the best phase
+- Decision: By the owner's pre-registered rule (2026-12-07 · Ruling · Goal 16 decision rule) the call-timing line is reopened: at 1 in 12 the CI lower bound of oracle − phase-mean stride is 2.160 ≥ +1.0. For any future Goal with a call policy, the ceiling used is the oracle − best-phase contrast (about +1.0 HOTA at 1 in 12, CI lower bound about 0), not +3.1. No Goal is opened now; Goal 17 (A1) is next.
+- Why: Owner chose "Перевідкрити, стеля ≈ +1 (Recommended)". The rule is applied as committed; the critique shows that two-thirds of the rule's gain is phase choice with GT and part is detection quality that only GT reveals, neither available to a policy without GT.
+- Cost if wrong: A policy Goal sized on +1 may be judged not worth its cost although timing could gain more with another oracle (the DP ignores identities), or a reopened line may cost a Goal for a gain that is near 0.
+- Evidence: results/d22_table.csv; research/LEDGER.md (2026-12-07 · Ruling · D22 results critique — blocking (claims))
+- Source: conversation 2026-12-08, owner's answer.
+
+## 2026-12-08 · Ruling · claim-audit: research/designs/2026-12-07-d22-call-timing-oracle.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). ORPHAN: "6 h 21 min wall on CPU" (no tracked source) — verified by running. TOO BROAD: "Part of the gain is a second use of GT: the oracle calls on frames where the detector happens to be closer to GT" (narrower: the oracle's call frames have lower own-detection error, a GT-only signal that may account for part of the gain) — read only; TOO BROAD: "A policy without GT sees neither the phase that suits the sequence nor where the detector is right" (narrower: the oracle's phase choice and call frames use GT, which a non-GT policy does not have) — read only. All other numbers reproduced — verified by running `.venv/bin/python -m sdb.oracle_report …` and `research/diagnostics/d22_contrasts.py`.
+- Why: Auditor, quoted: "This shows the oracle's call frames have lower detection error. It does not measure how much of the HOTA gain comes from it" and "The numbers in the artifact all reproduce exactly."
+- Cost if wrong: None for the record; the wall time was removed and both sentences narrowed (research/designs/2026-12-07-d22-call-timing-oracle.outcome.reaudit1.diff); scoped re-audit next.
+- Evidence: research/designs/2026-12-07-d22-call-timing-oracle.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-08.
+
+## 2026-12-08 · Ruling · claim-audit: research/designs/2026-12-07-d22-call-timing-oracle.outcome.md (re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear". Scope: research/designs/2026-12-07-d22-call-timing-oracle.outcome.reaudit1.diff. All three previous findings "resolved"; new numbers 0.1691, 0.2014, 0.2025 labelled exploratory in-clause — verified by running `.venv/bin/python research/diagnostics/d22_contrasts.py`.
+- Why: Auditor, quoted: "it is a descriptive contrast of the error value, hedged with \"may\", and states the attribution was not measured".
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-12-07-d22-call-timing-oracle.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-08.
+
+## 2026-12-08 · Ruling · claim-audit: research/goal-16-call-timing-oracle.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact, working tree). ORPHAN: the breakdown "three signals, two budget schemes, a learned policy" (no source) — read only; minor ORPHAN: "about +1 HOTA over the best phase" in the Status line without an in-clause label — read only. TOO BROAD: "six call rules … did not meet their dev proxies" (D7 met its dev bar as best of 2 after 7 D6 attempts, then failed G-0015) — read only; Status and Directions lines lack the conditions of 2026-12-08 · Ruling · D22 claims: accept the critic's conditions (GT-selected best of a schedule family on the same GT, 20 dev sequences, the detection-quality channel, the 1 in 8 and 1 in 16 oracle − best-phase values) — read only. D22 numbers reproduce — verified by running `.venv/bin/python -m sdb.oracle_report …`; val numbers 30.72 / 29.42 reproduce from results/d7_val_gate.csv — verified by running.
+- Why: Auditor, quoted: "D7, the learned policy, did meet its dev bar (best of 2 attempts, after 7 D6 attempts) and then failed G-0015" and "the Ruling requires them in every text that states a D22 number".
+- Cost if wrong: None for the record; the prior-evidence line, the Status line and the Directions line were rewritten (research/goal-16-call-timing-oracle.reaudit1.diff); scoped re-audit next. The Ledger entry 2026-12-07 · Goal-opened · Goal 16 says "six call rules without a positive result" in its Why; it stays as written (append-only); this entry is its correction: D7 met its dev bar and failed G-0015.
+- Evidence: research/goal-16-call-timing-oracle.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-08.
+
+## 2026-12-08 · Ruling · claim-audit: research/goal-16-call-timing-oracle.md (re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear". Scope: research/goal-16-call-timing-oracle.reaudit1.diff. All four previous findings "resolved"; numbers in the diff reproduce — verified by running `.venv/bin/python -m sdb.oracle_report …` and `.venv/bin/python research/diagnostics/d22_contrasts.py`.
+- Why: Auditor, quoted: "carries all conditions required by the D22 claims Ruling".
+- Cost if wrong: None for the record.
+- Evidence: research/goal-16-call-timing-oracle.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-08.
+
+## 2026-12-08 · Direction-closed · D22: segment-DP call-timing oracle vs fixed stride (LK, train1 dev)
+- Decision: Close D22 with the owner's rule outcome "reopen": exploratory, 20 train1 dev sequences, no gate; the oracle is the GT-selected best of a schedule family scored on the same GT. Oracle − phase-mean stride at 1 in 12: an exploratory +3.12, CI [2.16, 4.15]. Oracle − best phase: an exploratory +1.04, CI [0.45, 1.67] at 1 in 8; an exploratory +1.01, CI [−0.004, 1.93] at 1 in 12; an exploratory +0.34, CI [−0.67, 1.22] at 1 in 16. The oracle's call frames have lower own-detection error than the stride's (an exploratory 0.1691 vs an exploratory 0.2014 at 1 in 12), a GT-only signal.
+- Why: Single pre-fixed configuration run once (A == B); decision by 2026-12-07 · Ruling · Goal 16 decision rule; claims as in 2026-12-08 · Ruling · D22 claims: accept the critic's conditions.
+- Cost if wrong: As in 2026-12-08 · Ruling · Goal 16 outcome.
+- Evidence: research/designs/2026-12-07-d22-call-timing-oracle.outcome.md; results/d22_table.csv
+- Source: outcome note, claim-audit clear 2026-12-08.
+
+## 2026-12-08 · Goal-closed · Goal 16: oracle bound for call timing with the LK carrier on dev
+- Decision: Close Goal 16: the owner's rule reopens the call-timing line (D22, exploratory, no gate, 20 train1 dev sequences); the owner's Ruling takes the exploratory oracle − best-phase contrast at 1 in 12 (about +1 HOTA) as the ceiling for a call policy. 1 of 1 directions used. Project budget: 1 of 3 Goals used (Goals 16–18).
+- Why: K = 1 reached; the decision rule produced its outcome; no new Goal opens for the line now (Goal 17, A1, is next).
+- Cost if wrong: As in 2026-12-08 · Ruling · Goal 16 outcome.
+- Evidence: research/goal-16-call-timing-oracle.md; research/designs/2026-12-07-d22-call-timing-oracle.outcome.md
+- Source: owner's Rulings 2026-12-08.
+
+## 2026-12-08 · Ruling · D22 validity check 1 ran for every budget, not only 1 in 12
+- Decision: The oracle pass asserted that the error table equals the LK tracker's reported boxes (in-memory rows, 1e-6) for stride k phase 0 and the oracle schedule at every k in {8, 12, 16}, on all 20 sequences, before writing anything; the full run exited 0, so the check held for all 60 (sequence, budget) pairs.
+- Why: The plan named only 1 in 12; the spec names 1 in 12 as the minimum, and the outcome note's statement that the table gives each schedule's total box error exactly rests on this check.
+- Cost if wrong: About twice the tracker runs inside the oracle pass; none for results.
+- Evidence: sdb/oracle.py @ bfe6fdc; results/d22_oracle_summary.csv.meta.json
+- Source: SDD ledger of docs/superpowers/plans/2026-12-07-d22-call-timing-oracle.md, quoted: "Ruling: A — check 1 runs for every k in --budgets (stride k phase 0 and oracle k), not only 12 — spec check 1 names 1 in 12 as the minimum; more budgets only add checks — cost if wrong: about 2× tracker runs in the oracle pass (small)."
+
+## 2026-12-08 · Ruling · D22 decision table cross-checks added before the run
+- Decision: sdb/oracle_report.py names the stride error column stride_p0_err (phase 0 only) and refuses unless, per sequence and budget, the summary's oracle calls equal the oracle run's calls and are at most the fewest calls of any stride phase; oracle schedules run only with --tracker lk; the oracle meta records GT sha256.
+- Why: Final whole-branch review (opus), Minors 1–5, fixed in one wave and re-reviewed clean before the full run, so results/d22_table.csv cannot pair a stale summary with the oracle arm.
+- Cost if wrong: None for results.
+- Evidence: commit bfe6fdc
+- Source: SDD ledger of docs/superpowers/plans/2026-12-07-d22-call-timing-oracle.md, quoted: "Ruling: one fix wave for Minors 1–5 (stride_p0_err column name; summary/oracle calls cross-check and oracle calls ≤ min stride phase calls; gt_sha256 in oracle meta; oracle schedules only with --tracker lk; D22_RESUME skips a complete, A == B pass 1) — all make the decision table unambiguous or save crash re-runs on this unstable host — cost if wrong: one small diff. Minor 6 (tie-rule wording) recorded for the outcome note, no code change. Recommendation 2 (projection by frames × detections) already done by the controller: work ratio all/0027 = 70.7."
+
+## 2026-12-08 · Ruling · Goal 17 detector: RT-DETR R50 (PekingU/rtdetr_r50vd), weights trained on COCO 2017 only
+- Decision: A1 (Goal 17) uses RT-DETR R50 through Hugging Face transformers (RTDetrForObjectDetection), checkpoint PekingU/rtdetr_r50vd (main at df939e661d8c52e80608d1ec566561aabd25a4e7 when read; model.safetensors 172 MB, 43M params), person class, score threshold chosen on dev only. Training data of the weights, per the model card: "The RTDETR model was trained on COCO 2017 object detection, a dataset consisting of 118k/5k annotated images for training/validation respectively" and "RT-DETR is trained on COCO train2017 and validated on COCO val2017"; metadata "datasets: - coco"; the card names none of MOT17, MOT20, DanceTrack, SportsMOT, CrowdHuman. Objects365-pretrained weights are a separate repository (PekingU/rtdetr_r50vd_coco_o365) and are not used. So the weights spend no split of this project. Licence: Apache-2.0 (card metadata and body; no LICENSE file in the repository). The light detector of D10 (torchvision MobileNetV3-Large-FPN, COCO) is unchanged. The exact revision and the weight file's sha256 are recorded in data_manifest/README.md at download.
+- Why: Owner chose "(b) RT-DETR R50, COCO (Recommended)" against (a) Faster R-CNN with a dev threshold, the COCO+Objects365 variant and tracking-tuned YOLOX (which would spend MOT17 train or DanceTrack train). The card reports 53.1 AP on COCO val2017 for RT-DETR R50; the 46.7 for torchvision Faster R-CNN R50-FPN v2 is from torchvision's documentation as recalled, not checked in this project.
+- Cost if wrong: If the checkpoint were in fact the Objects365-pretrained one, nothing is spent (Objects365 holds no project video) but the reported AP would differ; if the weights had seen a project split, that split would be spent for A1. Noticed by comparing the downloaded config with the card's table.
+- Evidence: https://huggingface.co/PekingU/rtdetr_r50vd (model card, README.md, file list, read 2026-12-08)
+- Source: conversation 2026-12-08, owner's answer; model card read by a web-fetch agent.
+
+## 2026-12-08 · Ruling · Goal 17 gate data: DanceTrack train2 (second gate use); dev DanceTrack train1
+- Decision: A1's gates run on DanceTrack train2 (20 sequences, data/dancetrack/train2, sha256 of train2.zip in data_manifest/README.md); the detector operating point and configurations are pinned on DanceTrack train1 (20 sequences, dev). Content status given to the owner before the choice: train2 had one gate use (Goal 14, G-0047/G-0048: the same comparison, D10 at stride 12 vs LK at stride 8, on the Faster R-CNN detector) and Goal 15 timed its frames without labels; no RT-DETR arm has run on any split. Claims from A1 name that the Faster R-CNN result of the same comparison on train2 was known when the split was chosen.
+- Why: Owner chose "DanceTrack train2 (Recommended)" over MOT17 train (second use, 7 videos), MOT20 train (fresh, 4 sequences) and DanceTrack val / SportsMOT val (fourth use).
+- Cost if wrong: The known Goal 14 pass may bias choices made after it (detector, split); a pass on train2 is then a weaker replication than on unused data. Noticed in the critique of the gate result.
+- Evidence: research/LEDGER.md (2026-12-02 · Goal-closed · Goal 14 …); data_manifest/README.md
+- Source: conversation 2026-12-08, owner's answer.
+
+## 2026-12-08 · Ruling · Practice 6 adopted for the Goal 17 score-threshold sweep only
+- Decision: Adopt practice 6 (parallel variants) for one sweep: RT-DETR score thresholds {0.3, 0.4, 0.5, 0.6, 0.7} on the 20 DanceTrack train1 dev sequences; the pinned threshold is the one with the highest mean per-sequence HOTA of LK with detection on every frame (ties: the lower threshold). The selection criterion does not involve D10 or the gated comparison. Claims name "best of 5". D10's configuration (configs/d10_attempt01.json) is not varied. Everything else keeps the 2026-11-05 practice selection (practice 6 otherwise skipped). This amends 2026-11-05 · Ruling · Practice selection for stream-detection-budget for this sweep.
+- Why: Owner chose "Сітка порогів + practice 6 (Recommended)"; RT-DETR scores are calibrated differently from Faster R-CNN's, so the tracker's 0.5 does not carry over.
+- Cost if wrong: The pinned threshold is best of 5 on dev; a threshold best for every-frame LK may not be best at strides 8–12.
+- Evidence: research/goal-17-rtdetr-pipeline.md
+- Source: conversation 2026-12-08, owner's answer.
+
+## 2026-12-08 · Ruling · Goal 17 gates: non-inferiority and identity as Goal 14, plus a stride 8 − stride 12 curve gate
+- Decision: Three gates on DanceTrack train2, committed after the pin Ruling and before any RT-DETR train2 data exists: (1) HOTA, lower bound of the paired bootstrap 95% CI of per-sequence 12-phase-mean D10 stride 12 − 8-phase-mean LK stride 8 > −1; (2) IDSW, mean per-sequence difference of the same arms ≤ 0; (3) HOTA, lower bound of the paired bootstrap 95% CI of per-sequence 8-phase-mean LK stride 8 − 12-phase-mean LK stride 12 > 0. 10,000 resamples, seed fixed in the gate files. LK every frame, strides 4 and 16 reported only.
+- Why: Owner chose "Гейт на спад 8→12 (Recommended)" and "Так, як у Goal 14 (Recommended)".
+- Cost if wrong: Three gates add a chance of a noise failure; a pass on (3) shows only that stride 12 costs HOTA against stride 8, not the whole curve's shape.
+- Evidence: research/goal-17-rtdetr-pipeline.md
+- Source: conversation 2026-12-08, owner's answers.
+
+## 2026-12-08 · Goal-opened · Goal 17: the stride curve and D10 at stride 12 vs LK at stride 8 with an RT-DETR detector
+- Decision: Open Goal 17 (research/goal-17-rtdetr-pipeline.md): RT-DETR R50 (COCO-only weights) as the expensive detector, threshold pinned on train1 (best of 5), D10 configuration unchanged, three gates on DanceTrack train2 as in the Ruling above. K = 1, M = 3, 3 GPU-hours, to 2026-12-12. Second Goal of the project budget of 2026-12-07 (2 of 3).
+- Why: A1 of M9: whether the stride curve and the D10 result hold with a stronger detector.
+- Cost if wrong: About 1 GPU-hour and several CPU hours; one Goal of the budget; DanceTrack train2's second gate use.
+- Evidence: research/goal-17-rtdetr-pipeline.md
+- Source: conversation 2026-12-08, owner chose K = 1, to 2026-12-12.
+
+## 2026-12-08 · Direction-opened · D23: RT-DETR as the expensive detector, threshold pinned on train1, D10 and the LK stride curve on DanceTrack train2
+- Decision: Open D23 as written in its approved Design Note: RT-DETR R50 caches (fp32, deterministic, A/B within compare_dets tolerances); `--det-score` in run_sequence/run_schedules (default 0.5 byte-identical; in meta and fingerprint); dev sweep of thresholds {0.3, 0.4, 0.5, 0.6, 0.7} with LK every frame on the 20 train1 sequences (practice 6, best of 5, ties lower); pin Ruling; then gates G-0050 (HOTA CI lower of D10 s12 − LK s8 > −1), G-0051 (IDSW mean diff ≤ 0), G-0052 (HOTA CI lower of LK s8 − LK s12 > 0), seed 20261208, committed before any RT-DETR train2 data exists; then train2 caches and runs (LK every, s4, s8, s12, s16; D10 s12), A == B, ≤ 4 workers.
+- Why: Goal 17's question with the owner's design Rulings of 2026-12-08.
+- Cost if wrong: About 1 GPU-hour and several CPU hours; DanceTrack train2's second gate use.
+- Evidence: research/designs/2026-12-08-d23-rtdetr-pipeline.md; research/decisions-log.md OC-169..OC-172
+- Source: conversation 2026-12-08, owner: "погоджую".
+
+## 2026-12-08 · Ruling · D23 dev sweep resumed after a host failure in pass B at threshold 0.5
+- Decision: scripts/d23_dev.sh (started 2026-12-08 15:04:09) exited 1 at 15:45:08: RT-DETR train1 caches A and B matched (compare_dets MATCH, max_dbox 0.0, max_dscore 0.0, 20 sequences); thresholds 0.3 and 0.4 finished A and B; at 0.5 pass A wrote 20 rows and pass B died in TrackEval (`res['IDSW'] += np.sum(is_idsw)`: "ValueError: input operand has more dimensions than allowed by the axis remapping"). Resumed with D23_RESUME=1: caches and finished passes are kept, every pass still needs A == B. No metric of the sweep was read.
+- Why: The same ValueError at numpy sites inside TrackEval on deterministic code was recorded on this host since 2026-11-12 (research/process-log.md, Lost compute; owner Ruling of 2026-11-05 on duplicate runs); A == B still decides.
+- Cost if wrong: If the failure were a real defect of the new det_score path it would recur in A and B; noticed by a repeat failure or A != B.
+- Evidence: runs/d23_dev.log, runs/d23_dev/every_t0.5_B.log (git-ignored)
+- Source: orchestrator, 2026-12-08.
+
+## 2026-12-08 · Ruling · D23 pin: RT-DETR score threshold 0.6 (best of 5 on train1)
+- Decision: Pin the RT-DETR tracker threshold at 0.6. `.venv/bin/python -m sdb.gate_stats pin-d23 results/d23_dev_every_t0.3.csv … results/d23_dev_every_t0.7.csv` printed mean per-sequence HOTA of LK with detection on every frame on the 20 train1 sequences: 0.3 an exploratory 29.884473654164946, 0.4 an exploratory 32.77646253286187, 0.5 an exploratory 34.31365583308127, 0.6 an exploratory 34.75845446016763, 0.7 an exploratory 32.92383770698312; pin=0.6 (best of 5, practice 6 Ruling of 2026-12-08). An interior value, not an edge (OC-170). Inputs: RT-DETR train1 caches with the sha256 lines of data_manifest/d23_train1_rtdetr.sha256 (A == B, MATCH 0.0); each CSV's meta has tracker lk and its det_score; the five sweep passes ran at commits de04674 (0.3–0.5) and 1dbae3d (0.6, 0.7) after a host failure and resume, with no change to sdb/, scripts/ or configs/ between them (`git diff --stat de04674 1dbae3d -- sdb scripts configs` empty); git_dirty true in the metas from untracked results files. At 0.6 the caches hold at most 17 person boxes per frame (at most 217 above 0.05, under RT-DETR's 300 cap) and no zero-size box.
+- Why: The selection rule fixed before the sweep (Ledger 2026-12-08 · Ruling · Practice 6 adopted for the Goal 17 score-threshold sweep only).
+- Cost if wrong: The best threshold for every-frame LK may suit strides 8–12 and D10 differently (the Design Note's named risk); the pin is best of 5 on dev.
+- Evidence: results/d23_dev_every_t0.3.csv … t0.7.csv @ 23bc9be; data_manifest/d23_train1_rtdetr.sha256
+- Source: orchestrator, 2026-12-08, by the pre-registered rule.
+
+## 2026-12-08 · Gate-committed · G-0050 D23: paired bootstrap 95% CI lower bound of the mean per-sequence HOTA difference of D10 stride 12 - LK stride 8 > -1 on DanceTrack train2 (RT-DETR)
+- Decision: Commit G-0050 before any RT-DETR output on DanceTrack train2 exists (ADR-0029: after the pin Ruling, as the Design Note's Proposed Gates).
+- Why: Bars from the owner's Ruling 2026-12-08 "Goal 17 gates: non-inferiority and identity as Goal 14, plus a stride 8 - stride 12 curve gate"; threshold pinned at 0.6 by 2026-12-08 · Ruling · D23 pin.
+- Cost if wrong: A gate committed with a definition the run cannot meet gives its sentinel value; it can only be withdrawn by the owner before its data exists.
+- Evidence: research/gates/G-0050.toml @ bf97a9d1ce52 sha256:cd7d87d2cf3a0b600384d0825174e0a69d9001a4f7115a157517c99c64faea43
+- Source: orchestrator, 2026-12-08.
+
+## 2026-12-08 · Gate-committed · G-0051 D23: mean per-sequence IDSW difference of D10 stride 12 - LK stride 8 <= 0 on DanceTrack train2 (RT-DETR)
+- Decision: Commit G-0051 before any RT-DETR output on DanceTrack train2 exists (ADR-0029: after the pin Ruling, as the Design Note's Proposed Gates).
+- Why: Bars from the owner's Ruling 2026-12-08 "Goal 17 gates: non-inferiority and identity as Goal 14, plus a stride 8 - stride 12 curve gate"; threshold pinned at 0.6 by 2026-12-08 · Ruling · D23 pin.
+- Cost if wrong: A gate committed with a definition the run cannot meet gives its sentinel value; it can only be withdrawn by the owner before its data exists.
+- Evidence: research/gates/G-0051.toml @ bf97a9d1ce52 sha256:f3e6d24ca6fff3dba6a132994aad0360cbcba24c5798268614a62d722b64817d
+- Source: orchestrator, 2026-12-08.
+
+## 2026-12-08 · Gate-committed · G-0052 D23: paired bootstrap 95% CI lower bound of the mean per-sequence HOTA difference of LK stride 8 - LK stride 12 > 0 on DanceTrack train2 (RT-DETR)
+- Decision: Commit G-0052 before any RT-DETR output on DanceTrack train2 exists (ADR-0029: after the pin Ruling, as the Design Note's Proposed Gates).
+- Why: Bars from the owner's Ruling 2026-12-08 "Goal 17 gates: non-inferiority and identity as Goal 14, plus a stride 8 - stride 12 curve gate"; threshold pinned at 0.6 by 2026-12-08 · Ruling · D23 pin.
+- Cost if wrong: A gate committed with a definition the run cannot meet gives its sentinel value; it can only be withdrawn by the owner before its data exists.
+- Evidence: research/gates/G-0052.toml @ bf97a9d1ce52 sha256:19f383abd18bd0e1135c71ab81100bf210e284059014a43b98216585d792d765
+- Source: orchestrator, 2026-12-08.
+
+## 2026-12-08 · Ruling · claim-audit: research/review/2026-12-08-goal16-closure-entries.md (Direction-closed D22 and Goal-closed Goal 16) — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact: verbatim copy of 2026-12-08 · Direction-closed · D22 and 2026-12-08 · Goal-closed · Goal 16). No ORPHAN, no TOO BROAD; every D22 number reproduced — verified by running `.venv/bin/python -m sdb.oracle_report …` and `.venv/bin/python research/diagnostics/d22_contrasts.py`.
+- Why: Auditor, quoted: "No ORPHANs. No gate is cited, and no pass/fail statement about a gate appears."
+- Cost if wrong: None for the record.
+- Evidence: research/review/2026-12-08-goal16-closure-entries.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-08.
+
+## 2026-12-08 · Gate-evaluated · G-0050 passed
+- Decision: G-0050 (HOTA CI lower of D10 s12 − LK s8, DanceTrack train2, RT-DETR at --det-score 0.6) = 1.475651192171342, bar > −1: passed. Recomputed from results/d23_train2_*.csv (first committed in 34664a7, after the gate at bf97a9d) with research/gates/cmds/G-0050_recompute.txt; blind value 1.4756511921713438 from research/gates/cmds/G-0050_blind.py.
+- Why: Blind brief, quoted: "Three metrics are each defined only by their text. Write your OWN Python (numpy, csv, json, hashlib; no pandas) that computes each value from the raw files … Do not read or import any code from the repository (sdb/, scripts/, tests/), do not read research/LEDGER.md, research/gates/, results reports or any other notes"; inputs: the gate's metric text and the raw files results/d23_train2_d10.csv, results/d23_train2_lk.csv, their meta files, data_manifest/d23_train2_rtdetr.sha256, data_manifest/README.md, configs/d10_attempt01.json. All validity conditions held in the blind run.
+- Cost if wrong: A single run (A == B) on 20 sequences, second gate use of train2; results-critique follows.
+- Evidence: research/gates/G-0050.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-08.
+
+## 2026-12-08 · Gate-evaluated · G-0051 passed
+- Decision: G-0051 (mean IDSW difference of D10 s12 − LK s8, DanceTrack train2, RT-DETR at --det-score 0.6) = -12.002083333333335, bar ≤ 0: passed. Recomputed from results/d23_train2_*.csv (first committed in 34664a7, after the gate at bf97a9d) with research/gates/cmds/G-0051_recompute.txt; blind value -12.002083333333335 from research/gates/cmds/G-0051_blind.py.
+- Why: Blind brief, quoted: "Three metrics are each defined only by their text. Write your OWN Python (numpy, csv, json, hashlib; no pandas) that computes each value from the raw files … Do not read or import any code from the repository (sdb/, scripts/, tests/), do not read research/LEDGER.md, research/gates/, results reports or any other notes"; inputs: the gate's metric text and the raw files results/d23_train2_d10.csv, results/d23_train2_lk.csv, their meta files, data_manifest/d23_train2_rtdetr.sha256, data_manifest/README.md, configs/d10_attempt01.json. All validity conditions held in the blind run.
+- Cost if wrong: A single run (A == B) on 20 sequences, second gate use of train2; results-critique follows.
+- Evidence: research/gates/G-0051.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-08.
+
+## 2026-12-08 · Gate-evaluated · G-0052 passed
+- Decision: G-0052 (HOTA CI lower of LK s8 − LK s12, DanceTrack train2, RT-DETR at --det-score 0.6) = 1.3821916115905037, bar > 0: passed. Recomputed from results/d23_train2_*.csv (first committed in 34664a7, after the gate at bf97a9d) with research/gates/cmds/G-0052_recompute.txt; blind value 1.3821916115905004 from research/gates/cmds/G-0052_blind.py.
+- Why: Blind brief, quoted: "Three metrics are each defined only by their text. Write your OWN Python (numpy, csv, json, hashlib; no pandas) that computes each value from the raw files … Do not read or import any code from the repository (sdb/, scripts/, tests/), do not read research/LEDGER.md, research/gates/, results reports or any other notes"; inputs: the gate's metric text and the raw files results/d23_train2_d10.csv, results/d23_train2_lk.csv, their meta files, data_manifest/d23_train2_rtdetr.sha256, data_manifest/README.md, configs/d10_attempt01.json. All validity conditions held in the blind run.
+- Cost if wrong: A single run (A == B) on 20 sequences, second gate use of train2; results-critique follows.
+- Evidence: research/gates/G-0052.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-08.
+
+## 2026-12-08 · Ruling · D23 results critique — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: G-0050, G-0051, G-0052 @ 34664a7; run at fac7cc8 after the gate commit bf97a9d, no sdb/scripts/configs change between). Findings: 1. [noise] margins far outside noise: G-0050 mean +2.176, CI [1.476, 2.875], 17/20 positive, leave-one-out lower ≥ 1.342; G-0052 mean +2.121, CI [1.382, 2.980], 19/20 positive, LOO lower ≥ 1.268; G-0051 −12.00, CI [−17.90, −6.66], 3/20 with more switches; deterministic run, A == B — verified by running. 2. [best-of-n] threshold 0.6 is best of 5 on train1 with LK every frame; on dev 0.6 − 0.5 = +0.445, CI [−0.56, 1.39], so the pin is effectively a tie with 0.5; claims must say "best of 5" and hold only at 0.6 — verified by running. 3. [disjointness] train1 ∩ train2 = 0; all 40 RT-DETR caches match their manifests; metas match — verified by running. 4. [confound] calls count expensive RT-DETR calls only (D10 s12 and LK s12 84.57 per sequence-phase, LK s8 126.36); D10 also runs its light detector on 220,627 of 240,924 sequence-phase frames (91.6%); "fewer expensive calls" is supported, "less compute or time" is not; light-detector threshold unchanged — verified by running. 5. [confound] second gate use of train2: per-sequence D10 s12 − LK s8 HOTA correlates r = 0.835 with the Faster R-CNN result on the same sequences (FRCNN +1.816 [1.078, 2.564], RT-DETR +2.176); absolute HOTA at the gated strides barely moved (D10 s12 29.09 → 29.37, LK s8 27.27 → 27.20; LK every frame 33.19); a weak replication on the same sequences, not independent evidence, and not a stronger-detector gain at these strides — verified by running. 6. [scope] one checkpoint, one threshold, one D10 config, one split, strides 12 vs 8, one run; IDSW is an absolute count; D10 also higher MOTA (+1.92 [0.19, 3.84]) and DetA (+1.51); only the 8 → 12 step of the monotone LK curve (every 33.19, s4 30.53, s8 27.20, s12 25.08, s16 23.59) is gated; LK s8 vs s12 IDSW +1.18 [−2.82, 5.35] — read only. Findings 2, 4, 5 uncovered.
+- Why: Critic, quoted: "This is a weak replication on the same sequences, not independent evidence. Claims must not imply the stronger detector improved the pipeline at these strides." and "The on_pass step (claim audit, then report D23 within scope) is not undermined. The gate verdicts stand".
+- Cost if wrong: None for the record; claims wait for the owner's decision.
+- Evidence: results/d23_train2_*.csv @ 34664a7; critic scripts in the session scratchpad (crit.py, crit2.py), not committed.
+- Source: results-critique, fresh subagent (opus), 2026-12-08.
+
+## 2026-12-09 · Ruling · D23 claims: accept the critic's conditions
+- Decision: Every text that states a D23 result says: best of 5 thresholds on train1, holding only at the pinned 0.6 (0.5 not separable on dev); "fewer expensive (RT-DETR) calls", never less compute or time (D10 runs its light detector on most non-call frames); DanceTrack train2's second gate use and a weak replication of the Faster R-CNN result on the same sequences (per-sequence differences correlated), with no claim that the stronger detector raised HOTA at strides 8–12; only the stride 8 → 12 step is gated, the rest of the LK curve is reported. This decides the findings of 2026-12-08 · Ruling · D23 results critique — blocking (claims). Goal 17 closes positive within the tested scope.
+- Why: Owner chose "Прийняти умови (Recommended)".
+- Cost if wrong: Texts may understate a result that would hold at other thresholds; noticed only by a run at another threshold.
+- Evidence: research/LEDGER.md (2026-12-08 · Ruling · D23 results critique — blocking (claims))
+- Source: conversation 2026-12-09, owner's answer.
+
+## 2026-12-09 · Ruling · claim-audit: research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking (one ORPHAN on the train2 cache comparison; one provenance caveat)" (whole artifact, working tree). ORPHAN: "caches built twice per split and compared (MATCH, max box difference 0.0 px, max score difference 0.0)" has no tracked record for train2 — read only. Caveat: research/diagnostics/d23_reported.py untracked. All other numbers verified by running the gate commands, pin-d23 and d23_reported.py.
+- Why: Auditor, quoted: "record, or cite, the RT-DETR train2 A/B compare_dets MATCH (max box and score difference 0.0), or drop that clause for train2. Also commit d23_reported.py."
+- Cost if wrong: None for the record; the 20 train2 MATCH lines of runs/d23_train2.log (all max_dbox 0.0, max_dscore 0.0, no MISMATCH) are recorded in data_manifest/README.md and cited; the script is committed (research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.reaudit1.diff). Scoped re-audit next.
+- Evidence: research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-09.
+
+## 2026-12-09 · Ruling · claim-audit: research/goal-17-rtdetr-pipeline.md — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact). No ORPHAN, no TOO BROAD; gate values from [result], reported figures verified by running `.venv/bin/python research/diagnostics/d23_reported.py`. Non-blocking observation: the Data section's "No RT-DETR arm has run on any split" is commit-time text.
+- Why: Auditor, quoted: "No ORPHAN found. The claim_scan \"unmatched\" rows are all design constants, stride labels and dates."
+- Cost if wrong: None for the record.
+- Evidence: research/goal-17-rtdetr-pipeline.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-09.
+
+## 2026-12-09 · Ruling · claim-audit: research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md (re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear". Scope: research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.reaudit1.diff. Both previous findings "resolved" (train2 MATCH recorded in data_manifest/README.md, d23_reported.py tracked) — verified by running.
+- Why: Auditor, quoted: "the tracked data_manifest/README.md line 500 (commit be13552 …) records it, and the artifact now cites it."
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-09.
+
+## 2026-12-09 · Direction-closed · D23: RT-DETR as the expensive detector, threshold pinned on train1, D10 and the LK stride curve on DanceTrack train2
+- Decision: Close D23 positive within the tested scope: G-0050 (HOTA CI lower of D10 stride 12 − LK stride 8) 1.475651192171342 > −1, G-0051 (mean IDSW difference) −12.002083333333335 ≤ 0, G-0052 (HOTA CI lower of LK stride 8 − LK stride 12) 1.3821916115905037 > 0, on DanceTrack train2 (second gate use), RT-DETR R50 at threshold 0.6 (best of 5 on train1), one run. Fewer expensive calls, not less compute (D10's light detector runs on 91.6% of sequence-phase frames); a weak replication of Goal 14 on the same sequences (r = 0.835), not a stronger-detector gain at strides 8–12.
+- Why: All three gates passed; claims as in 2026-12-09 · Ruling · D23 claims: accept the critic's conditions.
+- Cost if wrong: As in the claims Ruling.
+- Evidence: research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md; research/gates/G-0050.toml, G-0051.toml, G-0052.toml
+- Source: outcome note, claim-audit clear 2026-12-09.
+
+## 2026-12-09 · Goal-closed · Goal 17: the stride curve and D10 at stride 12 vs LK at stride 8 with an RT-DETR detector
+- Decision: Close Goal 17 positive within the tested scope (D23, one of K = 1 directions). Project budget: 2 of 3 Goals used (Goals 16–18); one Goal remains before a project review.
+- Why: The Goal's positive answer (all three gates passed) holds within the scope of the D23 claims Ruling.
+- Cost if wrong: As in 2026-12-09 · Ruling · D23 claims: accept the critic's conditions.
+- Evidence: research/goal-17-rtdetr-pipeline.md; research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md
+- Source: owner's Ruling 2026-12-09; gate results.
+
+## 2026-12-09 · Ruling · D23 gate guard: threshold named once in each gate file, train2 cache manifest written before any run
+- Decision: G-0050..G-0052 each name the pinned threshold exactly once as `--det-score 0.6`; scripts/d23_train2.sh refused unless that literal matched the committed version of all three gate files, and wrote data_manifest/d23_train2_rtdetr.sha256 after compare_dets and before any tracker run; the gate modes give their sentinel unless every input meta matches that manifest and the threshold.
+- Why: The gate schema has no parameter table; the manifest exists only after the caches.
+- Cost if wrong: A gate value bound to the wrong caches or threshold would be its sentinel, never a silent number.
+- Evidence: scripts/d23_train2.sh, sdb/gate_stats.py @ c11bb57
+- Source: SDD ledger of docs/superpowers/plans/2026-12-08-d23-rtdetr-pipeline.md, quoted: "Ruling: C — each G-0050..52 metric text contains the literal `--det-score <PIN>` (e.g. `--det-score 0.5`); d23_train2.sh refuses unless `grep -F -- "--det-score $PIN"` matches all three gate files — gate schema has no params table — cost if wrong: small script change." and "Ruling: D — d23_train2.sh writes data_manifest/d23_train2_rtdetr.sha256 (sha256sum lines of runs/dets_rtdetr/train2/*.npz) after compare_dets passes and before any tracker run; G-0050..52 modes give the sentinel unless each input meta's dets sha256 set equals that file's lines — avoids chicken-and-egg — cost if wrong: small change."
+
+## 2026-12-09 · Ruling · D23 final-review fixes before the gate run
+- Decision: Before any train2 data: the train2 script read Ledger headings and gate files from the committed HEAD only, refused a non-resume restart over an existing manifest, wrote the manifest atomically, required clean scripts/; G-0050/G-0051 also required D10's carrier-config and light-cache sha256 and a common git commit; both scripts asserted the RT-DETR model key in every cache.
+- Why: Final whole-branch review (opus): a gate committed only in the working tree would have passed the guard.
+- Cost if wrong: None for results.
+- Evidence: commit c11bb57
+- Source: SDD ledger of docs/superpowers/plans/2026-12-08-d23-rtdetr-pipeline.md, quoted: "Ruling: one fix wave: Important 1–2; Minors 1 (atomic manifest), 2 (scripts/ in clean check), 3 (gate modes also check D10 meta carrier_config_sha256 = sha of configs/d10_attempt01.json, light_dets_sha256 = README train2 light lines, same git_commit across arms), 5 (assert npz model == rtdetr_r50vd for every rtdetr cache before use), 6 (docstring > 0.05). Minors 4 and 7 handled by the controller in the pin Ruling (train1 sha lines, max person boxes per frame) — cost if wrong: small diff."
+
+## 2026-12-09 · Ruling · claim-audit: research/review/2026-12-09-goal17-closure-entries.md (Direction-closed D23 and Goal-closed Goal 17) — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact: verbatim copy of 2026-12-09 · Direction-closed · D23 and 2026-12-09 · Goal-closed · Goal 17). No ORPHAN, no TOO BROAD — verified by running `.venv/bin/python research/diagnostics/d23_reported.py` and reading G-0050..G-0052.
+- Why: Auditor, quoted: "it explicitly disclaims the detector-gain claim".
+- Cost if wrong: None for the record.
+- Evidence: research/review/2026-12-09-goal17-closure-entries.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-09.
+
+## 2026-12-09 · Ruling · claim-audit: paper/paper.md and paper/table_levels.csv (v1.1 changes) — blocking
+- Decision: Verdict line: "Verdict: blocking" (first audit of the v1.1 changes, paper/paper.m9.diff plus stale unchanged sentences and the six RT-DETR rows). ORPHAN: five unlabelled "about +1 HOTA" (EN abstract, UK abstract, contributions, §4.7 with "CI lower bound near 0", Conclusion) — read only. TOO BROAD: contributions, Discussion and Conclusion name the Goal 17 threshold without "not separable from 0.5 / holds only at 0.6" — read only; stale unchanged sentences: Limitations "The detector is an off-the-shelf COCO-person Faster R-CNN without score filtering …" and Conclusion "These results hold in a low-precision detection regime …" (Goal 17 used RT-DETR at 0.6) — read only. All other numbers verified by running (oracle_report, d22_contrasts.py, d23_reported.py, gate_stats G-0050..G-0052, pin-d23, make_levels.py byte-identical).
+- Why: Auditor, quoted: "All other numbers reproduce exactly, and the six RT-DETR rows of table_levels.csv regenerate byte-identically."
+- Cost if wrong: None for the record; fixes and a scoped re-audit follow.
+- Evidence: paper/paper.m9.diff
+- Source: claim-audit, fresh subagent (opus), 2026-12-09.
+
+## 2026-12-09 · Ruling · claim-audit: README.md, README.uk.md, CITATION.cff (v1.1 changes) — blocking
+- Decision: Verdict line: "Verdict: blocking". ORPHAN and TOO BROAD: "with about +1 HOTA over the best phase taken as the ceiling for a call policy" (EN) and its UK counterpart carry no in-clause "exploratory" label and drop "at 1 in 12, CI lower bound about 0" — read only. All other numbers verified by running; UK matches EN; CITATION title, version 1.1, date read.
+- Why: Auditor, quoted: "It repeats a figure derived from an exploratory result without its own \"exploratory\" label, and it drops \"at 1 in 12, CI lower bound about 0\" from the Ruling."
+- Cost if wrong: None for the record; fixes and a scoped re-audit follow.
+- Evidence: paper/readme.m9.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-09.
+
+## 2026-12-09 · Ruling · claim-audit: paper/paper.md, README.md, README.uk.md (v1.1 re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear". Scope: paper/paper.m9.reaudit1.diff and paper/readme.m9.reaudit1.diff. All previous findings of 2026-12-09 · Ruling · claim-audit: paper/paper.md and paper/table_levels.csv (v1.1 changes) — blocking and 2026-12-09 · Ruling · claim-audit: README.md, README.uk.md, CITATION.cff (v1.1 changes) — blocking "resolved" — verified by running `.venv/bin/python -m sdb.oracle_report …` and `research/diagnostics/d22_contrasts.py`.
+- Why: Auditor, quoted: "all five now carry the in-clause \"exploratory\" label and \"at 1 in 12, CI lower bound about 0\"".
+- Cost if wrong: None for the record.
+- Evidence: paper/paper.m9.reaudit1.diff; paper/readme.m9.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-09.

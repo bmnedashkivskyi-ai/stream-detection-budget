@@ -1,0 +1,115 @@
+diff --git a/paper/paper.md b/paper/paper.md
+index b41ec4e..4c086d3 100644
+--- a/paper/paper.md
++++ b/paper/paper.md
+@@ -33,8 +33,9 @@ only by an exploratory +1.04 (CI [0.45, 1.67]) at 1 in 8, an exploratory
+ 1.22]) at 1 in 16, and its call frames had lower own-detection error than
+ the stride's (at 1 in 12, an exploratory 0.1691 against an exploratory
+ 0.2014), a GT-only signal whose share of the gain was not measured; by the author's
+-rule the call-timing line was reopened, with about +1 HOTA over the best
+-phase taken as the ceiling for a call policy. A carrier that re-anchors Lucas–Kanade (LK)
++rule the call-timing line was reopened, with the exploratory oracle −
++best-phase contrast at 1 in 12 (about +1 HOTA, CI lower bound about 0)
++taken as the ceiling for a call policy. A carrier that re-anchors Lucas–Kanade (LK)
+ tracks to a cheap detector on every non-call frame (D10) kept HOTA within
+ one point of LK at stride 8 on SportsMOT val with about two thirds of the
+ expensive calls (a single pre-pinned attempt; MOTA and DetA were worse),
+@@ -92,7 +93,8 @@ val, а перевага над кроком 12 за приблизно тієї
+ (при 1 на 12 розвідувальні 0,1691 проти розвідувальних 0,2014) — сигнал, доступний лише
+ з GT, частку якого у виграші не виміряно; за правилом автора лінію вибору
+ моменту виклику перевідкрито, а стелею для політики викликів прийнято
+-близько +1 HOTA над найкращою фазою. Переносник D10, який
++розвідувальну різницю між оракулом і найкращою фазою при 1 на 12 (близько
+++1 HOTA, нижня межа CI близько 0). Переносник D10, який
+ прив'язує LK-треки до дешевого детектора на кожному кадрі без виклику,
+ утримав HOTA в межах одного пункту від LK з кроком 8 на SportsMOT val,
+ роблячи близько двох третин дорогих викликів (єдина спроба; MOTA і DetA
+@@ -182,8 +184,9 @@ Our contributions are:
+   detection-quality channel (at 1 in 12, own-detection error at its call
+   frames an exploratory 0.1691 against an exploratory 0.2014 at stride call frames;
+   its share of the gain not measured); the author's rule reopened the
+-  call-timing line, with about +1 HOTA over the best phase as the ceiling
+-  for a call policy;
++  call-timing line, with the exploratory oracle − best-phase contrast at
++  1 in 12 (about +1 HOTA, CI lower bound about 0) as the ceiling for a
++  call policy;
+ - the finding that the D10 carrier saves expensive calls but,
+   by cached timings, not detector time, and, timed live end to end with
+   serial stages (batch 1, phase 0, one run, one RTX 4070 Ti, torch default
+@@ -191,8 +194,9 @@ Our contributions are:
+   than LK at stride 8; and that its non-inferiority to LK
+   at stride 8 passed again on a fresh split in another domain (DanceTrack
+   train2), while on DanceTrack val it had lower HOTA than LK at stride 4;
+-- with RT-DETR R50 as the expensive detector (Goal 17; threshold 0.6, best
+-  of 5 on train1), passes on DanceTrack train2, in its second gate use, of
++- with RT-DETR R50 as the expensive detector (Goal 17; threshold 0.6, the best
++  of 5 on train1 (dev) and not separable there from 0.5; the result holds
++  only at 0.6), passes on DanceTrack train2, in its second gate use, of
+   D10's non-inferiority and identity-switch bars against LK at stride 8 and
+   of LK's HOTA loss from stride 8 to stride 12: fewer expensive calls, not
+   less compute, and a weak replication of Goal 14 on the same sequences
+@@ -640,9 +644,10 @@ gain is a detection-quality channel that only GT reveals: at 1 in 12 the
+ mean own-detection error at the oracle's call frames was an exploratory
+ 0.1691, against an exploratory 0.2014 at the call frames of stride 12 at
+ phase 0; how much of the gain it accounts for was not measured. The gain
+-was mostly in DetA (an exploratory +4.93) rather than AssA (an exploratory
+-+1.86). The author took the oracle − best-phase contrast, about +1 HOTA at
+-1 in 12 with a CI lower bound near 0, as the ceiling for any future call
++of the oracle over the phase-mean stride at 1 in 12 was mostly in DetA (an
++exploratory +4.93) rather than AssA (an exploratory +1.86). The author took
++the exploratory oracle − best-phase contrast at 1 in 12 (about +1 HOTA, CI
++lower bound about 0) as the ceiling for any future call
+ policy; no such Goal was opened.
+ 
+ ## 4.8 A stronger expensive detector (Goal 17)
+@@ -709,8 +714,9 @@ smaller contrast with the best GT-chosen phase as the ceiling for a call
+ policy. D10 kept HOTA within a point of LK stride 8 on SportsMOT val
+ with fewer expensive calls, and passed the same bars on fresh DanceTrack
+ train2 data, and again there with RT-DETR R50 as the expensive detector
+-(Goal 17; a weak replication on the same sequences, at one threshold that
+-was the best of 5 on dev), but its light detector runs on almost every frame, and timed
++(Goal 17; a weak replication on the same sequences, at one threshold, 0.6,
++the best of 5 on train1 (dev) and not separable there from 0.5; the result
++holds only at 0.6), but its light detector runs on almost every frame, and timed
+ end to end on those frames (serial stages, batch 1, phase 0, one run, one
+ RTX 4070 Ti, torch default settings) it did not show less time per frame
+ than LK at stride 8. On the one split where D10 was compared with a denser stride chosen
+@@ -747,7 +753,7 @@ the same comparison known.
+ 
+ # 6 Limitations
+ 
+-The detector is an off-the-shelf COCO-person Faster R-CNN without score
++Except in Goal 17, the expensive detector is an off-the-shelf COCO-person Faster R-CNN without score
+ filtering or fine-tuning; on SportsMOT its false positives make MOTA about
+ −150 for every arm (Table 3), and conclusions may not transfer to filtered
+ or fine-tuned detectors or to trackers with appearance association. One LK
+@@ -783,22 +789,24 @@ GT, beat the phase-mean stride at 1 in 12 by an exploratory +3.12 HOTA
+ 1.93]) at 1 in 12 and an exploratory +0.34 (CI [−0.67, 1.22]) at 1 in 16,
+ partly through a GT-only detection-quality channel (at 1 in 12,
+ own-detection error at its call frames an exploratory 0.1691 against an exploratory 0.2014; its
+-share not measured); the author reopened the call-timing line with about +1
+-HOTA over the best phase as the ceiling for a call policy. A light-detector carrier reduced expensive calls but, by cached
++share not measured); the author reopened the call-timing line with the exploratory
++oracle − best-phase contrast at 1 in 12 (about +1 HOTA, CI lower bound about
++0) as the ceiling for a call policy. A light-detector carrier reduced expensive calls but, by cached
+ timings, not detector time, and timed live end to end (serial stages, batch 1,
+ phase 0, one run, one RTX 4070 Ti, torch default settings) it
+ did not show less time per frame than LK at stride 8; its non-inferiority
+ to LK at stride 8 passed again on fresh DanceTrack train2 data, while on DanceTrack val it had lower
+ HOTA than LK at stride 4 (−1.50, an ungated observation) while spending more cached
+ detector time (13.959 against 10.086 ms). With RT-DETR R50 as the
+-expensive detector (threshold 0.6, best of 5 on dev), it passed the same
++expensive detector (threshold 0.6, the best of 5 on train1 (dev) and not
++separable there from 0.5; the result holds only at 0.6), it passed the same
+ bars again on DanceTrack train2 in that split's second gate use, and LK
+ lost HOTA from stride 8 to stride 12 there: fewer expensive calls, not less
+ compute, and a weak replication on the same sequences (r = 0.835), not a
+ gain from the stronger detector. The one robust gain from changing the LK carrier itself was
+ background-motion masking of LK at equal calls (stride 12, SportsMOT val,
+-best of two dev attempts). These
+-results hold in a low-precision detection regime and on small gate sets. We
++best of two dev attempts). Except Goal 17, these
++results hold in a low-precision detection regime; all hold on small gate sets. We
+ release the gates, the decision ledger and the raw results so that each
+ test can be repeated or extended.
+ 

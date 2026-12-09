@@ -1,0 +1,183 @@
+diff --git a/README.md b/README.md
+index c1da39c..c80d1d8 100644
+--- a/README.md
++++ b/README.md
+@@ -5,20 +5,21 @@
+ [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
+ 
+ How often does a video stream need the expensive detector when a cheap
+-tracker carries objects between detections? This repository holds fifteen
+-research questions on it, eight tested on held-out data and one timed end
++tracker carries objects between detections? This repository holds seventeen
++research questions on it, nine tested on held-out data and one timed end
+ to end under gates committed in advance on public multi-object tracking
+ benchmarks, their code, every acceptance gate, the decision ledger and the
+ per-sequence results.
+ 
+ Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
+-in Video Multi-Object Tracking: Fifteen Research Questions with
++in Video Multi-Object Tracking: Seventeen Research Questions with
+ Pre-committed Gates, Mostly Negative").
+ 
+ ## Findings
+ 
+ All findings hold only for the setup tested: torchvision Faster R-CNN
+-R50-FPN v2 (COCO person) as the expensive detector, a pyramidal
++R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goal 17
++only), a pyramidal
+ Lucas–Kanade (LK) carrier, MobileNetV3-Large-FPN as the light detector,
+ HOTA (TrackEval) as the primary metric, and the datasets named.
+ 
+@@ -30,6 +31,18 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
+   attempts) and then failed its held-out gate, non-inferiority to
+   stride 8 by 1 HOTA point on DanceTrack val (G-0015); an advantage over
+   stride 12 at about the same calls was not shown.
++- **An oracle bound for call timing (Goal 16).** Exploratory, on the 20
++  DanceTrack train1 dev sequences, with no gate: an oracle schedule that
++  reads ground truth (GT), the GT-selected best of a schedule family scored
++  on the same GT, beat the phase-mean stride at 1 in 12 by an exploratory
++  +3.12 HOTA (CI [2.16, 4.15]), but the best GT-chosen phase only by an
++  exploratory +1.04 (CI [0.45, 1.67]) at 1 in 8, an exploratory +1.01 (CI
++  [−0.004, 1.93]) at 1 in 12 and an exploratory +0.34 (CI [−0.67, 1.22])
++  at 1 in 16. Its call frames had lower own-detection error than the
++  stride's (at 1 in 12, an exploratory 0.1691 against an exploratory
++  0.2014), a signal only GT gives, whose share of the gain was not
++  measured. By the author's rule the call-timing line was reopened, with
++  about +1 HOTA over the best phase taken as the ceiling for a call policy.
+ - **Carrying boxes between calls (Goals 06–08).** The D10 light carrier at
+   stride 12 kept HOTA not worse than LK at stride 8 by more than one point
+   on SportsMOT val, with fewer identity switches on average and about two
+@@ -68,6 +81,20 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
+   average, more on all 20 sequences, mostly detector time; the tracker
+   stage (which also decodes every frame again on the CPU) took about 10 ms
+   per frame in every arm. Pipelined or batched deployment was not tested.
++- **A stronger expensive detector (Goal 17).** With RT-DETR R50 (COCO-only
++  weights) at a score threshold of 0.6, the best of 5 on train1 and not
++  separable there from 0.5, on DanceTrack train2 in its second gate use
++  (the Faster R-CNN result of Goal 14 there was known): D10 at stride 12
++  against LK at stride 8 passed non-inferiority (G-0050, CI lower bound
++  1.476 against −1) and had fewer identity switches on average (G-0051,
++  −12.00 per sequence), and LK lost HOTA from stride 8 to stride 12
++  (G-0052, CI lower bound 1.382 against 0); the rest of the LK stride curve
++  is reported, not gated. This is fewer expensive calls, not less compute:
++  D10's light detector ran on 91.6% of sequence-phase frames. It is a weak
++  replication of Goal 14 on the same sequences (per-sequence differences
++  correlate, r = 0.835), not independent evidence, and does not show that
++  the stronger detector raised HOTA at strides 8–12 (the gated arms' mean
++  HOTA barely moved).
+ 
+ Summaries, each claim-audited:
+ [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
+@@ -75,7 +102,9 @@ Summaries, each claim-audited:
+ [`research/summary-2026-12-01-goals-06-12.md`](research/summary-2026-12-01-goals-06-12.md),
+ [`research/summary-2026-12-01-goal-13.md`](research/summary-2026-12-01-goal-13.md);
+ Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](research/designs/2026-12-02-d20-replication-train2.outcome.md);
+-Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md).
++Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md);
++Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](research/designs/2026-12-07-d22-call-timing-oracle.outcome.md);
++Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md).
+ 
+ ## How the results were obtained
+ 
+@@ -135,7 +164,7 @@ Datasets and model weights are not included and are not covered by this
+ repository's licences. Each dataset is available from its provider under
+ its own terms, which may restrict redistribution or commercial use; check
+ them before use. Model weights come from torchvision and the OpenCV model
+-zoo and the NanoTrack repository (sources and checksums in
++zoo and the NanoTrack repository and, for RT-DETR R50, Hugging Face (sources and checksums in
+ `data_manifest/README.md`).
+ 
+ ## Licence and citation
+diff --git a/README.uk.md b/README.uk.md
+index 1ec1dd3..7a096f4 100644
+--- a/README.uk.md
++++ b/README.uk.md
+@@ -5,21 +5,22 @@
+ [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
+ 
+ Як часто відеопотоку потрібен дорогий детектор, якщо між детекціями об'єкти
+-переносить дешевий трекер? Цей репозиторій містить п'ятнадцять дослідницьких
+-питань на цю тему, вісім із яких перевірено на відкладених даних, а одне —
++переносить дешевий трекер? Цей репозиторій містить сімнадцять дослідницьких
++питань на цю тему, дев'ять із яких перевірено на відкладених даних, а одне —
+ наскрізним вимірюванням часу, за гейтами, зафіксованими заздалегідь, на публічних бенчмарках трекінгу багатьох
+ об'єктів; а також їхній код, усі гейти прийняття, журнал рішень і
+ результати по кожній послідовності.
+ 
+ Звіт: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
+-in Video Multi-Object Tracking: Fifteen Research Questions with
++in Video Multi-Object Tracking: Seventeen Research Questions with
+ Pre-committed Gates, Mostly Negative"; англійською, з анотацією
+ українською).
+ 
+ ## Висновки
+ 
+ Усі висновки стосуються лише перевіреної конфігурації: torchvision Faster
+-R-CNN R50-FPN v2 (клас person з COCO) як дорогий детектор, пірамідальний
++R-CNN R50-FPN v2 (клас person з COCO) як дорогий детектор (лише в Goal 17 —
++RT-DETR R50), пірамідальний
+ переносник Лукаса–Канаде (LK), MobileNetV3-Large-FPN як легкий детектор,
+ HOTA (TrackEval) як основна метрика і названі набори даних.
+ 
+@@ -31,6 +32,19 @@ HOTA (TrackEval) як основна метрика і названі набор
+   пройшла свій гейт на відкладених даних: не гірше за крок 8 більш ніж на
+   1 пункт HOTA на DanceTrack val (G-0015); перевагу над кроком 12 при
+   приблизно тій самій кількості викликів не показано.
++- **Оракульна межа для моменту виклику (Goal 16).** Розвідувально, на 20
++  послідовностях розробки DanceTrack train1, без гейта: оракульний розклад,
++  що читає розмітку (GT), — найкращий за GT розклад із цілого сімейства,
++  оцінений на тій самій GT, — перевершив середнє за фазами кроку при 1
++  виклику з 12 на розвідувальні +3,12 HOTA (CI [2,16; 4,15]), але найкращу
++  обрану за GT фазу лише на розвідувальні +1,04 (CI [0,45; 1,67]) при 1 з 8,
++  розвідувальні +1,01 (CI [−0,004; 1,93]) при 1 з 12 і розвідувальні +0,34
++  (CI [−0,67; 1,22]) при 1 з 16. На його кадрах виклику власна похибка
++  детектора була нижчою, ніж на кадрах кроку (при 1 з 12 розвідувальні
++  0,1691 проти розвідувальних 0,2014), — сигнал, який дає лише GT; його
++  частку у виграші не виміряно. За правилом автора лінію вибору моменту
++  виклику перевідкрито, а стелею для політики викликів прийнято близько +1
++  HOTA над найкращою фазою.
+ - **Перенесення рамок між викликами (Goals 06–08).** Легкий переносник D10
+   з кроком 12 тримав HOTA не гіршою за LK з кроком 8 більш ніж на один
+   пункт на SportsMOT val, у середньому з меншою кількістю перемикань
+@@ -74,6 +88,20 @@ HOTA (TrackEval) як основна метрика і названі набор
+   переважно через детектори; етап трекера (який ще раз декодує кожен кадр
+   на CPU) займав близько 10 мс на кадр у кожному варіанті. Конвеєрне або
+   пакетне розгортання не перевірялося.
++- **Сильніший дорогий детектор (Goal 17).** З RT-DETR R50 (ваги лише з
++  COCO) за порогу оцінки 0,6 — найкращого з 5 на train1, де його не
++  відрізнити від 0,5, — на DanceTrack train2 при другому використанні для
++  гейтів (результат Faster R-CNN з Goal 14 там уже був відомий): D10 з
++  кроком 12 проти LK з кроком 8 пройшов поріг не-гіршості (G-0050, нижня
++  межа CI 1,476 проти −1) і в середньому мав менше перемикань ідентичності
++  (G-0051, −12,00 на послідовність), а LK втратив HOTA від кроку 8 до
++  кроку 12 (G-0052, нижня межа CI 1,382 проти 0); решта кривої кроків LK
++  наведена без гейта. Це менше дорогих викликів, а не менше обчислень:
++  легкий детектор D10 працював на 91,6% кадрів за всіма послідовностями й
++  фазами. Це слабке повторення Goal 14 на тих самих послідовностях
++  (різниці по послідовностях корелюють, r = 0,835), а не незалежне
++  свідчення, і воно не показує, що сильніший детектор підвищив HOTA на
++  кроках 8–12 (середня HOTA варіантів під гейтами майже не змінилася).
+ 
+ Підсумки, кожен пройшов аудит тверджень (англійською):
+ [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
+@@ -81,7 +109,9 @@ HOTA (TrackEval) як основна метрика і названі набор
+ [`research/summary-2026-12-01-goals-06-12.md`](research/summary-2026-12-01-goals-06-12.md),
+ [`research/summary-2026-12-01-goal-13.md`](research/summary-2026-12-01-goal-13.md);
+ Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](research/designs/2026-12-02-d20-replication-train2.outcome.md);
+-Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md).
++Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md);
++Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](research/designs/2026-12-07-d22-call-timing-oracle.outcome.md);
++Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md).
+ 
+ ## Як отримано результати
+ 
+@@ -145,7 +175,8 @@ Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research
+ них не поширюються. Кожен набір даних доступний у свого постачальника на
+ його власних умовах, які можуть обмежувати поширення або комерційне
+ використання; перевірте їх перед використанням. Ваги моделей походять з
+-torchvision, зоопарку моделей OpenCV і репозиторію NanoTrack (джерела й
++torchvision, зоопарку моделей OpenCV, репозиторію NanoTrack і, для RT-DETR
++R50, з Hugging Face (джерела й
+ контрольні суми — у `data_manifest/README.md`).
+ 
+ ## Ліцензія та цитування

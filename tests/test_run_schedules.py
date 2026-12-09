@@ -1086,3 +1086,188 @@ def test_stride4_still_rejects_trigger_with_carriers(tmp_path, make_dataset, cap
     with pytest.raises(SystemExit):
         main(_light_args(tmp_path, seqs, cfg, cache, schedules=("trigger",)) + ["--trigger-config", str(dummy)])
     assert "supports every/stride4/stride8/stride12/stride16 only" in capsys.readouterr().err
+
+
+def _oracle_args(tmp_path, seqs, calls_path=None, schedules=("oracle12",)):
+    a = ["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+         "--schedules", *schedules, "--runs", str(tmp_path / "runs"),
+         "--out", str(tmp_path / "o.csv"), "--workers", "1"]
+    return a + (["--oracle-calls", str(calls_path)] if calls_path else [])
+
+
+def test_oracle_schedule_calls_exact_frames(tmp_path, make_dataset):
+    import csv
+    seqs = make_dataset(tmp_path, n_seq=1)
+    cp = tmp_path / "calls.json"
+    cp.write_text(json.dumps({"12": {"seq01": [1, 5, 20]}}))
+    assert main(_oracle_args(tmp_path, seqs, cp)) == 0
+    rows = list(csv.DictReader(open(tmp_path / "o.csv", newline="")))
+    assert [(r["schedule"], r["phase"], r["seq"], r["calls"]) for r in rows] == [
+        ("oracle12", "-1", "seq01", "3")]
+    assert (tmp_path / "runs" / "oracle12" / "seq01.txt").exists()
+
+
+def test_oracle_requires_calls_file(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    with pytest.raises(SystemExit) as e:
+        main(_oracle_args(tmp_path, seqs))
+    assert e.value.code == 2
+    assert not (tmp_path / "o.csv").exists() and not (tmp_path / "runs").exists()
+
+
+@pytest.mark.parametrize("tracker", ["kalman", "raft", "light", "lkv", "lkb", "sot"])
+def test_oracle_requires_lk_tracker(tmp_path, make_dataset, tracker):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    cp = tmp_path / "calls.json"
+    cp.write_text(json.dumps({"12": {"seq01": [1, 5, 20]}}))
+    with pytest.raises(SystemExit) as e:
+        main(_oracle_args(tmp_path, seqs, cp) + ["--tracker", tracker])
+    assert e.value.code == 2
+    assert not (tmp_path / "o.csv").exists() and not (tmp_path / "runs").exists()
+
+
+@pytest.mark.parametrize("calls", [{"12": {"other": [1, 5]}}, {"8": {"seq01": [1, 5]}},
+                                   {"12": {"seq01": [5, 9]}}])
+def test_oracle_missing_seq(tmp_path, make_dataset, calls):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    cp = tmp_path / "calls.json"
+    cp.write_text(json.dumps(calls))
+    with pytest.raises(SystemExit) as e:
+        main(_oracle_args(tmp_path, seqs, cp))
+    assert e.value.code == 2
+    assert not (tmp_path / "o.csv").exists() and not (tmp_path / "runs").exists()
+
+
+def test_oracle_fingerprint_has_calls_sha(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    cp = tmp_path / "calls.json"
+    cp.write_text(json.dumps({"12": {"seq01": [1, 13, 25, 37]}}))
+    assert main(_oracle_args(tmp_path, seqs, cp)) == 0
+    want = hashlib.sha256(cp.read_bytes()).hexdigest()
+    assert json.loads(meta_path(tmp_path / "o.csv").read_text())["oracle_calls_sha256"] == want
+    fp = json.loads((tmp_path / "runs.state/fingerprint.json").read_text())
+    assert fp["oracle_calls_sha256"] == want
+    cp.write_text(json.dumps({"12": {"seq01": [1, 13, 25]}}))   # changed file: no resume
+    with pytest.raises(SystemExit) as e:
+        main(_oracle_args(tmp_path, seqs, cp) + ["--resume"])
+    assert e.value.code == 2
+
+
+def test_no_oracle_keys_without_oracle(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    assert main(["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+                 "--schedules", "stride16", "--runs", str(tmp_path / "runs"),
+                 "--out", str(tmp_path / "o.csv"), "--workers", "2"]) == 0
+    assert "oracle_calls_sha256" not in json.loads(meta_path(tmp_path / "o.csv").read_text())
+    assert "oracle_calls_sha256" not in json.loads(
+        (tmp_path / "runs.state/fingerprint.json").read_text())
+
+
+@pytest.mark.parametrize("calls", [[1, 5, 5], [1, 9, 5], [2, 5], [1, 5.5], [1, True], [1, "5"], [1, 41], [],
+                                   [1, -3]])
+def test_oracle_bad_call_list_rejected_up_front(tmp_path, make_dataset, calls):
+    seqs = make_dataset(tmp_path, n_seq=1)       # 40 frames
+    cp = tmp_path / "calls.json"
+    cp.write_text(json.dumps({"12": {"seq01": calls}}))
+    with pytest.raises(SystemExit) as e:
+        main(_oracle_args(tmp_path, seqs, cp))
+    assert e.value.code == 2
+    assert not (tmp_path / "o.csv").exists() and not (tmp_path / "runs").exists()
+
+
+def test_oracle_call_list_last_frame_may_be_n(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    cp = tmp_path / "calls.json"
+    cp.write_text(json.dumps({"12": {"seq01": [1, 40]}}))
+    assert main(_oracle_args(tmp_path, seqs, cp)) == 0
+
+
+# --- D23: --det-score ---
+
+def _runs_bytes(runs):
+    return {p.relative_to(runs): p.read_bytes() for p in sorted(runs.rglob("*.txt"))}
+
+
+def test_det_score_default_byte_identical_and_in_meta(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    base = ["--data", str(tmp_path), "--dets", str(tmp_path), "--seqs", *seqs,
+            "--schedules", "every", "stride8", "--workers", "2"]
+    assert main(base + ["--runs", str(tmp_path / "ra"), "--out", str(tmp_path / "a.csv")]) == 0
+    assert main(base + ["--runs", str(tmp_path / "rb"), "--out", str(tmp_path / "b.csv"),
+                        "--det-score", "0.5"]) == 0
+    assert (tmp_path / "a.csv").read_bytes() == (tmp_path / "b.csv").read_bytes()
+    assert _runs_bytes(tmp_path / "ra") == _runs_bytes(tmp_path / "rb")
+    for n in ("a.csv", "b.csv"):
+        assert json.loads(meta_path(tmp_path / n).read_text())["det_score"] == 0.5
+    for r in ("ra", "rb"):
+        assert json.loads((tmp_path / f"{r}.state/fingerprint.json").read_text())["det_score"] == 0.5
+
+
+def test_det_score_high_fewer_tracks_meta_and_resume_refused(tmp_path, make_dataset):
+    import numpy as np
+    seqs = make_dataset(tmp_path, n_seq=1)
+    d = dict(np.load(tmp_path / f"{seqs[0]}.npz"))
+    d["scores"] = d["scores"].copy()
+    d["scores"][::3] = 0.97
+    np.savez(tmp_path / f"{seqs[0]}.npz", **d)
+    lo = _stride_args(tmp_path, seqs, "lo.csv", schedules=("every",))
+    assert main(lo) == 0
+    lo_ids = {ln.split(",")[1] for ln in (tmp_path / "runs/every" / f"{seqs[0]}.txt").read_text().split()}
+    hi = _stride_args(tmp_path, seqs, "hi.csv", schedules=("every",), extra=["--det-score", "0.95"])
+    assert main(hi) == 0
+    hi_ids = {ln.split(",")[1] for ln in (tmp_path / "runs/every" / f"{seqs[0]}.txt").read_text().split()}
+    assert len(hi_ids) < len(lo_ids)
+    assert json.loads(meta_path(tmp_path / "hi.csv").read_text())["det_score"] == 0.95
+    assert json.loads((tmp_path / "runs.state/fingerprint.json").read_text())["det_score"] == 0.95
+    with pytest.raises(SystemExit) as e:   # state made at 0.95; resuming at 0.5 is refused
+        main(_stride_args(tmp_path, seqs, "x.csv", schedules=("every",), extra=["--resume"]))
+    assert e.value.code == 2
+    with pytest.raises(SystemExit) as e:
+        main(_stride_args(tmp_path, seqs, "x.csv", schedules=("every",),
+                          extra=["--resume", "--det-score", "0.6"]))
+    assert e.value.code == 2
+    assert main(_stride_args(tmp_path, seqs, "hi2.csv", schedules=("every",),
+                             extra=["--resume", "--det-score", "0.95"])) == 0
+    assert (tmp_path / "hi2.csv").read_bytes() == (tmp_path / "hi.csv").read_bytes()
+
+
+def test_build_meta_det_score_always_written(tmp_path):
+    (tmp_path / "a.npz").write_bytes(b"abc")
+    assert build_meta([], tmp_path, ["a"], "")["det_score"] == 0.5
+    assert build_meta([], tmp_path, ["a"], "", det_score=0.3)["det_score"] == 0.3
+
+
+@pytest.mark.parametrize("bad", ["0", "-0.1", "1.5", "nan"])
+def test_det_score_out_of_range_rejected(tmp_path, make_dataset, bad):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    with pytest.raises(SystemExit) as e:
+        main(_stride_args(tmp_path, seqs, extra=["--det-score", bad]))
+    assert e.value.code == 2
+    assert not (tmp_path / "runs").exists()
+
+
+def test_det_score_other_than_default_rejected_for_kalman(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    with pytest.raises(SystemExit) as e:
+        main(_stride_args(tmp_path, seqs, extra=["--tracker", "kalman", "--det-score", "0.6"]))
+    assert e.value.code == 2
+
+
+@pytest.mark.parametrize("sched", ["oracle8", "oracle12", "oracle16"])
+@pytest.mark.parametrize("score", ["0.6", "0.3"])
+def test_det_score_other_than_default_rejected_with_oracle(tmp_path, make_dataset, sched, score, capsys):
+    """D23 (Task 1 review Minor 3): the oracle tables were made at DET_SCORE; other thresholds refused."""
+    seqs = make_dataset(tmp_path, n_seq=1)
+    cp = tmp_path / "calls.json"
+    cp.write_text(json.dumps({k: {"seq01": [1, 5, 20]} for k in ("8", "12", "16")}))
+    with pytest.raises(SystemExit) as e:
+        main(_oracle_args(tmp_path, seqs, cp, schedules=("every", sched)) + ["--det-score", score])
+    assert e.value.code == 2 and "--det-score" in capsys.readouterr().err
+    assert not (tmp_path / "o.csv").exists() and not (tmp_path / "runs").exists()
+
+
+def test_det_score_default_accepted_with_oracle(tmp_path, make_dataset):
+    seqs = make_dataset(tmp_path, n_seq=1)
+    cp = tmp_path / "calls.json"
+    cp.write_text(json.dumps({"12": {"seq01": [1, 5, 20]}}))
+    assert main(_oracle_args(tmp_path, seqs, cp) + ["--det-score", "0.5"]) == 0

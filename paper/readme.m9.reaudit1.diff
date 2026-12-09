@@ -1,0 +1,30 @@
+diff --git a/README.md b/README.md
+index c80d1d8..fd15791 100644
+--- a/README.md
++++ b/README.md
+@@ -42,7 +42,8 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
+   stride's (at 1 in 12, an exploratory 0.1691 against an exploratory
+   0.2014), a signal only GT gives, whose share of the gain was not
+   measured. By the author's rule the call-timing line was reopened, with
+-  about +1 HOTA over the best phase taken as the ceiling for a call policy.
++  the exploratory oracle − best-phase contrast at 1 in 12 (about +1 HOTA,
++  CI lower bound about 0) taken as the ceiling for a call policy.
+ - **Carrying boxes between calls (Goals 06–08).** The D10 light carrier at
+   stride 12 kept HOTA not worse than LK at stride 8 by more than one point
+   on SportsMOT val, with fewer identity switches on average and about two
+diff --git a/README.uk.md b/README.uk.md
+index 7a096f4..5774b21 100644
+--- a/README.uk.md
++++ b/README.uk.md
+@@ -43,8 +43,9 @@ HOTA (TrackEval) як основна метрика і названі набор
+   детектора була нижчою, ніж на кадрах кроку (при 1 з 12 розвідувальні
+   0,1691 проти розвідувальних 0,2014), — сигнал, який дає лише GT; його
+   частку у виграші не виміряно. За правилом автора лінію вибору моменту
+-  виклику перевідкрито, а стелею для політики викликів прийнято близько +1
+-  HOTA над найкращою фазою.
++  виклику перевідкрито, а стелею для політики викликів прийнято
++  розвідувальну різницю між оракулом і найкращою фазою при 1 з 12 (близько
++  +1 HOTA, нижня межа CI близько 0).
+ - **Перенесення рамок між викликами (Goals 06–08).** Легкий переносник D10
+   з кроком 12 тримав HOTA не гіршою за LK з кроком 8 більш ніж на один
+   пункт на SportsMOT val, у середньому з меншою кількістю перемикань

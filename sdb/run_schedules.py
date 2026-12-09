@@ -1,8 +1,10 @@
 """Run detector-call schedules (every frame, strideK x K phases for K in 8, 12, 16,
-budgeted trigger) over a set of sequences and write the raw CSV that gates are judged on.
+budgeted trigger, D22 oracleK) over a set of sequences and write the raw CSV that gates are
+judged on. oracleK calls exactly the frames of --oracle-calls (sdb.oracle schedules.json)
+under key str(K) for each sequence.
 
 Columns: schedule,phase,seq,calls,frames,HOTA,DetA,AssA,MOTA,IDF1,IDSW,config_sha256
-(phase = -1 for every/trigger; config_sha256 only on trigger rows).
+(phase = -1 for every/trigger/oracleK; config_sha256 only on trigger rows).
 Runs directory layout: <runs>/<schedule>[_p<phase>]/<seq>.txt
 Tracking jobs (schedule, phase, seq) run in spawned worker processes; each
 job builds its own schedule (fresh BudgetedTrigger per sequence). TrackEval
@@ -14,6 +16,10 @@ the parent after the job's MOT file) and eval/<run dir name>.json (per-sequence 
 one evaluated (schedule, phase)). Without --resume the state is cleared at the start; with
 --resume the fingerprint must match and finished jobs and evaluations are reused. The CSV
 is the same bytes either way.
+
+--det-score (D23): the score threshold run_sequence applies to the cached detections at calls
+(default DET_SCORE 0.5 = the output before the flag existed); always in the meta (det_score)
+and the resume fingerprint. --tracker kalman and the oracle schedules keep DET_SCORE only.
 """
 from __future__ import annotations
 
@@ -33,7 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
-from sdb.track import (parse_carrier_config, parse_light_config, parse_lightb_config, parse_lights_config, parse_lkb_config,
+from sdb.track import (DET_SCORE, parse_carrier_config, parse_light_config, parse_lightb_config, parse_lights_config, parse_lkb_config,
                        parse_lkv_config, parse_sot_config, parse_sotg_config, run_sequence,
                        sot_model_sha256, stride_schedule, write_mot)
 
@@ -41,6 +47,7 @@ FIELDS = ["schedule", "phase", "seq", "calls", "frames", "HOTA", "DetA", "AssA",
           "MOTA", "IDF1", "IDSW", "config_sha256"]
 BUDGET = 16
 STRIDES = {"stride4": 4, "stride8": 8, "stride12": 12, "stride16": 16}
+ORACLES = {"oracle8": 8, "oracle12": 12, "oracle16": 16}   # D22: budget k of each oracle schedule
 
 
 def phases_of(schedule: str) -> list[int]:
@@ -111,7 +118,8 @@ def summarize_timing(tm: dict, frames: int) -> dict:
 
 
 def _job(job):
-    schedule, phase, seq, data, dets_dir, runs, trig_params, tracker, embed_cfg, raft, light = job
+    (schedule, phase, seq, data, dets_dir, runs, trig_params, tracker, embed_cfg, raft, light,
+     oracle_calls, det_score) = job
     import cv2
     cv2.setNumThreads(1)  # one CPU thread per worker; no oversubscription
     from threadpoolctl import threadpool_limits
@@ -126,6 +134,9 @@ def _job(job):
         sch = stride_schedule(1)
     elif schedule in STRIDES:
         sch = stride_schedule(STRIDES[schedule], phase)
+    elif schedule in ORACLES:  # D22: exactly the oracle's call frames, checked in the parent
+        from sdb.oracle import calls_schedule
+        sch = calls_schedule(oracle_calls)
     else:
         # parsed once in the parent; D4 params carry W
         if "theta" in trig_params:   # D6: loads the model in the worker, sha checked again
@@ -138,32 +149,32 @@ def _job(job):
         flow_dir, carrier_cfg = raft
         flow = np.load(Path(flow_dir) / f"{seq}.npy", mmap_mode="r")
         rows, n_calls = run_sequence(files, dets, sch, carrier="raft", flow=flow,
-                                     carrier_cfg=carrier_cfg)
+                                     carrier_cfg=carrier_cfg, det_score=det_score)
     elif tracker == "light":  # D9: LK plus the light detector's cached boxes between calls
         light_dir, carrier_cfg = light
         light_dets = dict(np.load(Path(light_dir) / f"{seq}.npz"))
         timing = {}  # D10: snap_pairs / snap_vetoed per job
         rows, n_calls = run_sequence(files, dets, sch, carrier="light", light_dets=light_dets,
-                                     carrier_cfg=carrier_cfg, timing=timing)
+                                     carrier_cfg=carrier_cfg, timing=timing, det_score=det_score)
     elif tracker in ("lightb", "lights"):  # D15: the lkb step, then the light snap; D18: the snap
         light_dir, carrier_cfg = light     # only at light_at; config in the `light` slot
         light_dets = dict(np.load(Path(light_dir) / f"{seq}.npz"))
         timing = {}  # lkb / light_frames counters and snap counters per job
         rows, n_calls = run_sequence(files, dets, sch, carrier=tracker, light_dets=light_dets,
-                                     carrier_cfg=carrier_cfg, timing=timing)
+                                     carrier_cfg=carrier_cfg, timing=timing, det_score=det_score)
     elif tracker == "lkv":  # D12: LK plus the gated detector-box velocity; the lkv config
         # travels in the `light` slot as (None, cfg)
         timing = {}
         rows, n_calls = run_sequence(files, dets, sch, carrier="lkv", carrier_cfg=light[1],
-                                     timing=timing)
+                                     timing=timing, det_score=det_score)
     elif tracker == "lkb":  # D13: LK with background-motion masking; config in the `light` slot
         timing = {}
         rows, n_calls = run_sequence(files, dets, sch, carrier="lkb", carrier_cfg=light[1],
-                                     timing=timing)
+                                     timing=timing, det_score=det_score)
     elif tracker in ("sot", "sotg"):  # D16 / D17: one OpenCV tracker per track; config in the
         timing = {}                   # `light` slot
         rows, n_calls = run_sequence(files, dets, sch, carrier=tracker, carrier_cfg=light[1],
-                                     timing=timing)
+                                     timing=timing, det_score=det_score)
     elif tracker == "kalman":
         from sdb.kalman import run_sequence_kf
         timing = {}
@@ -176,9 +187,12 @@ def _job(job):
         from sdb.appearance import AppSignal
         timing = {}
         signal = AppSignal(_embedder(embed_cfg["embed_device"]), timing=timing)
-        rows, n_calls = run_sequence(files, dets, sch, signal=signal, timing=timing)
+        rows, n_calls = run_sequence(files, dets, sch, signal=signal, timing=timing,
+                                     det_score=det_score)
     else:
-        rows, n_calls = run_sequence(files, dets, sch)
+        rows, n_calls = run_sequence(files, dets, sch, det_score=det_score)
+    if schedule in ORACLES and n_calls != len(oracle_calls):
+        raise RuntimeError(f"{schedule} {seq}: {n_calls} calls made, {len(oracle_calls)} listed")
     write_mot(rows, run_dir(Path(runs), schedule, phase) / f"{seq}.txt")
     print(f"{schedule} p{phase} {seq}: {n_calls}/{len(files)} calls, {time.time() - t0:.0f}s",
           flush=True)
@@ -199,7 +213,8 @@ def _git(*args, cwd=None) -> str:
 
 def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk",
                carrier_sha: str | None = None, light_dir: Path | None = None,
-               sot_models: dict | None = None) -> dict:
+               sot_models: dict | None = None, oracle_sha: str | None = None,
+               det_score: float = DET_SCORE) -> dict:
     meta = {
         "tracker": tracker,
         "git_commit": _git("rev-parse", "HEAD").strip(),
@@ -207,6 +222,7 @@ def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk",
         "argv": list(argv),
         "dets_sha256": {q: _sha_file(Path(dets_dir) / f"{q}.npz") for q in seqs},
         "config_sha256": sha or None,
+        "det_score": float(det_score),  # D23: the threshold at calls; always written
         "utc_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
     if carrier_sha is not None:  # D8 only; LK/Kalman meta keeps its keys
@@ -215,6 +231,8 @@ def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk",
         meta["light_dets_sha256"] = {q: _sha_file(Path(light_dir) / f"{q}.npz") for q in seqs}
     if sot_models is not None:  # D16 / D17 only: model file name -> sha256
         meta["sot_model_sha256"] = dict(sot_models)
+    if oracle_sha is not None:  # D22 only: the --oracle-calls file read
+        meta["oracle_calls_sha256"] = oracle_sha
     return meta
 
 
@@ -262,7 +280,7 @@ def _job_key(schedule: str, phase: int, seq: str) -> str:
 
 
 def _fingerprint(a, seqs_sha: dict, light_sha: dict | None, trig_sha: str,
-                 carrier_sha: str | None) -> dict:
+                 carrier_sha: str | None, oracle_sha: str | None = None) -> dict:
     """Everything a stored job or evaluation depends on. Code: the git tree ids of sdb/
     and the vendored TrackEval at HEAD plus a hash of any uncommitted diff in them."""
     code = {d: _git("rev-parse", f"HEAD:{d}").strip() for d in ("sdb", "third_party/TrackEval")}
@@ -278,13 +296,16 @@ def _fingerprint(a, seqs_sha: dict, light_sha: dict | None, trig_sha: str,
                    for f in ("gt/gt.txt", "seqinfo.ini")}
         data[q]["img1"] = sorted(p.name for p in (d / "img1").glob("*.jpg"))
         data[q]["img1"] = hashlib.sha256("\n".join(data[q]["img1"]).encode()).hexdigest()
-    return {"data": str(a.data), "dets": str(a.dets), "seqs": list(a.seqs),
-            "schedules": list(a.schedules), "tracker": a.tracker,
-            "light_dets": None if a.light_dets is None else str(a.light_dets),
-            "flow_cache": None if a.flow_cache is None else str(a.flow_cache),
-            "trigger_config_sha256": trig_sha or None, "carrier_config_sha256": carrier_sha,
-            "dets_sha256": seqs_sha, "light_dets_sha256": light_sha, "code": code,
-            "data_sha256": data}
+    fp = {"data": str(a.data), "dets": str(a.dets), "seqs": list(a.seqs),
+          "schedules": list(a.schedules), "tracker": a.tracker,
+          "light_dets": None if a.light_dets is None else str(a.light_dets),
+          "flow_cache": None if a.flow_cache is None else str(a.flow_cache),
+          "trigger_config_sha256": trig_sha or None, "carrier_config_sha256": carrier_sha,
+          "dets_sha256": seqs_sha, "light_dets_sha256": light_sha, "code": code,
+          "data_sha256": data, "det_score": float(a.det_score)}
+    if oracle_sha is not None:  # D22 only; other runs keep their fingerprint keys
+        fp["oracle_calls_sha256"] = oracle_sha
+    return fp
 
 
 def main(argv=None) -> int:
@@ -294,8 +315,11 @@ def main(argv=None) -> int:
     ap.add_argument("--dets", type=Path, required=True)
     ap.add_argument("--seqs", nargs="+", required=True)
     ap.add_argument("--schedules", nargs="+", default=["every", "stride16", "trigger"],
-                    choices=["every", "stride4", "stride8", "stride12", "stride16", "trigger"])
+                    choices=["every", "stride4", "stride8", "stride12", "stride16", "trigger",
+                             *ORACLES])
     ap.add_argument("--trigger-config", type=Path)
+    ap.add_argument("--oracle-calls", type=Path,
+                    help="oracleK: sdb.oracle schedules.json, {K: {seq: [call frames]}}")
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="CSV")
     ap.add_argument("--tracker", choices=["lk", "kalman", "raft", "light", "lkv", "lkb", "lightb",
@@ -309,14 +333,52 @@ def main(argv=None) -> int:
     ap.add_argument("--light-dets", type=Path,
                     help="light, lightb, lights: directory of <seq>.npz light-detector caches (sdb.detect --model ...)")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--det-score", type=float, default=DET_SCORE,
+                    help="score threshold for detections at calls (D23; default DET_SCORE)")
     ap.add_argument("--resume", action="store_true",
                     help="reuse finished tracking jobs and evaluations from <runs>.state "
                          "(inputs must match the stored fingerprint)")
     a = ap.parse_args(argv)
     if len(set(a.seqs)) != len(a.seqs):
         ap.error("duplicate names in --seqs")
+    if not 0.0 < a.det_score <= 1.0:  # also rejects nan
+        ap.error(f"--det-score must be in (0, 1], got {a.det_score}")
+    if a.tracker == "kalman" and a.det_score != DET_SCORE:
+        ap.error(f"--det-score is fixed at {DET_SCORE} for --tracker kalman")
+    if any(q in ORACLES for q in a.schedules) and a.det_score != DET_SCORE:
+        ap.error(f"--det-score is fixed at {DET_SCORE} with oracle8/oracle12/oracle16 "
+                 "(the oracle tables were made at DET_SCORE)")
     if "trigger" in a.schedules and a.trigger_config is None:
         ap.error("--trigger-config is required with --schedules trigger")
+    oracle_calls, oracle_sha = {}, None   # (schedule, seq) -> call frames
+    if any(q in ORACLES for q in a.schedules):
+        if a.oracle_calls is None:
+            ap.error("--oracle-calls is required with --schedules oracle8/oracle12/oracle16")
+        if a.tracker != "lk":
+            ap.error("oracle8/oracle12/oracle16 are defined for --tracker lk only")
+        try:
+            raw = a.oracle_calls.read_bytes()
+            calls = json.loads(raw)
+        except (OSError, ValueError) as e:
+            ap.error(f"--oracle-calls: {e}")
+        oracle_sha = hashlib.sha256(raw).hexdigest()
+        for sch in (q for q in a.schedules if q in ORACLES):
+            per = calls.get(str(ORACLES[sch])) if isinstance(calls, dict) else None
+            if not isinstance(per, dict):
+                ap.error(f"--oracle-calls has no budget {ORACLES[sch]} for {sch}")
+            for q in a.seqs:
+                if q not in per:
+                    ap.error(f"--oracle-calls has no sequence {q} for budget {ORACLES[sch]}")
+                lst, n_q = per[q], len(list((a.data / q / "img1").glob("*.jpg")))
+                if (not isinstance(lst, list) or not lst
+                        or any(type(c) is not int for c in lst)
+                        or lst[0] != 1 or any(b <= x for x, b in zip(lst, lst[1:]))
+                        or lst[-1] > n_q):
+                    ap.error(f"--oracle-calls {ORACLES[sch]}/{q}: call list must be strictly "
+                             f"increasing ints, first 1, last <= {n_q} (the frame count)")
+                oracle_calls[(sch, q)] = [int(c) for c in per[q]]
+    elif a.oracle_calls is not None:
+        ap.error("--oracle-calls is only for --schedules oracle8/oracle12/oracle16")
 
     raft, light, carrier_sha = None, None, None
     if a.tracker == "raft":
@@ -447,7 +509,7 @@ def main(argv=None) -> int:
     fp = _fingerprint(a, {q: _sha_file(a.dets / f"{q}.npz") for q in a.seqs},
                       None if light is None or a.tracker not in ("light", "lightb", "lights") else
                       {q: _sha_file(a.light_dets / f"{q}.npz") for q in a.seqs},
-                      sha, carrier_sha)
+                      sha, carrier_sha, oracle_sha)
     if a.resume:
         fpf = st / "fingerprint.json"
         if not fpf.is_file():
@@ -465,7 +527,8 @@ def main(argv=None) -> int:
         for ph in phases_of(sch):
             for seq in a.seqs:
                 jobs.append((sch, ph, seq, str(a.data), str(a.dets), str(a.runs),
-                             trig_params, a.tracker, embed_cfg, raft, light))
+                             trig_params, a.tracker, embed_cfg, raft, light,
+                             oracle_calls.get((sch, seq)), a.det_score))
     finished = {}  # (schedule, phase, seq) -> _job result, stored or fresh
     for j in jobs:
         f = st / "jobs" / f"{_job_key(*j[:3])}.json"
@@ -535,7 +598,7 @@ def main(argv=None) -> int:
     meta = build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker, carrier_sha,
                       a.light_dets if a.tracker in ("light", "lightb", "lights") else None,
                       sot_model_sha256(carrier_cfg["model"]) if a.tracker in ("sot", "sotg")
-                      else None)
+                      else None, oracle_sha, a.det_score)
     if a.resume:
         meta["resumed"] = True
     mtmp.write_text(json.dumps(meta, indent=2) + "\n")

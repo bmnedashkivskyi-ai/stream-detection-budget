@@ -1,0 +1,1 @@
+.venv/bin/python -m sdb.gate_stats G-0050 results/d23_train2_d10.csv results/d23_train2_lk.csv --det-score 0.6
