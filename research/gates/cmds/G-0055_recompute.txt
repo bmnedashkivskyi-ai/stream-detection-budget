@@ -1,0 +1,1 @@
+.venv/bin/python -m sdb.gate_stats G-0055 results/d24_pp22_lk.csv --det-score 0.6

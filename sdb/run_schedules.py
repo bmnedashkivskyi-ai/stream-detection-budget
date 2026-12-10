@@ -20,6 +20,15 @@ is the same bytes either way.
 --det-score (D23): the score threshold run_sequence applies to the cached detections at calls
 (default DET_SCORE 0.5 = the output before the flag existed); always in the meta (det_score)
 and the resume fingerprint. --tracker kalman and the oracle schedules keep DET_SCORE only.
+
+--eval-frames JSON --eval-gt DIR (D24; both or neither, default off = the output before the flags existed):
+JSON is {seq: [1-based frame numbers, strictly increasing, within 1..N]} with every --seqs sequence; DIR holds
+<seq>/gt/gt.txt and <seq>/seqinfo.ini with seqLength K = the list's length (frames renumbered 1..K). The tracker
+still runs on every frame and the run dirs hold its full output; before TrackEval each tracker file is copied to
+a temporary directory with only the rows of the key frames, renumbered 1..K (keyframe_rows), and scored against
+DIR with seqLength K. The CSV keeps its columns: frames = N, calls over all N frames. The meta gets
+eval_frames_sha256 (of the JSON bytes) and eval_gt_sha256 {seq: sha256 of DIR/<seq>/gt/gt.txt}; the fingerprint
+gets eval_frames_sha256, eval_gt and eval_gt_sha256.
 """
 from __future__ import annotations
 
@@ -34,6 +43,7 @@ import resource
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -202,6 +212,31 @@ def _job(job):
     return schedule, phase, seq, n_calls, len(files), summ
 
 
+def keyframe_rows(text: str, frames) -> str:
+    """MOT rows of `text` on the key frames only, frame k-th key frame renumbered to k (1-based); row order
+    and every other column kept byte for byte. A key frame without tracker rows simply has none."""
+    new = {f: i + 1 for i, f in enumerate(frames)}
+    out = []
+    for ln in text.splitlines():
+        head, sep, rest = ln.partition(",")
+        k = new.get(int(head))
+        if k is not None:
+            out.append(f"{k}{sep}{rest}\n")
+    return "".join(out)
+
+
+def _seq_length(ini: Path):
+    """seqLength of a seqinfo.ini, or None."""
+    for ln in ini.read_text().splitlines():
+        k, _, v = ln.partition("=")
+        if k.strip() == "seqLength":
+            try:
+                return int(v.strip())
+            except ValueError:
+                return None
+    return None
+
+
 def _sha_file(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -214,7 +249,8 @@ def _git(*args, cwd=None) -> str:
 def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk",
                carrier_sha: str | None = None, light_dir: Path | None = None,
                sot_models: dict | None = None, oracle_sha: str | None = None,
-               det_score: float = DET_SCORE) -> dict:
+               det_score: float = DET_SCORE, eval_frames_sha: str | None = None,
+               eval_gt: Path | None = None) -> dict:
     meta = {
         "tracker": tracker,
         "git_commit": _git("rev-parse", "HEAD").strip(),
@@ -233,6 +269,9 @@ def build_meta(argv, dets_dir: Path, seqs, sha, tracker: str = "lk",
         meta["sot_model_sha256"] = dict(sot_models)
     if oracle_sha is not None:  # D22 only: the --oracle-calls file read
         meta["oracle_calls_sha256"] = oracle_sha
+    if eval_frames_sha is not None:  # D24 only: key-frame evaluation
+        meta["eval_frames_sha256"] = eval_frames_sha
+        meta["eval_gt_sha256"] = {q: _sha_file(Path(eval_gt) / q / "gt/gt.txt") for q in seqs}
     return meta
 
 
@@ -280,7 +319,8 @@ def _job_key(schedule: str, phase: int, seq: str) -> str:
 
 
 def _fingerprint(a, seqs_sha: dict, light_sha: dict | None, trig_sha: str,
-                 carrier_sha: str | None, oracle_sha: str | None = None) -> dict:
+                 carrier_sha: str | None, oracle_sha: str | None = None,
+                 eval_frames_sha: str | None = None) -> dict:
     """Everything a stored job or evaluation depends on. Code: the git tree ids of sdb/
     and the vendored TrackEval at HEAD plus a hash of any uncommitted diff in them."""
     code = {d: _git("rev-parse", f"HEAD:{d}").strip() for d in ("sdb", "third_party/TrackEval")}
@@ -305,7 +345,21 @@ def _fingerprint(a, seqs_sha: dict, light_sha: dict | None, trig_sha: str,
           "data_sha256": data, "det_score": float(a.det_score)}
     if oracle_sha is not None:  # D22 only; other runs keep their fingerprint keys
         fp["oracle_calls_sha256"] = oracle_sha
+    if eval_frames_sha is not None:  # D24 only; other runs keep their fingerprint keys
+        fp["eval_frames_sha256"] = eval_frames_sha
+        fp["eval_gt"] = str(a.eval_gt)
+        fp["eval_gt_sha256"] = {q: {f: _sha_file(Path(a.eval_gt) / q / f)
+                                    for f in ("gt/gt.txt", "seqinfo.ini")} for q in a.seqs}
     return fp
+
+
+def _evaluate_key_frames(evaluate, a, rdir: Path, eval_frames: dict) -> dict:
+    """D24: TrackEval on the key frames of every sequence (rows filtered and renumbered into a temporary
+    directory, never into the run dir) against --eval-gt with seqLength K."""
+    with tempfile.TemporaryDirectory(prefix=f"kf_{rdir.name}_") as td:
+        for q, kf in eval_frames.items():
+            (Path(td) / f"{q}.txt").write_text(keyframe_rows((rdir / f"{q}.txt").read_text(), kf))
+        return evaluate(a.eval_gt, Path(td), {q: len(kf) for q, kf in eval_frames.items()})
 
 
 def main(argv=None) -> int:
@@ -335,6 +389,10 @@ def main(argv=None) -> int:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--det-score", type=float, default=DET_SCORE,
                     help="score threshold for detections at calls (D23; default DET_SCORE)")
+    ap.add_argument("--eval-frames", type=Path,
+                    help="D24: key frames JSON {seq: [frame numbers]}; score only those, renumbered 1..K")
+    ap.add_argument("--eval-gt", type=Path,
+                    help="D24 (with --eval-frames): GT tree <seq>/gt/gt.txt, seqinfo.ini seqLength K")
     ap.add_argument("--resume", action="store_true",
                     help="reuse finished tracking jobs and evaluations from <runs>.state "
                          "(inputs must match the stored fingerprint)")
@@ -379,6 +437,38 @@ def main(argv=None) -> int:
                 oracle_calls[(sch, q)] = [int(c) for c in per[q]]
     elif a.oracle_calls is not None:
         ap.error("--oracle-calls is only for --schedules oracle8/oracle12/oracle16")
+    eval_frames, eval_sha = None, None   # D24: {seq: key frames}, sha256 of the JSON bytes
+    if (a.eval_frames is None) != (a.eval_gt is None):
+        ap.error("--eval-frames and --eval-gt go together")
+    if a.eval_frames is not None:
+        try:
+            raw = a.eval_frames.read_bytes()
+            kf = json.loads(raw)
+        except (OSError, ValueError) as e:
+            ap.error(f"--eval-frames: {e}")
+        if not isinstance(kf, dict):
+            ap.error("--eval-frames: not a JSON object {seq: [frame numbers]}")
+        eval_frames, eval_sha = {}, hashlib.sha256(raw).hexdigest()
+        for q in a.seqs:
+            if q not in kf:
+                ap.error(f"--eval-frames has no sequence {q}")
+            lst, n_q = kf[q], len(list((a.data / q / "img1").glob("*.jpg")))
+            if (not isinstance(lst, list) or not lst or any(type(c) is not int for c in lst)
+                    or lst[0] < 1 or any(b <= x for x, b in zip(lst, lst[1:])) or lst[-1] > n_q):
+                ap.error(f"--eval-frames {q}: key frames must be strictly increasing ints in 1..{n_q} "
+                         "(the frame count), at least one")
+            gt, ini = a.eval_gt / q / "gt/gt.txt", a.eval_gt / q / "seqinfo.ini"
+            if not gt.is_file():
+                ap.error(f"--eval-gt: {gt} missing")
+            if not ini.is_file():
+                ap.error(f"--eval-gt: {ini} missing")
+            try:
+                k_ini = _seq_length(ini)
+            except (OSError, UnicodeDecodeError) as e:
+                ap.error(f"--eval-gt: {ini} unreadable: {e}")
+            if k_ini != len(lst):
+                ap.error(f"--eval-gt: {ini} seqLength {k_ini} != {len(lst)} key frames")
+            eval_frames[q] = list(lst)
 
     raft, light, carrier_sha = None, None, None
     if a.tracker == "raft":
@@ -509,7 +599,7 @@ def main(argv=None) -> int:
     fp = _fingerprint(a, {q: _sha_file(a.dets / f"{q}.npz") for q in a.seqs},
                       None if light is None or a.tracker not in ("light", "lightb", "lights") else
                       {q: _sha_file(a.light_dets / f"{q}.npz") for q in a.seqs},
-                      sha, carrier_sha, oracle_sha)
+                      sha, carrier_sha, oracle_sha, eval_sha)
     if a.resume:
         fpf = st / "fingerprint.json"
         if not fpf.is_file():
@@ -578,7 +668,8 @@ def main(argv=None) -> int:
                 res = stored["metrics"]
                 print(f"stored evaluation {sch} p{ph}", flush=True)
             else:
-                res = evaluate(a.data, run_dir(a.runs, sch, ph), frames)
+                res = (evaluate(a.data, run_dir(a.runs, sch, ph), frames) if eval_frames is None
+                       else _evaluate_key_frames(evaluate, a, run_dir(a.runs, sch, ph), eval_frames))
                 _write_json_atomic(ef, {"mot_sha256": mots,
                                         "metrics": {q: res[q] for q in a.seqs}})
             for q in a.seqs:
@@ -598,7 +689,7 @@ def main(argv=None) -> int:
     meta = build_meta(raw_argv, a.dets, a.seqs, sha, a.tracker, carrier_sha,
                       a.light_dets if a.tracker in ("light", "lightb", "lights") else None,
                       sot_model_sha256(carrier_cfg["model"]) if a.tracker in ("sot", "sotg")
-                      else None, oracle_sha, a.det_score)
+                      else None, oracle_sha, a.det_score, eval_sha, a.eval_gt)
     if a.resume:
         meta["resumed"] = True
     mtmp.write_text(json.dumps(meta, indent=2) + "\n")

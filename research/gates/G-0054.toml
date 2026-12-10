@@ -1,0 +1,28 @@
+id = "G-0054"
+title = "D24: mean per-video IDSW difference of D10 stride 12 - LK stride 8 <= 0 on 40 PersonPath22 videos (RT-DETR, key-frame evaluation)"
+status = "passed"
+plan = "docs/superpowers/plans/2026-12-09-d24-personpath22.md"
+design_note = "research/designs/2026-12-09-d24-personpath22-replication.md"
+
+stage = "no dev iteration (Goal 17 configuration: RT-DETR R50 threshold pinned on DanceTrack train1, D10 config unchanged) -> PersonPath22, 40 videos (seeded sample, first use), one run"
+metric = """
+Raw files: (1) results/d24_pp22_d10.csv, written by sdb.run_schedules with the light carrier (--tracker light, meta tracker light), configs/d10_attempt01.json, RT-DETR expensive caches with --det-score 0.6, schedule stride12, on PersonPath22; (2) results/d24_pp22_lk.csv, written with the LK tracker (meta tracker lk) and the same caches and threshold, schedules every, stride4, stride8, stride12, stride16. One row per (schedule, phase, seq) with columns schedule, phase, seq, calls, frames, HOTA, DetA, AssA, MOTA, IDF1, IDSW. Scoring: TrackEval MOT17 (sdb.evaluate) on each video's annotated key frames only: tracker rows kept on the frames of data/personpath22/keyframes.json (sha256 bb3a1a9a070582c90d03b86039783a4b745edf0dec02866aedaa6c76ba535d68) and renumbered 1..K, against the key-frame GT tree data/personpath22_kf (amodal boxes, classes 1/2/8/12, MOT17 distractor preprocessing). Each CSV has a sidecar <file>.meta.json written by sdb.run_schedules; the value is 1000000000.0 unless every input meta has det_score 0.6, eval_frames_sha256 bb3a1a9a070582c90d03b86039783a4b745edf0dec02866aedaa6c76ba535d68, dets_sha256 equal to the 40 lines of data_manifest/d24_pp22_rtdetr.sha256 (RT-DETR caches runs/dets_rtdetr/pp22), and the tracker named below; the D10 meta's carrier_config_sha256 is the sha256 of configs/d10_attempt01.json and its light_dets_sha256 equals the 40 lines of data_manifest/d24_pp22_light.sha256 (light caches runs/dets_light/pp22); both metas name the same non-empty git_commit. The sequences are the 40 PersonPath22 videos of data_manifest/d24_pp22_videos.txt: uid_vid_00074, uid_vid_00097, uid_vid_00161, uid_vid_00195, uid_vid_00071, uid_vid_00223, uid_vid_00222, uid_vid_00215, uid_vid_00085, uid_vid_00006, uid_vid_00062, uid_vid_00050, uid_vid_00221, uid_vid_00059, uid_vid_00064, uid_vid_00040, uid_vid_00068, uid_vid_00047, uid_vid_00164, uid_vid_00011, uid_vid_00228, uid_vid_00201, uid_vid_00155, uid_vid_00167, uid_vid_00065, uid_vid_00159, uid_vid_00070, uid_vid_00226, uid_vid_00163, uid_vid_00038, uid_vid_00170, uid_vid_00028, uid_vid_00025, uid_vid_00055, uid_vid_00098, uid_vid_00079, uid_vid_00009, uid_vid_00014, uid_vid_00044, uid_vid_00002. If file (1) does not have exactly these 40 sequences with exactly 12 stride12 rows (phases 0..11) each, or file (2) does not have exactly these 40 sequences with exactly 8 stride8 rows (phases 0..7) each, the value is 1000000000.0. Per sequence: C = mean of IDSW over the 12 stride12 rows of file (1); B = mean of IDSW over the 8 stride8 rows of file (2). Rows of other schedules do not enter the value.
+Order sequences by seq name ascending; d = array of (C - B) per sequence in that order (length 40). Value = mean of d, in identity switches per video on key frames (TrackEval CLEAR IDSW counts, not normalised).
+"""
+comparison = "<="
+threshold = 0.0
+threshold_derivation = """
+Owner Ruling 2026-12-09 "Goal 18 design: Goal 17 configuration on 40 PersonPath22 videos, Goal 17's three gates". The G-0051 bar.
+"""
+on_pass = "with the other two of G-0053..G-0055: results-critique, claim audit, then report D24 (Goal 18 direction 1) within its scope; a partial pass is reported as such"
+on_fail = "close D24 (Goal 18 direction 1) negative; document as negative result"
+
+[result]
+value = -3.693749999999999
+recomputed_from = "results/d24_pp22_d10.csv"
+recompute_cmd = ".venv/bin/python -m sdb.gate_stats G-0054 results/d24_pp22_d10.csv results/d24_pp22_lk.csv --det-score 0.6"
+verdict = "passed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0054_blind.py"
+blind_value = -3.693749999999999
+date = 2026-12-10

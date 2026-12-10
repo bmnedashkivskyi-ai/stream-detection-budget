@@ -1,0 +1,13 @@
+diff --git a/paper/paper.md b/paper/paper.md
+index 8c9332b..576c081 100644
+--- a/paper/paper.md
++++ b/paper/paper.md
+@@ -263,7 +263,7 @@ frames, so absolute scores are not comparable with those of these trackers.
+ [@ren2015faster] with a ResNet-50 FPN [@lin2017fpn] backbone trained with
+ the recipe of Li et al. [@li2021benchmarking]; the cheap detector is Faster
+ R-CNN with a MobileNetV3-Large FPN backbone [@howard2019mobilenetv3]. Both
+-use COCO person scores. In Goal 17 only, the expensive detector is RT-DETR
++use COCO person scores. In Goals 17 and 18 only, the expensive detector is RT-DETR
+ R50 (Hugging Face checkpoint PekingU/rtdetr_r50vd, weights trained on COCO
+ 2017 only, person class). The LK implementation is OpenCV's
+ [@bradski2000opencv].

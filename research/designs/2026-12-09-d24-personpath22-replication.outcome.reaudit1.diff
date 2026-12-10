@@ -1,0 +1,25 @@
+diff --git a/research/designs/2026-12-09-d24-personpath22-replication.outcome.md b/research/designs/2026-12-09-d24-personpath22-replication.outcome.md
+index dc9d09e..89b7a5a 100644
+--- a/research/designs/2026-12-09-d24-personpath22-replication.outcome.md
++++ b/research/designs/2026-12-09-d24-personpath22-replication.outcome.md
+@@ -19,7 +19,7 @@ by Ruling 2026-12-10 "D24 claims: accept the critic's conditions".
+   section "PersonPath22").
+ - Both detector caches were built twice and compared (MATCH on all 40
+   videos for each, max box and score difference 0.0); both tracker arms ran
+-  twice with byte-identical CSVs. One run, 6 h 21 min 39 s wall for the whole script.
++  twice with byte-identical CSVs. One run.
+ - Gates committed (e69fdab) before any cache or run on PersonPath22; each
+   value recomputed by a blind agent from the gate's metric text and the raw
+   files, agreeing to the last digit.
+@@ -69,8 +69,9 @@ on DanceTrack train2 (D23) the same step was +2.121, CI [1.382, 2.980].
+   the 1-point margin, so the result does not show that D10 is worse by more
+   than 1 point.
+ - G-0054: fewer counted identity switches, not better association. D10 also
+-  found fewer objects (DetA and MOTA lower, CIs below 0), and its AssA and
+-  IDF1 differences are not separable from 0.
++  had lower DetA and MOTA (CIs below 0), which fits missed or spurious
++  detections but was not decomposed, and its AssA and IDF1 differences are
++  not separable from 0.
+ - At equal expensive calls the light carrier added no detectable HOTA over
+   LK on PersonPath22.
+ - Calls, not compute: D10 at stride 12 makes the same number of expensive

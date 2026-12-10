@@ -4,7 +4,7 @@ IDSW, expensive calls per frame, and detector ms per frame (calls x E + light_fr
 with E, L the per-sequence mean ms_per_frame of the expensive and light cache (frame 1 excluded);
 light_frames from the timing file when present, else frames - calls for light-detector carriers,
 0 otherwise. Reads committed results/*.csv and the local caches (sha256 in data_manifest/README.md).
-Rows whose split names RT-DETR (Goal 17) use the RT-DETR expensive cache (EXPENSIVE below) and leave
+Rows whose split names RT-DETR (Goals 17 and 18) use the RT-DETR expensive cache (EXPENSIVE below) and leave
 the detector-ms column empty: RT-DETR's stored ms_per_frame includes CPU pre- and post-processing, so it
 is not comparable with the torchvision caches, and no claim uses it.
 Usage: .venv/bin/python paper/make_levels.py > paper/table_levels.csv"""
@@ -31,6 +31,12 @@ ARMS = [  # split, label, file, schedule, light detector used
     ("DanceTrack train2 (RT-DETR)", "LK stride 12", "d23_train2_lk", "stride12", False),
     ("DanceTrack train2 (RT-DETR)", "LK stride 16", "d23_train2_lk", "stride16", False),
     ("DanceTrack train2 (RT-DETR)", "D10 stride 12", "d23_train2_d10", "stride12", True),
+    ("PersonPath22 (RT-DETR)", "every frame (LK)", "d24_pp22_lk", "every", False),
+    ("PersonPath22 (RT-DETR)", "LK stride 4", "d24_pp22_lk", "stride4", False),
+    ("PersonPath22 (RT-DETR)", "LK stride 8", "d24_pp22_lk", "stride8", False),
+    ("PersonPath22 (RT-DETR)", "LK stride 12", "d24_pp22_lk", "stride12", False),
+    ("PersonPath22 (RT-DETR)", "LK stride 16", "d24_pp22_lk", "stride16", False),
+    ("PersonPath22 (RT-DETR)", "D10 stride 12", "d24_pp22_d10", "stride12", True),
     ("SportsMOT val", "LK stride 8", "d10_val_lk", "stride8", False),
     ("SportsMOT val", "LK stride 12", "d14_val_lk12", "stride12", False),
     ("SportsMOT val", "masked LK stride 12", "d14_val_lkb", "stride12", False),
@@ -42,8 +48,10 @@ ARMS = [  # split, label, file, schedule, light detector used
 CACHE = {"data/dancetrack/val": ("runs/dets/val", "runs/dets_light/val"),
          "data/dancetrack/train2": ("runs/dets/train2", "runs/dets_light/train2"),
          "data/sportsmot/val": ("runs/dets/sportsmot_val", "runs/dets_light/sportsmot_val"),
-         "data/mot17/train": ("runs/dets/mot17_train", "runs/dets_light/mot17_train")}
-EXPENSIVE = {"DanceTrack train2 (RT-DETR)": "runs/dets_rtdetr/train2"}  # split -> expensive cache; ms left empty
+         "data/mot17/train": ("runs/dets/mot17_train", "runs/dets_light/mot17_train"),
+         "data/personpath22": (None, "runs/dets_light/pp22")}
+EXPENSIVE = {"DanceTrack train2 (RT-DETR)": "runs/dets_rtdetr/train2",
+             "PersonPath22 (RT-DETR)": "runs/dets_rtdetr/pp22"}  # split -> expensive cache; ms left empty
 KEYS = ("HOTA", "DetA", "AssA", "MOTA", "IDF1", "IDSW")
 
 

@@ -1,0 +1,24 @@
+RT-DETR PersonPath22 means over 40 videos (HOTA, DetA, AssA, MOTA, IDF1, IDSW, calls per video):
+  LK every: HOTA=33.18, DetA=32.09, AssA=36.63, MOTA=32.86, IDF1=35.88, IDSW=83.12, calls=756.45
+  LK stride4: HOTA=33.20, DetA=31.43, AssA=37.29, MOTA=33.04, IDF1=37.32, IDSW=66.08, calls=189.86
+  LK stride8: HOTA=32.02, DetA=30.37, AssA=36.04, MOTA=31.84, IDF1=36.80, IDSW=62.39, calls=95.43
+  LK stride12: HOTA=31.14, DetA=29.47, AssA=35.15, MOTA=30.39, IDF1=36.25, IDSW=60.89, calls=63.95
+  LK stride16: HOTA=30.35, DetA=28.68, AssA=34.34, MOTA=28.96, IDF1=35.63, IDSW=60.06, calls=48.22
+  D10 stride12: HOTA=31.18, DetA=29.14, AssA=35.51, MOTA=30.39, IDF1=36.48, IDSW=58.69, calls=63.95
+D10 s12 - LK s8 HOTA: mean -0.846 CI [-1.289, -0.341]
+D10 s12 - LK s8 DetA: mean -1.223 CI [-1.523, -0.947]
+D10 s12 - LK s8 AssA: mean -0.530 CI [-1.275, 0.395]
+D10 s12 - LK s8 MOTA: mean -1.451 CI [-1.884, -1.014]
+D10 s12 - LK s8 IDF1: mean -0.312 CI [-0.746, 0.220]
+D10 s12 - LK s8 IDSW: mean -3.694 CI [-5.269, -2.275]
+D10 s12 - LK s12 (equal calls) HOTA: mean 0.034 CI [-0.553, 0.688]
+D10 s12 - LK s12 (equal calls) DetA: mean -0.328 CI [-0.690, 0.055]
+D10 s12 - LK s12 (equal calls) AssA: mean 0.356 CI [-0.645, 1.484]
+D10 s12 - LK s12 (equal calls) IDSW: mean -2.196 CI [-4.310, -0.315]
+LK s8 - LK s12 HOTA: mean 0.880 CI [0.634, 1.138]
+LK s8 - LK s12 IDSW: mean 1.498 CI [0.290, 2.764]
+D10 s12 - LK s8 HOTA: median -1.063; negative on 32 of 40 videos
+LK s8 - LK s12 HOTA positive on 37 of 40 videos
+D10 s12 - LK s8 IDSW negative on 33 of 40 videos
+D10 light-detector frames 332398 of 363096 video-phase frames (91.5%)
+DanceTrack train2 (D23) LK s8 - LK s12 HOTA: mean 2.121 CI [1.382, 2.980]

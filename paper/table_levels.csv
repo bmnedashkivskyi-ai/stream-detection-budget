@@ -13,6 +13,12 @@ DanceTrack train2 (RT-DETR),LK stride 8,d23_train2_lk,stride8,20,27.20,52.56,15.
 DanceTrack train2 (RT-DETR),LK stride 12,d23_train2_lk,stride12,20,25.08,48.87,13.89,49.72,27.08,97.07,0.0843,
 DanceTrack train2 (RT-DETR),LK stride 16,d23_train2_lk,stride16,20,23.59,46.19,13.07,42.93,25.55,95.81,0.0635,
 DanceTrack train2 (RT-DETR),D10 stride 12,d23_train2_d10,stride12,20,29.37,54.07,17.09,60.09,31.46,86.24,0.0843,
+PersonPath22 (RT-DETR),every frame (LK),d24_pp22_lk,every,40,33.18,32.09,36.63,32.86,35.88,83.12,1.0000,
+PersonPath22 (RT-DETR),LK stride 4,d24_pp22_lk,stride4,40,33.20,31.43,37.29,33.04,37.32,66.08,0.2515,
+PersonPath22 (RT-DETR),LK stride 8,d24_pp22_lk,stride8,40,32.02,30.37,36.04,31.84,36.80,62.39,0.1267,
+PersonPath22 (RT-DETR),LK stride 12,d24_pp22_lk,stride12,40,31.14,29.47,35.15,30.39,36.25,60.89,0.0851,
+PersonPath22 (RT-DETR),LK stride 16,d24_pp22_lk,stride16,40,30.35,28.68,34.34,28.96,35.63,60.06,0.0643,
+PersonPath22 (RT-DETR),D10 stride 12,d24_pp22_d10,stride12,40,31.18,29.14,35.51,30.39,36.48,58.69,0.0851,
 SportsMOT val,LK stride 8,d10_val_lk,stride8,45,30.45,28.03,34.58,-146.77,30.27,66.92,0.1268,5.48
 SportsMOT val,LK stride 12,d14_val_lk12,stride12,45,28.59,26.73,31.96,-152.49,28.90,69.51,0.0852,3.68
 SportsMOT val,masked LK stride 12,d14_val_lkb,stride12,45,29.22,26.76,33.30,-151.12,29.84,62.15,0.0852,3.68

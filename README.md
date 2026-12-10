@@ -5,20 +5,20 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
 
 How often does a video stream need the expensive detector when a cheap
-tracker carries objects between detections? This repository holds seventeen
-research questions on it, nine tested on held-out data and one timed end
+tracker carries objects between detections? This repository holds eighteen
+research questions on it, ten tested on held-out data and one timed end
 to end under gates committed in advance on public multi-object tracking
 benchmarks, their code, every acceptance gate, the decision ledger and the
 per-sequence results.
 
 Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
-in Video Multi-Object Tracking: Seventeen Research Questions with
+in Video Multi-Object Tracking: Eighteen Research Questions with
 Pre-committed Gates, Mostly Negative").
 
 ## Findings
 
 All findings hold only for the setup tested: torchvision Faster R-CNN
-R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goal 17
+R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17 and 18
 only), a pyramidal
 Lucas–Kanade (LK) carrier, MobileNetV3-Large-FPN as the light detector,
 HOTA (TrackEval) as the primary metric, and the datasets named.
@@ -96,6 +96,19 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
   correlate, r = 0.835), not independent evidence, and does not show that
   the stronger detector raised HOTA at strides 8–12 (the gated arms' mean
   HOTA barely moved).
+- **The same configuration on unused data (Goal 18).** Fixed and not tuned
+  (RT-DETR R50 at 0.6, D10 unchanged), on 40 PersonPath22 videos that no
+  part of the study had used, scored on the annotated key frames against
+  amodal boxes, one run: D10 at stride 12 against LK at stride 8 failed
+  non-inferiority (G-0053, CI lower bound −1.289 against −1; mean −0.846),
+  so it was worse than LK at stride 8 (the CI excludes 0) but not shown to
+  be worse by more than one point. It had fewer counted identity switches
+  (G-0054, −3.69 per video) together with lower DetA and MOTA, not better
+  association, and at equal expensive calls it added no detectable HOTA
+  over LK at stride 12 (+0.034, CI [−0.553, 0.688]). LK again lost HOTA
+  from stride 8 to stride 12 (G-0055, CI lower bound 0.634 against 0). The
+  Goal 17 result did not replicate here; why (scene domain, the light
+  detector's threshold, key-frame scoring, amodal boxes) is not known.
 
 Summaries, each claim-audited:
 [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
@@ -105,7 +118,8 @@ Summaries, each claim-audited:
 Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](research/designs/2026-12-02-d20-replication-train2.outcome.md);
 Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md);
 Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](research/designs/2026-12-07-d22-call-timing-oracle.outcome.md);
-Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md).
+Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md);
+Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md).
 
 ## How the results were obtained
 
@@ -160,7 +174,9 @@ map; the files they name are here.
    checksums in `data_manifest/README.md`): DanceTrack
    (https://github.com/DanceTrack/DanceTrack; train1, train2 and val), SportsMOT
    (https://github.com/MCG-NJU/SportsMOT), MOT17
-   (https://motchallenge.net/data/MOT17/).
+   (https://motchallenge.net/data/MOT17/), PersonPath22
+   (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip and
+   raw_data/videos.zip).
 3. Build the detection caches with the cache scripts in `scripts/`
    (e.g. `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) and check them
    against `data_manifest/README.md`.
@@ -180,7 +196,8 @@ early direction ran once).
 Datasets and model weights are not included and are not covered by this
 repository's licences. Each dataset is available from its provider under
 its own terms, which may restrict redistribution or commercial use; check
-them before use. Model weights come from torchvision and the OpenCV model
+them before use (PersonPath22, for example, is CC BY-NC 4.0, and its
+authors ask that it not be used to identify people). Model weights come from torchvision and the OpenCV model
 zoo and the NanoTrack repository and, for RT-DETR R50, Hugging Face (sources and checksums in
 `data_manifest/README.md`).
 

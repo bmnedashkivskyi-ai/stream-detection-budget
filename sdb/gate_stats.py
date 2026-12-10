@@ -117,6 +117,14 @@ configs/d10_attempt01.json (D23_CARRIER), its light_dets_sha256 equals the 20 tr
 "<sha256>  runs/dets_light/train2/<seq>.npz" of data_manifest/README.md (D23_LIGHT_MANIFEST: exactly one per
 D23_SEQS sequence, no other train2 light line), and the CAND and BASE metas name the same non-empty
 git_commit.
+D24 (PersonPath22, research/gates/G-0053..G-0055.toml; seed 20261209): G-0053, G-0054 CAND BASE and G-0055 LKFILE
+--det-score T are G-0050, G-0051, G-0052 with CAND = results/d24_pp22_d10.csv, BASE / LKFILE =
+results/d24_pp22_lk.csv, the 40 uids of data_manifest/d24_pp22_videos.txt (D24_SEQS, name order), the RT-DETR
+manifest data_manifest/d24_pp22_rtdetr.sha256 ("<sha256>  runs/dets_rtdetr/pp22/<uid>.npz", exactly one per uid),
+the light manifest data_manifest/d24_pp22_light.sha256 ("<sha256>  runs/dets_light/pp22/<uid>.npz", G-0053/54),
+and one more sentinel condition: every input meta's eval_frames_sha256 is D24_KEYFRAMES_SHA256 (the committed
+sha256 of data/personpath22/keyframes.json, run_schedules --eval-frames). det_score is the literal 0.6 of the
+gate text (D24_DET_SCORE): the meta's and --det-score (the CLI refuses any other value).
 """
 from __future__ import annotations
 
@@ -699,6 +707,123 @@ def d23_gate(mode: str, paths, det_score, manifest=None, carrier=None, light_man
     return _ci_lower(got[1], SEED_D23) if mode == "G-0050" else float(np.mean(got[1]))
 
 
+# D24 (research/gates/G-0053..G-0055.toml): G-0050..G-0052 copied with their own constants: the 40
+# PersonPath22 videos of data_manifest/d24_pp22_videos.txt (D24_SEQS, sorted), seed 20261209, the pp22 RT-DETR
+# and light manifests, and every meta's eval_frames_sha256 = the committed keyframes.json sha256.
+SEED_D24 = 20261209
+D24_SEQS = sorted([
+    "uid_vid_00074",
+    "uid_vid_00097",
+    "uid_vid_00161",
+    "uid_vid_00195",
+    "uid_vid_00071",
+    "uid_vid_00223",
+    "uid_vid_00222",
+    "uid_vid_00215",
+    "uid_vid_00085",
+    "uid_vid_00006",
+    "uid_vid_00062",
+    "uid_vid_00050",
+    "uid_vid_00221",
+    "uid_vid_00059",
+    "uid_vid_00064",
+    "uid_vid_00040",
+    "uid_vid_00068",
+    "uid_vid_00047",
+    "uid_vid_00164",
+    "uid_vid_00011",
+    "uid_vid_00228",
+    "uid_vid_00201",
+    "uid_vid_00155",
+    "uid_vid_00167",
+    "uid_vid_00065",
+    "uid_vid_00159",
+    "uid_vid_00070",
+    "uid_vid_00226",
+    "uid_vid_00163",
+    "uid_vid_00038",
+    "uid_vid_00170",
+    "uid_vid_00028",
+    "uid_vid_00025",
+    "uid_vid_00055",
+    "uid_vid_00098",
+    "uid_vid_00079",
+    "uid_vid_00009",
+    "uid_vid_00014",
+    "uid_vid_00044",
+    "uid_vid_00002",
+])
+D24_GATES = {"G-0053": BAD, "G-0054": BAD_HI, "G-0055": BAD}
+D24_MANIFEST = Path(__file__).resolve().parents[1] / "data_manifest/d24_pp22_rtdetr.sha256"
+_D24_LINE = re.compile(r"([0-9a-f]{64})  runs/dets_rtdetr/pp22/(uid_vid_\d{5})\.npz")
+D24_LIGHT_MANIFEST = Path(__file__).resolve().parents[1] / "data_manifest/d24_pp22_light.sha256"
+_D24_LIGHT = re.compile(r"([0-9a-f]{64})  runs/dets_light/pp22/(uid_vid_\d{5})\.npz")
+D24_CARRIER = Path(__file__).resolve().parents[1] / "configs/d10_attempt01.json"
+D24_KEYFRAMES_SHA256 = "bb3a1a9a070582c90d03b86039783a4b745edf0dec02866aedaa6c76ba535d68"
+D24_DET_SCORE = 0.6   # the gate text's literal threshold; --det-score must name it
+
+
+def _d24_manifest(path, line_re):
+    """{uid: sha256} from a pp22 cache manifest, or None unless it has exactly one well-formed line per
+    D24_SEQS uid and nothing else (blank lines aside)."""
+    try:
+        lines = [x for x in Path(path).read_text().splitlines() if x.strip()]
+    except (OSError, UnicodeDecodeError):
+        return None
+    out = {}
+    for x in lines:
+        m = line_re.fullmatch(x)
+        if m is None or m.group(2) in out:
+            return None
+        out[m.group(2)] = m.group(1)
+    return out if sorted(out) == D24_SEQS else None
+
+
+def _d24_meta_ok(csv_path, tracker: str, det_score, man: dict, kf_sha: str) -> bool:
+    m = _meta_of(csv_path)
+    if m is None or det_score is None:
+        return False
+    ds = m.get("det_score")
+    return (m.get("tracker") == tracker and isinstance(ds, (int, float)) and not isinstance(ds, bool)
+            and float(det_score) == D24_DET_SCORE and float(ds) == D24_DET_SCORE
+            and m.get("dets_sha256") == man and m.get("eval_frames_sha256") == kf_sha)
+
+
+def d24_gate(mode: str, paths, det_score, manifest=None, carrier=None, light_manifest=None,
+             eval_frames_sha=None) -> float:
+    """G-0053 / G-0054 (CAND BASE) or G-0055 (LKFILE) value, or the mode's sentinel. manifest, carrier,
+    light_manifest, eval_frames_sha default to D24_MANIFEST, D24_CARRIER, D24_LIGHT_MANIFEST,
+    D24_KEYFRAMES_SHA256."""
+    bad = D24_GATES[mode]
+    man = _d24_manifest(D24_MANIFEST if manifest is None else manifest, _D24_LINE)
+    kf = D24_KEYFRAMES_SHA256 if eval_frames_sha is None else eval_frames_sha
+    if man is None:
+        return bad
+    arms = (("light", "lk") if mode != "G-0055" else ("lk",))
+    if len(paths) != len(arms) or not all(_d24_meta_ok(p, t, det_score, man, kf) for p, t in zip(paths, arms)):
+        return bad
+    if mode == "G-0055":
+        a = _hota_by_phase(paths[0], "stride8", 8)
+        b = _hota_by_phase(paths[0], "stride12", 12)
+        if a is None or b is None or sorted(a) != D24_SEQS or sorted(b) != D24_SEQS:
+            return bad
+        return _ci_lower(np.array([np.mean(a[q]) - np.mean(b[q]) for q in D24_SEQS]), SEED_D24)
+    light = _d24_manifest(D24_LIGHT_MANIFEST if light_manifest is None else light_manifest, _D24_LIGHT)
+    c, b = _meta_of(paths[0]), _meta_of(paths[1])
+    try:
+        carrier_sha = hashlib.sha256(Path(D24_CARRIER if carrier is None else carrier).read_bytes()).hexdigest()
+    except OSError:
+        return bad
+    commit = c.get("git_commit")
+    if (light is None or c.get("carrier_config_sha256") != carrier_sha or c.get("light_dets_sha256") != light
+            or not isinstance(commit, str) or commit == "" or b.get("git_commit") != commit):
+        return bad
+    got = _d10_diffs(paths[0], paths[1], "HOTA" if mode == "G-0053" else "IDSW")
+    if got is None or got[0] != D24_SEQS:
+        return bad
+    return _ci_lower(got[1], SEED_D24) if mode == "G-0053" else float(np.mean(got[1]))
+
+
 def pin_d23(paths):
     """([(t, mean HOTA of schedule every over the 20 train1 sequences)], pinned t), or (None, reason)."""
     if len(paths) != len(D23_THRESHOLDS):
@@ -740,7 +865,7 @@ def pin_d23(paths):
 
 
 def compute(mode: str, paths, cache_ms=None, det_score=None, manifest=None, carrier=None,
-            light_manifest=None) -> list[float]:
+            light_manifest=None, eval_frames_sha=None) -> list[float]:
     """Values for MODE: one float for gates and proxy-s8; two for proxy (every margin, rel gain)
     and proxy-d8 (mean diff, CI lower bound); proxy-d15, proxy-d16: three floats and pin_ok."""
     if mode in D18_GATES or mode == D18_TIME_GATE or mode == "proxy-d18":
@@ -758,6 +883,8 @@ def compute(mode: str, paths, cache_ms=None, det_score=None, manifest=None, carr
         if got is None or got[0] != D16_SEQS:
             return [bad]
         return [float(np.mean(got[1]))]
+    if mode in D24_GATES:
+        return [d24_gate(mode, paths, det_score, manifest, carrier, light_manifest, eval_frames_sha)]
     if mode in D23_GATES:
         return [d23_gate(mode, paths, det_score, manifest, carrier, light_manifest)]
     if mode == "G-0049":
@@ -929,7 +1056,7 @@ def main(argv=None) -> int:
                                     "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
                                     "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
                                     "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "G-0047", "G-0048", "G-0049", "proxy-d18",
-                                    "G-0050", "G-0051", "G-0052", "pin-d23",
+                                    "G-0050", "G-0051", "G-0052", "pin-d23", "G-0053", "G-0054", "G-0055",
                                     "proxy-d11", "proxy-d15", "proxy-d16", "proxy", "proxy-s8", "proxy-d8", "validity"])
     ap.add_argument("csv", nargs="+", type=Path,
                     help="G-0001..G-0015 and G-0049: exactly one CSV; G-0016..G-0048 gate modes and proxy-d8 .. "
@@ -939,10 +1066,13 @@ def main(argv=None) -> int:
     ap.add_argument("--budget", type=int, choices=[12, 16], default=16,
                     help="validity: trigger cap 1 + (frames - 1) // budget")
     ap.add_argument("--expect-seqs", nargs="+", help="validity: exact sequence set")
-    ap.add_argument("--det-score", type=float, help="G-0050..G-0052 only (required): the pinned threshold")
+    ap.add_argument("--det-score", type=float,
+                    help="G-0050..G-0055 only (required): the pinned threshold")
     a = ap.parse_args(argv)
-    if (a.mode in D23_GATES) != (a.det_score is not None):
-        ap.error("--det-score is required for G-0050..G-0052 and only for them")
+    if (a.mode in D23_GATES or a.mode in D24_GATES) != (a.det_score is not None):
+        ap.error("--det-score is required for G-0050..G-0055 and only for them")
+    if a.mode in D24_GATES and a.det_score != D24_DET_SCORE:
+        ap.error(f"{a.mode} is defined at --det-score {D24_DET_SCORE} (the gate text), got {a.det_score}")
     if a.mode == "pin-d23":
         if len(a.csv) != len(D23_THRESHOLDS):
             ap.error(f"pin-d23 takes exactly {len(D23_THRESHOLDS)} CSVs, one per threshold {D23_THRESHOLDS}")
@@ -959,7 +1089,7 @@ def main(argv=None) -> int:
                   "G-0029", "G-0030", "G-0031", "G-0032", "G-0033", "G-0034",
                   "G-0035", "G-0036", "G-0037", "G-0038", "G-0039", "G-0040",
                   "G-0041", "G-0042", "G-0044", "G-0045", "G-0046", "G-0047", "G-0048", "G-0050", "G-0051",
-                  "proxy-d8", "proxy-d10", "proxy-d11", "proxy-d15", "proxy-d16", "proxy-d18"):
+                  "G-0053", "G-0054", "proxy-d8", "proxy-d10", "proxy-d11", "proxy-d15", "proxy-d16", "proxy-d18"):
         if len(a.csv) != 2:
             ap.error(f"{a.mode} takes exactly two CSVs")
     elif a.mode.startswith("G-") and len(a.csv) != 1:

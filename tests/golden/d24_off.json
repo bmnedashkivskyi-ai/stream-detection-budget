@@ -1,0 +1,122 @@
+{
+ "fingerprint": {
+  "carrier_config_sha256": null,
+  "data_sha256": {
+   "seq01": {
+    "gt/gt.txt": "3d9f2ac30f91a9fc30363679e7bab50ce2e541ec9d3d8087e42f6d3af3cb2e9f",
+    "img1": "688bd716ac9cd0ddb68fc673c19486d33865927155341f5ce6159d59660e8e42",
+    "seqinfo.ini": "0941ca8baf5cc6c12e01a1d90d6e22aa087c946f2cf9cb42d510e5b14c7e1f42"
+   },
+   "seq02": {
+    "gt/gt.txt": "3d9f2ac30f91a9fc30363679e7bab50ce2e541ec9d3d8087e42f6d3af3cb2e9f",
+    "img1": "688bd716ac9cd0ddb68fc673c19486d33865927155341f5ce6159d59660e8e42",
+    "seqinfo.ini": "522d54211a9f12a06800d2e8cf4ec8106c38fc1b0d082afa1977fd7bab545a9f"
+   }
+  },
+  "det_score": 0.6,
+  "dets_sha256": {
+   "seq01": "2936c7114cc9503c22d36070640824bf2925d732a0ff7402344b5079ce77c4d8",
+   "seq02": "2936c7114cc9503c22d36070640824bf2925d732a0ff7402344b5079ce77c4d8"
+  },
+  "flow_cache": null,
+  "light_dets": null,
+  "light_dets_sha256": null,
+  "schedules": [
+   "every",
+   "stride8"
+  ],
+  "seqs": [
+   "seq01",
+   "seq02"
+  ],
+  "tracker": "lk",
+  "trigger_config_sha256": null
+ },
+ "fingerprint_keys": [
+  "carrier_config_sha256",
+  "code",
+  "data",
+  "data_sha256",
+  "det_score",
+  "dets",
+  "dets_sha256",
+  "flow_cache",
+  "light_dets",
+  "light_dets_sha256",
+  "schedules",
+  "seqs",
+  "tracker",
+  "trigger_config_sha256"
+ ],
+ "meta": {
+  "config_sha256": null,
+  "det_score": 0.6,
+  "dets_sha256": {
+   "seq01": "2936c7114cc9503c22d36070640824bf2925d732a0ff7402344b5079ce77c4d8",
+   "seq02": "2936c7114cc9503c22d36070640824bf2925d732a0ff7402344b5079ce77c4d8"
+  },
+  "tracker": "lk"
+ },
+ "meta_keys": [
+  "argv",
+  "config_sha256",
+  "det_score",
+  "dets_sha256",
+  "git_commit",
+  "git_dirty",
+  "tracker",
+  "utc_timestamp"
+ ],
+ "runs": {
+  "every/seq01.txt": "aff690ccad92c84d6a17d92cebd3e1e8edffdd7072505ce22b560c093bd68937",
+  "every/seq02.txt": "aff690ccad92c84d6a17d92cebd3e1e8edffdd7072505ce22b560c093bd68937",
+  "stride8_p0/seq01.txt": "d2a0efd051661bfc65cea12b52bb89c74731907a9bcf1adda640a4ba48a78af7",
+  "stride8_p0/seq02.txt": "cf564d2878cd904b1df365e188531baec5f41d10819bfb67df3553886ab3ca59",
+  "stride8_p1/seq01.txt": "06bb6549404e2274e953bb114eb220e78e4d59116cbc7fbe97d1f4fd716c54fd",
+  "stride8_p1/seq02.txt": "f74edee0e47a856e7a593e8442655521a0b581cfa43dc587dc83f25da78854d8",
+  "stride8_p2/seq01.txt": "abf273db0d2c65cef766a52582fbc12bf3b77e9130064878a13996272425479d",
+  "stride8_p2/seq02.txt": "589dacd08dd161e3e97125363cc0e9b1fe166f4e560338091f25d87e271603ca",
+  "stride8_p3/seq01.txt": "7ca7b185f08e605fe4b6fefd1854eabe68d50bbec62a1c5fff7ad6aee0cbb184",
+  "stride8_p3/seq02.txt": "c048f9b31780e9b9f6d45ac802a06cb3f99cf97284f2d22ad960686f9a28b3ac",
+  "stride8_p4/seq01.txt": "a90771f7a714a46d2abd9803bd828a755775c26e14d11b278cd8e6be780237fe",
+  "stride8_p4/seq02.txt": "756e51566d194f1a17455523775f2800eb674ba1410a3e4cc5e59263e113fe5a",
+  "stride8_p5/seq01.txt": "f0c38a43bce1b952f74338dae2e1758cbe0dd1b22516aeaef358f6ec07a0d044",
+  "stride8_p5/seq02.txt": "b5403dacebe7a655764b89dc18651ca39c1dbf5d57c6e3d05c8eb170d7902687",
+  "stride8_p6/seq01.txt": "a7d2c566ac5ede10774ed3f3b78e991c7cffa33673ea0c8b0f3d2a56aa49a44c",
+  "stride8_p6/seq02.txt": "094975c75fb8827ee21f02e0ac4e5c05132ba944cae55db190c15a53e44a634d",
+  "stride8_p7/seq01.txt": "aadfd39e4ba717d8b359a1732bfb51071ff81680e28ada9557bea51716ae34bc",
+  "stride8_p7/seq02.txt": "8e91e1f8544c8abec30102209a17baa180ac604ce2144e9fc3e33e8d4f1b9880"
+ },
+ "state_files": [
+  "eval",
+  "eval/every.json",
+  "eval/stride8_p0.json",
+  "eval/stride8_p1.json",
+  "eval/stride8_p2.json",
+  "eval/stride8_p3.json",
+  "eval/stride8_p4.json",
+  "eval/stride8_p5.json",
+  "eval/stride8_p6.json",
+  "eval/stride8_p7.json",
+  "fingerprint.json",
+  "jobs",
+  "jobs/every_p-1__seq01.json",
+  "jobs/every_p-1__seq02.json",
+  "jobs/stride8_p0__seq01.json",
+  "jobs/stride8_p0__seq02.json",
+  "jobs/stride8_p1__seq01.json",
+  "jobs/stride8_p1__seq02.json",
+  "jobs/stride8_p2__seq01.json",
+  "jobs/stride8_p2__seq02.json",
+  "jobs/stride8_p3__seq01.json",
+  "jobs/stride8_p3__seq02.json",
+  "jobs/stride8_p4__seq01.json",
+  "jobs/stride8_p4__seq02.json",
+  "jobs/stride8_p5__seq01.json",
+  "jobs/stride8_p5__seq02.json",
+  "jobs/stride8_p6__seq01.json",
+  "jobs/stride8_p6__seq02.json",
+  "jobs/stride8_p7__seq01.json",
+  "jobs/stride8_p7__seq02.json"
+ ]
+}

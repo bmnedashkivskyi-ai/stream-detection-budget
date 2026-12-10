@@ -3144,3 +3144,171 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: paper/paper.m9.reaudit1.diff; paper/readme.m9.reaudit1.diff
 - Source: claim-audit, fresh subagent (sonnet), 2026-12-09.
+
+## 2026-12-09 · Ruling · Release v1.1 published (publication copy pushed, GitHub release, Zenodo)
+- Decision: The working tree of main at 415c3b8 (tracked files only, without CLAUDE.md) was copied into the publication copy /home/consul/prjs/stream-detection-budget-public with its README "Commit hashes" sections and research/commit-map.txt kept, committed there as 0c3bd34 (author and committer b.m.nedashkivskyi, no co-author line), pushed to github.com/bmnedashkivskyi-ai/stream-detection-budget main, tagged v1.1, and released as v1.1 (2026-12-09T15:13:49Z). The Zenodo webhook took the release event (202 for "created"; 409 for the duplicate "released" event). This working repository still has no remote.
+- Why: Owner, verbatim: "роби реліз і перегод до наступного goal" — an explicit instruction that lifts, for this release, the standing rule "Nothing is pushed" (CLAUDE.md) and the M9 brief's "Do not upload anything; I publish". Procedure as for v1.0 (2026-12-02 and 2026-12-04 Rulings on the publication copy).
+- Cost if wrong: A public release and a Zenodo version cannot be unpublished cleanly; a wrong file in it stays in the archive.
+- Evidence: https://github.com/bmnedashkivskyi-ai/stream-detection-budget/releases/tag/v1.1
+- Source: conversation 2026-12-09, owner.
+
+## 2026-12-09 · Ruling · Goal 18 design: Goal 17 configuration on 40 PersonPath22 videos, Goal 17's three gates
+- Decision: Goal 18 replicates Goal 17 without tuning: RT-DETR R50 at threshold 0.6, D10 (configs/d10_attempt01.json) at stride 12, LK at strides 8 and 12, on 40 PersonPath22 videos chosen by a seeded random sample before any run; gates as G-0050, G-0051, G-0052 (HOTA CI lower > −1, mean IDSW ≤ 0, LK stride 8 − stride 12 HOTA CI lower > 0) on the 40 videos. K = 1, M = 3, 4 GPU-hours, to 2026-12-13.
+- Why: Owner chose "Незалежна реплікація A1 (Recommended)", "PersonPath22, 40 відео (Recommended)", "Як у Goal 17, усі три (Recommended)", "K = 1, 4 GPU-год, до 2026-12-13 (Recommended)". Goal 17 was a weak replication on the same sequences; PersonPath22 has never been used here.
+- Cost if wrong: PersonPath22 differs from DanceTrack (scenes, frame rate, box conventions); a fail may reflect the domain rather than the configuration; noticed in the critique.
+- Evidence: research/goal-18-personpath22-replication.md
+- Source: conversation 2026-12-09, owner's answers.
+
+## 2026-12-09 · Goal-opened · Goal 18: independent replication of Goal 17 on PersonPath22
+- Decision: Open Goal 18 (research/goal-18-personpath22-replication.md) as in the Ruling above. Third and last Goal of the project budget of 2026-12-07 (3 of 3): after it, no Goal opens before the owner's `Project review: …` Ruling.
+- Why: An independent test of the Goal 17 result on unused data.
+- Cost if wrong: Up to 4 GPU-hours; the last Goal of the budget.
+- Evidence: research/goal-18-personpath22-replication.md
+- Source: conversation 2026-12-09.
+
+## 2026-12-09 · Ruling · Goal 18 evaluation: native frame rate, HOTA on annotated key frames only, 24–30 fps videos, amodal GT
+- Decision: On PersonPath22 the detectors and trackers run on every video frame and strides count video frames; TrackEval scores only the annotated key frames (about 5 per second). The 40 videos are drawn only from videos at 24, 25, 29 or 30 fps that are in the redistributable videos.zip, so stride 12 is about 0.4–0.5 s. Ground truth is the amodal box set (anno_amodal.zip). Facts read before the choice, from annotation metadata only (no boxes): 236 annotated videos (splits.json: train 138, test 98); fps counts 24: 103, 30: 84, 25: 24, 15: 16, 50: 4, 60: 4, 29: 1; smallest step between annotated frames mostly 4–6 frames.
+- Why: Owner chose "Повна частота, оцінка на ключових (Recommended)" and "Amodal (Recommended)"; this keeps Goal 17's operating point (DanceTrack stride 12 = 0.6 s at 20 fps) and its full-body GT convention.
+- Cost if wrong: HOTA on 5 fps key frames weighs association differently from per-frame DanceTrack HOTA; a different result may reflect the evaluation, not the configuration. Noticed in the critique.
+- Evidence: data/raw/personpath22/anno_amodal.zip sha256 14156a6f9736bcbc149cfb66ff355423e1c40e06ad6f0fbfdb6ad4687d5dd04f, splits.json sha256 2b5ab59119be4c979f1fa97522410ddbf3a60b954ec8e434e2c0402499a46b8c (s3://tracking-dataset-eccv-2022/dataset/annotation/, read 2026-12-09)
+- Source: conversation 2026-12-09, owner's answers.
+
+## 2026-12-09 · Direction-opened · D24: Goal 17's configuration on 40 PersonPath22 videos, no tuning
+- Decision: Open D24 as written in its approved Design Note: seeded sample of 40 redistributable 24–30 fps PersonPath22 videos (seed 20261209, ≤ 10 skips), frames decoded twice, amodal GT with distractor classes (OC-176, OC-179), HOTA on annotated key frames (--eval-frames), RT-DETR R50 at 0.6 and D10 unchanged, LK every/4/8/12/16 and D10 stride 12, A == B; gates G-0053 (HOTA CI lower > −1), G-0054 (mean IDSW ≤ 0), G-0055 (LK s8 − s12 HOTA CI lower > 0), seed 20261209, committed after the video manifest and before any cache or run on the 40.
+- Why: Goal 18's question with the owner's Rulings of 2026-12-09.
+- Cost if wrong: Up to 4 GPU-hours and several CPU hours; PersonPath22's first use.
+- Evidence: research/designs/2026-12-09-d24-personpath22-replication.md; research/decisions-log.md OC-174..OC-184
+- Source: conversation 2026-12-09, owner: "yes".
+
+## 2026-12-09 · Ruling · D24: implementer test decoded frames of likely-sample PersonPath22 videos before the gates (no result produced)
+- Decision: During Task 1's fix round a test called `sdb.personpath prepare` without zip paths after videos.zip had finished downloading, so it used the real files: with n = −1 it decoded frames of uid_vid_00074, uid_vid_00097, uid_vid_00161 and part of uid_vid_00195 (sample-order positions 0–3) into /tmp, twice (about 5 min CPU); with n = 0 it wrote an empty data_manifest/d24_pp22_skips.txt. The implementer deleted the frames (5.5 GB in /tmp), 4 temp mp4s in runs/scratch and the empty file; nothing went to data/, nothing was committed, and no detector, tracker or metric ran. The test now passes nonexistent zips. The videos are not treated as spent: frame decoding and GT conversion are the preparation step the Design Note runs before the gates anyway, and no result on them exists.
+- Why: research-gate §5: spent goes by content; no output of any arm on these videos exists or was read.
+- Cost if wrong: If decoded frames had been inspected for content, the sample choice would be compromised; nothing was inspected (implementer's report: no detector, tracker or metric).
+- Evidence: .superpowers/sdd/2026-12-09-d24-personpath22/task-1-report.md ("Fix round 1", not committed; quoted here)
+- Source: orchestrator, 2026-12-09.
+
+## 2026-12-09 · Gate-committed · G-0053 D24: paired bootstrap 95% CI lower bound of the mean per-video HOTA difference of D10 stride 12 - LK stride 8 > -1 on 40 PersonPath22 videos (RT-DETR, key-frame HOTA)
+- Decision: Commit G-0053 after the PersonPath22 sample manifest (bc72c34) and before any detector cache, tracker run or metric on the 40 videos.
+- Why: Bars from the owner's Ruling 2026-12-09 "Goal 18 design: Goal 17 configuration on 40 PersonPath22 videos, Goal 17's three gates"; evaluation on key frames per 2026-12-09 · Ruling · Goal 18 evaluation.
+- Cost if wrong: A definition the run cannot meet gives the sentinel; only the owner can withdraw a gate before its data exists.
+- Evidence: research/gates/G-0053.toml @ e69fdabe141b sha256:85cc7dff0b6b3cd2187b23b72e963ae65a686a6360cf2c24dbcfe39acb4a2f0d
+- Source: orchestrator, 2026-12-09.
+
+## 2026-12-09 · Gate-committed · G-0054 D24: mean per-video IDSW difference of D10 stride 12 - LK stride 8 <= 0 on 40 PersonPath22 videos (RT-DETR, key-frame evaluation)
+- Decision: Commit G-0054 after the PersonPath22 sample manifest (bc72c34) and before any detector cache, tracker run or metric on the 40 videos.
+- Why: Bars from the owner's Ruling 2026-12-09 "Goal 18 design: Goal 17 configuration on 40 PersonPath22 videos, Goal 17's three gates"; evaluation on key frames per 2026-12-09 · Ruling · Goal 18 evaluation.
+- Cost if wrong: A definition the run cannot meet gives the sentinel; only the owner can withdraw a gate before its data exists.
+- Evidence: research/gates/G-0054.toml @ e69fdabe141b sha256:e81161631b2af7e86845e3ade72c54d4c9fb4ba9027a0e76105b2f4392833ed7
+- Source: orchestrator, 2026-12-09.
+
+## 2026-12-09 · Gate-committed · G-0055 D24: paired bootstrap 95% CI lower bound of the mean per-video HOTA difference of LK stride 8 - LK stride 12 > 0 on 40 PersonPath22 videos (RT-DETR, key-frame HOTA)
+- Decision: Commit G-0055 after the PersonPath22 sample manifest (bc72c34) and before any detector cache, tracker run or metric on the 40 videos.
+- Why: Bars from the owner's Ruling 2026-12-09 "Goal 18 design: Goal 17 configuration on 40 PersonPath22 videos, Goal 17's three gates"; evaluation on key frames per 2026-12-09 · Ruling · Goal 18 evaluation.
+- Cost if wrong: A definition the run cannot meet gives the sentinel; only the owner can withdraw a gate before its data exists.
+- Evidence: research/gates/G-0055.toml @ e69fdabe141b sha256:14fd64feae249e4667f3fde2874c9315352c40b32755f809f965ff7bc23df2f2
+- Source: orchestrator, 2026-12-09.
+
+## 2026-12-10 · Gate-evaluated · G-0053 failed
+- Decision: G-0053 (HOTA CI lower of D10 s12 − LK s8, 40 PersonPath22 videos, RT-DETR at --det-score 0.6, key-frame HOTA) = -1.2890883621317648, bar > −1: failed (mean difference −0.85, 32 of 40 videos negative; descriptive). Recomputed from results/d24_pp22_*.csv (first committed in ac57ad8, after the gate at e69fdab) with research/gates/cmds/G-0053_recompute.txt; blind value -1.2890883621317648 from research/gates/cmds/G-0053_blind.py.
+- Why: Blind brief, quoted: "Three metrics are each defined only by their text. Write your OWN Python (numpy, csv, json, hashlib; no pandas) that computes each value from the raw files … Do not read or import any code from the repository (sdb/, scripts/, tests/), do not read research/LEDGER.md, research/gates/*.toml beyond the metric text …, results reports or any other notes"; inputs: the gate's metric text and the raw files results/d24_pp22_d10.csv, results/d24_pp22_lk.csv, their meta files, data_manifest/d24_pp22_rtdetr.sha256, d24_pp22_light.sha256, d24_pp22_videos.txt, data_manifest/README.md, configs/d10_attempt01.json. All validity conditions held in the blind run. Both metas carry git_dirty true (uncommitted research/process-log.md and the untracked cache manifests during the run; as in D23); the metric text does not condition on it.
+- Cost if wrong: A single run (A == B, byte-identical CSVs) on 40 videos, first use of PersonPath22; results-critique follows.
+- Evidence: research/gates/G-0053.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-10.
+
+## 2026-12-10 · Gate-evaluated · G-0054 passed
+- Decision: G-0054 (mean IDSW difference of D10 s12 − LK s8, 40 PersonPath22 videos) = -3.693749999999999, bar ≤ 0: passed. Recomputed from results/d24_pp22_*.csv (first committed in ac57ad8, after the gate at e69fdab) with research/gates/cmds/G-0054_recompute.txt; blind value -3.693749999999999 from research/gates/cmds/G-0054_blind.py.
+- Why: Blind brief, quoted: "Three metrics are each defined only by their text. Write your OWN Python (numpy, csv, json, hashlib; no pandas) that computes each value from the raw files … Do not read or import any code from the repository (sdb/, scripts/, tests/), do not read research/LEDGER.md, research/gates/*.toml beyond the metric text …, results reports or any other notes"; inputs: the gate's metric text and the raw files results/d24_pp22_d10.csv, results/d24_pp22_lk.csv, their meta files, data_manifest/d24_pp22_rtdetr.sha256, d24_pp22_light.sha256, d24_pp22_videos.txt, data_manifest/README.md, configs/d10_attempt01.json. All validity conditions held in the blind run. Both metas carry git_dirty true (uncommitted research/process-log.md and the untracked cache manifests during the run; as in D23); the metric text does not condition on it.
+- Cost if wrong: A single run (A == B, byte-identical CSVs) on 40 videos, first use of PersonPath22; results-critique follows.
+- Evidence: research/gates/G-0054.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-10.
+
+## 2026-12-10 · Gate-evaluated · G-0055 passed
+- Decision: G-0055 (HOTA CI lower of LK s8 − LK s12, 40 PersonPath22 videos) = 0.6342555687073314, bar > 0: passed. Recomputed from results/d24_pp22_*.csv (first committed in ac57ad8, after the gate at e69fdab) with research/gates/cmds/G-0055_recompute.txt; blind value 0.6342555687073314 from research/gates/cmds/G-0055_blind.py.
+- Why: Blind brief, quoted: "Three metrics are each defined only by their text. Write your OWN Python (numpy, csv, json, hashlib; no pandas) that computes each value from the raw files … Do not read or import any code from the repository (sdb/, scripts/, tests/), do not read research/LEDGER.md, research/gates/*.toml beyond the metric text …, results reports or any other notes"; inputs: the gate's metric text and the raw files results/d24_pp22_d10.csv, results/d24_pp22_lk.csv, their meta files, data_manifest/d24_pp22_rtdetr.sha256, d24_pp22_light.sha256, d24_pp22_videos.txt, data_manifest/README.md, configs/d10_attempt01.json. All validity conditions held in the blind run. Both metas carry git_dirty true (uncommitted research/process-log.md and the untracked cache manifests during the run; as in D23); the metric text does not condition on it.
+- Cost if wrong: A single run (A == B, byte-identical CSVs) on 40 videos, first use of PersonPath22; results-critique follows.
+- Evidence: research/gates/G-0055.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-10.
+
+## 2026-12-10 · Ruling · D24 results critique — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: G-0053, G-0054, G-0055 @ ac57ad8; run at ad22788 after the gate commit e69fdab, metric text unchanged). Findings: 1. [noise] G-0053 fail robust: mean D10 s12 − LK s8 −0.846, CI [−1.289, −0.341], median −1.06, 32/40 negative, leave-one-out lower −1.365..−1.209, bootstrap seeds 0..19 −1.293..−1.277; the mean lies inside the −1 margin, so "non-inferiority within 1 HOTA not shown; worse than LK s8 (CI excludes 0)" is supported, "worse by more than 1 point" is not — verified by running. 2. [noise] G-0055 mean +0.880, CI [0.634, 1.138], 37/40 positive, LOO lower ≥ 0.597; G-0054 −3.694, CI [−5.269, −2.275], 33/40 negative, 49.7% from 5 videos (without them −2.12, CI [−3.00, −1.32]), per key frame −0.025, about −6% relative — verified by running. 3. [best-of-n] 0.6 is best of 5 thresholds on DanceTrack train1 (0.6 − 0.5 = +0.445, CI [−0.544, 1.380]); neither 0.6 nor the light detector threshold was checked on PersonPath22; D10 config attempt 1; three gates without multiplicity correction; every claim says "best of 5 thresholds on train1, only at 0.6" — verified by running (D23 Ruling covers the same point on other evidence only, so not covered). 4. [disjointness] dev (20 train1) ∩ gate (40 PersonPath22) = 0; metas and RT-DETR caches match the manifests; git_dirty true, not a gate condition — verified by running. 5. [confound] calls count RT-DETR calls only (D10 s12 = LK s12 = 63.95, LK s8 = 95.43 per sequence-phase); D10 runs the light detector on 91.5% of frames; "fewer expensive calls" supported, "less compute or time" not; no timing ratio can be formed (timing.json has D10 flow_ms only; 6:21:39 is the whole script) — verified by running. 6. [confound] the G-0054 pass coincides with less detection: DetA −1.22 [−1.52, −0.95], MOTA −1.45 [−1.88, −1.01], AssA −0.53 [−1.28, 0.40], IDF1 −0.31 [−0.75, 0.22]; supported wording "fewer counted switches", not "better association" — verified by running. 7. [confound] at equal calls D10 s12 − LK s12 HOTA +0.034 [−0.553, 0.688]: the light carrier adds no detectable HOTA on PersonPath22; LK s8 − s12 0.88 (DanceTrack 2.12); curve every 33.18, s4 33.20, s8 32.02, s12 31.14, s16 30.35; domain, light threshold, key-frame 5 fps scoring and amodal GT cannot be separated; per-video difference uncorrelated with length (r 0.03), key frames (0.05), LK every HOTA (−0.07); "domain caused it" is a hypothesis — verified by running. 8. [scope] one checkpoint, threshold, D10 config, one run, 40 videos at 24–30 fps, key-frame amodal scoring; G-0053 on_fail (close D24 negative) applies; G-0054/G-0055 a partial pass; G-0055 covers only s8→s12; no "Goal 17 replicated" — read only (Design Note 119-123; G-0053.toml). Not checked: GT conversion, key-frame filtering and TrackEval preprocessing correctness; dirty tree contents at ad22788; light caches on disk; seed variance; no artifacts listed.
+- Why: Critic, quoted: "Findings 1 and 3 through 7 make claim wording misleading if left unstated. They do not undermine the on_fail step, because the fail is robust (finding 1). I cannot change any gate verdict."
+- Cost if wrong: None for the record; claims wait for the owner's decision; the on_fail step (close D24 negative) proceeds.
+- Evidence: results/d24_pp22_*.csv @ ac57ad8; critic scripts in the session scratchpad (crit.py, crit2.py), not committed.
+- Source: results-critique, fresh subagent (opus), 2026-12-10.
+
+## 2026-12-10 · Ruling · D24 claims: accept the critic's conditions
+- Decision: Every text that states a D24 result says: non-inferiority of D10 s12 to LK s8 within 1 HOTA not shown on 40 PersonPath22 videos, D10 s12 worse than LK s8 (CI excludes 0), never "worse by more than 1 point"; G-0054 as "fewer counted switches", never "better association" (DetA and MOTA lower, AssA and IDF1 not separable); "fewer expensive (RT-DETR) calls", never less compute or time; threshold best of 5 on DanceTrack train1, only at 0.6, not checked on PersonPath22; at equal calls the light carrier adds no detectable HOTA over LK; any cause (domain, light threshold, key-frame scoring, amodal GT) is a hypothesis; G-0054/G-0055 reported as a partial pass, G-0055 only for the s8→s12 step; Goal 17 not replicated on PersonPath22. D24 closes negative (G-0053 on_fail).
+- Why: Owner chose "Прийняти умови (Recommended)".
+- Cost if wrong: Texts may understate a result that would hold with another threshold or per-frame scoring on PersonPath22; noticed only by a further run.
+- Evidence: research/LEDGER.md (2026-12-10 · Ruling · D24 results critique — blocking (claims))
+- Source: conversation 2026-12-10, owner's answer.
+
+## 2026-12-10 · Ruling · claim-audit: research/designs/2026-12-09-d24-personpath22-replication.outcome.md — blocking
+- Decision: Verdict line: "Verdict: blocking" (whole artifact @ ed31e26). ORPHAN: "One run, 6 h 21 min 39 s wall for the whole script" — its only record is research/process-log.md, not an allowed source (read only). TOO BROAD: "D10 also found fewer objects (DetA and MOTA lower, CIs below 0)" — no object-count or recall test was run; narrower: "lower DetA and MOTA (CIs below 0), which fits missed or spurious detections but was not decomposed" (read only). All other numbers verified by running research/diagnostics/d24_reported.py (output identical to the tracked file), the gate [result] tables, and awk over data_manifest/d24_pp22_frames.sha256 (30258).
+- Why: Auditor, quoted: "Fixes needed: give the 6 h 21 min 39 s a tracked source or drop it, and reword the \"found fewer objects\" clause."
+- Cost if wrong: None for the record; the wall time is dropped and the clause reworded as the auditor proposed (research/designs/2026-12-09-d24-personpath22-replication.outcome.reaudit1.diff). Scoped re-audit next.
+- Evidence: research/designs/2026-12-09-d24-personpath22-replication.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-10.
+
+## 2026-12-10 · Ruling · claim-audit: research/designs/2026-12-09-d24-personpath22-replication.outcome.md (re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear". Scope: research/designs/2026-12-09-d24-personpath22-replication.outcome.reaudit1.diff. Both previous findings "resolved" (wall time removed; DetA/MOTA clause reworded to the auditor's narrower text) — verified by running `.venv/bin/python research/diagnostics/d24_reported.py`.
+- Why: Auditor, quoted: "The \"fits missed or spurious detections\" clause is labelled as an explanation, and the sentence says it was not decomposed."
+- Cost if wrong: None for the record.
+- Evidence: research/designs/2026-12-09-d24-personpath22-replication.outcome.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-10.
+
+## 2026-12-10 · Direction-closed · D24: Goal 17's configuration on 40 PersonPath22 videos, no tuning
+- Decision: Close D24 negative within the tested scope: G-0053 (HOTA CI lower of D10 stride 12 − LK stride 8) -1.2890883621317648, bar > −1, failed; G-0054 (mean IDSW difference) -3.693749999999999 ≤ 0, passed; G-0055 (HOTA CI lower of LK stride 8 − LK stride 12) 0.6342555687073314 > 0, passed; a partial pass. 40 PersonPath22 videos (first use), key-frame HOTA against amodal boxes, RT-DETR R50 at threshold 0.6 (best of 5 on DanceTrack train1, not checked on PersonPath22), D10 configuration unchanged, one run. Non-inferiority within 1 HOTA point not shown, and D10 stride 12 is worse than LK stride 8 (CI excludes 0), not shown to be worse by more than 1 point; fewer counted switches, not better association; fewer expensive calls, not less compute; the cause of the difference from DanceTrack is not attributed.
+- Why: G-0053 failed (on_fail: close D24 negative); claims as in 2026-12-10 · Ruling · D24 claims: accept the critic's conditions.
+- Cost if wrong: As in the claims Ruling.
+- Evidence: research/designs/2026-12-09-d24-personpath22-replication.outcome.md; research/gates/G-0053.toml, G-0054.toml, G-0055.toml
+- Source: outcome note, claim-audit clear 2026-12-10.
+
+## 2026-12-10 · Goal-closed · Goal 18: independent replication of Goal 17 on PersonPath22
+- Decision: Close Goal 18 negative within the tested scope (D24, one of K = 1 directions): Goal 17's result is not replicated on these 40 PersonPath22 videos with this detector, threshold and D10 configuration. Project budget: 3 of 3 Goals used (Goals 16–18); a project review by the owner is next.
+- Why: A gate of the Goal's answer failed (G-0053), which is the Goal's negative answer.
+- Cost if wrong: As in 2026-12-10 · Ruling · D24 claims: accept the critic's conditions.
+- Evidence: research/goal-18-personpath22-replication.md; research/designs/2026-12-09-d24-personpath22-replication.outcome.md
+- Source: gate results; owner's Ruling 2026-12-10.
+
+## 2026-12-10 · Ruling · claim-audit: research/review/2026-12-10-goal18-closure-entries.md (Direction-closed D24 and Goal-closed Goal 18) — clear
+- Decision: Verdict line: "Verdict: clear" (whole artifact: verbatim copy of 2026-12-10 · Direction-closed · D24 and 2026-12-10 · Goal-closed · Goal 18, and the Goal 18 note's status and direction lines). No ORPHAN, no TOO BROAD — verified by running `.venv/bin/python research/diagnostics/d24_reported.py` and reading G-0053..G-0055.
+- Why: Auditor, quoted: "No ORPHAN found. Every result number is a gate field, a Ledger entry, or reproduced by the tracked diagnostics script."
+- Cost if wrong: None for the record.
+- Evidence: research/review/2026-12-10-goal18-closure-entries.md
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-10.
+
+## 2026-12-10 · Ruling · D24 code review decisions (promoted from the SDD ledger)
+- Decision: Task 1 (PersonPath22 preparation): fix round 1 for both Important findings (repeated id masking an unknown label; label values and missing labels unchecked) and Minors 3–7; item 7 parked (bbcheck reports only the joint xyxy fraction; the controller measured bb[2] < bb[0] in 0.883–0.997 of boxes on non-sample positions 60–62, read as [x, y, w, h]). Task 2 (key-frame scoring, gate modes, script): fix round 1 for Important 1 (pre-flight check of keyframes.json and the key-frame GT against data_manifest/d24_pp22_gt.sha256 before compute) and Minors 1, 2, 6; Minors 3–5 accepted as is. Final whole-branch review (7ee39e3..5216594): ready to run, 0 Critical/Important; Minor 1 (GT manifest must be tracked and unchanged against HEAD) applied in ad22788, Minor 2 closed by data_manifest/d24_pp22_frames.sha256, Minor 3 informational.
+- Why: Label handling decides the GT classes and had to be settled before gate data existed; the pre-flight check binds the scored key frames to the committed manifest.
+- Cost if wrong: None for results; all fixes landed before any cache or run on the 40 videos (ad22788 is the run's HEAD).
+- Evidence: commits 7ee39e3..ad22788; .superpowers/sdd/2026-12-09-d24-personpath22/progress.md (workspace, deleted after this entry)
+- Source: SDD ledger of docs/superpowers/plans/2026-12-09-d24-personpath22.md.
+
+## 2026-12-10 · Ruling · Project review: finish the research; report v1.2 with Goal 18
+- Decision: The project budget (3 Goals, 16–18) is used; no new Goal. Update paper/paper.md, README.md, README.uk.md and paper/table_levels.csv to v1.2 with Goal 18's negative replication on PersonPath22, claim-audited. Nothing is uploaded; a release only on the owner's separate word.
+- Why: Owner chose "Завершити + звіт v1.2 (Recommended)".
+- Cost if wrong: Open questions (cause of the PersonPath22 difference: light-detector threshold, per-frame scoring, visible boxes) stay untested; a later budget Ruling can reopen them.
+- Evidence: research/LEDGER.md (2026-12-10 · Goal-closed · Goal 18)
+- Source: conversation 2026-12-10, owner's answer.
+
+## 2026-12-10 · Ruling · claim-audit: paper/paper.md and paper/table_levels.csv (v1.2 changes) — blocking
+- Decision: Verdict line: "Verdict: blocking" (paper/paper.m10.diff, the six PersonPath22 rows, the shuai2022personpath22 entry, and stale unchanged sentences @ 65396eb). TOO BROAD (stale): §3.1 "In Goal 17 only, the expensive detector is RT-DETR R50 …" — now false, Goal 18 also uses it; narrower "In Goals 17 and 18 only, …" — read only. No ORPHAN; all changed numbers verified by running research/diagnostics/d24_reported.py and paper/make_levels.py (CSV regenerated without diff).
+- Why: Auditor, quoted: "Required fix: change line 266 of paper/paper.md to \"In Goals 17 and 18 only, the expensive detector is RT-DETR R50 …\"."
+- Cost if wrong: None for the record; fixed as proposed (paper/paper.m10.reaudit1.diff). Scoped re-audit next.
+- Evidence: paper/paper.m10.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-10.
+
+## 2026-12-10 · Ruling · claim-audit: README.md, README.uk.md, CITATION.cff (v1.2 changes) — blocking
+- Decision: Verdict line: "Verdict: blocking" (paper/readme.m10.diff, CITATION.cff title/version/date, stale unchanged sentences @ 65396eb). TOO BROAD (stale): "Reproducing" step 2 in both READMEs lists DanceTrack, SportsMOT and MOT17 but not PersonPath22, on which Goal 18 depends — read only. No ORPHAN; changed numbers verified by running sdb.gate_stats G-0053..G-0055 and research/diagnostics/d24_reported.py.
+- Why: Auditor, quoted: "add PersonPath22 with its source (s3://tracking-dataset-eccv-2022/dataset/, annotation/anno_amodal.zip and raw_data/videos.zip, per data_manifest/README.md) to step 2 in both files."
+- Cost if wrong: None for the record; fixed as proposed (paper/readme.m10.reaudit1.diff). Scoped re-audit next.
+- Evidence: paper/readme.m10.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-10.
+
+## 2026-12-10 · Ruling · claim-audit: paper/paper.md, README.md, README.uk.md (v1.2 re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear". Scope: paper/paper.m10.reaudit1.diff and paper/readme.m10.reaudit1.diff. Both previous findings "resolved" (§3.1 names Goals 17 and 18; PersonPath22 and its source in Reproducing step 2 of both READMEs, as in data_manifest/README.md) — verified by running. The untouched §3.1 sentence "in Goal 17 every arm uses RT-DETR R50 instead … and so does Goal 18" already names Goal 18.
+- Why: Auditor, quoted: "Line 266 now reads \"In Goals 17 and 18 only\"" and "Both files now list PersonPath22 with its source and the two files."
+- Cost if wrong: None for the record.
+- Evidence: paper/paper.m10.reaudit1.diff; paper/readme.m10.reaudit1.diff
+- Source: claim-audit, fresh subagent (sonnet), 2026-12-10.
