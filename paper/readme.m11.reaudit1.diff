@@ -1,0 +1,48 @@
+diff --git a/README.md b/README.md
+index 635ab91..1e3dfed 100644
+--- a/README.md
++++ b/README.md
+@@ -18,7 +18,7 @@ Pre-committed Gates, Mostly Negative").
+ ## Findings
+ 
+ All findings hold only for the setup tested: torchvision Faster R-CNN
+-R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17 and 18
++R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17–19
+ only), a pyramidal
+ Lucas–Kanade (LK) carrier, MobileNetV3-Large-FPN as the light detector,
+ HOTA (TrackEval) as the primary metric, and the datasets named.
+@@ -173,8 +173,8 @@ Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcom
+    (https://github.com/DanceTrack/DanceTrack; train1, train2 and val), SportsMOT
+    (https://github.com/MCG-NJU/SportsMOT), MOT17
+    (https://motchallenge.net/data/MOT17/), PersonPath22
+-   (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip and
+-   raw_data/videos.zip).
++   (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip,
++   raw_data/videos.zip and, for Goal 19, annotation/anno_visible.zip).
+ 3. Build the detection caches with the cache scripts in `scripts/`
+    (e.g. `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) and check them
+    against `data_manifest/README.md`.
+diff --git a/README.uk.md b/README.uk.md
+index c7e0e73..43eae7a 100644
+--- a/README.uk.md
++++ b/README.uk.md
+@@ -19,7 +19,7 @@ Pre-committed Gates, Mostly Negative"; англійською, з анотаці
+ ## Висновки
+ 
+ Усі висновки стосуються лише перевіреної конфігурації: torchvision Faster
+-R-CNN R50-FPN v2 (клас person з COCO) як дорогий детектор (лише в Goals 17 і 18 —
++R-CNN R50-FPN v2 (клас person з COCO) як дорогий детектор (лише в Goals 17–19 —
+ RT-DETR R50), пірамідальний
+ переносник Лукаса–Канаде (LK), MobileNetV3-Large-FPN як легкий детектор,
+ HOTA (TrackEval) як основна метрика і названі набори даних.
+@@ -185,8 +185,8 @@ Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcom
+    (https://github.com/DanceTrack/DanceTrack; train1, train2 і val), SportsMOT
+    (https://github.com/MCG-NJU/SportsMOT), MOT17
+    (https://motchallenge.net/data/MOT17/), PersonPath22
+-   (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip і
+-   raw_data/videos.zip).
++   (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip,
++   raw_data/videos.zip і, для Goal 19, annotation/anno_visible.zip).
+ 3. Побудуйте кеші детекцій скриптами кешів із `scripts/`
+    (наприклад, `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) і
+    перевірте їх за `data_manifest/README.md`.

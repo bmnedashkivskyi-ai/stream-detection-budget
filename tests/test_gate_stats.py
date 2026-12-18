@@ -2180,3 +2180,478 @@ def test_pin_d23_rejects_bad_inputs(tmp_path, capsys):
     with pytest.raises(SystemExit) as e:
         main(["pin-d23", *map(str, paths), "--det-score", "0.5"])
     assert e.value.code == 2
+
+
+# ---- D25: pin-d25 (dev light-threshold sweep), G-0056..G-0058 (40 PersonPath22 gate videos) ----
+
+import hashlib as _hl25  # noqa: E402
+
+_UIDS25 = [f"uid_vid_{n:05d}" for n in range(300, 380, 2)]   # 40 stand-in gate uids
+_DEV25 = [f"uid_vid_{n:05d}" for n in range(500, 518)]   # 18 stand-in dev uids (a smaller dev set)
+_GATE25 = (("G-0056", -1e9), ("G-0057", -1e9), ("G-0058", -1e9))
+
+
+def _h25(tag, q):
+    return _hl25.sha256(f"{tag}:{q}".encode()).hexdigest()
+
+
+class Fx25:
+    """Every input of one D25 gate (or pin) evaluation in a temp dir: videos list, GT manifest, cache
+    manifests, the five threshold configs, and CSVs with run_schedules / rescore metas."""
+
+    def __init__(self, d: Path, seqs=None, dev=False, csv_seqs=None):
+        self.d, self.dev = d, dev
+        d.mkdir(parents=True, exist_ok=True)
+        self.seqs = list(seqs if seqs is not None else (_DEV25 if dev else _UIDS25))
+        data = "personpath22_d25dev" if dev else "personpath22_d25"
+        tree = "pp22_d25dev" if dev else "pp22_d25"
+        self.data, self.tree = data, tree
+        self.videos = d / "videos.txt"
+        self.videos.write_text("".join(q + "\n" for q in reversed(self.seqs)))   # sample order, not name order
+        self.kf = {q: _h25("kf", q) for q in self.seqs}
+        self.kfv = {q: _h25("kfv", q) for q in self.seqs}
+        self.kfsha = _h25("keyframes", data)
+        self.write_gt()
+        self.rt = {q: _h25("rt", q) for q in self.seqs}
+        self.light = {q: _h25("light", q) for q in self.seqs}
+        self.man = d / "rtdetr.sha256"
+        self.man.write_text("".join(f"{self.rt[q]}  runs/dets_rtdetr/{tree}/{q}.npz\n" for q in sorted(self.seqs)))
+        self.lman = d / "light.sha256"
+        self.lman.write_text("".join(f"{self.light[q]}  runs/dets_light/{tree}/{q}.npz\n"
+                                     for q in sorted(self.seqs)))
+        self.configs = {}
+        for t in (0.3, 0.4, 0.5, 0.6, 0.7):
+            p = d / f"cfg{t}.json"
+            p.write_text(f'{{"carrier": "light", "light_score": {t}}}\n')
+            self.configs[t] = p
+        cs = self.seqs if csv_seqs is None else csv_seqs
+        self.vals = {t: _vals19(1000 + int(t * 10), 12, cs) for t in (0.3, 0.4, 0.5, 0.6, 0.7)}
+        self.lk = {k: _vals19(2000 + k, k, cs) for k in (8, 12)}
+
+    def write_gt(self, lines=None):
+        dd = self.data
+        if lines is None:
+            lines = ([f"{_h25('full', q)}  data/{dd}/{q}/gt/gt.txt" for q in sorted(self.seqs)]
+                     + [f"{self.kfsha}  data/{dd}/keyframes.json"]
+                     + [f"{self.kf[q]}  data/{dd}_kf/{q}/gt/gt.txt" for q in sorted(self.seqs)]
+                     + [f"{self.kfv[q]}  data/{dd}_kfv/{q}/gt/gt.txt" for q in sorted(self.seqs)]
+                     + [f"{_h25('dropped', dd)}  data/{dd}_kfv/dropped.json"])
+        self.gt = self.d / "gt.sha256"
+        self.gt.write_text("".join(x + "\n" for x in lines))
+        return lines
+
+    def meta(self, path, trk, t=None, visible=False, **over):
+        m = {"tracker": trk, "det_score": 0.6, "dets_sha256": dict(self.rt), "argv": [], "config_sha256": None,
+             "git_commit": "c0ffee", "eval_frames_sha256": self.kfsha,
+             "eval_gt_sha256": dict(self.kfv if visible else self.kf)}
+        if trk == "light":
+            m["carrier_config_sha256"] = _hl25.sha256(self.configs[t].read_bytes()).hexdigest()
+            m["light_dets_sha256"] = dict(self.light)
+        if visible:
+            m["rescored_from"] = "9" * 64
+        for k, v in over.items():
+            if v is _DROP25:
+                m.pop(k, None)
+            else:
+                m[k] = v
+        Path(str(path) + ".meta.json").write_text(_json23.dumps(m))
+        return path
+
+    def d10(self, t, visible=False, name=None, **over):
+        p = write(self.d / (name or f"d10_t{t}{'_vis' if visible else ''}.csv"), _rows19(self.vals[t], "stride12", 12))
+        return self.meta(p, "light", t, visible, **over)
+
+    def lkfile(self, visible=False, name=None, **over):
+        rows = _rows19(self.lk[8], "stride8", 8) + _rows19(self.lk[12], "stride12", 12)
+        p = write(self.d / (name or f"lk{'_vis' if visible else ''}.csv"), rows)
+        return self.meta(p, "lk", None, visible, **over)
+
+    def run(self, mode, paths, t=0.3, det=0.6):
+        return compute(mode, paths, det_score=det, light_score=t, videos=self.videos, gt_manifest=self.gt,
+                       manifest=self.man, light_manifest=self.lman, configs=self.configs)
+
+    def gate_paths(self, mode, t=0.3):
+        if mode == "G-0056":
+            return [self.d10(t), self.lkfile()]
+        if mode == "G-0057":
+            return [self.d10(t, visible=True), self.lkfile(visible=True)]
+        return [self.d10(t), self.d10(0.5)]
+
+
+_DROP25 = object()
+
+
+def _direct25(d):
+    idx = np.random.default_rng(20261210).integers(0, 40, (10000, 40))
+    return float(np.percentile(d[idx].mean(axis=1), 2.5))
+
+
+def test_d25_constants():
+    import sdb.gate_stats as gs
+    root = Path(gs.__file__).resolve().parents[1]
+    assert gs.SEED_D25 == 20261210 and gs.D25_GATES == {"G-0056": BAD, "G-0057": BAD, "G-0058": BAD}
+    assert gs.D25_THRESHOLDS == (0.3, 0.4, 0.5, 0.6, 0.7) and gs.D25_DET_SCORE == 0.6
+    assert gs.D25_CONFIGS == {0.3: root / "configs/d25_light03.json", 0.4: root / "configs/d25_light04.json",
+                              0.5: root / "configs/d10_attempt01.json", 0.6: root / "configs/d25_light06.json",
+                              0.7: root / "configs/d25_light07.json"}
+    assert gs.D25_GATE_VIDEOS == root / "data_manifest/d25_pp22_gate_videos.txt"
+    assert gs.D25_GATE_GT == root / "data_manifest/d25_pp22_gate_gt.sha256"
+    assert gs.D25_MANIFEST == root / "data_manifest/d25_pp22_gate_rtdetr.sha256"
+    assert gs.D25_LIGHT_MANIFEST == root / "data_manifest/d25_pp22_gate_light.sha256"
+    assert gs.D25_DEV_VIDEOS == root / "data_manifest/d25_pp22_dev_videos.txt"
+    assert gs.D25_DEV_GT == root / "data_manifest/d25_pp22_dev_gt.sha256"
+    assert gs.D25_DEV_MANIFEST == root / "data_manifest/d25_pp22_dev_rtdetr.sha256"
+    assert gs.D25_DEV_LIGHT_MANIFEST == root / "data_manifest/d25_pp22_dev_light.sha256"
+    assert gs.SEED_D24 == 20261209 and gs.D24_GATES == {"G-0053": BAD, "G-0054": gs.BAD_HI, "G-0055": BAD}
+
+
+def test_d25_configs_differ_from_d10_only_in_light_score():
+    import json
+    root = Path(__file__).resolve().parents[1]
+    base_txt = (root / "configs/d10_attempt01.json").read_text()
+    base = json.loads(base_txt)
+    assert base["light_score"] == 0.5 and '"light_score": 0.5,' in base_txt
+    for tag, t in (("03", 0.3), ("04", 0.4), ("06", 0.6), ("07", 0.7)):
+        txt = (root / f"configs/d25_light{tag}.json").read_text()
+        assert json.loads(txt) == dict(base, light_score=t)
+        assert txt == base_txt.replace('"light_score": 0.5,', f'"light_score": {t},')
+
+
+def test_d25_values_equal_direct_bootstrap(tmp_path):
+    f = Fx25(tmp_path)
+    q = sorted(_UIDS25)
+    for t in (0.3, 0.4, 0.6, 0.7):
+        d56 = np.array([np.mean(f.vals[t][s]["HOTA"]) - np.mean(f.lk[8][s]["HOTA"]) for s in q])
+        d58 = np.array([np.mean(f.vals[t][s]["HOTA"]) - np.mean(f.vals[0.5][s]["HOTA"]) for s in q])
+        assert f.run("G-0056", f.gate_paths("G-0056", t), t) == [pytest.approx(_direct25(d56), abs=1e-9)]
+        assert f.run("G-0057", f.gate_paths("G-0057", t), t) == [pytest.approx(_direct25(d56), abs=1e-9)]
+        assert f.run("G-0058", f.gate_paths("G-0058", t), t) == [pytest.approx(_direct25(d58), abs=1e-9)]
+    d = np.array([np.mean(f.vals[0.5][s]["HOTA"]) - np.mean(f.lk[8][s]["HOTA"]) for s in q])
+    assert f.run("G-0056", f.gate_paths("G-0056", 0.5), 0.5) == [pytest.approx(_direct25(d), abs=1e-9)]
+    assert _direct25(d) != pytest.approx(  # the seed matters
+        float(np.percentile(d[np.random.default_rng(20261209).integers(0, 40, (10000, 40))].mean(1), 2.5)))
+
+
+def test_d25_wrong_gt_tree_is_sentinel(tmp_path):
+    """Review Focus: an amodal CSV given to G-0057, a visible one to G-0056 / G-0058."""
+    f = Fx25(tmp_path)
+    amodal, visible = f.gate_paths("G-0056"), f.gate_paths("G-0057")
+    assert f.run("G-0056", amodal) != [BAD] and f.run("G-0057", visible) != [BAD]
+    assert f.run("G-0057", amodal) == [BAD]
+    assert f.run("G-0056", visible) == [BAD]
+    assert f.run("G-0057", [visible[0], amodal[1]]) == [BAD]
+    assert f.run("G-0057", [amodal[0], visible[1]]) == [BAD]
+    assert f.run("G-0058", [f.d10(0.3, visible=True), f.d10(0.5)]) == [BAD]
+    assert f.run("G-0058", [f.d10(0.3), f.d10(0.5, visible=True)]) == [BAD]
+    for over in (dict(eval_gt_sha256=_DROP25), dict(eval_gt_sha256=None),
+                 dict(eval_gt_sha256=dict(f.kf, **{_UIDS25[4]: "0" * 64}))):
+        assert f.run("G-0056", [f.d10(0.3, name="x.csv", **over), f.lkfile()]) == [BAD], over
+        assert f.run("G-0056", [f.d10(0.3), f.lkfile(name="y.csv", **over)]) == [BAD], over
+
+
+def test_d25_wrong_carrier_config_is_sentinel(tmp_path):
+    """Review Focus: a D10 CSV with the wrong carrier config (another threshold, or REF not at 0.5)."""
+    f = Fx25(tmp_path)
+    for mode, _ in _GATE25:
+        assert f.run(mode, f.gate_paths(mode, 0.6), 0.6) != [BAD]
+    d10_04 = f.d10(0.4)   # the D10 file was made at 0.4, the gate names 0.6
+    assert f.run("G-0056", [d10_04, f.lkfile()], 0.6) == [BAD]
+    assert f.run("G-0058", [d10_04, f.d10(0.5)], 0.6) == [BAD]
+    vis04 = f.d10(0.4, visible=True)
+    assert f.run("G-0057", [vis04, f.lkfile(visible=True)], 0.6) == [BAD]
+    assert f.run("G-0058", [f.d10(0.6), f.d10(0.7, name="ref07.csv")], 0.6) == [BAD]   # REF not at 0.5
+    assert f.run("G-0058", [f.d10(0.5, name="c05.csv"), f.d10(0.6, name="r06.csv")], 0.6) == [BAD]   # swapped
+    assert f.run("G-0056", [f.d10(0.6, name="nocfg.csv", carrier_config_sha256=_DROP25), f.lkfile()], 0.6) == [BAD]
+    cfg = dict(f.configs)
+    f.configs[0.6] = tmp_path / "absent.json"   # the named config file is missing
+    assert f.run("G-0056", [f.d10(0.4), f.lkfile()], 0.6) == [BAD]
+    f.configs = cfg
+    f.configs[0.6].write_text('{"carrier": "light", "light_score": 0.6, "edited": 1}\n')   # edited after the run
+    assert f.run("G-0056", [Path(tmp_path / "d10_t0.6.csv"), f.lkfile()], 0.6) == [BAD]
+
+
+@pytest.mark.parametrize("mode,bad", _GATE25)
+def test_d25_scores_and_arguments(tmp_path, mode, bad):
+    f = Fx25(tmp_path)
+    p = f.gate_paths(mode, 0.3)
+    assert f.run(mode, p, 0.3) != [bad]
+    for t in (None, 0.35, 0.8, True):
+        assert f.run(mode, p, t) == [bad], t
+    for det in (None, 0.5, 0.6000001):
+        assert f.run(mode, p, 0.3, det=det) == [bad], det
+    assert f.run(mode, p[:1], 0.3) == [bad] and f.run(mode, p + p[:1], 0.3) == [bad]
+    assert f.run(mode, p[::-1], 0.3) == [bad]   # swapped arms
+    if mode == "G-0058":   # withdrawn when the pin is 0.5: CAND = REF config
+        assert f.run(mode, [f.d10(0.5), f.d10(0.5, name="r.csv")], 0.5) == [bad]
+
+
+@pytest.mark.parametrize("mode,bad", _GATE25)
+def test_d25_meta_checks(tmp_path, mode, bad):
+    f = Fx25(tmp_path)
+    vis = mode == "G-0057"
+    p = f.gate_paths(mode, 0.3)
+    assert f.run(mode, p) != [bad]
+    over_cases = [dict(det_score=0.5), dict(det_score=True), dict(dets_sha256=_DROP25),
+                  dict(dets_sha256=dict(f.rt, **{_UIDS25[1]: "0" * 64})), dict(eval_frames_sha256="0" * 64),
+                  dict(eval_frames_sha256=_DROP25), dict(git_commit="beef"), dict(git_commit=_DROP25),
+                  dict(tracker="other")]
+    for i, over in enumerate(over_cases):
+        for which in (0, 1):
+            q = list(p)
+            src = q[which]
+            if mode == "G-0058" or which == 0:
+                q[which] = f.d10(0.3 if which == 0 else 0.5, visible=vis, name=f"m{i}_{which}.csv", **over)
+            else:
+                q[which] = f.lkfile(visible=vis, name=f"m{i}_{which}.csv", **over)
+            assert f.run(mode, q) == [bad], (over, which, src)
+    for over in (dict(light_dets_sha256=dict(f.rt)), dict(light_dets_sha256=_DROP25)):
+        assert f.run(mode, [f.d10(0.3, visible=vis, name="l.csv", **over), p[1]]) == [bad], over
+    assert f.run(mode, [f.d10(0.3, visible=vis, name="g.csv", git_commit=""), p[1]]) == [bad]
+    Path(str(p[1]) + ".meta.json").unlink()
+    assert f.run(mode, p) == [bad]
+    Path(str(p[1]) + ".meta.json").write_text("not json")
+    assert f.run(mode, p) == [bad]
+    if mode != "G-0058":   # the LK arm must be lk, the D10 arm light
+        assert f.run(mode, [p[0], f.d10(0.3, visible=vis, name="lkl.csv")]) == [bad]
+
+
+@pytest.mark.parametrize("mode,bad", _GATE25)
+def test_d25_seq_set_and_phases(tmp_path, mode, bad):
+    f = Fx25(tmp_path / "a", csv_seqs=_UIDS25[:-1])   # 39 uids in the CSVs, 40 in the manifests
+    assert f.run(mode, f.gate_paths(mode)) == [bad]
+    f = Fx25(tmp_path / "b", csv_seqs=_UIDS25[:-1] + ["uid_vid_99999"])
+    assert f.run(mode, f.gate_paths(mode)) == [bad]
+    f = Fx25(tmp_path / "c", seqs=_UIDS25[:-1])   # a consistent 39-uid world: not the 40 gate videos
+    assert f.run(mode, f.gate_paths(mode)) == [bad]
+    f = Fx25(tmp_path / "d")
+    p = f.gate_paths(mode)
+    rows = _rows19(f.vals[0.3], "stride12", 12, drop=(_UIDS25[3], 11))
+    p0 = f.meta(write(tmp_path / "d/miss.csv", rows), "light", 0.3, mode == "G-0057")
+    assert f.run(mode, [p0, p[1]]) == [bad]
+    if mode != "G-0058":
+        rows = _rows19(f.lk[8], "stride8", 8, drop=(_UIDS25[2], 7)) + _rows19(f.lk[12], "stride12", 12)
+        p1 = f.meta(write(tmp_path / "d/lkmiss.csv", rows), "lk", None, mode == "G-0057")
+        assert f.run(mode, [p[0], p1]) == [bad]
+
+
+@pytest.mark.parametrize("how", ["absent", "dup", "bad_uid", "41", "blank_only"])
+def test_d25_videos_list_problems_are_sentinel(tmp_path, how):
+    f = Fx25(tmp_path)
+    p = {m: f.gate_paths(m) for m, _ in _GATE25}
+    lines = list(reversed(_UIDS25))
+    if how == "absent":
+        f.videos.unlink()
+    else:
+        if how == "dup":
+            lines[5] = lines[6]
+        elif how == "bad_uid":
+            lines[5] = "uid_vid_1"
+        elif how == "41":
+            lines.append("uid_vid_99999")
+        elif how == "blank_only":
+            lines = [""]
+        f.videos.write_text("".join(x + "\n" for x in lines))
+    for m, b in _GATE25:
+        assert f.run(m, p[m]) == [b], (how, m)
+
+
+@pytest.mark.parametrize("how", ["absent", "no_keyframes", "two_keyframes", "drop_kf", "drop_kfv", "drop_full",
+                                 "no_dropped", "junk", "dup", "dev_paths", "d24_paths", "kf_sha_differs",
+                                 "kfv_sha_differs", "keyframes_sha_differs", "binary_mode"])
+def test_d25_gt_manifest_problems_are_sentinel(tmp_path, how):
+    f = Fx25(tmp_path)
+    p = {m: f.gate_paths(m) for m, _ in _GATE25}
+    lines = f.write_gt()
+    i_kf = next(i for i, x in enumerate(lines) if "_kf/" in x)
+    i_kfv = next(i for i, x in enumerate(lines) if "_kfv/uid" in x)
+    i_key = next(i for i, x in enumerate(lines) if x.endswith("keyframes.json"))
+    if how == "absent":
+        f.gt.unlink()
+    else:
+        if how == "no_keyframes":
+            del lines[i_key]
+        elif how == "two_keyframes":
+            lines.append("e" * 64 + lines[i_key][64:])
+        elif how == "drop_kf":
+            del lines[i_kf]
+        elif how == "drop_kfv":
+            del lines[i_kfv]
+        elif how == "drop_full":
+            del lines[0]
+        elif how == "no_dropped":
+            lines = [x for x in lines if not x.endswith("dropped.json")]
+        elif how == "junk":
+            lines.append("junk")
+        elif how == "dup":
+            lines.append(lines[i_kf])
+        elif how == "dev_paths":
+            lines = [x.replace("personpath22_d25", "personpath22_d25dev") for x in lines]
+        elif how == "d24_paths":
+            lines = [x.replace("personpath22_d25", "personpath22") for x in lines]
+        elif how == "kf_sha_differs":
+            lines[i_kf] = "0" * 64 + lines[i_kf][64:]
+        elif how == "kfv_sha_differs":
+            lines[i_kfv] = "0" * 64 + lines[i_kfv][64:]
+        elif how == "keyframes_sha_differs":
+            lines[i_key] = "0" * 64 + lines[i_key][64:]
+        elif how == "binary_mode":
+            lines = [x[:64] + " *" + x[66:] for x in lines]
+        f.write_gt(lines)
+    for m, b in _GATE25:
+        got = f.run(m, p[m])
+        if (how == "kfv_sha_differs" and m != "G-0057") or (how == "kf_sha_differs" and m == "G-0057"):
+            assert got != [b], (how, m)   # only the tree the mode scores against enters
+        else:
+            assert got == [b], (how, m)
+
+
+@pytest.mark.parametrize("which", ["rt", "light"])
+@pytest.mark.parametrize("how", ["absent", "drop", "extra", "dup", "dev_tree", "d24_tree", "sha_differs"])
+def test_d25_cache_manifest_problems_are_sentinel(tmp_path, which, how):
+    f = Fx25(tmp_path)
+    p = {m: f.gate_paths(m) for m, _ in _GATE25}
+    path, sha, d = (f.man, f.rt, "dets_rtdetr") if which == "rt" else (f.lman, f.light, "dets_light")
+    lines = [f"{sha[q]}  runs/{d}/pp22_d25/{q}.npz" for q in sorted(_UIDS25)]
+    if how == "drop":
+        lines = lines[1:]
+    elif how == "extra":
+        lines.append(f"{'f' * 64}  runs/{d}/pp22_d25/uid_vid_99999.npz")
+    elif how == "dup":
+        lines.append(lines[0])
+    elif how == "dev_tree":
+        lines = [x.replace("/pp22_d25/", "/pp22_d25dev/") for x in lines]
+    elif how == "d24_tree":
+        lines = [x.replace("/pp22_d25/", "/pp22/") for x in lines]
+    elif how == "sha_differs":
+        lines[5] = "e" * 64 + lines[5][64:]
+    path.write_text("".join(x + "\n" for x in lines))
+    if how == "absent":
+        path.unlink()
+    for m, b in _GATE25:
+        assert f.run(m, p[m]) == [b], (which, how, m)
+
+
+def test_d25_cli(tmp_path, monkeypatch, capsys):
+    import sdb.gate_stats as gs
+    f = Fx25(tmp_path)
+    for name, attr in (("videos", "D25_GATE_VIDEOS"), ("gt", "D25_GATE_GT"), ("man", "D25_MANIFEST"),
+                       ("lman", "D25_LIGHT_MANIFEST"), ("configs", "D25_CONFIGS")):
+        monkeypatch.setattr(gs, attr, getattr(f, name))
+    for mode, _ in _GATE25:
+        p = [str(x) for x in f.gate_paths(mode, 0.6)]
+        assert main([mode, *p, "--det-score", "0.6", "--light-score", "0.6"]) == 0
+        assert capsys.readouterr().out.strip() == repr(f.run(mode, [Path(x) for x in p], 0.6)[0])
+        for bad_args in ([*p, "--light-score", "0.6"],                      # no --det-score
+                         [*p, "--det-score", "0.6"],                        # no --light-score
+                         [*p, "--det-score", "0.5", "--light-score", "0.6"],
+                         [*p, "--det-score", "0.6", "--light-score", "0.45"],
+                         [p[0], "--det-score", "0.6", "--light-score", "0.6"]):
+            with pytest.raises(SystemExit) as e:
+                main([mode, *bad_args])
+            assert e.value.code == 2, (mode, bad_args)
+    with pytest.raises(SystemExit) as e:   # G-0058 is withdrawn at pin 0.5
+        main(["G-0058", str(f.d10(0.5)), str(f.d10(0.5, name="r.csv")), "--det-score", "0.6", "--light-score", "0.5"])
+    assert e.value.code == 2
+    with pytest.raises(SystemExit) as e:   # --light-score only for the D25 gate modes
+        main(["G-0053", str(f.d10(0.6)), str(f.lkfile()), "--det-score", "0.6", "--light-score", "0.6"])
+    assert e.value.code == 2
+    capsys.readouterr()
+    monkeypatch.setattr(gs, "D25_GATE_GT", tmp_path / "absent")   # default GT manifest missing: sentinel
+    p = [str(x) for x in f.gate_paths("G-0056", 0.6)]
+    assert main(["G-0056", *p, "--det-score", "0.6", "--light-score", "0.6"]) == 0
+    assert capsys.readouterr().out.strip() == repr(-1e9)
+
+
+# pin-d25: five dev D10 CSVs (stride12, 12 phases), thresholds 0.3 .. 0.7 in order
+
+def _sweep25(f, means=(40.0, 41.0, 43.0, 42.0, 39.0)):
+    out = []
+    for t, mu in zip((0.3, 0.4, 0.5, 0.6, 0.7), means):
+        vals = {q: {"HOTA": [mu + (i - 5.5) * 0.1 + j * 0.01 for i in range(12)], "IDSW": [0.0] * 12}
+                for j, q in enumerate(f.seqs)}
+        for j, q in enumerate(f.seqs):   # zero-mean offsets across uids keep the means exact
+            vals[q]["HOTA"] = [h - j * 0.01 + (0.01 * (len(f.seqs) - 1) / 2) for h in vals[q]["HOTA"]]
+        f.vals[t] = vals
+        out.append(f.d10(t))
+    return out
+
+
+def _pin25(f, paths, capsys):
+    import sdb.gate_stats as gs
+    try:
+        mp = pytest.MonkeyPatch()
+        for name, attr in (("videos", "D25_DEV_VIDEOS"), ("gt", "D25_DEV_GT"), ("man", "D25_DEV_MANIFEST"),
+                           ("lman", "D25_DEV_LIGHT_MANIFEST"), ("configs", "D25_CONFIGS")):
+            mp.setattr(gs, attr, getattr(f, name))
+        rc = main(["pin-d25", *map(str, paths)])
+    except SystemExit as e:
+        rc = e.code
+    finally:
+        mp.undo()
+    c = capsys.readouterr()
+    return rc, c.out.strip().splitlines(), c.err
+
+
+def test_pin_d25_prints_means_and_pin(tmp_path, capsys):
+    f = Fx25(tmp_path, dev=True)
+    paths = _sweep25(f)
+    rc, out, err = _pin25(f, paths, capsys)
+    assert rc == 0 and len(out) == 6, err
+    for line, t in zip(out, (0.3, 0.4, 0.5, 0.6, 0.7)):
+        want = float(np.mean([np.mean(f.vals[t][q]["HOTA"]) for q in sorted(f.seqs)]))
+        assert line == f"light_score={t!r} mean_hota={want!r}"
+    assert out[-1] == "pin=0.5"
+
+
+@pytest.mark.parametrize("means,want", [((1.0, 2.0, 2.0, 1.0, 0.0), "0.5"),     # tie 0.4 / 0.5 -> 0.5
+                                        ((0.0, 1.0, 0.0, 1.0, 1.0), "0.4"),     # tie 0.4 / 0.6 / 0.7: nearest 0.5,
+                                        ((3.0, 1.0, 0.0, 2.0, 3.0), "0.3"),     # tie 0.3 / 0.7: equidistant -> lower
+                                        ((0.0, 0.0, 0.0, 5.0, 5.0), "0.6"),     # tie 0.6 / 0.7 -> 0.6
+                                        ((5.0, 5.0, 1.0, 1.0, 1.0), "0.4"),
+                                        ((0.0,) * 5, "0.5"),
+                                        ((1.0, 2.0, 3.0, 4.0, 5.0), "0.7"),
+                                        ((5.0, 4.0, 3.0, 2.0, 1.0), "0.3")])
+def test_pin_d25_tie_rule_nearest_0_5(tmp_path, capsys, means, want):
+    f = Fx25(tmp_path, dev=True)
+    rc, out, err = _pin25(f, _sweep25(f, means), capsys)
+    assert rc == 0 and out[-1] == f"pin={want}", (err, out)
+
+
+def test_pin_d25_rejects_bad_inputs(tmp_path, capsys):
+    f = Fx25(tmp_path, dev=True)
+    paths = _sweep25(f)
+    assert _pin25(f, paths, capsys)[0] == 0
+    assert _pin25(f, paths[:4], capsys)[0] == 2
+    assert _pin25(f, paths + paths[:1], capsys)[0] == 2
+    assert _pin25(f, [paths[1], paths[0], *paths[2:]], capsys)[0] == 2   # config sha != position's threshold
+
+    def variant(name, visible=False, rows=None, **over):
+        p = f.d10(0.5, visible=visible, name=f"{name}.csv", **over)
+        if rows is not None:
+            write(p, rows)
+        return _pin25(f, [*paths[:2], p, *paths[3:]], capsys)[0]
+
+    assert variant("ok") == 0
+    assert variant("vis", visible=True) == 2   # scored against the visible tree
+    assert variant("ds", det_score=0.5) == 2
+    assert variant("trk", tracker="lk") == 2
+    assert variant("cfg", carrier_config_sha256="0" * 64) == 2
+    assert variant("rt", dets_sha256=dict(f.rt, **{f.seqs[0]: "a" * 64})) == 2
+    assert variant("li", light_dets_sha256=dict(f.rt)) == 2
+    assert variant("kf", eval_frames_sha256="0" * 64) == 2
+    assert variant("gc", git_commit="beef") == 2
+    assert variant("s17", rows=_rows19({q: f.vals[0.5][q] for q in f.seqs[:-1]}, "stride12", 12)) == 2
+    assert variant("ph", rows=_rows19(f.vals[0.5], "stride12", 12, drop=(f.seqs[2], 4))) == 2
+    assert _pin25(f, [*paths[:2], tmp_path / "absent.csv", *paths[3:]], capsys)[0] == 2
+    Path(str(paths[4]) + ".meta.json").unlink()
+    assert _pin25(f, paths, capsys)[0] == 2
+    g = Fx25(tmp_path / "gate")   # the gate GT manifest / trees are not the dev ones
+    gp = _sweep25(g)
+    rc, _, err = _pin25(g, gp, capsys)
+    assert rc == 2
+    with pytest.raises(SystemExit) as e:
+        main(["pin-d25", *map(str, paths), "--light-score", "0.5"])
+    assert e.value.code == 2
+    with pytest.raises(SystemExit) as e:
+        main(["pin-d25", *map(str, paths), "--det-score", "0.6"])
+    assert e.value.code == 2

@@ -1,0 +1,1 @@
+.venv/bin/python -m sdb.gate_stats G-0056 results/d25_gate_d10.csv results/d25_gate_lk.csv --det-score 0.6 --light-score 0.3

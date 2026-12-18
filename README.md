@@ -5,20 +5,20 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
 
 How often does a video stream need the expensive detector when a cheap
-tracker carries objects between detections? This repository holds eighteen
-research questions on it, ten tested on held-out data and one timed end
+tracker carries objects between detections? This repository holds nineteen
+research questions on it, eleven tested on held-out data and one timed end
 to end under gates committed in advance on public multi-object tracking
 benchmarks, their code, every acceptance gate, the decision ledger and the
 per-sequence results.
 
 Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
-in Video Multi-Object Tracking: Eighteen Research Questions with
+in Video Multi-Object Tracking: Nineteen Research Questions with
 Pre-committed Gates, Mostly Negative").
 
 ## Findings
 
 All findings hold only for the setup tested: torchvision Faster R-CNN
-R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17 and 18
+R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17–19
 only), a pyramidal
 Lucas–Kanade (LK) carrier, MobileNetV3-Large-FPN as the light detector,
 HOTA (TrackEval) as the primary metric, and the datasets named.
@@ -109,6 +109,19 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
   from stride 8 to stride 12 (G-0055, CI lower bound 0.634 against 0). The
   Goal 17 result did not replicate here; why (scene domain, the light
   detector's threshold, key-frame scoring, amodal boxes) is not known.
+- **The light detector's threshold and the box type (Goal 19).** The light
+  detector's threshold was chosen on 20 further PersonPath22 videos used
+  only for development (0.3, the best of 5 in 0.3–0.7), and the same runs
+  were scored against both amodal and visible boxes, on 40 further unused
+  videos, one run. D10 at stride 12 against LK at stride 8 again failed
+  non-inferiority (G-0056, amodal, CI lower bound −1.500 against −1; G-0057,
+  visible, −1.677), worse than LK at stride 8 (the CIs exclude 0) but not
+  shown to be worse by more than one point; the visible scores rescore the
+  same tracker output and are not independent evidence. The pinned
+  threshold was not shown better than 0.5 (G-0058, CI lower bound −0.030
+  against 0; any difference at most about 0.1 HOTA on these videos).
+  Within the tested range, neither setting removed the Goal 18 gap; other
+  D10 settings, thresholds below 0.3 and per-frame scoring were not tested.
 
 Summaries, each claim-audited:
 [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
@@ -119,7 +132,8 @@ Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](resea
 Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md);
 Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](research/designs/2026-12-07-d22-call-timing-oracle.outcome.md);
 Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md);
-Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md).
+Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
+Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md).
 
 ## How the results were obtained
 
@@ -175,8 +189,8 @@ map; the files they name are here.
    (https://github.com/DanceTrack/DanceTrack; train1, train2 and val), SportsMOT
    (https://github.com/MCG-NJU/SportsMOT), MOT17
    (https://motchallenge.net/data/MOT17/), PersonPath22
-   (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip and
-   raw_data/videos.zip).
+   (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip,
+   raw_data/videos.zip and, for Goal 19, annotation/anno_visible.zip).
 3. Build the detection caches with the cache scripts in `scripts/`
    (e.g. `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) and check them
    against `data_manifest/README.md`.

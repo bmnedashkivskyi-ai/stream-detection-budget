@@ -38,6 +38,20 @@ order exhausted before N videos pass: exit 1. Everything is built in <out>.parti
 go to --manifest and the skips to --skips (header line `# start=P n=N`), each written
 atomically. --n must be >= 1. An --out or --kf-out
 that exists and is not empty: exit 2.
+
+D25 options (each needs an explicit --skips; usage error otherwise).
+--stop P: the walk covers positions start..P-1 only (P > start); --allow-fewer
+(only with --stop): fewer than N passing videos is success (at least one must pass) and
+the manifest lists those that passed; the skips header gains ` stop=P`. --visible-zip Z
+and --kfv-out D (both or neither): Z (anno_visible.zip, same layout as the amodal zip) must
+hold a JSON for every walked uid (else exit 1) with metadata.data_path <uid>.mp4 and every
+frame_idx in [0, number_of_frames) (else exit 1; checked after the skip rules, as amodal).
+Its entities go through convert_gt: the labels of both files are checked before any
+repeated-id skip; a visible repeated id skips the video (`visible repeated id (...)`). visible_kf_rows keeps the visible rows
+on the AMODAL key frames, renumbered with the amodal key-frame list; the rest are dropped
+and counted. Writes D/<uid>/{gt/gt.txt, seqinfo.ini (seqLength K, as in the kf tree)} and
+D/dropped.json ({uid: dropped}, sorted keys), built in D.partial like the others; D
+existing and not empty: exit 2. Without these options every output is as before.
 """
 from __future__ import annotations
 
@@ -169,6 +183,14 @@ def renumber(rows, kf: list[int]) -> list[tuple]:
     return [(new[r[0]], *r[1:]) for r in rows if r[0] in new]
 
 
+def visible_kf_rows(vis_entities, kf: list[int]) -> tuple[list[tuple], int]:
+    """Visible entities (convert_gt: UnknownLabel / RepeatedId propagate) kept on the amodal
+    key frames kf and renumbered 1..K with that list; returns (rows, number dropped)."""
+    rows = convert_gt(vis_entities)
+    kept = renumber(rows, kf)
+    return kept, len(rows) - len(kept)
+
+
 def seqinfo(name: str, fps, n: int, width: int, height: int) -> str:
     return (f"[Sequence]\nname={name}\nimDir=img1\nframeRate={fps}\nseqLength={n}\n"
             f"imWidth={width}\nimHeight={height}\nimExt=.jpg\n")
@@ -241,22 +263,44 @@ def _extract(videos_zip: Path, member: str, scratch: Path) -> Path:
 
 
 def prepare_one(uid: str, anno: dict, videos_zip: Path, member: str, out: Path, kf_out: Path,
-                scratch: Path) -> str | None:
-    """Writes out/<uid> and kf_out/<uid>; returns a skip reason (nothing left) or None.
-    Raises Stop for a whole-run failure."""
+                scratch: Path, vis: dict | None = None, kfv_out: Path | None = None
+                ) -> str | int | None:
+    """Writes out/<uid> and kf_out/<uid> (and kfv_out/<uid> from the visible anno vis);
+    returns a skip reason (nothing left), or on success None (no vis) / the number of
+    dropped visible rows. Raises Stop for a whole-run failure."""
     md = anno["metadata"]
     if md.get("data_path") != f"{uid}.mp4":
         raise Stop(f"{uid}: metadata.data_path {md.get('data_path')!r}")
     n_meta = int(md["number_of_frames"])
+    skip = None
     try:
         rows = convert_gt(anno["entities"])
     except UnknownLabel as e:
         raise Stop(f"{uid}: {e}") from None
     except RepeatedId as e:
-        return f"repeated id ({e})"
+        if vis is None:
+            return f"repeated id ({e})"
+        rows, skip = [], f"repeated id ({e})"
+    if vis is not None:
+        vmd = vis["metadata"]
+        if vmd.get("data_path") != f"{uid}.mp4":
+            raise Stop(f"{uid}: visible metadata.data_path {vmd.get('data_path')!r}")
+        try:
+            vis_rows, dropped = visible_kf_rows(vis["entities"], key_frames(rows))
+        except UnknownLabel as e:
+            raise Stop(f"{uid}: visible: {e}") from None
+        except RepeatedId as e:
+            skip = skip or f"visible repeated id ({e})"
+    if skip is not None:
+        return skip
     bad = [r[0] for r in rows if not 1 <= r[0] <= n_meta]
     if bad:
         raise Stop(f"{uid}: frame_idx outside [0, {n_meta}): {bad[0] - 1}")
+    if vis is not None:
+        vbad = [int(e["blob"]["frame_idx"]) for e in vis["entities"]
+                if not 0 <= int(e["blob"]["frame_idx"]) < n_meta]
+        if vbad:
+            raise Stop(f"{uid}: visible frame_idx outside [0, {n_meta}): {vbad[0]}")
     kf = key_frames(rows)
     if not kf:
         raise Stop(f"{uid}: no annotated entity")
@@ -284,7 +328,13 @@ def prepare_one(uid: str, anno: dict, videos_zip: Path, member: str, out: Path, 
     (kseq / "gt").mkdir(parents=True)
     (kseq / "gt" / "gt.txt").write_text(gt_text(renumber(rows, kf)))
     (kseq / "seqinfo.ini").write_text(seqinfo(uid, md["fps"], len(kf), W, H))
-    return None
+    if vis is None:
+        return None
+    vseq = kfv_out / uid
+    (vseq / "gt").mkdir(parents=True)
+    (vseq / "gt" / "gt.txt").write_text(gt_text(vis_rows))
+    (vseq / "seqinfo.ini").write_text(seqinfo(uid, md["fps"], len(kf), W, H))
+    return dropped
 
 
 def _atomic_write(path: Path, text: str) -> None:
@@ -299,25 +349,37 @@ def _nonempty(p: Path) -> bool:
 
 
 def prepare(a) -> int:
-    for p in (a.out, a.kf_out):
+    finals = [a.out, a.kf_out] + ([a.kfv_out] if a.visible_zip is not None else [])
+    for p in finals:
         if _nonempty(p):
             print(f"{p} exists and is not empty", file=sys.stderr)
             return 2
-    parts = [Path(str(a.out) + ".partial"), Path(str(a.kf_out) + ".partial")]
+    parts = [Path(str(p) + ".partial") for p in finals]
     for p in parts:
         shutil.rmtree(p, ignore_errors=True)
         p.mkdir(parents=True)
-    out_p, kf_p = parts
+    out_p, kf_p = parts[:2]
+    kfv_p = parts[2] if a.visible_zip is not None else None
     try:
         order = sample_order(eligible(a.anno_zip, a.videos_zip))
         videos = _members(a.videos_zip, _VIDEO_RE)
-        done, skips, keyf = [], [], {}
-        for uid in order[a.start:]:
+        vis_members = _members(a.visible_zip, _ANNO_RE) if kfv_p is not None else None
+        done, skips, keyf, dropped = [], [], {}, {}
+        for uid in order[a.start:a.stop]:
             if len(done) == a.n:
                 break
             anno = load_anno(a.anno_zip, uid)
-            reason = prepare_one(uid, anno, a.videos_zip, videos[uid], out_p, kf_p, a.scratch)
-            if reason is None:
+            vis = None
+            if vis_members is not None:
+                if uid not in vis_members:
+                    raise Stop(f"{uid}: no visible JSON in {a.visible_zip}")
+                with zipfile.ZipFile(a.visible_zip) as z:
+                    vis = json.loads(z.read(vis_members[uid]))
+            reason = prepare_one(uid, anno, a.videos_zip, videos[uid], out_p, kf_p, a.scratch,
+                                 vis, kfv_p)
+            if not isinstance(reason, str):
+                if vis is not None:
+                    dropped[uid] = reason
                 done.append(uid)
                 keyf[uid] = key_frames(convert_gt(anno["entities"]))
                 print(f"ok {uid}", flush=True)
@@ -326,9 +388,13 @@ def prepare(a) -> int:
                 print(f"skip {uid}\t{reason}", file=sys.stderr, flush=True)
                 if len(skips) > SKIP_LIMIT:
                     raise Stop(f"skip limit: {len(skips)} skips > {SKIP_LIMIT}")
-        if len(done) < a.n:
+        if len(done) < a.n and not a.allow_fewer:
             raise Stop(f"not enough videos: {len(done)} < {a.n}")
+        if not done:
+            raise Stop("no video passed")
         (out_p / "keyframes.json").write_text(json.dumps(keyf, sort_keys=True) + "\n")
+        if kfv_p is not None:
+            (kfv_p / "dropped.json").write_text(json.dumps(dropped, sort_keys=True) + "\n")
     except Stop as e:
         print(f"STOP: {e}", file=sys.stderr)
         for p in parts:
@@ -338,12 +404,13 @@ def prepare(a) -> int:
         for p in parts:
             shutil.rmtree(p, ignore_errors=True)
         raise
-    for part, final in zip(parts, (a.out, a.kf_out)):
+    for part, final in zip(parts, finals):
         if final.exists():
             final.rmdir()                       # empty (checked above)
         final.parent.mkdir(parents=True, exist_ok=True)
         os.replace(part, final)
-    _atomic_write(a.skips, f"# start={a.start} n={a.n}\n" + "".join(f"{u}\t{r}\n" for u, r in skips))
+    stop = "" if a.stop is None else f" stop={a.stop}"
+    _atomic_write(a.skips, f"# start={a.start} n={a.n}{stop}\n" + "".join(f"{u}\t{r}\n" for u, r in skips))
     _atomic_write(a.manifest, "".join(u + "\n" for u in done))
     print(f"prepared {len(done)} videos, {len(skips)} skips", flush=True)
     return 0
@@ -374,11 +441,28 @@ def main(argv=None) -> int:
             p.add_argument("--out", type=Path, required=True)
             p.add_argument("--kf-out", type=Path, required=True)
             p.add_argument("--manifest", type=Path, required=True)
-            p.add_argument("--skips", type=Path,
-                           default=Path("data_manifest/d24_pp22_skips.txt"))
+            p.add_argument("--skips", type=Path, default=None,
+                           help="default data_manifest/d24_pp22_skips.txt; required with --stop or --visible-zip")
             p.add_argument("--scratch", type=Path, default=Path("runs/scratch"))
+            p.add_argument("--stop", type=int, default=None,
+                           help="positions >= STOP are never used")
+            p.add_argument("--allow-fewer", action="store_true",
+                           help="with --stop: fewer than N passing videos is success")
+            p.add_argument("--visible-zip", type=Path, default=None)
+            p.add_argument("--kfv-out", type=Path, default=None)
+            prep = p
     a = ap.parse_args(argv)
     if a.cmd == "prepare":
+        if (a.visible_zip is None) != (a.kfv_out is None):
+            prep.error("--visible-zip and --kfv-out go together")
+        if a.allow_fewer and a.stop is None:
+            prep.error("--allow-fewer needs --stop")
+        if a.stop is not None and a.stop <= a.start:
+            prep.error("--stop must be > --start")
+        if a.skips is None:
+            if a.stop is not None or a.visible_zip is not None:
+                prep.error("--stop / --visible-zip (D25) need an explicit --skips (never D24's default)")
+            a.skips = Path("data_manifest/d24_pp22_skips.txt")
         return prepare(a)
     order = sample_order(eligible(a.anno_zip, a.videos_zip))
     for uid in a.uids:

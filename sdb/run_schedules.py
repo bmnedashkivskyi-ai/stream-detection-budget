@@ -353,13 +353,18 @@ def _fingerprint(a, seqs_sha: dict, light_sha: dict | None, trig_sha: str,
     return fp
 
 
-def _evaluate_key_frames(evaluate, a, rdir: Path, eval_frames: dict) -> dict:
+def evaluate_key_frames(evaluate, eval_gt: Path, rdir: Path, eval_frames: dict) -> dict:
     """D24: TrackEval on the key frames of every sequence (rows filtered and renumbered into a temporary
-    directory, never into the run dir) against --eval-gt with seqLength K."""
+    directory, never into the run dir) against the GT tree eval_gt with seqLength K. Also sdb.rescore (D25)."""
     with tempfile.TemporaryDirectory(prefix=f"kf_{rdir.name}_") as td:
         for q, kf in eval_frames.items():
             (Path(td) / f"{q}.txt").write_text(keyframe_rows((rdir / f"{q}.txt").read_text(), kf))
-        return evaluate(a.eval_gt, Path(td), {q: len(kf) for q, kf in eval_frames.items()})
+        return evaluate(eval_gt, Path(td), {q: len(kf) for q, kf in eval_frames.items()})
+
+
+def metric_cells(metrics: dict) -> dict:
+    """CSV cells of one sequence's metrics (floats as repr, IDSW as int); shared with sdb.rescore."""
+    return {m: repr(v) if isinstance(v, float) else v for m, v in metrics.items()}
 
 
 def main(argv=None) -> int:
@@ -669,14 +674,13 @@ def main(argv=None) -> int:
                 print(f"stored evaluation {sch} p{ph}", flush=True)
             else:
                 res = (evaluate(a.data, run_dir(a.runs, sch, ph), frames) if eval_frames is None
-                       else _evaluate_key_frames(evaluate, a, run_dir(a.runs, sch, ph), eval_frames))
+                       else evaluate_key_frames(evaluate, a.eval_gt, run_dir(a.runs, sch, ph), eval_frames))
                 _write_json_atomic(ef, {"mot_sha256": mots,
                                         "metrics": {q: res[q] for q in a.seqs}})
             for q in a.seqs:
                 rows_out.append({"schedule": sch, "phase": ph, "seq": q,
                                  "calls": info[(sch, ph, q)][0], "frames": frames[q],
-                                 **{m: repr(v) if isinstance(v, float) else v
-                                    for m, v in res[q].items()},
+                                 **metric_cells(res[q]),
                                  "config_sha256": sha if sch == "trigger" else ""})
             print(f"evaluated {sch} p{ph}", flush=True)
     a.out.parent.mkdir(parents=True, exist_ok=True)

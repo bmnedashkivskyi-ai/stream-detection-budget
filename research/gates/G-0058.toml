@@ -1,0 +1,30 @@
+id = "G-0058"
+title = "D25: paired bootstrap 95% CI lower bound of the mean per-video HOTA difference of D10 stride 12 at light threshold 0.3 (pinned) - D10 stride 12 at 0.5 > 0 on 40 new PersonPath22 videos (amodal boxes)"
+status = "failed"
+plan = "docs/superpowers/plans/2026-12-10-d25-personpath22-threshold-visible.md"
+design_note = "research/designs/2026-12-10-d25-personpath22-threshold-visible.md"
+
+stage = "dev: D10 light threshold best of 5 (0.3..0.7) on 20 PersonPath22 dev videos (positions 40-59), pin 0.3 -> 40 new PersonPath22 videos (positions 63-103), one run; evaluated with: .venv/bin/python -m sdb.gate_stats G-0058 results/d25_gate_d10.csv results/d25_gate_d10_05.csv --det-score 0.6 --light-score 0.3"
+metric = """
+Raw files: (1) results/d25_gate_d10.csv: light carrier, configs/d25_light03.json (sha256 9797bca75e39ea3a61ab8c8f0a77fd9bd1dd19e4de0df22f7d3ab8fdb92b2b96), schedule stride12; (2) results/d25_gate_d10_05.csv: light carrier, configs/d10_attempt01.json (light_score 0.5; sha256 5f380186bdadfeb7af857e8496161a4f5fbc84540eb275e238eb8fb4c433f0d8), schedule stride12. Both meta tracker light, scored against the amodal key-frame GT data/personpath22_d25_kf.
+Common inputs. Each CSV is written by sdb.run_schedules (amodal) or by sdb.rescore from such a CSV and its run dir (visible, files named *_vis.csv); one row per (schedule, phase, seq) with columns schedule, phase, seq, calls, frames, HOTA, DetA, AssA, MOTA, IDF1, IDSW; RT-DETR R50 expensive caches at --det-score 0.6; scoring with TrackEval MOT17 (sdb.evaluate) on each video's annotated key frames only (tracker rows kept on the frames of data/personpath22_d25/keyframes.json, sha256 d3c3cbed95f4e8667f66ab2dd9fc30cd2c5fe4f5396b5b720c802aac05ba4f02, renumbered 1..K). Read at evaluation from committed files: the 40 sequences of data_manifest/d25_pp22_gate_videos.txt (80d6d5b): uid_vid_00005, uid_vid_00008, uid_vid_00013, uid_vid_00015, uid_vid_00018, uid_vid_00020, uid_vid_00024, uid_vid_00026, uid_vid_00030, uid_vid_00032, uid_vid_00033, uid_vid_00034, uid_vid_00035, uid_vid_00042, uid_vid_00045, uid_vid_00060, uid_vid_00072, uid_vid_00073, uid_vid_00081, uid_vid_00082, uid_vid_00100, uid_vid_00101, uid_vid_00153, uid_vid_00172, uid_vid_00176, uid_vid_00183, uid_vid_00191, uid_vid_00194, uid_vid_00197, uid_vid_00198, uid_vid_00200, uid_vid_00205, uid_vid_00210, uid_vid_00212, uid_vid_00214, uid_vid_00218, uid_vid_00225, uid_vid_00227, uid_vid_00230, uid_vid_00231; data_manifest/d25_pp22_gate_gt.sha256 (sha256sum lines of data/personpath22_d25/<uid>/gt/gt.txt, data/personpath22_d25/keyframes.json, data/personpath22_d25_kf/<uid>/gt/gt.txt (amodal key-frame GT), data/personpath22_d25_kfv/<uid>/gt/gt.txt (visible key-frame GT) and data/personpath22_d25_kfv/dropped.json, nothing else, each per-uid kind exactly the 40); data_manifest/d25_pp22_gate_rtdetr.sha256 and data_manifest/d25_pp22_gate_light.sha256 (one "<sha256>  runs/dets_rtdetr/pp22_d25/<uid>.npz" resp. "runs/dets_light/pp22_d25/<uid>.npz" line per uid, exactly the 40; written by scripts/d25_gate.sh after the A/B cache comparison). Each CSV has a sidecar <file>.meta.json. The value is -1000000000.0 if any of these files is missing or malformed, or unless every input meta has det_score 0.6, dets_sha256 equal to the RT-DETR manifest lines, eval_frames_sha256 equal to the keyframes.json line, eval_gt_sha256 equal to the _kf (amodal) lines of the GT manifest, the tracker named below, and, for a light-carrier (D10) file, light_dets_sha256 equal to the light manifest lines and carrier_config_sha256 equal to the sha256 of the named config; and both metas name the same non-empty git_commit.
+If either file does not have exactly the 40 sequences with exactly 12 stride12 rows (phases 0..11) each, the value is -1000000000.0. Per sequence: C = mean HOTA over the 12 stride12 rows of file (1); B = mean HOTA over the 12 stride12 rows of file (2).
+Order sequences by seq name ascending; d = array of (C - B) per sequence in that order (length 40). idx = numpy.random.default_rng(20261210).integers(0, 40, size=(10000, 40)); m = d[idx].mean(axis=1); Value = numpy.percentile(m, 2.5) (numpy default linear interpolation), in HOTA points.
+"""
+comparison = ">"
+threshold = 0.0
+threshold_derivation = """
+Owner Ruling 2026-12-10 "Goal 19 design …": gate (3), the pinned threshold must beat D10's 0.5 (CI lower above 0). Light threshold: Ledger 2026-12-17 · Ruling · D25 pin: D10 light threshold 0.3 (ff4fdbc), by the pin rule of the approved Design Note.
+"""
+on_pass = "with G-0056 and G-0057: results-critique, claim audit, report D25 (Goal 19) within its scope; a partial pass is reported as such"
+on_fail = "the pinned threshold is not shown better than 0.5 on new videos; document as negative result"
+
+[result]
+value = -0.03046571591371338
+recomputed_from = "results/d25_gate_d10.csv"
+recompute_cmd = ".venv/bin/python -m sdb.gate_stats G-0058 results/d25_gate_d10.csv results/d25_gate_d10_05.csv --det-score 0.6 --light-score 0.3"
+verdict = "failed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0058_blind.py"
+blind_value = -0.03046571591371338
+date = 2026-12-18

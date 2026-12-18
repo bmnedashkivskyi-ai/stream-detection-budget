@@ -1,0 +1,124 @@
+diff --git a/CITATION.cff b/CITATION.cff
+index 3a5f7c3..4a7abad 100644
+--- a/CITATION.cff
++++ b/CITATION.cff
+@@ -1,11 +1,11 @@
+ cff-version: 1.2.0
+ message: "If you use this work, please cite it as below."
+-title: "Detector Calls and Box Carriers in Video Multi-Object Tracking: Eighteen Research Questions with Pre-committed Gates, Mostly Negative"
++title: "Detector Calls and Box Carriers in Video Multi-Object Tracking: Nineteen Research Questions with Pre-committed Gates, Mostly Negative"
+ authors:
+   - family-names: Nedashkivskyi
+     given-names: Bogdan
+-version: "1.2"
+-date-released: 2026-12-10
++version: "1.3"
++date-released: 2026-12-18
+ doi: 10.5281/zenodo.24841574
+ identifiers:
+   - type: doi
+diff --git a/README.md b/README.md
+index 6d1cc93..635ab91 100644
+--- a/README.md
++++ b/README.md
+@@ -5,14 +5,14 @@
+ [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
+ 
+ How often does a video stream need the expensive detector when a cheap
+-tracker carries objects between detections? This repository holds eighteen
+-research questions on it, ten tested on held-out data and one timed end
++tracker carries objects between detections? This repository holds nineteen
++research questions on it, eleven tested on held-out data and one timed end
+ to end under gates committed in advance on public multi-object tracking
+ benchmarks, their code, every acceptance gate, the decision ledger and the
+ per-sequence results.
+ 
+ Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
+-in Video Multi-Object Tracking: Eighteen Research Questions with
++in Video Multi-Object Tracking: Nineteen Research Questions with
+ Pre-committed Gates, Mostly Negative").
+ 
+ ## Findings
+@@ -109,6 +109,19 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
+   from stride 8 to stride 12 (G-0055, CI lower bound 0.634 against 0). The
+   Goal 17 result did not replicate here; why (scene domain, the light
+   detector's threshold, key-frame scoring, amodal boxes) is not known.
++- **The light detector's threshold and the box type (Goal 19).** The light
++  detector's threshold was chosen on 20 further PersonPath22 videos used
++  only for development (0.3, the best of 5 in 0.3–0.7), and the same runs
++  were scored against both amodal and visible boxes, on 40 further unused
++  videos, one run. D10 at stride 12 against LK at stride 8 again failed
++  non-inferiority (G-0056, amodal, CI lower bound −1.500 against −1; G-0057,
++  visible, −1.677), worse than LK at stride 8 (the CIs exclude 0) but not
++  shown to be worse by more than one point; the visible scores rescore the
++  same tracker output and are not independent evidence. The pinned
++  threshold was not shown better than 0.5 (G-0058, CI lower bound −0.030
++  against 0; any difference at most about 0.1 HOTA on these videos).
++  Within the tested range, neither setting removed the Goal 18 gap; other
++  D10 settings, thresholds below 0.3 and per-frame scoring were not tested.
+ 
+ Summaries, each claim-audited:
+ [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
+@@ -119,7 +132,8 @@ Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](resea
+ Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md);
+ Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](research/designs/2026-12-07-d22-call-timing-oracle.outcome.md);
+ Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md);
+-Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md).
++Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
++Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md).
+ 
+ ## How the results were obtained
+ 
+diff --git a/README.uk.md b/README.uk.md
+index 8f69840..c7e0e73 100644
+--- a/README.uk.md
++++ b/README.uk.md
+@@ -5,14 +5,14 @@
+ [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
+ 
+ Як часто відеопотоку потрібен дорогий детектор, якщо між детекціями об'єкти
+-переносить дешевий трекер? Цей репозиторій містить вісімнадцять дослідницьких
+-питань на цю тему, десять із яких перевірено на відкладених даних, а одне —
++переносить дешевий трекер? Цей репозиторій містить дев'ятнадцять дослідницьких
++питань на цю тему, одинадцять із яких перевірено на відкладених даних, а одне —
+ наскрізним вимірюванням часу, за гейтами, зафіксованими заздалегідь, на публічних бенчмарках трекінгу багатьох
+ об'єктів; а також їхній код, усі гейти прийняття, журнал рішень і
+ результати по кожній послідовності.
+ 
+ Звіт: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
+-in Video Multi-Object Tracking: Eighteen Research Questions with
++in Video Multi-Object Tracking: Nineteen Research Questions with
+ Pre-committed Gates, Mostly Negative"; англійською, з анотацією
+ українською).
+ 
+@@ -117,6 +117,20 @@ HOTA (TrackEval) як основна метрика і названі набор
+   12 (G-0055, нижня межа CI 0,634 проти 0). Результат Goal 17 тут не
+   повторився; чому (домен сцен, поріг легкого детектора, оцінка на ключових
+   кадрах, amodal-рамки) — невідомо.
++- **Поріг легкого детектора і тип рамок (Goal 19).** Поріг легкого
++  детектора обрано на ще 20 відео PersonPath22, що використовувалися лише
++  для розробки (0,3, найкращий з 5 у діапазоні 0,3–0,7), а ті самі прогони
++  оцінено проти amodal- і проти visible-рамок, на ще 40 невикористаних
++  відео, один прогін. D10 з кроком 12 проти LK з кроком 8 знову не пройшов
++  поріг не-гіршості (G-0056, amodal, нижня межа CI −1,500 проти −1;
++  G-0057, visible, −1,677), тобто був гіршим за LK з кроком 8 (CI не
++  містять 0), але гіршість більш ніж на один пункт не показана;
++  visible-оцінки — це переоцінка тих самих треків, а не незалежне
++  свідчення. Закріплений поріг не показав переваги над 0,5 (G-0058, нижня
++  межа CI −0,030 проти 0; різниця на цих відео щонайбільше близько 0,1
++  HOTA). У перевіреному діапазоні жодне з цих налаштувань не прибрало
++  розриву Goal 18; інші налаштування D10, пороги нижче 0,3 і оцінку на
++  кожному кадрі не перевіряли.
+ 
+ Підсумки, кожен пройшов аудит тверджень (англійською):
+ [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
+@@ -127,7 +141,8 @@ Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](resea
+ Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md);
+ Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](research/designs/2026-12-07-d22-call-timing-oracle.outcome.md);
+ Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md);
+-Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md).
++Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
++Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md).
+ 
+ ## Як отримано результати
+ 

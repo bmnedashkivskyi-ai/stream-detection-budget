@@ -1,0 +1,7 @@
+# .venv/bin/python -m sdb.gate_stats pin-d25 results/d25_dev_d10_t03.csv results/d25_dev_d10_t04.csv results/d25_dev_d10_t05.csv results/d25_dev_d10_t06.csv results/d25_dev_d10_t07.csv  (HEAD 63251b6)
+light_score=0.3 mean_hota=26.612017178193508
+light_score=0.4 mean_hota=26.5833334963852
+light_score=0.5 mean_hota=26.50101329555745
+light_score=0.6 mean_hota=26.470608361135437
+light_score=0.7 mean_hota=26.49877269124429
+pin=0.3

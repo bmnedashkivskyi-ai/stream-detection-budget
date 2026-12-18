@@ -5,21 +5,21 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
 
 Як часто відеопотоку потрібен дорогий детектор, якщо між детекціями об'єкти
-переносить дешевий трекер? Цей репозиторій містить вісімнадцять дослідницьких
-питань на цю тему, десять із яких перевірено на відкладених даних, а одне —
+переносить дешевий трекер? Цей репозиторій містить дев'ятнадцять дослідницьких
+питань на цю тему, одинадцять із яких перевірено на відкладених даних, а одне —
 наскрізним вимірюванням часу, за гейтами, зафіксованими заздалегідь, на публічних бенчмарках трекінгу багатьох
 об'єктів; а також їхній код, усі гейти прийняття, журнал рішень і
 результати по кожній послідовності.
 
 Звіт: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
-in Video Multi-Object Tracking: Eighteen Research Questions with
+in Video Multi-Object Tracking: Nineteen Research Questions with
 Pre-committed Gates, Mostly Negative"; англійською, з анотацією
 українською).
 
 ## Висновки
 
 Усі висновки стосуються лише перевіреної конфігурації: torchvision Faster
-R-CNN R50-FPN v2 (клас person з COCO) як дорогий детектор (лише в Goals 17 і 18 —
+R-CNN R50-FPN v2 (клас person з COCO) як дорогий детектор (лише в Goals 17–19 —
 RT-DETR R50), пірамідальний
 переносник Лукаса–Канаде (LK), MobileNetV3-Large-FPN як легкий детектор,
 HOTA (TrackEval) як основна метрика і названі набори даних.
@@ -117,6 +117,20 @@ HOTA (TrackEval) як основна метрика і названі набор
   12 (G-0055, нижня межа CI 0,634 проти 0). Результат Goal 17 тут не
   повторився; чому (домен сцен, поріг легкого детектора, оцінка на ключових
   кадрах, amodal-рамки) — невідомо.
+- **Поріг легкого детектора і тип рамок (Goal 19).** Поріг легкого
+  детектора обрано на ще 20 відео PersonPath22, що використовувалися лише
+  для розробки (0,3, найкращий з 5 у діапазоні 0,3–0,7), а ті самі прогони
+  оцінено проти amodal- і проти visible-рамок, на ще 40 невикористаних
+  відео, один прогін. D10 з кроком 12 проти LK з кроком 8 знову не пройшов
+  поріг не-гіршості (G-0056, amodal, нижня межа CI −1,500 проти −1;
+  G-0057, visible, −1,677), тобто був гіршим за LK з кроком 8 (CI не
+  містять 0), але гіршість більш ніж на один пункт не показана;
+  visible-оцінки — це переоцінка тих самих треків, а не незалежне
+  свідчення. Закріплений поріг не показав переваги над 0,5 (G-0058, нижня
+  межа CI −0,030 проти 0; різниця на цих відео щонайбільше близько 0,1
+  HOTA). У перевіреному діапазоні жодне з цих налаштувань не прибрало
+  розриву Goal 18; інші налаштування D10, пороги нижче 0,3 і оцінку на
+  кожному кадрі не перевіряли.
 
 Підсумки, кожен пройшов аудит тверджень (англійською):
 [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
@@ -127,7 +141,8 @@ Goal 14: [`research/designs/2026-12-02-d20-replication-train2.outcome.md`](resea
 Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research/designs/2026-12-03-d21-end-to-end-time.outcome.md);
 Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](research/designs/2026-12-07-d22-call-timing-oracle.outcome.md);
 Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md);
-Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md).
+Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
+Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md).
 
 ## Як отримано результати
 
@@ -186,8 +201,8 @@ Gate-committed у цій копії.
    (https://github.com/DanceTrack/DanceTrack; train1, train2 і val), SportsMOT
    (https://github.com/MCG-NJU/SportsMOT), MOT17
    (https://motchallenge.net/data/MOT17/), PersonPath22
-   (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip і
-   raw_data/videos.zip).
+   (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip,
+   raw_data/videos.zip і, для Goal 19, annotation/anno_visible.zip).
 3. Побудуйте кеші детекцій скриптами кешів із `scripts/`
    (наприклад, `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) і
    перевірте їх за `data_manifest/README.md`.

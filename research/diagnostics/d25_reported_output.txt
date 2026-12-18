@@ -1,0 +1,46 @@
+== gate set, 40 videos, amodal boxes; means (HOTA, DetA, AssA, MOTA, IDF1, IDSW, calls per video-phase):
+  LK s8: HOTA=27.52, DetA=25.71, AssA=32.95, MOTA=27.48, IDF1=30.61, IDSW=49.86, calls=85.67
+  LK s12: HOTA=26.80, DetA=24.93, AssA=32.38, MOTA=26.28, IDF1=30.06, IDSW=47.74, calls=57.44
+  D10 s12 (0.3): HOTA=26.42, DetA=24.60, AssA=31.86, MOTA=26.39, IDF1=30.09, IDSW=46.44, calls=57.44
+  D10 s12 (0.5): HOTA=26.38, DetA=24.54, AssA=31.90, MOTA=26.35, IDF1=30.04, IDSW=46.59, calls=57.44
+[amodal] D10 s12 (0.3) - LK s8 HOTA: mean -1.106 CI [-1.500, -0.707]; negative on 36 of 40
+[amodal] D10 s12 (0.3) - LK s8 DetA: mean -1.108 CI [-1.378, -0.851]; negative on 38 of 40
+[amodal] D10 s12 (0.3) - LK s8 AssA: mean -1.084 CI [-1.798, -0.381]; negative on 27 of 40
+[amodal] D10 s12 (0.3) - LK s8 MOTA: mean -1.085 CI [-1.393, -0.770]; negative on 33 of 40
+[amodal] D10 s12 (0.3) - LK s8 IDF1: mean -0.514 CI [-0.857, -0.172]; negative on 29 of 40
+[amodal] D10 s12 (0.3) - LK s8 IDSW: mean -3.415 CI [-5.664, -1.484]; negative on 31 of 40
+[amodal] D10 s12 (0.3) - LK s12 (equal calls) HOTA: mean -0.386 CI [-0.806, 0.085]; negative on 28 of 40
+[amodal] D10 s12 (0.3) - LK s12 (equal calls) DetA: mean -0.333 CI [-0.633, -0.015]; negative on 31 of 40
+[amodal] D10 s12 (0.3) - LK s12 (equal calls) AssA: mean -0.520 CI [-1.291, 0.278]; negative on 24 of 40
+[amodal] D10 s12 (0.3) - LK s12 (equal calls) IDSW: mean -1.298 CI [-3.744, 0.677]; negative on 17 of 40
+[amodal] D10 s12 (0.3) - D10 s12 (0.5) HOTA: mean 0.039 CI [-0.030, 0.106]; negative on 16 of 40
+[amodal] D10 s12 (0.5) - LK s8 HOTA: mean -1.145 CI [-1.557, -0.723]; negative on 35 of 40
+[amodal] LK s8 - LK s12 HOTA: mean 0.720 CI [0.510, 0.953]; negative on 6 of 40
+== gate set, 40 videos, visible boxes; means (HOTA, DetA, AssA, MOTA, IDF1, IDSW, calls per video-phase):
+  LK s8: HOTA=32.92, DetA=32.69, AssA=36.16, MOTA=35.12, IDF1=36.06, IDSW=51.46, calls=85.67
+  LK s12: HOTA=31.84, DetA=31.40, AssA=35.38, MOTA=33.27, IDF1=35.34, IDSW=48.81, calls=57.44
+  D10 s12 (0.3): HOTA=31.73, DetA=31.22, AssA=35.39, MOTA=33.66, IDF1=35.46, IDSW=47.03, calls=57.44
+  D10 s12 (0.5): HOTA=31.68, DetA=31.15, AssA=35.41, MOTA=33.62, IDF1=35.40, IDSW=47.30, calls=57.44
+[visible] D10 s12 (0.3) - LK s8 HOTA: mean -1.189 CI [-1.677, -0.692]; negative on 33 of 40
+[visible] D10 s12 (0.3) - LK s8 DetA: mean -1.462 CI [-1.808, -1.118]; negative on 37 of 40
+[visible] D10 s12 (0.3) - LK s8 AssA: mean -0.770 CI [-1.556, 0.019]; negative on 25 of 40
+[visible] D10 s12 (0.3) - LK s8 MOTA: mean -1.462 CI [-1.990, -0.982]; negative on 31 of 40
+[visible] D10 s12 (0.3) - LK s8 IDF1: mean -0.600 CI [-1.043, -0.168]; negative on 26 of 40
+[visible] D10 s12 (0.3) - LK s8 IDSW: mean -4.433 CI [-6.513, -2.677]; negative on 35 of 40
+[visible] D10 s12 (0.3) - LK s12 (equal calls) HOTA: mean -0.111 CI [-0.651, 0.479]; negative on 25 of 40
+[visible] D10 s12 (0.3) - LK s12 (equal calls) DetA: mean -0.175 CI [-0.597, 0.270]; negative on 26 of 40
+[visible] D10 s12 (0.3) - LK s12 (equal calls) AssA: mean 0.011 CI [-0.836, 0.887]; negative on 23 of 40
+[visible] D10 s12 (0.3) - LK s12 (equal calls) IDSW: mean -1.779 CI [-3.954, -0.019]; negative on 20 of 40
+[visible] D10 s12 (0.3) - D10 s12 (0.5) HOTA: mean 0.050 CI [-0.020, 0.118]; negative on 17 of 40
+[visible] D10 s12 (0.5) - LK s8 HOTA: mean -1.238 CI [-1.737, -0.714]; negative on 33 of 40
+[visible] LK s8 - LK s12 HOTA: mean 1.078 CI [0.828, 1.336]; negative on 5 of 40
+== dev set, 20 videos, amodal boxes
+  D10 s12 (0.3) mean HOTA 26.612
+  D10 s12 (0.4) mean HOTA 26.583
+  D10 s12 (0.5) mean HOTA 26.501
+  D10 s12 (0.6) mean HOTA 26.471
+  D10 s12 (0.7) mean HOTA 26.499
+  LK s8 mean HOTA 27.808
+[dev] D10 s12 (0.3) - LK s8 HOTA: mean -1.196 CI [-1.661, -0.757]; negative on 17 of 20
+[dev] D10 s12 (0.3) - D10 s12 (0.5) HOTA: mean 0.111 CI [-0.005, 0.228]; negative on 5 of 20
+gate D10 (0.3) light-detector frames 298023 of 325596 video-phase frames (91.5%)

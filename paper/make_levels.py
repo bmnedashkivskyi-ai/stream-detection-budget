@@ -4,9 +4,10 @@ IDSW, expensive calls per frame, and detector ms per frame (calls x E + light_fr
 with E, L the per-sequence mean ms_per_frame of the expensive and light cache (frame 1 excluded);
 light_frames from the timing file when present, else frames - calls for light-detector carriers,
 0 otherwise. Reads committed results/*.csv and the local caches (sha256 in data_manifest/README.md).
-Rows whose split names RT-DETR (Goals 17 and 18) use the RT-DETR expensive cache (EXPENSIVE below) and leave
+Rows whose split names RT-DETR (Goals 17-19) use the RT-DETR expensive cache (EXPENSIVE below) and leave
 the detector-ms column empty: RT-DETR's stored ms_per_frame includes CPU pre- and post-processing, so it
-is not comparable with the torchvision caches, and no claim uses it.
+is not comparable with the torchvision caches, and no claim uses it. Goal 19's *_vis files are sdb.rescore outputs
+(the same tracker runs scored against the visible key-frame boxes); their meta keeps the source run's argv.
 Usage: .venv/bin/python paper/make_levels.py > paper/table_levels.csv"""
 import csv
 import json
@@ -37,6 +38,14 @@ ARMS = [  # split, label, file, schedule, light detector used
     ("PersonPath22 (RT-DETR)", "LK stride 12", "d24_pp22_lk", "stride12", False),
     ("PersonPath22 (RT-DETR)", "LK stride 16", "d24_pp22_lk", "stride16", False),
     ("PersonPath22 (RT-DETR)", "D10 stride 12", "d24_pp22_d10", "stride12", True),
+    ("PersonPath22, Goal 19 (RT-DETR)", "LK stride 8", "d25_gate_lk", "stride8", False),
+    ("PersonPath22, Goal 19 (RT-DETR)", "LK stride 12", "d25_gate_lk", "stride12", False),
+    ("PersonPath22, Goal 19 (RT-DETR)", "D10 stride 12, light 0.3", "d25_gate_d10", "stride12", True),
+    ("PersonPath22, Goal 19 (RT-DETR)", "D10 stride 12, light 0.5", "d25_gate_d10_05", "stride12", True),
+    ("PersonPath22, Goal 19, visible (RT-DETR)", "LK stride 8", "d25_gate_lk_vis", "stride8", False),
+    ("PersonPath22, Goal 19, visible (RT-DETR)", "LK stride 12", "d25_gate_lk_vis", "stride12", False),
+    ("PersonPath22, Goal 19, visible (RT-DETR)", "D10 stride 12, light 0.3", "d25_gate_d10_vis", "stride12", True),
+    ("PersonPath22, Goal 19, visible (RT-DETR)", "D10 stride 12, light 0.5", "d25_gate_d10_05_vis", "stride12", True),
     ("SportsMOT val", "LK stride 8", "d10_val_lk", "stride8", False),
     ("SportsMOT val", "LK stride 12", "d14_val_lk12", "stride12", False),
     ("SportsMOT val", "masked LK stride 12", "d14_val_lkb", "stride12", False),
@@ -49,9 +58,12 @@ CACHE = {"data/dancetrack/val": ("runs/dets/val", "runs/dets_light/val"),
          "data/dancetrack/train2": ("runs/dets/train2", "runs/dets_light/train2"),
          "data/sportsmot/val": ("runs/dets/sportsmot_val", "runs/dets_light/sportsmot_val"),
          "data/mot17/train": ("runs/dets/mot17_train", "runs/dets_light/mot17_train"),
-         "data/personpath22": (None, "runs/dets_light/pp22")}
+         "data/personpath22": (None, "runs/dets_light/pp22"),
+         "data/personpath22_d25": (None, "runs/dets_light/pp22_d25")}
 EXPENSIVE = {"DanceTrack train2 (RT-DETR)": "runs/dets_rtdetr/train2",
-             "PersonPath22 (RT-DETR)": "runs/dets_rtdetr/pp22"}  # split -> expensive cache; ms left empty
+             "PersonPath22 (RT-DETR)": "runs/dets_rtdetr/pp22",
+             "PersonPath22, Goal 19 (RT-DETR)": "runs/dets_rtdetr/pp22_d25",
+             "PersonPath22, Goal 19, visible (RT-DETR)": "runs/dets_rtdetr/pp22_d25"}  # split -> expensive cache; ms left empty
 KEYS = ("HOTA", "DetA", "AssA", "MOTA", "IDF1", "IDSW")
 
 

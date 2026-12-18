@@ -1,7 +1,9 @@
 """Tests for sdb.personpath (D24 PersonPath22 preparation) on synthetic zips only."""
+import hashlib
 import json
 import random
 import zipfile
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -456,3 +458,279 @@ def test_bbcheck_xyxy_reading():
             _entity(2, 1, ["person"], bb=(20, 20, 3, 4))]     # w < x and h < y
     r = pp.bbcheck_anno(_anno("u", 3, entities=ents))
     assert r["frac_x2_lt_x1_and_y2_lt_y1"] == pytest.approx(0.5)
+
+
+# ---------------------------------------------------------------- D25: visible GT, --stop
+
+def _golden_vids():
+    return {"uid_vid_00001": (_anno("uid_vid_00001", 4), 4),
+            "uid_vid_00002": (_anno("uid_vid_00002", 5), 4),      # count mismatch -> skip
+            "uid_vid_00003": (_anno("uid_vid_00003", 3, fps=23.976), 3),
+            "uid_vid_00004": (_anno("uid_vid_00004", 3, entities=[
+                _entity(0, 1, ["person"]), _entity(0, 1, ["person"])]), 3)}   # repeated id
+
+
+def _tree_hashes(root):
+    """{relative path: sha256} of every file prepare writes (out, kf, manifest, skips)."""
+    out = {}
+    for name in ("out", "kf", "kfv", "videos.txt", "skips.txt"):
+        p = root / name
+        files = [p] if p.is_file() else sorted(q for q in p.rglob("*") if q.is_file())
+        for q in files:
+            out[str(q.relative_to(root))] = hashlib.sha256(q.read_bytes()).hexdigest()
+    return out
+
+GOLDEN_NO_VISIBLE = {   # D24 code (7354aca) on _golden_vids(), prepare --n 2
+    "kf/uid_vid_00001/gt/gt.txt": "6273ed3118803f5a7fd17f57824e981eb588a2fcf21a3924e1293bf6f1da9fc3",
+    "kf/uid_vid_00001/seqinfo.ini": "62d2fa8511df837f8bc5b3305692061acb0e658ab56ee4352758b339f0295f31",
+    "kf/uid_vid_00003/gt/gt.txt": "6273ed3118803f5a7fd17f57824e981eb588a2fcf21a3924e1293bf6f1da9fc3",
+    "kf/uid_vid_00003/seqinfo.ini": "513c66a422bdc400a26a73658401f1dd435fbcc35da4f85077d266cd24bcc6be",
+    "out/keyframes.json": "268957bfb2deafcc4934e119e0a5d8e05d46c4f11eb7a257a04cfc53a8d52a29",
+    "out/uid_vid_00001/gt/gt.txt": "5973ff0d0eb6a417c601154c516d2d4831b33e9b2e1d33ccb9fff1114751f65f",
+    "out/uid_vid_00001/img1/00000001.jpg": "bba56c3ed981989f485c4bd6fa57d171dbf5df6d265181602cbccca90bb64b5e",
+    "out/uid_vid_00001/img1/00000002.jpg": "f4e9e11c920ad3d3589c4cf334828e58bf6071885fdb939999a5a29c4caa05df",
+    "out/uid_vid_00001/img1/00000003.jpg": "cda090a21d014d56212d217d71d5a1badd78914bc3f0fcbdf3a95040d8d71b50",
+    "out/uid_vid_00001/img1/00000004.jpg": "d0fd891ea69ddea6b9b57acbb247760ceb68c24dc9b66a82d8a9d8f5acd1ff7a",
+    "out/uid_vid_00001/seqinfo.ini": "5a0b74e4e1d82e2a2c5489816330a43800872f44dfcf27d46b1f824b9c6556a4",
+    "out/uid_vid_00003/gt/gt.txt": "5973ff0d0eb6a417c601154c516d2d4831b33e9b2e1d33ccb9fff1114751f65f",
+    "out/uid_vid_00003/img1/00000001.jpg": "5e40e97c7ac18298f2f48570a48676ec74947e9f22a9cd1fc3e156ca4bcc731d",
+    "out/uid_vid_00003/img1/00000002.jpg": "de9f4e8b22a03012835f711080c9fa86a84b0ca9b3ae58e1031cec6c239177ab",
+    "out/uid_vid_00003/img1/00000003.jpg": "cb0c7ab87ede2a76374d684f51673117bb904f273376091b45cc7bc8f1e8032b",
+    "out/uid_vid_00003/seqinfo.ini": "7fd26a9a50adaa11191112de0d3e15e158a9753502e0136960c0f0d2d9e9b7b5",
+    "skips.txt": "5baced680b53c5ab7dec695934670e2e3265e14071c1fce807dfc9fa93543cec",
+    "videos.txt": "0c4aac583682bb2b5049733360710ffe130fcbe5b9261a846d4eb9a9bfcdd661"
+}
+
+
+def _vis_zip(root, annos):
+    """anno_visible.zip as PersonPath22 ships it: {uid: anno dict}."""
+    p = root / "anno_visible.zip"
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("anno_visible_2022.json", "{}")
+        z.writestr("anno_visible_2022/", "")
+        for uid, anno in annos.items():
+            z.writestr(f"anno_visible_2022/{uid}.mp4.json", json.dumps(anno))
+    return p
+
+
+def _vis_args(tmp_path, vis):
+    return ["--visible-zip", str(vis), "--kfv-out", str(tmp_path / "kfv")]
+
+
+def _assert_no_output_kfv(tmp_path):
+    _assert_no_output(tmp_path)
+    for name in ("kfv", "kfv.partial"):
+        assert not (tmp_path / name).exists(), name
+
+
+def test_visible_rows_on_amodal_key_frames(tmp_path):
+    uid = "uid_vid_00001"
+    amodal = [_entity(0, 0, ["person"]), _entity(4, 0, ["person"]), _entity(4, 1, ["crowd"])]
+    visible = [_entity(0, 0, ["person"], bb=(1.0, 1.0, 2.0, 2.0)),
+               _entity(4, 1, ["crowd"]), _entity(6, 0, ["person"])]
+    kf = pp.key_frames(pp.convert_gt(amodal))
+    assert kf == [1, 5]
+    rows, dropped = pp.visible_kf_rows(visible, kf)
+    assert rows == [(1, 1, 1.0, 1.0, 2.0, 2.0, 1, 1, 1), (2, 2, 2.0, 3.0, 5.0, 6.0, 1, 8, 1)]
+    assert dropped == 1
+    az, vz = _zips(tmp_path, {uid: (_anno(uid, 8, entities=amodal), 8)})
+    vis = _vis_zip(tmp_path, {uid: _anno(uid, 8, entities=visible)})
+    assert pp.main(_prep_args(tmp_path, az, vz, 1, _vis_args(tmp_path, vis))) == 0
+    kfv = tmp_path / "kfv"
+    assert (kfv / uid / "gt" / "gt.txt").read_text() == (
+        "1,1,1.000,1.000,2.000,2.000,1,1,1\n2,2,2.000,3.000,5.000,6.000,1,8,1\n")
+    assert (kfv / uid / "seqinfo.ini").read_text() == (tmp_path / "kf" / uid / "seqinfo.ini").read_text()
+    assert "seqLength=2\n" in (kfv / uid / "seqinfo.ini").read_text()
+    assert (kfv / "dropped.json").read_text() == '{"uid_vid_00001": 1}\n'
+    assert sorted(p.name for p in kfv.iterdir()) == ["dropped.json", uid]
+    assert not (tmp_path / "kfv.partial").exists()
+
+
+def test_visible_repeated_id_skips_video(tmp_path, capsys):
+    uids = [f"uid_vid_{i:05d}" for i in range(3)]
+    order = pp.sample_order(uids)
+    bad = order[0]
+    az, vz = _zips(tmp_path, {u: (_anno(u, 3), 3) for u in uids})
+    vis = {u: _anno(u, 3) for u in uids}
+    vis[bad] = _anno(bad, 3, entities=[_entity(1, 2, ["person"]), _entity(1, 2, ["person"])])
+    vz_vis = _vis_zip(tmp_path, vis)
+    assert pp.main(_prep_args(tmp_path, az, vz, 2, _vis_args(tmp_path, vz_vis))) == 0
+    assert (tmp_path / "videos.txt").read_text() == order[1] + "\n" + order[2] + "\n"
+    skips = (tmp_path / "skips.txt").read_text()
+    assert f"{bad}\tvisible repeated id (repeated id 2 in frame_idx 1)" in skips
+    for tree in ("out", "kf", "kfv"):
+        assert not (tmp_path / tree / bad).exists(), tree
+    assert sorted(json.loads((tmp_path / "kfv" / "dropped.json").read_text())) == sorted(order[1:])
+
+
+@pytest.mark.parametrize("amodal_repeated", [False, True])
+def test_visible_unknown_label_stops_run(tmp_path, capsys, amodal_repeated):
+    uids = [f"uid_vid_{i:05d}" for i in range(3)]
+    order = pp.sample_order(uids)
+    vids = {u: (_anno(u, 3), 3) for u in uids}
+    if amodal_repeated:        # labels of both files are checked before any repeated-id skip
+        vids[order[1]] = (_anno(order[1], 3, entities=[_entity(0, 0, ["person"]),
+                                                       _entity(0, 0, ["person"])]), 3)
+    az, vz = _zips(tmp_path, vids)
+    vis = {u: _anno(u, 3) for u in uids}
+    vis[order[1]] = _anno(order[1], 3, entities=[_entity(0, 0, ["person", "horse"])])
+    vz_vis = _vis_zip(tmp_path, vis)
+    assert pp.main(_prep_args(tmp_path, az, vz, 3, _vis_args(tmp_path, vz_vis))) == 1
+    assert "unknown label" in capsys.readouterr().err
+    _assert_no_output_kfv(tmp_path)
+
+
+def test_visible_missing_json_stops_run(tmp_path, capsys):
+    uids = [f"uid_vid_{i:05d}" for i in range(2)]
+    order = pp.sample_order(uids)
+    az, vz = _zips(tmp_path, {u: (_anno(u, 3), 3) for u in uids})
+    vz_vis = _vis_zip(tmp_path, {order[0]: _anno(order[0], 3)})
+    assert pp.main(_prep_args(tmp_path, az, vz, 2, _vis_args(tmp_path, vz_vis))) == 1
+    assert "no visible JSON" in capsys.readouterr().err
+    _assert_no_output_kfv(tmp_path)
+
+
+def test_visible_data_path_mismatch_stops_run(tmp_path, capsys):
+    uid = "uid_vid_00001"
+    az, vz = _zips(tmp_path, {uid: (_anno(uid, 3), 3)})
+    v = _anno(uid, 3)
+    v["metadata"]["data_path"] = "uid_vid_00002.mp4"
+    assert pp.main(_prep_args(tmp_path, az, vz, 1,
+                              _vis_args(tmp_path, _vis_zip(tmp_path, {uid: v})))) == 1
+    assert "visible metadata.data_path" in capsys.readouterr().err
+    _assert_no_output_kfv(tmp_path)
+
+
+def test_visible_frame_idx_out_of_range_stops_run(tmp_path, capsys):
+    uid = "uid_vid_00001"
+    az, vz = _zips(tmp_path, {uid: (_anno(uid, 3), 3)})
+    v = _anno(uid, 3, entities=[_entity(3, 0, ["person"])])
+    assert pp.main(_prep_args(tmp_path, az, vz, 1,
+                              _vis_args(tmp_path, _vis_zip(tmp_path, {uid: v})))) == 1
+    assert "visible frame_idx outside" in capsys.readouterr().err
+    _assert_no_output_kfv(tmp_path)
+
+
+def test_prepare_refuses_existing_kfv_out(tmp_path):
+    uid = "uid_vid_00001"
+    az, vz = _zips(tmp_path, {uid: (_anno(uid, 3), 3)})
+    vis = _vis_zip(tmp_path, {uid: _anno(uid, 3)})
+    (tmp_path / "kfv").mkdir()
+    (tmp_path / "kfv" / "x").write_text("x")
+    assert pp.main(_prep_args(tmp_path, az, vz, 1, _vis_args(tmp_path, vis))) == 2
+    assert not (tmp_path / "videos.txt").exists() and not (tmp_path / "out").exists()
+
+
+def test_without_visible_outputs_unchanged(tmp_path):
+    az, vz = _zips(tmp_path, _golden_vids())
+    assert pp.main(_prep_args(tmp_path, az, vz, 2)) == 0
+    assert _tree_hashes(tmp_path) == GOLDEN_NO_VISIBLE
+
+
+def test_visible_leaves_amodal_outputs_unchanged(tmp_path):
+    vids = _golden_vids()
+    az, vz = _zips(tmp_path, vids)
+    vis = _vis_zip(tmp_path, {u: a for u, (a, _) in vids.items()})
+    assert pp.main(_prep_args(tmp_path, az, vz, 2, _vis_args(tmp_path, vis))) == 0
+    got = {k: v for k, v in _tree_hashes(tmp_path).items() if not k.startswith("kfv/")}
+    assert got == GOLDEN_NO_VISIBLE
+    for u in ("uid_vid_00001", "uid_vid_00003"):     # visible == amodal here
+        assert (tmp_path / "kfv" / u / "gt" / "gt.txt").read_bytes() == \
+            (tmp_path / "kf" / u / "gt" / "gt.txt").read_bytes()
+    assert json.loads((tmp_path / "kfv" / "dropped.json").read_text()) == \
+        {"uid_vid_00001": 0, "uid_vid_00003": 0}
+
+
+def _stop_case(tmp_path):
+    """3 videos; sample-order position 1 has a repeated id."""
+    uids = [f"uid_vid_{i:05d}" for i in range(3)]
+    order = pp.sample_order(uids)
+    vids = {u: (_anno(u, 3), 3) for u in uids}
+    vids[order[1]] = (_anno(order[1], 3, entities=[_entity(0, 0, ["person"]),
+                                                   _entity(0, 0, ["person"])]), 3)
+    return order, _zips(tmp_path, vids)
+
+
+def test_stop_position_limits_skips(tmp_path, capsys):
+    order, (az, vz) = _stop_case(tmp_path)
+    run = tmp_path / "run"
+    run.mkdir()
+    assert pp.main(_prep_args(run, az, vz, 2, ["--stop", "2"])) == 1
+    assert "not enough videos: 1 < 2" in capsys.readouterr().err
+    _assert_no_output(run)
+    ctrl = tmp_path / "ctrl"                      # without --stop position 2 replaces the skip
+    ctrl.mkdir()
+    assert pp.main(_prep_args(ctrl, az, vz, 2)) == 0
+    assert (ctrl / "videos.txt").read_text() == order[0] + "\n" + order[2] + "\n"
+
+
+def test_allow_fewer_writes_smaller_set(tmp_path):
+    order, (az, vz) = _stop_case(tmp_path)
+    assert pp.main(_prep_args(tmp_path, az, vz, 2, ["--stop", "2", "--allow-fewer"])) == 0
+    assert (tmp_path / "videos.txt").read_text() == order[0] + "\n"
+    skips = (tmp_path / "skips.txt").read_text().splitlines()
+    assert skips[0] == "# start=0 n=2 stop=2"
+    assert skips[1].startswith(order[1] + "\trepeated id")
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == ["keyframes.json", order[0]]
+    assert list(json.loads((tmp_path / "out" / "keyframes.json").read_text())) == [order[0]]
+
+
+def test_allow_fewer_with_no_video_stops(tmp_path, capsys):
+    order, (az, vz) = _stop_case(tmp_path)
+    assert pp.main(_prep_args(tmp_path, az, vz, 2,
+                              ["--start", "1", "--stop", "2", "--allow-fewer"])) == 1
+    assert "no video passed" in capsys.readouterr().err
+    _assert_no_output(tmp_path)
+
+
+def test_stop_enough_before_stop(tmp_path):
+    order, (az, vz) = _stop_case(tmp_path)
+    assert pp.main(_prep_args(tmp_path, az, vz, 1, ["--stop", "1"])) == 0
+    assert (tmp_path / "videos.txt").read_text() == order[0] + "\n"
+    assert (tmp_path / "skips.txt").read_text() == "# start=0 n=1 stop=1\n"
+
+
+@pytest.mark.parametrize("extra,msg", [
+    (["--visible-zip", "missing_visible.zip"], "--visible-zip and --kfv-out go together"),
+    (["--kfv-out", "kfv"], "--visible-zip and --kfv-out go together"),
+    (["--allow-fewer"], "--allow-fewer needs --stop"),
+    (["--start", "2", "--stop", "2"], "--stop must be > --start"),
+])
+def test_visible_zip_without_kfv_out_is_usage_error(tmp_path, capsys, extra, msg):
+    args = _prep_args(tmp_path, tmp_path / "missing_a.zip", tmp_path / "missing_v.zip", 1,
+                      [x if x.startswith("-") or x.isdigit() else str(tmp_path / x) for x in extra])
+    with pytest.raises(SystemExit) as ex:
+        pp.main(args)
+    assert ex.value.code == 2
+    assert msg in capsys.readouterr().err
+    _assert_no_output_kfv(tmp_path)
+
+
+# ---- final-review fix: D25 options need an explicit --skips (never the D24 default) ----
+
+@pytest.mark.parametrize("extra", [["--stop", "5"], ["--stop", "5", "--allow-fewer"],
+                                   ["--visible-zip", "v.zip", "--kfv-out", "kfv"]])
+def test_d25_options_need_explicit_skips(tmp_path, capsys, monkeypatch, extra):
+    monkeypatch.chdir(tmp_path)
+    args = [x for x in _prep_args(tmp_path, tmp_path / "missing_a.zip", tmp_path / "missing_v.zip", 1,
+                                  [x if x.startswith("-") or x.isdigit() else str(tmp_path / x) for x in extra])]
+    i = args.index("--skips")
+    del args[i:i + 2]
+    called = []
+    monkeypatch.setattr(pp, "prepare", lambda a: called.append(a) or 0)
+    with pytest.raises(SystemExit) as ex:
+        pp.main(args)
+    assert ex.value.code == 2 and "--skips" in capsys.readouterr().err and called == []
+    assert not (tmp_path / "data_manifest").exists()
+    pp.main(args + ["--skips", str(tmp_path / "s.txt")])   # explicit: accepted
+    assert called[-1].skips == tmp_path / "s.txt"
+
+
+def test_skips_default_unchanged_without_d25_options(tmp_path, monkeypatch):
+    called = []
+    monkeypatch.setattr(pp, "prepare", lambda a: called.append(a) or 0)
+    args = _prep_args(tmp_path, tmp_path / "a.zip", tmp_path / "v.zip", 1)
+    i = args.index("--skips")
+    del args[i:i + 2]
+    assert pp.main(args) == 0
+    assert called[-1].skips == Path("data_manifest/d24_pp22_skips.txt")

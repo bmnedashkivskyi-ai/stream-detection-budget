@@ -1,0 +1,171 @@
+# D25 A/B record, extracted from the untracked run logs runs/d25_dev.log (dev, HEAD 1b99e13) and runs/d25_gate.log (gate, HEAD 46dd3c2)
+# and from sha256sum of the A (results/) and B (runs/d25_{dev,gate}/check/) CSVs, 2026-12-18.
+## runs/d25_dev.log: sdb.compare_dets and A/B lines
+HEAD 1b99e131ee16abe2f21ef2a2ace991775e2f816e det_score 0.6 uids 20
+MATCH uid_vid_00010 boxes=30373 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00016 boxes=34261 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00027 boxes=69532 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00036 boxes=11974 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00049 boxes=29459 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00051 boxes=18558 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00075 boxes=10578 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00088 boxes=9599 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00090 boxes=38729 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00092 boxes=5262 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00096 boxes=15736 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00166 boxes=28711 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00173 boxes=18942 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00175 boxes=32580 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00180 boxes=33645 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00185 boxes=32857 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00187 boxes=20885 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00199 boxes=20076 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00203 boxes=22042 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00229 boxes=120660 max_dbox=0.0 max_dscore=0.0
+cache runs/dets_light/pp22_d25dev: A == B within tolerances; sha256 in data_manifest/d25_pp22_dev_light.sha256
+MATCH uid_vid_00010 boxes=51406 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00016 boxes=40033 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00027 boxes=93742 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00036 boxes=11506 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00049 boxes=36873 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00051 boxes=36309 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00075 boxes=17346 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00088 boxes=13407 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00090 boxes=69962 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00092 boxes=25906 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00096 boxes=21018 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00166 boxes=57026 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00173 boxes=42988 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00175 boxes=53808 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00180 boxes=69540 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00185 boxes=68893 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00187 boxes=51616 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00199 boxes=52139 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00203 boxes=38739 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00229 boxes=214010 max_dbox=0.0 max_dscore=0.0
+cache runs/dets_rtdetr/pp22_d25dev: A == B within tolerances; sha256 in data_manifest/d25_pp22_dev_rtdetr.sha256
+A == B
+A == B
+A == B
+A == B
+A == B
+A == B
+d25 dev: A == B (6 arms, 20 uids); git commit 1b99e131ee16abe2f21ef2a2ace991775e2f816e
+## runs/d25_dev.log: MATCH lines 40, of which max_dbox=0.0 max_dscore=0.0: 40; MISMATCH lines 0
+## runs/d25_gate.log: sdb.compare_dets and A/B lines
+HEAD 46dd3c248b5258c99ab2a710eca43c9605922f38 PIN_LIGHT 0.3 det_score 0.6 uids 40
+MATCH uid_vid_00005 boxes=20474 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00008 boxes=29719 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00013 boxes=31689 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00015 boxes=11698 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00018 boxes=18259 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00020 boxes=24658 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00024 boxes=41940 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00026 boxes=7757 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00030 boxes=35007 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00032 boxes=15905 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00033 boxes=31517 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00034 boxes=18647 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00035 boxes=20059 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00042 boxes=42290 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00045 boxes=13568 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00060 boxes=14687 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00072 boxes=27238 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00073 boxes=34024 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00081 boxes=34358 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00082 boxes=28586 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00100 boxes=10508 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00101 boxes=5616 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00153 boxes=29593 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00172 boxes=24947 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00176 boxes=16726 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00183 boxes=27735 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00191 boxes=12878 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00194 boxes=7170 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00197 boxes=94817 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00198 boxes=14581 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00200 boxes=11993 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00205 boxes=23427 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00210 boxes=19851 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00212 boxes=38217 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00214 boxes=187551 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00218 boxes=27134 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00225 boxes=12926 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00227 boxes=52470 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00230 boxes=33745 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00231 boxes=33527 max_dbox=0.0 max_dscore=0.0
+cache runs/dets_light/pp22_d25: A == B within tolerances; sha256 in data_manifest/d25_pp22_gate_light.sha256
+MATCH uid_vid_00005 boxes=60980 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00008 boxes=65326 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00013 boxes=51085 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00015 boxes=25694 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00018 boxes=22539 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00020 boxes=36733 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00024 boxes=47003 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00026 boxes=20275 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00030 boxes=64587 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00032 boxes=30734 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00033 boxes=51015 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00034 boxes=28825 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00035 boxes=22957 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00042 boxes=69588 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00045 boxes=38730 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00060 boxes=27592 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00072 boxes=63707 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00073 boxes=73289 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00081 boxes=61645 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00082 boxes=43706 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00100 boxes=23029 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00101 boxes=27346 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00153 boxes=58909 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00172 boxes=58688 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00176 boxes=28224 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00183 boxes=40704 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00191 boxes=30435 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00194 boxes=16732 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00197 boxes=176168 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00198 boxes=27628 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00200 boxes=51816 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00205 boxes=42206 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00210 boxes=40815 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00212 boxes=55795 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00214 boxes=338547 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00218 boxes=46583 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00225 boxes=32535 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00227 boxes=62940 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00230 boxes=54936 max_dbox=0.0 max_dscore=0.0
+MATCH uid_vid_00231 boxes=82070 max_dbox=0.0 max_dscore=0.0
+cache runs/dets_rtdetr/pp22_d25: A == B within tolerances; sha256 in data_manifest/d25_pp22_gate_rtdetr.sha256
+A == B
+A == B
+A == B
+A == B
+A == B
+A == B
+d25 gate: A == B (3 arms amodal and visible, PIN_LIGHT 0.3, 40 uids); git commit 46dd3c248b5258c99ab2a710eca43c9605922f38
+## runs/d25_gate.log: MATCH lines 80, of which max_dbox=0.0 max_dscore=0.0: 80; MISMATCH lines 0
+## sha256 A vs B
+9e1ac2c49bd633d5a89d0d6a03c38896925fe777ef2dfd4390c534792909af1b  results/d25_dev_d10_t03.csv
+9e1ac2c49bd633d5a89d0d6a03c38896925fe777ef2dfd4390c534792909af1b  runs/d25_dev/check/d25_dev_d10_t03_B.csv
+fce1050f3f64cfab0ee0d458cb21df25e18394036aff9774ca263620c115dc26  results/d25_dev_d10_t04.csv
+fce1050f3f64cfab0ee0d458cb21df25e18394036aff9774ca263620c115dc26  runs/d25_dev/check/d25_dev_d10_t04_B.csv
+13b95997635452851103a3d1f4529fb4439943082f5c004fec20f48e80eea1d3  results/d25_dev_d10_t05.csv
+13b95997635452851103a3d1f4529fb4439943082f5c004fec20f48e80eea1d3  runs/d25_dev/check/d25_dev_d10_t05_B.csv
+373fa054f62766fde8ab99ef53b78089c5bc0008f34a66d79f1b46ccaeba5291  results/d25_dev_d10_t06.csv
+373fa054f62766fde8ab99ef53b78089c5bc0008f34a66d79f1b46ccaeba5291  runs/d25_dev/check/d25_dev_d10_t06_B.csv
+c4b50559dc0b5be2c5d66c163998c5aca5bf019422e84e116b6fe6971fdab4f8  results/d25_dev_d10_t07.csv
+c4b50559dc0b5be2c5d66c163998c5aca5bf019422e84e116b6fe6971fdab4f8  runs/d25_dev/check/d25_dev_d10_t07_B.csv
+a5bcdf19af0746eaa7be3dcd691ae6afcaaae56f6cf5672a408e50bc07139945  results/d25_dev_lk8.csv
+a5bcdf19af0746eaa7be3dcd691ae6afcaaae56f6cf5672a408e50bc07139945  runs/d25_dev/check/d25_dev_lk8_B.csv
+b6b923e37d36625d4cd023113f9c86119e7604de6eb17b414da3576787ede180  results/d25_gate_d10.csv
+b6b923e37d36625d4cd023113f9c86119e7604de6eb17b414da3576787ede180  runs/d25_gate/check/d25_gate_d10_B.csv
+e12ceb600e78d626e61b9e3f89c84b0d8b741e3dc87795a71ef97a7774de82c8  results/d25_gate_d10_05.csv
+e12ceb600e78d626e61b9e3f89c84b0d8b741e3dc87795a71ef97a7774de82c8  runs/d25_gate/check/d25_gate_d10_05_B.csv
+05ef4f093dc4fc4eb9b171f6faf39ee4eec8c748954d24032d369941e4332f96  results/d25_gate_d10_05_vis.csv
+05ef4f093dc4fc4eb9b171f6faf39ee4eec8c748954d24032d369941e4332f96  runs/d25_gate/check/d25_gate_d10_05_B_vis.csv
+e582833cbdd9c1b3cad61c0cba3ee7200d1d2a50918dff334ccd0e04228d0cc5  results/d25_gate_d10_vis.csv
+e582833cbdd9c1b3cad61c0cba3ee7200d1d2a50918dff334ccd0e04228d0cc5  runs/d25_gate/check/d25_gate_d10_B_vis.csv
+1c956df75f64be47fcfe1e7dd3d3b3375df6256525bbdd6b2374aa1fba00bd55  results/d25_gate_lk.csv
+1c956df75f64be47fcfe1e7dd3d3b3375df6256525bbdd6b2374aa1fba00bd55  runs/d25_gate/check/d25_gate_lk_B.csv
+37825e2293ea8132f3506965b9cb1095bd85cdaa847737cd3041feffc9e06aed  results/d25_gate_lk_vis.csv
+37825e2293ea8132f3506965b9cb1095bd85cdaa847737cd3041feffc9e06aed  runs/d25_gate/check/d25_gate_lk_B_vis.csv

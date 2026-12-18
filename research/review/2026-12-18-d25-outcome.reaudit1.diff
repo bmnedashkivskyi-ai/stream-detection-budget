@@ -1,0 +1,50 @@
+diff --git a/research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md b/research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md
+index ed84d93..01325ca 100644
+--- a/research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md
++++ b/research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md
+@@ -24,7 +24,9 @@ failed); results critique blocking (claims), decided by Ruling 2026-12-18
+   and D10 at stride 12 with 0.5. All phases of every stride. Both detector
+   caches built twice and compared (MATCH on all 40 videos for each, maximum
+   box and score difference 0.0); every arm ran twice with identical CSVs,
+-  amodal and visible. One run.
++  amodal and visible (research/diagnostics/d25_ab_record.txt: the
++  compare_dets lines from the run logs and the sha256 of each A and B CSV).
++  One run.
+ - Gates committed (6a823fd) after the pin and the gate-video manifest and
+   before any cache or run on the 40 videos; each value recomputed by a blind
+   agent from the gate's metric text and the raw files, agreeing to the last
+@@ -62,9 +64,10 @@ D10 at stride 12 was below LK at stride 8 in HOTA on 36 of the 40 videos
+ - Equal expensive calls (D10 stride 12 at 0.3 − LK stride 12): HOTA
+   −0.386, CI [−0.806, 0.085] (amodal); −0.111, CI [−0.651, 0.479]
+   (visible).
+-- Dev (20 videos, amodal): mean HOTA at 0.3 … 0.7 26.612, 26.583, 26.501,
+-  26.471, 26.499; 0.3 − 0.5 +0.111, CI [−0.005, 0.228]; D10 at 0.3 − LK
+-  stride 8 −1.196, CI [−1.661, −0.757].
++- Dev (20 videos, amodal; exploratory, used only for the pin): exploratory
++  mean HOTA at 0.3 … 0.7 26.612, 26.583, 26.501, 26.471, 26.499; an
++  exploratory 0.3 − 0.5 of +0.111, CI [−0.005, 0.228]; an exploratory D10
++  at 0.3 − LK stride 8 of −1.196, CI [−1.661, −0.757].
+ - Expensive calls per video and phase: LK stride 8 85.67, LK stride 12 and
+   D10 stride 12 57.44. D10 ran its light detector on 298,023 of 325,596
+   video-phase frames (91.5%).
+@@ -76,7 +79,8 @@ D10 at stride 12 was below LK at stride 8 in HOTA on 36 of the 40 videos
+   stride 8 (both CIs exclude 0). The result does not show that D10 is worse
+   by more than 1 point.
+ - The pinned threshold 0.3 is not shown better than 0.5; any difference is
+-  at most about 0.1 HOTA. The result does not show that the threshold has
++  at most about 0.1 HOTA on the gate set (CI upper bounds 0.106 amodal,
++  0.118 visible). The result does not show that the threshold has
+   no effect, nor that 0.3 is equal to or worse than 0.5.
+ - The pin is the best of 5 thresholds on 20 dev videos in the range
+   0.3–0.7; thresholds below 0.3 were not tried.
+@@ -85,8 +89,8 @@ D10 at stride 12 was below LK at stride 8 in HOTA on 36 of the 40 videos
+   frames; no timing was compared. At equal calls the difference to LK at
+   stride 12 is not separable from 0.
+ - The visible-box scoring rescores the same tracker outputs and is not
+-  independent evidence. The gap against visible boxes is no smaller than
+-  against amodal boxes, so this result does not support the idea that D10
++  independent evidence. The HOTA gap to LK at stride 8 against visible
++  boxes (−1.189) is no smaller than against amodal boxes (−1.106), so this result does not support the idea that D10
+   loses mainly on occluded people (descriptive only).
+ - Goal 19's question is answered only for these two setup changes: the
+   light threshold within 0.3–0.7 and the box type, with the other D10

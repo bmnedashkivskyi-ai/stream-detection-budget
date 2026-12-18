@@ -1,0 +1,18 @@
+diff --git a/paper/paper.md b/paper/paper.md
+index 8bff50d..03669bf 100644
+--- a/paper/paper.md
++++ b/paper/paper.md
+@@ -945,8 +945,11 @@ R-CNN in every Goal but three, and RT-DETR R50 in Goals 17–19 only, at one sco
+ threshold (0.6, the best of 5 on DanceTrack dev data and not separable there from
+ 0.5, never checked on PersonPath22), on DanceTrack train2 in its second gate
+ use and on two sets of 40 PersonPath22 videos scored on key frames against
+-amodal boxes (and, in Goal 19, visible boxes). The light detector's
+-threshold was varied only in Goal 19, from 0.3 to 0.7 on PersonPath22.
++amodal boxes (and, in Goal 19, visible boxes). Before Goal 19 the light
++detector's threshold was changed in only one development attempt (D11
++attempt 2, 0.3, on SportsMOT train), and every gated arm with the light
++detector used 0.5; Goal 19 varied it from 0.3 to 0.7 on PersonPath22
++development videos.
+ Held-out data covered
+ strides 1 (every frame, DanceTrack only), 4, 8 and 12; stride 16 appeared
+ on held-out data only in Goals 17 and 18, reported but not gated. Costs are cached detector timings on one GPU at batch 1, from
