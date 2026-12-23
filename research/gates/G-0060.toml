@@ -1,0 +1,28 @@
+id = "G-0060"
+title = "D26: mean per-video IDSW difference of D10 stride 12 - LK stride 8 <= 0 on 40 MOTSynth videos (RT-DETR, every-frame evaluation, first 900 frames)"
+status = "passed"
+plan = "docs/superpowers/plans/2026-12-18-d26-motsynth-replication.md"
+design_note = "research/designs/2026-12-18-d26-motsynth-replication.md"
+
+stage = "no dev iteration (Goal 18 configuration: RT-DETR R50 at 0.6 as pinned on DanceTrack train1, D10 config unchanged) -> MOTSynth, 40 videos, first 900 frames each (seeded sample, first use), one run"
+metric = """
+Raw files: (1) results/d26_motsynth_d10.csv, written by sdb.run_schedules with the light carrier (--tracker light, meta tracker light), configs/d10_attempt01.json, RT-DETR expensive caches with --det-score 0.6, schedule stride12, on MOTSynth; (2) results/d26_motsynth_lk.csv, written with the LK tracker (meta tracker lk) and the same caches and threshold, schedules every, stride4, stride8, stride12, stride16. One row per (schedule, phase, seq) with columns schedule, phase, seq, calls, frames, HOTA, DetA, AssA, MOTA, IDF1, IDSW. Scoring: TrackEval MOT17 (sdb.evaluate) on every frame 1..900 of each video, through sdb.run_schedules --eval-frames data/motsynth/keyframes.json (frames 1..900 of every video; sha256 47ac8ec445e9fdedd2488d8397453d7b19f824bdcf9e2da5b9c2e328339686bf) --eval-gt data/motsynth (gt/gt.txt per video: MOTSynth pedestrians class 1 conf 1 and class 8 conf 0 rows, frames 1..900, boxes unclipped; seqinfo seqLength 900; MOT17 distractor preprocessing). Each CSV has a sidecar <file>.meta.json written by sdb.run_schedules; the value is 1000000000.0 unless every input meta has det_score 0.6, eval_frames_sha256 47ac8ec445e9fdedd2488d8397453d7b19f824bdcf9e2da5b9c2e328339686bf, eval_gt_sha256 equal to the 40 gt.txt lines of data_manifest/d26_motsynth_gt.sha256 (which has exactly those 40 lines and the keyframes.json line), a non-empty git_commit, dets_sha256 equal to the 40 lines of data_manifest/d26_motsynth_rtdetr.sha256 (RT-DETR caches runs/dets_rtdetr/motsynth), and the tracker named below; the D10 meta's carrier_config_sha256 is the sha256 of configs/d10_attempt01.json and its light_dets_sha256 equals the 40 lines of data_manifest/d26_motsynth_light.sha256 (light caches runs/dets_light/motsynth); both metas name the same non-empty git_commit. The sequences are the 40 MOTSynth videos of data_manifest/d26_motsynth_videos.txt: ms394, ms014, ms591, ms274, ms285, ms034, ms294, ms457, ms677, ms478, ms707, ms154, ms261, ms397, ms496, ms423, ms204, ms548, ms017, ms130, ms292, ms305, ms179, ms307, ms414, ms268, ms474, ms602, ms325, ms213, ms142, ms542, ms613, ms148, ms040, ms408, ms616, ms581, ms742, ms379. If file (1) does not have exactly these 40 sequences with exactly 12 stride12 rows (phases 0..11) each, or file (2) does not have exactly these 40 sequences with exactly 8 stride8 rows (phases 0..7) each, the value is 1000000000.0. Per sequence: C = mean of IDSW over the 12 stride12 rows of file (1); B = mean of IDSW over the 8 stride8 rows of file (2). Rows of other schedules do not enter the value.
+Order sequences by seq name ascending; d = array of (C - B) per sequence in that order (length 40). Value = mean of d, in identity switches per video over frames 1..900 (TrackEval CLEAR IDSW counts, not normalised).
+"""
+comparison = "<="
+threshold = 0.0
+threshold_derivation = """
+Owner Ruling 2026-12-18 "Goal 20 design: Goal 18's configuration on 40 MOTSynth videos (first 900 frames each), Goal 18's three gates". The G-0054 bar (= the G-0051 bar).
+"""
+on_pass = "with the other two of G-0059..G-0061: results-critique, claim audit, then report D26 (Goal 20 direction 1) within its scope; a partial pass is reported as such"
+on_fail = "close D26 (Goal 20 direction 1) negative; document as negative result"
+
+[result]
+value = -17.715625
+recomputed_from = "results/d26_motsynth_d10.csv"
+recompute_cmd = ".venv/bin/python -m sdb.gate_stats G-0060 results/d26_motsynth_d10.csv results/d26_motsynth_lk.csv --det-score 0.6"
+verdict = "passed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0060_blind.py"
+blind_value = -17.715625
+date = 2026-12-19

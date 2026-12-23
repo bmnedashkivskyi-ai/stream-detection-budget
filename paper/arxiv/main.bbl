@@ -1,4 +1,4 @@
-\begin{thebibliography}{23}
+\begin{thebibliography}{25}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -176,5 +176,26 @@ Bradley Efron and Robert~J. Tibshirani.
   \emph{Monographs on Statistics and Applied Probability}.
 \newblock Chapman \& Hall, New York, 1993.
 \newblock ISBN 0412042312.
+
+\bibitem[Shuai et~al.(2022)Shuai, Bergamo, B{\"u}chler, Berneshawi, Boden, and
+  Tighe]{shuai2022personpath22}
+Bing Shuai, Alessandro Bergamo, Uta B{\"u}chler, Andrew Berneshawi, Alyssa
+  Boden, and Joseph Tighe.
+\newblock Large scale real-world multi-person tracking.
+\newblock In \emph{Proc. European Conference on Computer Vision (ECCV)}, 2022.
+\newblock \doi{10.48550/arXiv.2211.02175}.
+\newblock arXiv:2211.02175.
+
+\bibitem[Fabbri et~al.(2021)Fabbri, Bras{\'o}, Maugeri, Cetintas, Gasparini,
+  O{\v{s}}ep, Calderara, Leal-Taix{\'e}, and Cucchiara]{fabbri2021motsynth}
+Matteo Fabbri, Guillem Bras{\'o}, Gianluca Maugeri, Orcun Cetintas, Riccardo
+  Gasparini, Aljo{\v{s}}a O{\v{s}}ep, Simone Calderara, Laura Leal-Taix{\'e},
+  and Rita Cucchiara.
+\newblock {MOTSynth}: How can synthetic data help pedestrian detection and
+  tracking?
+\newblock In \emph{Proc. IEEE/CVF International Conference on Computer Vision
+  (ICCV)}, pages 10849--10859, 2021.
+\newblock \doi{10.48550/arXiv.2108.09518}.
+\newblock arXiv:2108.09518.
 
 \end{thebibliography}

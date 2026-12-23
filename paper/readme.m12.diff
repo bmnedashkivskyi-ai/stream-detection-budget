@@ -1,0 +1,175 @@
+diff --git a/CITATION.cff b/CITATION.cff
+index 4a7abad..e469ee6 100644
+--- a/CITATION.cff
++++ b/CITATION.cff
+@@ -1,11 +1,11 @@
+ cff-version: 1.2.0
+ message: "If you use this work, please cite it as below."
+-title: "Detector Calls and Box Carriers in Video Multi-Object Tracking: Nineteen Research Questions with Pre-committed Gates, Mostly Negative"
++title: "Detector Calls and Box Carriers in Video Multi-Object Tracking: Twenty Research Questions with Pre-committed Gates, Mostly Negative"
+ authors:
+   - family-names: Nedashkivskyi
+     given-names: Bogdan
+-version: "1.3"
+-date-released: 2026-12-18
++version: "1.4"
++date-released: 2026-12-20
+ doi: 10.5281/zenodo.24841574
+ identifiers:
+   - type: doi
+diff --git a/README.md b/README.md
+index 1e3dfed..ea80ecb 100644
+--- a/README.md
++++ b/README.md
+@@ -5,20 +5,20 @@
+ [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
+ 
+ How often does a video stream need the expensive detector when a cheap
+-tracker carries objects between detections? This repository holds nineteen
+-research questions on it, eleven tested on held-out data and one timed end
++tracker carries objects between detections? This repository holds twenty
++research questions on it, twelve tested on held-out data and one timed end
+ to end under gates committed in advance on public multi-object tracking
+ benchmarks, their code, every acceptance gate, the decision ledger and the
+ per-sequence results.
+ 
+ Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
+-in Video Multi-Object Tracking: Nineteen Research Questions with
++in Video Multi-Object Tracking: Twenty Research Questions with
+ Pre-committed Gates, Mostly Negative").
+ 
+ ## Findings
+ 
+ All findings hold only for the setup tested: torchvision Faster R-CNN
+-R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17–19
++R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17–20
+ only), a pyramidal
+ Lucas–Kanade (LK) carrier, MobileNetV3-Large-FPN as the light detector,
+ HOTA (TrackEval) as the primary metric, and the datasets named.
+@@ -122,6 +122,18 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
+   against 0; any difference at most about 0.1 HOTA on these videos).
+   Within the tested range, neither setting removed the Goal 18 gap; other
+   D10 settings, thresholds below 0.3 and per-frame scoring were not tested.
++- **A third unused dataset (Goal 20).** The Goal 18 configuration,
++  untuned, on 40 videos of the synthetic MOTSynth dataset (first 900
++  frames each, every frame scored), one run: D10 at stride 12 kept HOTA
++  within one point of LK at stride 8 (G-0059, CI lower bound 0.121 against
++  −1; a reading of it as better rests on a lower bound just above 0), had
++  fewer counted identity switches (G-0060, −17.716 per video) and higher
++  AssA but lower MOTA, so not better tracking overall; LK again lost HOTA
++  from stride 8 to stride 12 (G-0061, CI lower bound 1.175 against 0).
++  Fewer expensive (RT-DETR) calls, not less compute. Across the two
++  external datasets the non-inferiority bar passed on 1 of 2, the
++  synthetic one, and not on the real PersonPath22 videos; why is a
++  hypothesis.
+ 
+ Summaries, each claim-audited:
+ [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
+@@ -133,7 +145,8 @@ Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research
+ Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](research/designs/2026-12-07-d22-call-timing-oracle.outcome.md);
+ Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md);
+ Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
+-Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md).
++Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md);
++Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](research/designs/2026-12-18-d26-motsynth-replication.outcome.md).
+ 
+ ## How the results were obtained
+ 
+@@ -174,7 +187,9 @@ Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcom
+    (https://github.com/MCG-NJU/SportsMOT), MOT17
+    (https://motchallenge.net/data/MOT17/), PersonPath22
+    (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip,
+-   raw_data/videos.zip and, for Goal 19, annotation/anno_visible.zip).
++   raw_data/videos.zip and, for Goal 19, annotation/anno_visible.zip), MOTSynth
++   (https://motchallenge.net/data/: MOTSynth_mot_annotations.zip; the 40 videos
++   are read one by one from MOTSynth_1/2/3.zip by `python -m sdb.motsynth`).
+ 3. Build the detection caches with the cache scripts in `scripts/`
+    (e.g. `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) and check them
+    against `data_manifest/README.md`.
+@@ -195,7 +210,7 @@ Datasets and model weights are not included and are not covered by this
+ repository's licences. Each dataset is available from its provider under
+ its own terms, which may restrict redistribution or commercial use; check
+ them before use (PersonPath22, for example, is CC BY-NC 4.0, and its
+-authors ask that it not be used to identify people). Model weights come from torchvision and the OpenCV model
++authors ask that it not be used to identify people; MOTSynth is CC BY-NC-SA 3.0). Model weights come from torchvision and the OpenCV model
+ zoo and the NanoTrack repository and, for RT-DETR R50, Hugging Face (sources and checksums in
+ `data_manifest/README.md`).
+ 
+diff --git a/README.uk.md b/README.uk.md
+index 43eae7a..acf2d13 100644
+--- a/README.uk.md
++++ b/README.uk.md
+@@ -5,21 +5,21 @@
+ [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
+ 
+ Як часто відеопотоку потрібен дорогий детектор, якщо між детекціями об'єкти
+-переносить дешевий трекер? Цей репозиторій містить дев'ятнадцять дослідницьких
+-питань на цю тему, одинадцять із яких перевірено на відкладених даних, а одне —
++переносить дешевий трекер? Цей репозиторій містить двадцять дослідницьких
++питань на цю тему, дванадцять із яких перевірено на відкладених даних, а одне —
+ наскрізним вимірюванням часу, за гейтами, зафіксованими заздалегідь, на публічних бенчмарках трекінгу багатьох
+ об'єктів; а також їхній код, усі гейти прийняття, журнал рішень і
+ результати по кожній послідовності.
+ 
+ Звіт: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
+-in Video Multi-Object Tracking: Nineteen Research Questions with
++in Video Multi-Object Tracking: Twenty Research Questions with
+ Pre-committed Gates, Mostly Negative"; англійською, з анотацією
+ українською).
+ 
+ ## Висновки
+ 
+ Усі висновки стосуються лише перевіреної конфігурації: torchvision Faster
+-R-CNN R50-FPN v2 (клас person з COCO) як дорогий детектор (лише в Goals 17–19 —
++R-CNN R50-FPN v2 (клас person з COCO) як дорогий детектор (лише в Goals 17–20 —
+ RT-DETR R50), пірамідальний
+ переносник Лукаса–Канаде (LK), MobileNetV3-Large-FPN як легкий детектор,
+ HOTA (TrackEval) як основна метрика і названі набори даних.
+@@ -131,6 +131,17 @@ HOTA (TrackEval) як основна метрика і названі набор
+   HOTA). У перевіреному діапазоні жодне з цих налаштувань не прибрало
+   розриву Goal 18; інші налаштування D10, пороги нижче 0,3 і оцінку на
+   кожному кадрі не перевіряли.
++- **Третій невикористаний набір даних (Goal 20).** Конфігурація Goal 18
++  без налаштування на 40 відео синтетичного набору MOTSynth (перші 900
++  кадрів кожного, оцінка на кожному кадрі), один прогін: D10 з кроком 12
++  утримав HOTA в межах одного пункту від LK з кроком 8 (G-0059, нижня межа
++  CI 0,121 проти −1; прочитання як «кращий» спирається на нижню межу ледь
++  вище 0), мав менше порахованих перемикань ідентичності (G-0060, −17,716
++  на відео) і вищу AssA, але нижчу MOTA, тобто не кращий трекінг загалом;
++  LK знову втратив HOTA від кроку 8 до кроку 12 (G-0061, нижня межа CI
++  1,175 проти 0). Менше дорогих викликів (RT-DETR), а не менше обчислень.
++  На двох зовнішніх наборах поріг не-гіршості пройдено на 1 з 2 —
++  синтетичному, а не на реальних відео PersonPath22; чому — гіпотеза.
+ 
+ Підсумки, кожен пройшов аудит тверджень (англійською):
+ [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
+@@ -142,7 +153,8 @@ Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research
+ Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](research/designs/2026-12-07-d22-call-timing-oracle.outcome.md);
+ Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md);
+ Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
+-Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md).
++Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md);
++Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](research/designs/2026-12-18-d26-motsynth-replication.outcome.md).
+ 
+ ## Як отримано результати
+ 
+@@ -186,7 +198,9 @@ Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcom
+    (https://github.com/MCG-NJU/SportsMOT), MOT17
+    (https://motchallenge.net/data/MOT17/), PersonPath22
+    (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip,
+-   raw_data/videos.zip і, для Goal 19, annotation/anno_visible.zip).
++   raw_data/videos.zip і, для Goal 19, annotation/anno_visible.zip), MOTSynth
++   (https://motchallenge.net/data/: MOTSynth_mot_annotations.zip; 40 відео
++   читаються поодинці з MOTSynth_1/2/3.zip командою `python -m sdb.motsynth`).
+ 3. Побудуйте кеші детекцій скриптами кешів із `scripts/`
+    (наприклад, `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) і
+    перевірте їх за `data_manifest/README.md`.
+@@ -209,7 +223,7 @@ Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcom
+ його власних умовах, які можуть обмежувати поширення або комерційне
+ використання; перевірте їх перед використанням (наприклад, PersonPath22
+ поширюється за CC BY-NC 4.0, і його автори просять не використовувати його
+-для ідентифікації людей). Ваги моделей походять з
++для ідентифікації людей; MOTSynth поширюється за CC BY-NC-SA 3.0). Ваги моделей походять з
+ torchvision, зоопарку моделей OpenCV, репозиторію NanoTrack і, для RT-DETR
+ R50, з Hugging Face (джерела й
+ контрольні суми — у `data_manifest/README.md`).

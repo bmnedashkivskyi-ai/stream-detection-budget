@@ -1,0 +1,181 @@
+# D26 A/B record, extracted from the untracked run logs runs/d26_gate.log (first pass, HEAD 4536be3, exit 1 on a host ValueError in d10_B)
+# and runs/d26_gate_resume1.log (D26_RESUME=1, same HEAD, exit 0), and from sha256sum of the A (results/) and B (runs/d26_motsynth/check/) CSVs, 2026-12-19.
+## runs/d26_gate.log: sdb.compare_dets and A/B lines
+HEAD 4536be315d41522bdcfb3d8413df5ccc40562fd2 PIN 0.6 seqs 40
+MATCH ms014 boxes=18423 max_dbox=0.0 max_dscore=0.0
+MATCH ms017 boxes=19210 max_dbox=0.0 max_dscore=0.0
+MATCH ms034 boxes=33805 max_dbox=0.0 max_dscore=0.0
+MATCH ms040 boxes=29835 max_dbox=0.0 max_dscore=0.0
+MATCH ms130 boxes=44794 max_dbox=0.0 max_dscore=0.0
+MATCH ms142 boxes=20343 max_dbox=0.0 max_dscore=0.0
+MATCH ms148 boxes=25161 max_dbox=0.0 max_dscore=0.0
+MATCH ms154 boxes=34695 max_dbox=0.0 max_dscore=0.0
+MATCH ms179 boxes=31861 max_dbox=0.0 max_dscore=0.0
+MATCH ms204 boxes=38844 max_dbox=0.0 max_dscore=0.0
+MATCH ms213 boxes=32831 max_dbox=0.0 max_dscore=0.0
+MATCH ms261 boxes=39921 max_dbox=0.0 max_dscore=0.0
+MATCH ms268 boxes=50473 max_dbox=0.0 max_dscore=0.0
+MATCH ms274 boxes=15544 max_dbox=0.0 max_dscore=0.0
+MATCH ms285 boxes=5956 max_dbox=0.0 max_dscore=0.0
+MATCH ms292 boxes=36104 max_dbox=0.0 max_dscore=0.0
+MATCH ms294 boxes=21195 max_dbox=0.0 max_dscore=0.0
+MATCH ms305 boxes=7044 max_dbox=0.0 max_dscore=0.0
+MATCH ms307 boxes=23115 max_dbox=0.0 max_dscore=0.0
+MATCH ms325 boxes=35669 max_dbox=0.0 max_dscore=0.0
+MATCH ms379 boxes=9675 max_dbox=0.0 max_dscore=0.0
+MATCH ms394 boxes=39354 max_dbox=0.0 max_dscore=0.0
+MATCH ms397 boxes=26337 max_dbox=0.0 max_dscore=0.0
+MATCH ms408 boxes=15789 max_dbox=0.0 max_dscore=0.0
+MATCH ms414 boxes=38982 max_dbox=0.0 max_dscore=0.0
+MATCH ms423 boxes=12612 max_dbox=0.0 max_dscore=0.0
+MATCH ms457 boxes=15990 max_dbox=0.0 max_dscore=0.0
+MATCH ms474 boxes=23541 max_dbox=0.0 max_dscore=0.0
+MATCH ms478 boxes=10963 max_dbox=0.0 max_dscore=0.0
+MATCH ms496 boxes=35096 max_dbox=0.0 max_dscore=0.0
+MATCH ms542 boxes=19489 max_dbox=0.0 max_dscore=0.0
+MATCH ms548 boxes=16187 max_dbox=0.0 max_dscore=0.0
+MATCH ms581 boxes=42971 max_dbox=0.0 max_dscore=0.0
+MATCH ms591 boxes=49282 max_dbox=0.0 max_dscore=0.0
+MATCH ms602 boxes=55247 max_dbox=0.0 max_dscore=0.0
+MATCH ms613 boxes=34693 max_dbox=0.0 max_dscore=0.0
+MATCH ms616 boxes=27120 max_dbox=0.0 max_dscore=0.0
+MATCH ms677 boxes=29276 max_dbox=0.0 max_dscore=0.0
+MATCH ms707 boxes=27202 max_dbox=0.0 max_dscore=0.0
+MATCH ms742 boxes=11914 max_dbox=0.0 max_dscore=0.0
+cache runs/dets_light/motsynth: A == B within tolerances; sha256 in data_manifest/d26_motsynth_light.sha256
+MATCH ms014 boxes=52229 max_dbox=0.0 max_dscore=0.0
+MATCH ms017 boxes=59439 max_dbox=0.0 max_dscore=0.0
+MATCH ms034 boxes=48697 max_dbox=0.0 max_dscore=0.0
+MATCH ms040 boxes=69313 max_dbox=0.0 max_dscore=0.0
+MATCH ms130 boxes=52208 max_dbox=0.0 max_dscore=0.0
+MATCH ms142 boxes=56848 max_dbox=0.0 max_dscore=0.0
+MATCH ms148 boxes=59891 max_dbox=0.0 max_dscore=0.0
+MATCH ms154 boxes=82397 max_dbox=0.0 max_dscore=0.0
+MATCH ms179 boxes=64917 max_dbox=0.0 max_dscore=0.0
+MATCH ms204 boxes=79586 max_dbox=0.0 max_dscore=0.0
+MATCH ms213 boxes=73014 max_dbox=0.0 max_dscore=0.0
+MATCH ms261 boxes=64669 max_dbox=0.0 max_dscore=0.0
+MATCH ms268 boxes=45712 max_dbox=0.0 max_dscore=0.0
+MATCH ms274 boxes=35014 max_dbox=0.0 max_dscore=0.0
+MATCH ms285 boxes=17085 max_dbox=0.0 max_dscore=0.0
+MATCH ms292 boxes=59089 max_dbox=0.0 max_dscore=0.0
+MATCH ms294 boxes=63396 max_dbox=0.0 max_dscore=0.0
+MATCH ms305 boxes=37481 max_dbox=0.0 max_dscore=0.0
+MATCH ms307 boxes=61586 max_dbox=0.0 max_dscore=0.0
+MATCH ms325 boxes=42752 max_dbox=0.0 max_dscore=0.0
+MATCH ms379 boxes=21674 max_dbox=0.0 max_dscore=0.0
+MATCH ms394 boxes=70507 max_dbox=0.0 max_dscore=0.0
+MATCH ms397 boxes=67037 max_dbox=0.0 max_dscore=0.0
+MATCH ms408 boxes=46999 max_dbox=0.0 max_dscore=0.0
+MATCH ms414 boxes=79553 max_dbox=0.0 max_dscore=0.0
+MATCH ms423 boxes=25396 max_dbox=0.0 max_dscore=0.0
+MATCH ms457 boxes=44289 max_dbox=0.0 max_dscore=0.0
+MATCH ms474 boxes=61090 max_dbox=0.0 max_dscore=0.0
+MATCH ms478 boxes=33088 max_dbox=0.0 max_dscore=0.0
+MATCH ms496 boxes=64596 max_dbox=0.0 max_dscore=0.0
+MATCH ms542 boxes=38870 max_dbox=0.0 max_dscore=0.0
+MATCH ms548 boxes=50440 max_dbox=0.0 max_dscore=0.0
+MATCH ms581 boxes=55777 max_dbox=0.0 max_dscore=0.0
+MATCH ms591 boxes=68396 max_dbox=0.0 max_dscore=0.0
+MATCH ms602 boxes=60163 max_dbox=0.0 max_dscore=0.0
+MATCH ms613 boxes=52206 max_dbox=0.0 max_dscore=0.0
+MATCH ms616 boxes=55571 max_dbox=0.0 max_dscore=0.0
+MATCH ms677 boxes=66771 max_dbox=0.0 max_dscore=0.0
+MATCH ms707 boxes=49828 max_dbox=0.0 max_dscore=0.0
+MATCH ms742 boxes=25189 max_dbox=0.0 max_dscore=0.0
+cache runs/dets_rtdetr/motsynth: A == B within tolerances; sha256 in data_manifest/d26_motsynth_rtdetr.sha256
+A == B
+## runs/d26_gate.log: the failure
+ValueError: input operand has more dimensions than allowed by the axis remapping
+## runs/d26_gate_resume1.log
+HEAD 4536be315d41522bdcfb3d8413df5ccc40562fd2 PIN 0.6 seqs 40
+MATCH ms014 boxes=18423 max_dbox=0.0 max_dscore=0.0
+MATCH ms017 boxes=19210 max_dbox=0.0 max_dscore=0.0
+MATCH ms034 boxes=33805 max_dbox=0.0 max_dscore=0.0
+MATCH ms040 boxes=29835 max_dbox=0.0 max_dscore=0.0
+MATCH ms130 boxes=44794 max_dbox=0.0 max_dscore=0.0
+MATCH ms142 boxes=20343 max_dbox=0.0 max_dscore=0.0
+MATCH ms148 boxes=25161 max_dbox=0.0 max_dscore=0.0
+MATCH ms154 boxes=34695 max_dbox=0.0 max_dscore=0.0
+MATCH ms179 boxes=31861 max_dbox=0.0 max_dscore=0.0
+MATCH ms204 boxes=38844 max_dbox=0.0 max_dscore=0.0
+MATCH ms213 boxes=32831 max_dbox=0.0 max_dscore=0.0
+MATCH ms261 boxes=39921 max_dbox=0.0 max_dscore=0.0
+MATCH ms268 boxes=50473 max_dbox=0.0 max_dscore=0.0
+MATCH ms274 boxes=15544 max_dbox=0.0 max_dscore=0.0
+MATCH ms285 boxes=5956 max_dbox=0.0 max_dscore=0.0
+MATCH ms292 boxes=36104 max_dbox=0.0 max_dscore=0.0
+MATCH ms294 boxes=21195 max_dbox=0.0 max_dscore=0.0
+MATCH ms305 boxes=7044 max_dbox=0.0 max_dscore=0.0
+MATCH ms307 boxes=23115 max_dbox=0.0 max_dscore=0.0
+MATCH ms325 boxes=35669 max_dbox=0.0 max_dscore=0.0
+MATCH ms379 boxes=9675 max_dbox=0.0 max_dscore=0.0
+MATCH ms394 boxes=39354 max_dbox=0.0 max_dscore=0.0
+MATCH ms397 boxes=26337 max_dbox=0.0 max_dscore=0.0
+MATCH ms408 boxes=15789 max_dbox=0.0 max_dscore=0.0
+MATCH ms414 boxes=38982 max_dbox=0.0 max_dscore=0.0
+MATCH ms423 boxes=12612 max_dbox=0.0 max_dscore=0.0
+MATCH ms457 boxes=15990 max_dbox=0.0 max_dscore=0.0
+MATCH ms474 boxes=23541 max_dbox=0.0 max_dscore=0.0
+MATCH ms478 boxes=10963 max_dbox=0.0 max_dscore=0.0
+MATCH ms496 boxes=35096 max_dbox=0.0 max_dscore=0.0
+MATCH ms542 boxes=19489 max_dbox=0.0 max_dscore=0.0
+MATCH ms548 boxes=16187 max_dbox=0.0 max_dscore=0.0
+MATCH ms581 boxes=42971 max_dbox=0.0 max_dscore=0.0
+MATCH ms591 boxes=49282 max_dbox=0.0 max_dscore=0.0
+MATCH ms602 boxes=55247 max_dbox=0.0 max_dscore=0.0
+MATCH ms613 boxes=34693 max_dbox=0.0 max_dscore=0.0
+MATCH ms616 boxes=27120 max_dbox=0.0 max_dscore=0.0
+MATCH ms677 boxes=29276 max_dbox=0.0 max_dscore=0.0
+MATCH ms707 boxes=27202 max_dbox=0.0 max_dscore=0.0
+MATCH ms742 boxes=11914 max_dbox=0.0 max_dscore=0.0
+cache runs/dets_light/motsynth: A == B within tolerances; sha256 in data_manifest/d26_motsynth_light.sha256
+MATCH ms014 boxes=52229 max_dbox=0.0 max_dscore=0.0
+MATCH ms017 boxes=59439 max_dbox=0.0 max_dscore=0.0
+MATCH ms034 boxes=48697 max_dbox=0.0 max_dscore=0.0
+MATCH ms040 boxes=69313 max_dbox=0.0 max_dscore=0.0
+MATCH ms130 boxes=52208 max_dbox=0.0 max_dscore=0.0
+MATCH ms142 boxes=56848 max_dbox=0.0 max_dscore=0.0
+MATCH ms148 boxes=59891 max_dbox=0.0 max_dscore=0.0
+MATCH ms154 boxes=82397 max_dbox=0.0 max_dscore=0.0
+MATCH ms179 boxes=64917 max_dbox=0.0 max_dscore=0.0
+MATCH ms204 boxes=79586 max_dbox=0.0 max_dscore=0.0
+MATCH ms213 boxes=73014 max_dbox=0.0 max_dscore=0.0
+MATCH ms261 boxes=64669 max_dbox=0.0 max_dscore=0.0
+MATCH ms268 boxes=45712 max_dbox=0.0 max_dscore=0.0
+MATCH ms274 boxes=35014 max_dbox=0.0 max_dscore=0.0
+MATCH ms285 boxes=17085 max_dbox=0.0 max_dscore=0.0
+MATCH ms292 boxes=59089 max_dbox=0.0 max_dscore=0.0
+MATCH ms294 boxes=63396 max_dbox=0.0 max_dscore=0.0
+MATCH ms305 boxes=37481 max_dbox=0.0 max_dscore=0.0
+MATCH ms307 boxes=61586 max_dbox=0.0 max_dscore=0.0
+MATCH ms325 boxes=42752 max_dbox=0.0 max_dscore=0.0
+MATCH ms379 boxes=21674 max_dbox=0.0 max_dscore=0.0
+MATCH ms394 boxes=70507 max_dbox=0.0 max_dscore=0.0
+MATCH ms397 boxes=67037 max_dbox=0.0 max_dscore=0.0
+MATCH ms408 boxes=46999 max_dbox=0.0 max_dscore=0.0
+MATCH ms414 boxes=79553 max_dbox=0.0 max_dscore=0.0
+MATCH ms423 boxes=25396 max_dbox=0.0 max_dscore=0.0
+MATCH ms457 boxes=44289 max_dbox=0.0 max_dscore=0.0
+MATCH ms474 boxes=61090 max_dbox=0.0 max_dscore=0.0
+MATCH ms478 boxes=33088 max_dbox=0.0 max_dscore=0.0
+MATCH ms496 boxes=64596 max_dbox=0.0 max_dscore=0.0
+MATCH ms542 boxes=38870 max_dbox=0.0 max_dscore=0.0
+MATCH ms548 boxes=50440 max_dbox=0.0 max_dscore=0.0
+MATCH ms581 boxes=55777 max_dbox=0.0 max_dscore=0.0
+MATCH ms591 boxes=68396 max_dbox=0.0 max_dscore=0.0
+MATCH ms602 boxes=60163 max_dbox=0.0 max_dscore=0.0
+MATCH ms613 boxes=52206 max_dbox=0.0 max_dscore=0.0
+MATCH ms616 boxes=55571 max_dbox=0.0 max_dscore=0.0
+MATCH ms677 boxes=66771 max_dbox=0.0 max_dscore=0.0
+MATCH ms707 boxes=49828 max_dbox=0.0 max_dscore=0.0
+MATCH ms742 boxes=25189 max_dbox=0.0 max_dscore=0.0
+cache runs/dets_rtdetr/motsynth: A == B within tolerances; sha256 in data_manifest/d26_motsynth_rtdetr.sha256
+A == B
+A == B
+d26 motsynth: A == B (both arms, PIN 0.6, 40 seqs); git commit 4536be315d41522bdcfb3d8413df5ccc40562fd2
+## sha256sum A and B
+d703a1d00b78b95f50a16c45dd7e8a37019403f47447b720890f820e68dd7078  results/d26_motsynth_lk.csv
+d703a1d00b78b95f50a16c45dd7e8a37019403f47447b720890f820e68dd7078  runs/d26_motsynth/check/d26_motsynth_lk_B.csv
+32fc545d019ea863e9a250a441e62f4f3b37d4bbedb0d108df6952c630979264  results/d26_motsynth_d10.csv
+32fc545d019ea863e9a250a441e62f4f3b37d4bbedb0d108df6952c630979264  runs/d26_motsynth/check/d26_motsynth_d10_B.csv

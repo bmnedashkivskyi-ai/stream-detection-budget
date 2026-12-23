@@ -1,0 +1,22 @@
+== 40 MOTSynth videos, frames 1..900, every frame scored; means (HOTA, DetA, AssA, MOTA, IDF1, IDSW per video, RT-DETR calls per video-phase):
+  LK every: HOTA=25.64, DetA=32.89, AssA=21.38, MOTA=34.44, IDF1=25.91, IDSW=257.60, calls=900.00
+  LK stride4: HOTA=23.11, DetA=29.78, AssA=19.29, MOTA=32.26, IDF1=25.22, IDSW=194.11, calls=225.75
+  LK stride8: HOTA=20.61, DetA=26.57, AssA=17.26, MOTA=26.61, IDF1=23.28, IDSW=188.12, calls=113.38
+  LK stride12: HOTA=19.23, DetA=24.48, AssA=16.31, MOTA=22.33, IDF1=22.13, IDSW=183.87, calls=75.92
+  LK stride16: HOTA=17.93, DetA=22.72, AssA=15.31, MOTA=18.39, IDF1=20.74, IDSW=181.56, calls=57.19
+  D10 stride12: HOTA=21.34, DetA=26.41, AssA=18.63, MOTA=25.80, IDF1=23.61, IDSW=170.41, calls=75.92
+D10 s12 - LK s8 HOTA: mean 0.736 median 0.382 CI [0.121, 1.468]; negative on 16 of 40
+D10 s12 - LK s8 DetA: mean -0.161 median -0.591 CI [-0.570, 0.303]; negative on 28 of 40
+D10 s12 - LK s8 AssA: mean 1.370 median 0.873 CI [0.466, 2.573]; negative on 9 of 40
+D10 s12 - LK s8 MOTA: mean -0.805 median -1.470 CI [-1.366, -0.133]; negative on 32 of 40
+D10 s12 - LK s8 IDF1: mean 0.330 median -0.165 CI [-0.157, 0.897]; negative on 24 of 40
+D10 s12 - LK s8 IDSW: mean -17.716 median -15.333 CI [-24.490, -12.184]; negative on 34 of 40
+D10 s12 - LK s12 (equal calls) HOTA: mean 2.114 median 1.469 CI [1.346, 3.012]; negative on 4 of 40
+D10 s12 - LK s12 (equal calls) DetA: mean 1.924 median 1.112 CI [1.233, 2.697]; negative on 9 of 40
+D10 s12 - LK s12 (equal calls) AssA: mean 2.322 median 1.465 CI [1.323, 3.665]; negative on 5 of 40
+D10 s12 - LK s12 (equal calls) IDSW: mean -13.465 median -9.208 CI [-19.190, -8.458]; negative on 30 of 40
+LK s8 - LK s12 HOTA: mean 1.378 median 1.241 CI [1.175, 1.601]; negative on 0 of 40
+LK every per-video HOTA: min 9.6 median 24.4 max 57.2
+D10 s12 - LK s8 HOTA against LK every HOTA per video: r 0.42; mean on the 20 lower 0.21, on the 20 higher 1.26
+D10 s12 - LK s8 HOTA against LK s8 HOTA per video: r -0.03; mean on the 20 lower 1.01, on the 20 higher 0.46
+D10 light-detector frames 395560 of 432000 video-phase frames (91.6%)

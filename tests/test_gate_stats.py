@@ -2655,3 +2655,365 @@ def test_pin_d25_rejects_bad_inputs(tmp_path, capsys):
     with pytest.raises(SystemExit) as e:
         main(["pin-d25", *map(str, paths), "--det-score", "0.6"])
     assert e.value.code == 2
+
+
+# ---- D26: G-0059..G-0061 (MOTSynth, 40 seqs read from the videos list at evaluation, every-frame scoring) ----
+
+_SEQS26 = [f"ms{n:03d}" for n in range(200, 280, 2)]   # 40 stand-in MOTSynth seqs
+_GATE26 = (("G-0059", -1e9), ("G-0060", 1e9), ("G-0061", -1e9))
+_CARRIER26 = Path(__file__).resolve().parents[1] / "configs/d10_attempt01.json"
+_DROP26 = object()
+
+
+class Fx26:
+    """Every input of one D26 gate evaluation in a temp dir: videos list (sample order), GT manifest
+    (40 gt lines + keyframes.json), RT-DETR and light manifests, the D10 and LK CSVs with metas."""
+
+    def __init__(self, d: Path, seqs=None, csv_seqs=None):
+        self.d = d
+        d.mkdir(parents=True, exist_ok=True)
+        self.seqs = list(_SEQS26 if seqs is None else seqs)
+        self.videos = d / "videos.txt"
+        self.videos.write_text("".join(q + "\n" for q in reversed(self.seqs)))
+        self.gtsha = {q: _hl25.sha256(f"gt:{q}".encode()).hexdigest() for q in self.seqs}
+        self.kfsha = _hl25.sha256(b"keyframes motsynth").hexdigest()
+        self.write_gt()
+        self.rt = {q: _hl25.sha256(f"rt:{q}".encode()).hexdigest() for q in self.seqs}
+        self.light = {q: _hl25.sha256(f"light:{q}".encode()).hexdigest() for q in self.seqs}
+        self.man = d / "rtdetr.sha256"
+        self.man.write_text("".join(f"{self.rt[q]}  runs/dets_rtdetr/motsynth/{q}.npz\n" for q in sorted(self.seqs)))
+        self.lman = d / "light.sha256"
+        self.lman.write_text("".join(f"{self.light[q]}  runs/dets_light/motsynth/{q}.npz\n"
+                                     for q in sorted(self.seqs)))
+        cs = self.seqs if csv_seqs is None else csv_seqs
+        self.d10v = _vals19(3100, 12, cs)
+        self.lk = {k: _vals19(3200 + k, k, cs) for k in (4, 8, 12, 16)}
+        self.every = _vals19(3300, 1, cs)
+        self.cand = self.d10file()
+        self.base = self.lkfile()
+
+    def gt_lines(self):
+        return ([f"{self.gtsha[q]}  data/motsynth/{q}/gt/gt.txt" for q in sorted(self.seqs)]
+                + [f"{self.kfsha}  data/motsynth/keyframes.json"])
+
+    def write_gt(self, lines=None):
+        self.gt = self.d / "gt.sha256"
+        self.gt.write_text("".join(x + "\n" for x in (self.gt_lines() if lines is None else lines)))
+
+    def meta(self, path, trk, **over):
+        m = {"tracker": trk, "det_score": 0.6, "dets_sha256": dict(self.rt), "argv": [], "config_sha256": None,
+             "git_commit": "c0ffee", "eval_frames_sha256": self.kfsha, "eval_gt_sha256": dict(self.gtsha)}
+        if trk == "light":
+            m["carrier_config_sha256"] = _hl25.sha256(_CARRIER26.read_bytes()).hexdigest()
+            m["light_dets_sha256"] = dict(self.light)
+        for k, v in over.items():
+            if v is _DROP26:
+                m.pop(k, None)
+            else:
+                m[k] = v
+        Path(str(path) + ".meta.json").write_text(_json23.dumps(m))
+        return path
+
+    def d10file(self, name="d10.csv", rows=None, trk="light", **over):
+        p = write(self.d / name, _rows19(self.d10v, "stride12", 12) if rows is None else rows)
+        return self.meta(p, trk, **over)
+
+    def lk_rows(self):
+        rows = [dict(r, phase=-1) for r in _rows19(self.every, "every", 1)]
+        for k in (4, 8, 12, 16):
+            rows += _rows19(self.lk[k], f"stride{k}", k)
+        return rows
+
+    def lkfile(self, name="lk.csv", rows=None, trk="lk", **over):
+        p = write(self.d / name, self.lk_rows() if rows is None else rows)
+        return self.meta(p, trk, **over)
+
+    def paths(self, mode):
+        return [self.cand, self.base] if mode != "G-0061" else [self.base]
+
+    def run(self, mode, paths=None, det=0.6):
+        return compute(mode, self.paths(mode) if paths is None else paths, det_score=det, videos=self.videos,
+                       gt_manifest=self.gt, manifest=self.man, light_manifest=self.lman)
+
+
+def _hand26(d):
+    """The gate statistic written out: 10000 means of 40 draws (seed 20261218), their 2.5th percentile."""
+    idx = np.random.default_rng(20261218).integers(0, 40, (10000, 40))
+    return float(np.percentile(d[idx].mean(axis=1), 2.5))
+
+
+def test_d26_constants():
+    import sdb.gate_stats as gs
+    root = Path(gs.__file__).resolve().parents[1]
+    assert gs.SEED_D26 == 20261218 and gs.D26_DET_SCORE == 0.6 and gs.D26_N == 40
+    assert gs.D26_GATES == {"G-0059": BAD, "G-0060": gs.BAD_HI, "G-0061": BAD}
+    assert gs.D26_VIDEOS == root / "data_manifest/d26_motsynth_videos.txt"
+    assert gs.D26_GT == root / "data_manifest/d26_motsynth_gt.sha256"
+    assert gs.D26_MANIFEST == root / "data_manifest/d26_motsynth_rtdetr.sha256"
+    assert gs.D26_LIGHT_MANIFEST == root / "data_manifest/d26_motsynth_light.sha256"
+    assert gs.D26_CARRIER == root / "configs/d10_attempt01.json"
+    # D24 / D25 untouched
+    assert gs.SEED_D24 == 20261209 and gs.SEED_D25 == 20261210
+    assert gs.D24_GATES == {"G-0053": BAD, "G-0054": gs.BAD_HI, "G-0055": BAD}
+    assert gs.D25_GATES == {"G-0056": BAD, "G-0057": BAD, "G-0058": BAD}
+
+
+def test_d26_values_equal_hand_computation(tmp_path):
+    f = Fx26(tmp_path)
+    q = sorted(_SEQS26)
+    dh = np.array([sum(f.d10v[s]["HOTA"]) / 12 - sum(f.lk[8][s]["HOTA"]) / 8 for s in q])
+    di = np.array([sum(f.d10v[s]["IDSW"]) / 12 - sum(f.lk[8][s]["IDSW"]) / 8 for s in q])
+    d8 = np.array([sum(f.lk[8][s]["HOTA"]) / 8 - sum(f.lk[12][s]["HOTA"]) / 12 for s in q])
+    assert f.run("G-0059") == [pytest.approx(_hand26(dh), abs=1e-9)]
+    assert f.run("G-0060") == [pytest.approx(sum(di) / 40, abs=1e-9)]
+    assert f.run("G-0061") == [pytest.approx(_hand26(d8), abs=1e-9)]
+    other = np.random.default_rng(20261209).integers(0, 40, (10000, 40))   # D24's seed gives another value
+    assert _hand26(dh) != pytest.approx(float(np.percentile(dh[other].mean(1), 2.5)))
+
+
+def test_d26_constant_difference_is_exact(tmp_path):
+    """Every seq's D10 phases = its LK stride8 phases - 0.25: every resample mean is -0.25."""
+    f = Fx26(tmp_path)
+    f.d10v = {s: {"HOTA": [float(np.mean(f.lk[8][s]["HOTA"])) - 0.25] * 12,
+                  "IDSW": [float(np.mean(f.lk[8][s]["IDSW"])) + 2.0] * 12} for s in f.seqs}
+    f.cand = f.d10file()
+    assert f.run("G-0059") == [pytest.approx(-0.25, abs=1e-9)]
+    assert f.run("G-0060") == [pytest.approx(2.0, abs=1e-9)]
+
+
+@pytest.mark.parametrize("mode,bad", _GATE26)
+def test_d26_scores_and_arguments(tmp_path, mode, bad):
+    f = Fx26(tmp_path)
+    p = f.paths(mode)
+    assert f.run(mode) != [bad]
+    for det in (None, 0.5, 0.6000001, True, "0.6"):
+        assert f.run(mode, det=det) == [bad], det
+    assert f.run(mode, paths=p + p[:1]) == [bad] and f.run(mode, paths=[]) == [bad]
+    if mode != "G-0061":
+        assert f.run(mode, paths=p[::-1]) == [bad] and f.run(mode, paths=p[:1]) == [bad]
+    else:
+        assert f.run(mode, paths=[f.cand]) == [bad]   # a D10 file as the LK file
+
+
+@pytest.mark.parametrize("mode,bad", _GATE26)
+def test_d26_meta_checks(tmp_path, mode, bad):
+    f = Fx26(tmp_path)
+    assert f.run(mode) != [bad]
+    over_cases = [dict(det_score=0.5), dict(det_score=True), dict(det_score=_DROP26),
+                  dict(dets_sha256=_DROP26), dict(dets_sha256=dict(f.rt, **{_SEQS26[1]: "0" * 64})),
+                  dict(eval_frames_sha256="0" * 64), dict(eval_frames_sha256=_DROP26),
+                  dict(eval_frames_sha256=None),
+                  dict(eval_gt_sha256=None), dict(eval_gt_sha256=_DROP26),
+                  dict(eval_gt_sha256={q: _hl25.sha256(f"other:{q}".encode()).hexdigest() for q in _SEQS26}),
+                  dict(eval_gt_sha256=dict(f.gtsha, **{_SEQS26[7]: "1" * 64})),
+                  dict(eval_gt_sha256={q: v for q, v in f.gtsha.items() if q != _SEQS26[0]}),
+                  dict(git_commit="beef"), dict(git_commit=_DROP26), dict(tracker="other")]
+    for i, over in enumerate(over_cases):
+        for which in ((0, 1) if mode != "G-0061" else (0,)):
+            q = f.paths(mode)
+            if mode != "G-0061" and which == 0:
+                q[0] = f.d10file(name=f"m{i}.csv", **over)
+            else:
+                q[which] = f.lkfile(name=f"m{i}_{which}.csv", **over)
+            got = f.run(mode, paths=q)
+            if mode == "G-0061" and over in (dict(git_commit="beef"),):
+                assert got != [bad]   # one meta: any non-empty commit
+            else:
+                assert got == [bad], (over, which)
+    if mode != "G-0061":
+        for over in (dict(light_dets_sha256=dict(f.rt)), dict(light_dets_sha256=_DROP26),
+                     dict(carrier_config_sha256="0" * 64), dict(carrier_config_sha256=_DROP26),
+                     dict(git_commit=""), dict(git_commit=None)):
+            assert f.run(mode, paths=[f.d10file(name="l.csv", **over), f.base]) == [bad], over
+        assert f.run(mode, paths=[f.cand, f.lkfile(name="lkl.csv", trk="light")]) == [bad]
+        assert f.run(mode, paths=[f.d10file(name="d10lk.csv", trk="lk"), f.base]) == [bad]
+    for c in ("", None):
+        assert f.run(mode, paths=[f.d10file(name="gc.csv", git_commit=c), f.lkfile(name="gc_lk.csv", git_commit=c)]
+                     if mode != "G-0061" else [f.lkfile(name="gc_lk.csv", git_commit=c)]) == [bad], c
+    Path(str(f.base) + ".meta.json").unlink()
+    assert f.run(mode) == [bad]
+    Path(str(f.base) + ".meta.json").write_text("not json")
+    assert f.run(mode) == [bad]
+
+
+@pytest.mark.parametrize("mode,bad", _GATE26)
+def test_d26_carrier_config_is_d10_attempt01(tmp_path, monkeypatch, mode, bad):
+    import sdb.gate_stats as gs
+    f = Fx26(tmp_path)
+    assert f.run(mode) != [bad]
+    other = tmp_path / "other.json"
+    other.write_text('{"light_score": 0.4}\n')
+    monkeypatch.setattr(gs, "D26_CARRIER", other)
+    got = f.run(mode)
+    assert got == [bad] if mode != "G-0061" else got != [bad]
+    monkeypatch.setattr(gs, "D26_CARRIER", tmp_path / "absent.json")
+    got = f.run(mode)
+    assert got == [bad] if mode != "G-0061" else got != [bad]
+
+
+@pytest.mark.parametrize("mode,bad", _GATE26)
+def test_d26_seq_set_and_phases(tmp_path, mode, bad):
+    f = Fx26(tmp_path / "a", csv_seqs=_SEQS26[:-1])   # 39 seqs in the CSVs, 40 in the manifests
+    assert f.run(mode) == [bad]
+    f = Fx26(tmp_path / "b", csv_seqs=_SEQS26[:-1] + ["ms999"])
+    assert f.run(mode) == [bad]
+    f = Fx26(tmp_path / "c", seqs=_SEQS26[:-1])   # a consistent 39-seq world: not 40
+    assert f.run(mode) == [bad]
+    f = Fx26(tmp_path / "e", seqs=_SEQS26 + ["ms999"])   # a consistent 41-seq world
+    assert f.run(mode) == [bad]
+    f = Fx26(tmp_path / "d")
+    if mode != "G-0061":
+        miss = f.d10file(name="miss.csv", rows=_rows19(f.d10v, "stride12", 12, drop=(_SEQS26[3], 11)))
+        assert f.run(mode, paths=[miss, f.base]) == [bad]
+    rows = [r for r in f.lk_rows() if not (r["schedule"] == "stride8" and r["seq"] == _SEQS26[2]
+                                            and r["phase"] == 7)]
+    assert f.run(mode, paths=[*f.paths(mode)[:-1], f.lkfile(name="lk8miss.csv", rows=rows)]) == [bad]
+    if mode == "G-0061":
+        rows = [r for r in f.lk_rows() if not (r["schedule"] == "stride12" and r["seq"] == _SEQS26[4]
+                                                and r["phase"] == 0)]
+        assert f.run(mode, paths=[f.lkfile(name="lk12miss.csv", rows=rows)]) == [bad]
+
+
+@pytest.mark.parametrize("how", ["absent", "dup", "bad_name_uid", "bad_name_4digits", "bad_name_short", "39", "41",
+                                 "blank_only", "csv_style"])
+def test_d26_videos_list_problems_are_sentinel(tmp_path, how):
+    f = Fx26(tmp_path)
+    lines = list(reversed(_SEQS26))
+    if how == "absent":
+        f.videos.unlink()
+    else:
+        if how == "dup":
+            lines[5] = lines[6]
+        elif how == "bad_name_uid":
+            lines[5] = "uid_vid_00005"
+        elif how == "bad_name_4digits":
+            lines[5] = "ms0051"
+        elif how == "bad_name_short":
+            lines[5] = "ms51"
+        elif how == "39":
+            lines = lines[:-1]
+        elif how == "41":
+            lines.append("ms999")
+        elif how == "blank_only":
+            lines = [""]
+        elif how == "csv_style":
+            lines[5] = lines[5] + ",1"
+        f.videos.write_text("".join(x + "\n" for x in lines))
+    for m, b in _GATE26:
+        assert f.run(m) == [b], (how, m)
+
+
+@pytest.mark.parametrize("how", ["absent", "extra_gt_line", "extra_frames_line", "extra_seqinfo_line", "missing_gt",
+                                 "no_keyframes", "two_keyframes", "dup_gt", "other_tree", "d24_tree", "junk",
+                                 "binary_mode", "dot_path", "keyframes_sha_differs", "gt_sha_differs"])
+def test_d26_gt_manifest_problems_are_sentinel(tmp_path, how):
+    f = Fx26(tmp_path)
+    lines = f.gt_lines()
+    if how == "extra_gt_line":   # a 41st gt line, of a seq not in the list
+        lines.insert(3, f"{'e' * 64}  data/motsynth/ms999/gt/gt.txt")
+    elif how == "extra_frames_line":
+        lines.append(f"{'e' * 64}  data/motsynth/{_SEQS26[0]}/img1/00000001.jpg")
+    elif how == "extra_seqinfo_line":
+        lines.append(f"{'e' * 64}  data/motsynth/{_SEQS26[0]}/seqinfo.ini")
+    elif how == "missing_gt":
+        lines = lines[1:]
+    elif how == "no_keyframes":
+        lines = lines[:-1]
+    elif how == "two_keyframes":
+        lines.append(lines[-1])
+    elif how == "dup_gt":
+        lines.append(lines[0])
+    elif how == "other_tree":
+        lines = [x.replace("data/motsynth/", "data/motsynth_kf/") for x in lines]
+    elif how == "d24_tree":
+        lines = [x.replace("data/motsynth/", "data/personpath22/") for x in lines]
+    elif how == "junk":
+        lines.append("hello")
+    elif how == "binary_mode":
+        lines[0] = lines[0][:64] + " *" + lines[0][66:]
+    elif how == "dot_path":
+        lines[0] = lines[0][:66] + "./" + lines[0][66:]
+    elif how == "keyframes_sha_differs":   # well-formed, but not what the metas name
+        lines[-1] = "1" * 64 + lines[-1][64:]
+    elif how == "gt_sha_differs":
+        lines[9] = "2" * 64 + lines[9][64:]
+    f.write_gt(lines)
+    if how == "absent":
+        f.gt.unlink()
+    for m, b in _GATE26:
+        assert f.run(m) == [b], (how, m)
+
+
+@pytest.mark.parametrize("which", ["rt", "light"])
+@pytest.mark.parametrize("how", ["absent", "drop", "extra", "dup", "other_tree", "d24_tree", "sha_differs"])
+def test_d26_cache_manifest_problems_are_sentinel(tmp_path, which, how):
+    f = Fx26(tmp_path)
+    p, sha, kind = (f.man, f.rt, "dets_rtdetr") if which == "rt" else (f.lman, f.light, "dets_light")
+    lines = [f"{sha[q]}  runs/{kind}/motsynth/{q}.npz" for q in sorted(_SEQS26)]
+    if how == "drop":
+        lines = lines[1:]
+    elif how == "extra":
+        lines.append(f"{'f' * 64}  runs/{kind}/motsynth/ms999.npz")
+    elif how == "dup":
+        lines.append(lines[0])
+    elif how == "other_tree":
+        lines[3] = lines[3].replace("/motsynth/", "/motsynth_check/")
+    elif how == "d24_tree":
+        lines = [x.replace("/motsynth/", "/pp22/") for x in lines]
+    elif how == "sha_differs":
+        lines[5] = "e" * 64 + lines[5][64:]
+    p.write_text("".join(x + "\n" for x in lines))
+    if how == "absent":
+        p.unlink()
+    for m, b in _GATE26:
+        got = f.run(m)
+        if which == "light" and m == "G-0061":
+            assert got != [b], how   # G-0061 reads the LK file only; the light manifest does not enter
+        else:
+            assert got == [b], (how, m)
+
+
+def test_d26_cli(tmp_path, monkeypatch, capsys):
+    import sdb.gate_stats as gs
+    f = Fx26(tmp_path)
+    for name, attr in (("videos", "D26_VIDEOS"), ("gt", "D26_GT"), ("man", "D26_MANIFEST"),
+                       ("lman", "D26_LIGHT_MANIFEST")):
+        monkeypatch.setattr(gs, attr, getattr(f, name))
+    for mode, _ in _GATE26:
+        p = [str(x) for x in f.paths(mode)]
+        assert main([mode, *p, "--det-score", "0.6"]) == 0
+        assert capsys.readouterr().out.strip() == repr(f.run(mode)[0])
+        for bad_args in (p, [*p, "--det-score", "0.5"], [*p, "--det-score", "0.6", "--light-score", "0.5"]):
+            with pytest.raises(SystemExit) as e:
+                main([mode, *bad_args])
+            assert e.value.code == 2, (mode, bad_args)
+    for mode, csvs in (("G-0059", [f.base]), ("G-0060", [f.cand, f.base, f.base]), ("G-0061", [f.cand, f.base])):
+        with pytest.raises(SystemExit) as e:
+            main([mode, *map(str, csvs), "--det-score", "0.6"])
+        assert e.value.code == 2, mode
+    capsys.readouterr()
+    monkeypatch.setattr(gs, "D26_VIDEOS", tmp_path / "absent")   # default list missing: sentinel
+    assert main(["G-0059", str(f.cand), str(f.base), "--det-score", "0.6"]) == 0
+    assert capsys.readouterr().out.strip() == repr(-1e9)
+    assert main(["G-0060", str(f.cand), str(f.base), "--det-score", "0.6"]) == 0
+    assert capsys.readouterr().out.strip() == repr(1e9)
+
+
+def test_d26_gt_manifest_parser_for_the_script(tmp_path):
+    """The parser scripts/d26_motsynth.sh calls before any cache: a data prefix (the smoke tree) and n=None."""
+    import sdb.gate_stats as gs
+    f = Fx26(tmp_path)
+    seqs = gs._d26_videos(f.videos)
+    assert seqs == sorted(_SEQS26) and gs._d26_videos(f.videos, 40) == seqs and gs._d26_videos(f.videos, 39) is None
+    got = gs._d26_gt_manifest(f.gt, seqs)
+    assert got == {"keyframes": f.kfsha, "gt": f.gtsha}
+    assert gs._d26_gt_manifest(f.gt, seqs, "runs/scratch/ms_smoke") is None
+    smoke = tmp_path / "smoke.sha256"
+    smoke.write_text(f"{'a' * 64}  runs/scratch/ms_smoke/ms106/gt/gt.txt\n{'b' * 64}  runs/scratch/ms_smoke/keyframes.json\n"
+                     f"{'c' * 64}  runs/scratch/ms_smoke/ms174/gt/gt.txt\n")
+    v = tmp_path / "v.txt"
+    v.write_text("ms174\nms106\n")
+    assert gs._d26_videos(v, None) == ["ms106", "ms174"] and gs._d26_videos(v) is None
+    assert gs._d26_gt_manifest(smoke, ["ms106", "ms174"], "runs/scratch/ms_smoke") == {
+        "keyframes": "b" * 64, "gt": {"ms106": "a" * 64, "ms174": "c" * 64}}
+    assert gs._d26_gt_manifest(smoke, ["ms106"], "runs/scratch/ms_smoke") is None

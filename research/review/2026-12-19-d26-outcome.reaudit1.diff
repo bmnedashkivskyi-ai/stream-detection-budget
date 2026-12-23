@@ -1,0 +1,57 @@
+diff --git a/research/designs/2026-12-18-d26-motsynth-replication.outcome.md b/research/designs/2026-12-18-d26-motsynth-replication.outcome.md
+index 85d31e0..a19ab48 100644
+--- a/research/designs/2026-12-18-d26-motsynth-replication.outcome.md
++++ b/research/designs/2026-12-18-d26-motsynth-replication.outcome.md
+@@ -12,8 +12,9 @@ Ruling 2026-12-19 "D26 claims: accept the critic's conditions".
+   of every stride.
+ - Data: 40 MOTSynth videos, the first 40 of a seeded sample (seed 20261218)
+   of the 764 sequences, 0 skipped; the first 900 frames of each (20 fps,
+-  1920×1080), 36,000 frames (data_manifest/README.md, section "MOTSynth
+-  (Goal 20, D26)"). GT: MOTSynth pedestrians on frames 1..900, boxes not
++  1920×1080; research/designs/2026-12-18-d26-motsynth-replication.md),
++  36,000 frames (data_manifest/README.md, section "MOTSynth (Goal 20,
++  D26)"). GT: MOTSynth pedestrians on frames 1..900, boxes not
+   clipped to the image, visibility not filtered. Every frame scored with
+   TrackEval (MOT17 preprocessing).
+ - Alignment check before the gate data, on two videos outside the sample
+@@ -67,8 +68,10 @@ From `.venv/bin/python research/diagnostics/d26_reported.py` (seed
+ - D10 at stride 12 is within 1 HOTA point of LK at stride 8 on these 40
+   MOTSynth videos (CI lower bound +0.12, which excludes −1). That D10 is
+   better than LK at stride 8 rests on a lower bound just above 0, and the
+-  per-video differences are skewed (mean +0.736, median +0.382), larger on
+-  videos where LK scores higher.
++  per-video differences are skewed (mean +0.736, median +0.382). They are
++  larger on videos where LK at every frame scores higher (correlation 0.42;
++  mean +0.21 on the 20 lower videos, +1.26 on the 20 higher), but not
++  related to LK at stride 8's own HOTA (correlation −0.03).
+ - Across the external datasets tested with this bar, it passed on 1 of 2:
+   on MOTSynth, which is synthetic, and not on the real PersonPath22
+   videos (Goal 18, G-0053; Goal 19, G-0056 and G-0057). RT-DETR at 0.6 was
+diff --git a/research/diagnostics/d26_reported.py b/research/diagnostics/d26_reported.py
+index 626eabb..52acf5b 100644
+--- a/research/diagnostics/d26_reported.py
++++ b/research/diagnostics/d26_reported.py
+@@ -58,6 +58,12 @@ for col in ("HOTA", "DetA", "AssA", "IDSW"):
+ line("LK s8 - LK s12", lk8, lk12, "HOTA")
+ h = np.array([every[s]["HOTA"] for s in sorted(every)])
+ print(f"LK every per-video HOTA: min {h.min():.1f} median {np.median(h):.1f} max {h.max():.1f}")
++dh = diff(d10, lk8, "HOTA")
++for name, ref in (("LK every", every), ("LK s8", lk8)):
++    r = np.array([ref[s]["HOTA"] for s in sorted(ref)])
++    o = np.argsort(r, kind="stable")
++    print(f"D10 s12 - LK s8 HOTA against {name} HOTA per video: r {np.corrcoef(dh, r)[0, 1]:.2f}; "
++          f"mean on the 20 lower {dh[o[:20]].mean():.2f}, on the 20 higher {dh[o[20:]].mean():.2f}")
+ 
+ jobs = json.load(open("results/d26_motsynth_d10.csv.timing.json"))["jobs"]
+ lf = sum(j["light_frames"] for j in jobs)
+diff --git a/research/diagnostics/d26_reported_output.txt b/research/diagnostics/d26_reported_output.txt
+index cf971a8..18d0ae4 100644
+--- a/research/diagnostics/d26_reported_output.txt
++++ b/research/diagnostics/d26_reported_output.txt
+@@ -17,4 +17,6 @@ D10 s12 - LK s12 (equal calls) AssA: mean 2.322 median 1.465 CI [1.323, 3.665];
+ D10 s12 - LK s12 (equal calls) IDSW: mean -13.465 median -9.208 CI [-19.190, -8.458]; negative on 30 of 40
+ LK s8 - LK s12 HOTA: mean 1.378 median 1.241 CI [1.175, 1.601]; negative on 0 of 40
+ LK every per-video HOTA: min 9.6 median 24.4 max 57.2
++D10 s12 - LK s8 HOTA against LK every HOTA per video: r 0.42; mean on the 20 lower 0.21, on the 20 higher 1.26
++D10 s12 - LK s8 HOTA against LK s8 HOTA per video: r -0.03; mean on the 20 lower 1.01, on the 20 higher 0.46
+ D10 light-detector frames 395560 of 432000 video-phase frames (91.6%)

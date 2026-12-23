@@ -1,0 +1,50 @@
+diff --git a/README.md b/README.md
+index ea80ecb..a737537 100644
+--- a/README.md
++++ b/README.md
+@@ -122,11 +122,14 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
+   against 0; any difference at most about 0.1 HOTA on these videos).
+   Within the tested range, neither setting removed the Goal 18 gap; other
+   D10 settings, thresholds below 0.3 and per-frame scoring were not tested.
+-- **A third unused dataset (Goal 20).** The Goal 18 configuration,
+-  untuned, on 40 videos of the synthetic MOTSynth dataset (first 900
+-  frames each, every frame scored), one run: D10 at stride 12 kept HOTA
+-  within one point of LK at stride 8 (G-0059, CI lower bound 0.121 against
+-  −1; a reading of it as better rests on a lower bound just above 0), had
++- **A further unused dataset (Goal 20).** The Goal 18 configuration,
++  untuned (RT-DETR threshold 0.6, the best of 5 on DanceTrack train1; D10's
++  light threshold kept at 0.5), on 40 videos of the synthetic MOTSynth
++  dataset (first 900 frames each, every frame scored), one run: D10 at
++  stride 12 kept HOTA within one point of LK at stride 8 (G-0059, CI lower
++  bound 0.121 against −1; a reading of it as better rests on a lower bound
++  just above 0, and the per-video differences are skewed, mean +0.736 and
++  median +0.382, larger on videos where LK at every frame scores higher), had
+   fewer counted identity switches (G-0060, −17.716 per video) and higher
+   AssA but lower MOTA, so not better tracking overall; LK again lost HOTA
+   from stride 8 to stride 12 (G-0061, CI lower bound 1.175 against 0).
+diff --git a/README.uk.md b/README.uk.md
+index acf2d13..b0ae39d 100644
+--- a/README.uk.md
++++ b/README.uk.md
+@@ -131,12 +131,15 @@ HOTA (TrackEval) як основна метрика і названі набор
+   HOTA). У перевіреному діапазоні жодне з цих налаштувань не прибрало
+   розриву Goal 18; інші налаштування D10, пороги нижче 0,3 і оцінку на
+   кожному кадрі не перевіряли.
+-- **Третій невикористаний набір даних (Goal 20).** Конфігурація Goal 18
+-  без налаштування на 40 відео синтетичного набору MOTSynth (перші 900
+-  кадрів кожного, оцінка на кожному кадрі), один прогін: D10 з кроком 12
+-  утримав HOTA в межах одного пункту від LK з кроком 8 (G-0059, нижня межа
+-  CI 0,121 проти −1; прочитання як «кращий» спирається на нижню межу ледь
+-  вище 0), мав менше порахованих перемикань ідентичності (G-0060, −17,716
++- **Ще один невикористаний набір даних (Goal 20).** Конфігурація Goal 18
++  без налаштування (поріг RT-DETR 0,6, найкращий з 5 на DanceTrack train1;
++  поріг легкого детектора D10 лишився 0,5) на 40 відео синтетичного набору
++  MOTSynth (перші 900 кадрів кожного, оцінка на кожному кадрі), один
++  прогін: D10 з кроком 12 утримав HOTA в межах одного пункту від LK з
++  кроком 8 (G-0059, нижня межа CI 0,121 проти −1; прочитання як «кращий»
++  спирається на нижню межу ледь вище 0, а різниці по відео асиметричні:
++  середнє +0,736, медіана +0,382, більші на відео, де LK на кожному кадрі
++  має вищу HOTA), мав менше порахованих перемикань ідентичності (G-0060, −17,716
+   на відео) і вищу AssA, але нижчу MOTA, тобто не кращий трекінг загалом;
+   LK знову втратив HOTA від кроку 8 до кроку 12 (G-0061, нижня межа CI
+   1,175 проти 0). Менше дорогих викликів (RT-DETR), а не менше обчислень.

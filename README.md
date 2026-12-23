@@ -5,20 +5,20 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
 
 How often does a video stream need the expensive detector when a cheap
-tracker carries objects between detections? This repository holds nineteen
-research questions on it, eleven tested on held-out data and one timed end
+tracker carries objects between detections? This repository holds twenty
+research questions on it, twelve tested on held-out data and one timed end
 to end under gates committed in advance on public multi-object tracking
 benchmarks, their code, every acceptance gate, the decision ledger and the
 per-sequence results.
 
 Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
-in Video Multi-Object Tracking: Nineteen Research Questions with
+in Video Multi-Object Tracking: Twenty Research Questions with
 Pre-committed Gates, Mostly Negative").
 
 ## Findings
 
 All findings hold only for the setup tested: torchvision Faster R-CNN
-R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17–19
+R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17–20
 only), a pyramidal
 Lucas–Kanade (LK) carrier, MobileNetV3-Large-FPN as the light detector,
 HOTA (TrackEval) as the primary metric, and the datasets named.
@@ -122,6 +122,21 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
   against 0; any difference at most about 0.1 HOTA on these videos).
   Within the tested range, neither setting removed the Goal 18 gap; other
   D10 settings, thresholds below 0.3 and per-frame scoring were not tested.
+- **A further unused dataset (Goal 20).** The Goal 18 configuration,
+  untuned (RT-DETR threshold 0.6, the best of 5 on DanceTrack train1; D10's
+  light threshold kept at 0.5), on 40 videos of the synthetic MOTSynth
+  dataset (first 900 frames each, every frame scored), one run: D10 at
+  stride 12 kept HOTA within one point of LK at stride 8 (G-0059, CI lower
+  bound 0.121 against −1; a reading of it as better rests on a lower bound
+  just above 0, and the per-video differences are skewed, mean +0.736 and
+  median +0.382, larger on videos where LK at every frame scores higher), had
+  fewer counted identity switches (G-0060, −17.716 per video) and higher
+  AssA but lower MOTA, so not better tracking overall; LK again lost HOTA
+  from stride 8 to stride 12 (G-0061, CI lower bound 1.175 against 0).
+  Fewer expensive (RT-DETR) calls, not less compute. Across the two
+  external datasets the non-inferiority bar passed on 1 of 2, the
+  synthetic one, and not on the real PersonPath22 videos; why is a
+  hypothesis.
 
 Summaries, each claim-audited:
 [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
@@ -133,7 +148,8 @@ Goal 15: [`research/designs/2026-12-03-d21-end-to-end-time.outcome.md`](research
 Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](research/designs/2026-12-07-d22-call-timing-oracle.outcome.md);
 Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md);
 Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
-Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md).
+Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md);
+Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](research/designs/2026-12-18-d26-motsynth-replication.outcome.md).
 
 ## How the results were obtained
 
@@ -190,7 +206,9 @@ map; the files they name are here.
    (https://github.com/MCG-NJU/SportsMOT), MOT17
    (https://motchallenge.net/data/MOT17/), PersonPath22
    (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip,
-   raw_data/videos.zip and, for Goal 19, annotation/anno_visible.zip).
+   raw_data/videos.zip and, for Goal 19, annotation/anno_visible.zip), MOTSynth
+   (https://motchallenge.net/data/: MOTSynth_mot_annotations.zip; the 40 videos
+   are read one by one from MOTSynth_1/2/3.zip by `python -m sdb.motsynth`).
 3. Build the detection caches with the cache scripts in `scripts/`
    (e.g. `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) and check them
    against `data_manifest/README.md`.
@@ -211,7 +229,7 @@ Datasets and model weights are not included and are not covered by this
 repository's licences. Each dataset is available from its provider under
 its own terms, which may restrict redistribution or commercial use; check
 them before use (PersonPath22, for example, is CC BY-NC 4.0, and its
-authors ask that it not be used to identify people). Model weights come from torchvision and the OpenCV model
+authors ask that it not be used to identify people; MOTSynth is CC BY-NC-SA 3.0). Model weights come from torchvision and the OpenCV model
 zoo and the NanoTrack repository and, for RT-DETR R50, Hugging Face (sources and checksums in
 `data_manifest/README.md`).
 

@@ -1,0 +1,13 @@
+diff --git a/research/review/2026-12-19-goal20-closure-entries.md b/research/review/2026-12-19-goal20-closure-entries.md
+index 61b3285..ed6aeee 100644
+--- a/research/review/2026-12-19-goal20-closure-entries.md
++++ b/research/review/2026-12-19-goal20-closure-entries.md
+@@ -8,7 +8,7 @@
+ - Source: outcome note, claim-audit (re-audit) 2026-12-19.
+ 
+ ## 2026-12-19 · Goal-closed · Goal 20: does the D10 result hold on a third, unused dataset (MOTSynth)?
+-- Decision: Close Goal 20 positive within the tested scope (D26, one of K = 1 directions): with every setting fixed as in Goal 18, D10 at stride 12 kept HOTA within one point of LK at stride 8 on 40 MOTSynth videos (first 900 frames, every frame scored), and the identity-switch and LK stride 8 → 12 results of Goals 17 and 18 held there. Across the two external datasets tested with this bar it passed on 1 of 2: on MOTSynth, which is synthetic, and not on the real PersonPath22 videos (Goals 18 and 19); any explanation of the contrast is a hypothesis. Resources: ≈ 1.8 of 8 GPU-hours, within the calendar limit. Project budget of 2026-12-18: 1 of 1 Goal used; a project review by the owner is next.
++- Decision: Close Goal 20 positive within the tested scope (D26, one of K = 1 directions): with every setting fixed as in Goal 18, D10 at stride 12 kept HOTA within one point of LK at stride 8 on 40 MOTSynth videos (first 900 frames, every frame scored), and the identity-switch and LK stride 8 → 12 results of Goals 17 and 18 held there. Across the two external datasets tested with this bar it passed on 1 of 2: on MOTSynth, which is synthetic, and not on the real PersonPath22 videos (Goals 18 and 19); any explanation of the contrast is a hypothesis. Project budget of 2026-12-18: 1 of 1 Goal used; a project review by the owner is next.
+ - Why: The Goal's gates passed, which is the Goal's positive answer.
+ - Cost if wrong: As in 2026-12-19 · Ruling · D26 claims: accept the critic's conditions.
+ - Evidence: research/goal-20-motsynth-replication.md; research/designs/2026-12-18-d26-motsynth-replication.outcome.md

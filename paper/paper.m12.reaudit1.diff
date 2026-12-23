@@ -1,0 +1,85 @@
+diff --git a/paper/paper.md b/paper/paper.md
+index 074d3d9..b7a015c 100644
+--- a/paper/paper.md
++++ b/paper/paper.md
+@@ -74,7 +74,8 @@ amodal and −1.677 against visible boxes, bar −1) and was worse than it
+ (the CIs exclude 0), and the pinned threshold was not shown better than
+ 0.5 (CI lower bound −0.030, bar 0). On 40 videos of the synthetic
+ MOTSynth dataset, also unused before (Goal 20; first 900 frames, every
+-frame scored), the same untuned configuration passed all three bars: D10
++frame scored), the same untuned configuration (RT-DETR at 0.6, the best
++of 5 on DanceTrack train1; light threshold 0.5) passed all three bars: D10
+ at stride 12 was within one point of LK at stride 8 (HOTA CI lower bound
+ +0.121, bar −1; a reading of it as better rests on a lower bound just
+ above 0), with fewer counted identity switches but lower MOTA, and LK lost
+@@ -155,8 +156,9 @@ HOTA −1,289 при порозі −1; середнє −0,846) і був гі
+ нього (CI не містять 0), а закріплений поріг не показав переваги над 0,5
+ (нижня межа CI −0,030 при порозі 0). На 40 відео синтетичного набору
+ MOTSynth, теж раніше не використаних (Goal 20; перші 900 кадрів, оцінка на
+-кожному кадрі), та сама конфігурація без налаштування пройшла всі три
+-пороги: D10 з кроком 12 утримав HOTA в межах одного пункту від LK з кроком 8
++кожному кадрі), та сама конфігурація без налаштування (RT-DETR з порогом
++0,6, найкращим з 5 на DanceTrack train1; поріг легкого детектора 0,5)
++пройшла всі три пороги: D10 з кроком 12 утримав HOTA в межах одного пункту від LK з кроком 8
+ (нижня межа CI HOTA +0,121 при порозі −1; прочитання як «кращий» спирається
+ на нижню межу ледь вище 0), з меншою кількістю порахованих перемикань
+ ідентичності, але нижчою MOTA, а LK втратив HOTA від кроку 8 до кроку 12;
+@@ -258,7 +260,8 @@ Our contributions are:
+   stride 8 was again not shown on 40 further unused videos, against amodal
+   and against visible boxes (G-0056 and G-0057 failed), and the pinned
+   threshold was not shown better than 0.5 (G-0058 failed);
+-- a replication of the Goal 18 configuration, untuned, on 40 videos of the
++- a replication of the Goal 18 configuration, untuned (RT-DETR at 0.6, the
++  best of 5 on DanceTrack train1; light threshold 0.5), on 40 videos of the
+   synthetic MOTSynth dataset (Goal 20, first 900 frames, every frame
+   scored): all three bars passed (G-0059–G-0061), so D10's non-inferiority
+   to LK at stride 8 passed on 1 of the 2 external datasets, the synthetic
+@@ -455,7 +458,7 @@ Table: Table 1. Goals, directions, gate data and outcomes.
+ | 17 | Goal 14 comparison and LK stride 8 vs 12 with RT-DETR | D23 | DanceTrack train2 | positive within scope |
+ | 18 | Goal 17 repeated on unused data, no tuning | D24 | PersonPath22 (40 videos) | negative; G-0053 failed |
+ | 19 | Goal 18 with the light threshold pinned on PersonPath22, and visible boxes | D25 | PersonPath22 (40 further videos) | negative; G-0056–G-0058 failed |
+-| 20 | Goal 18 repeated on a third unused dataset, no tuning | D26 | MOTSynth (40 videos, first 900 frames) | positive within scope |
++| 20 | Goal 18 repeated on another unused dataset, no tuning | D26 | MOTSynth (40 videos, first 900 frames) | positive within scope |
+ 
+ Table: Table 2. Evaluated gates. "CI lower" and "CI upper" are the 2.5th and 97.5th percentiles of the paired bootstrap mean over sequences; "mean" is the plain mean of per-sequence differences. Values rounded; full precision in `research/gates/`. Each equals its blind recomputation within 4e-15.
+ 
+@@ -904,11 +907,12 @@ Table: Table 9. Goal 19 on 40 further PersonPath22 videos with RT-DETR R50 at th
+ | D10 s12 (0.3) − LK s12 | HOTA | −0.386 [−0.806, 0.085] | −0.111 [−0.651, 0.479] |
+ | D10 s12 (0.3) − D10 s12 (0.5) | HOTA | +0.039 [−0.030, 0.106] | +0.050 [−0.020, 0.118] |
+ 
+-## 4.11 A third unused dataset (Goal 20)
++## 4.11 Another unused dataset (Goal 20)
+ 
+-Goal 20 asked whether the D10 result holds on a third dataset that no part
++Goal 20 asked whether the D10 result holds on another dataset that no part
+ of the study had used, with every setting fixed as in Goal 18: RT-DETR R50
+-at threshold 0.6, D10 unchanged (light threshold 0.5), LK at every frame
++at threshold 0.6 (the best of 5 on DanceTrack train1 dev data), D10
++unchanged (light threshold 0.5), LK at every frame
+ and strides 4, 8, 12 and 16, all phases. The data were 40 videos of
+ MOTSynth [@fabbri2021motsynth], a synthetic pedestrian dataset rendered
+ from a video game, at 20 fps and 1920×1080, the first 40 of a seeded
+@@ -1010,8 +1014,9 @@ noise (G-0058), and a non-inferiority pass on MOTSynth whose reading as
+ better rests on a lower bound just above 0 (G-0059). The two passes of the D10 comparison on DanceTrack train2 shared
+ their sequences; the fixed configuration run on unused data tested the
+ result elsewhere: it did not hold on PersonPath22 (Goal 18), Goal 19's two
+-settings did not change this, and it held on MOTSynth (Goal 20), a
+-synthetic dataset. A final review found that an earlier cost ratio
++settings did not change this, and on MOTSynth (Goal 20), a synthetic
++dataset, its non-inferiority and identity-switch bars passed, with lower
++MOTA. A final review found that an earlier cost ratio
+ compared the full step of one carrier with only the LK step of another; the
+ ratio was removed. D17's margins on dev were larger than its means on
+ MOT17, which only the gate run on held-out data showed.
+@@ -1100,8 +1105,9 @@ was worse than LK at stride 8 (non-inferiority within one point not shown)
+ and added no detectable HOTA over LK at equal calls, and pinning the light
+ detector's threshold on PersonPath22 (0.3, the best of 5 in 0.3–0.7) or
+ scoring against visible boxes did not change this on 40 further videos
+-(Goal 19), while on 40 unused videos of the synthetic MOTSynth dataset it
+-passed all three bars (Goal 20; HOTA CI lower bound +0.121, within one
++(Goal 19), while on 40 unused videos of the synthetic MOTSynth dataset,
++with the same threshold of 0.6, it passed all three bars (Goal 20; HOTA CI
++lower bound +0.121, within one
+ point, with fewer counted identity switches but lower MOTA), so its
+ non-inferiority to LK at stride 8 passed on 1 of the 2 external datasets,
+ the synthetic one. The one robust gain from changing the LK carrier itself was

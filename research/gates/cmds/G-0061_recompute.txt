@@ -1,0 +1,1 @@
+.venv/bin/python -m sdb.gate_stats G-0061 results/d26_motsynth_lk.csv --det-score 0.6

@@ -3494,3 +3494,178 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None for the record.
 - Evidence: paper/paper.m11.reaudit1.diff; paper/readme.m11.reaudit1.diff
 - Source: claim-audit, fresh subagent (sonnet), 2026-12-18.
+
+## 2026-12-18 · Ruling · Release v1.3: publication copy pushed, tagged and released
+- Decision: The tree of main at 6086df8 (tracked files only, without CLAUDE.md) was copied into the publication copy /home/consul/prjs/stream-detection-budget-public with its README "Commit hashes" sections and research/commit-map.txt kept (every other file byte-identical to main, checked by blob hash; no deletions), committed there as 5d3145b (author and committer b.m.nedashkivskyi, no co-author line), pushed to github.com/bmnedashkivskyi-ai/stream-detection-budget main, tagged v1.3, and released as v1.3 (2026-12-18T10:17:36Z); the release notes say that paper/paper.pdf and the arXiv source were not rebuilt and that Goal 19's runs were accepted after its calendar limit. The Zenodo webhook took the release event (202 for "published" and "created"; 409 for the duplicate "released"). This working repository still has no remote.
+- Why: Owner, verbatim: "так, публікуй v1.3", in answer to "Опублікувати v1.3 у публічному репозиторії так само, як v1.2 …?" — an explicit instruction that lifts, for this release, the standing rule "Nothing is pushed". Procedure as for v1.2.
+- Cost if wrong: A public release and a Zenodo version cannot be unpublished cleanly.
+- Evidence: https://github.com/bmnedashkivskyi-ai/stream-detection-budget/releases/tag/v1.3
+- Source: conversation 2026-12-18, owner.
+
+## 2026-12-18 · Ruling · Project budget: 1 more Goal (Goal 20) before a project review
+- Decision: After the 2026-12-18 project review, one more Goal (Goal 20) is allowed; then a project review again.
+- Why: Owner, verbatim: "так, бюджет 1 Goal, питання №1".
+- Cost if wrong: The other open questions (call policy under the oracle ceiling, other explanations of the PersonPath22 result, cost at equal compute, another detector regime) wait for a later budget Ruling.
+- Evidence: research/LEDGER.md (2026-12-18 · Ruling · Project review: finish the research; report v1.3 with Goal 19)
+- Source: conversation 2026-12-18, owner's answer.
+
+## 2026-12-18 · Ruling · Goal 20 question: does the D10 result hold on a third, unused dataset?
+- Decision: Goal 20 asks whether D10 at stride 12 keeps HOTA within one point of LK at stride 8 (the bar of G-0018, G-0047, G-0050 and G-0053) on a third person-tracking dataset that no part of the study has used, to tell whether the DanceTrack passes (Goals 14 and 17) or the PersonPath22 failures (Goals 18 and 19) are the exception. Dataset, detector, settings, gates and budget follow in the Goal note and Design Note for the owner's approval.
+- Why: Owner chose question 1 of the list of 2026-12-18 ("Does D10 hold on a third dataset?").
+- Cost if wrong: One more dataset may again differ in domain, annotation and frame rate at once; a pass or fail there still would not attribute the cause.
+- Evidence: research/LEDGER.md (2026-12-18 · Goal-closed · Goal 19)
+- Source: conversation 2026-12-18, owner's answer.
+
+## 2026-12-18 · Ruling · Goal 20 design: Goal 18's configuration on 40 MOTSynth videos (first 900 frames each), Goal 18's three gates
+- Decision: Data: MOTSynth (synthetic, GTA V, 20 fps, every frame annotated), 40 videos drawn by a seeded sample before any run, the first 900 frames of each (about 36,000 frames); no part of the study has used MOTSynth. Configuration fixed and not tuned, as Goal 18: RT-DETR R50 at 0.6, D10 unchanged (configs/d10_attempt01.json, light threshold 0.5), LK at every frame and strides 4, 8, 12, 16, all phases. Gates as G-0053..G-0055: HOTA CI lower of D10 s12 − LK s8 > −1; mean IDSW difference ≤ 0; HOTA CI lower of LK s8 − LK s12 > 0; paired bootstrap over the 40 videos. K = 1, M = 3, 8 GPU-hours, calendar to 2026-12-23. Licence and download are checked before any file is fetched.
+- Why: Owner chose "MOTSynth (Recommended)", "Як Goal 18 (Recommended)" and "40 відео × 900 кадрів (Recommended)".
+- Cost if wrong: Synthetic data add a domain change of their own; a pass or fail on MOTSynth does not attribute the cause of the PersonPath22 result.
+- Evidence: research/LEDGER.md (2026-12-18 · Ruling · Goal 20 question …)
+- Source: conversation 2026-12-18, owner's answers.
+
+## 2026-12-18 · Goal-opened · Goal 20: does the D10 result hold on a third, unused dataset (MOTSynth)?
+- Decision: Open Goal 20 (research/goal-20-motsynth-replication.md) as in the Rulings above. The one Goal of the project budget of 2026-12-18 (1 of 1): after it, no Goal opens before the owner's `Project review: …` Ruling.
+- Why: Tells whether the DanceTrack passes or the PersonPath22 failures of D10 are the exception, on a third domain.
+- Cost if wrong: Up to 8 GPU-hours; the only Goal of the budget.
+- Evidence: research/goal-20-motsynth-replication.md
+- Source: conversation 2026-12-18.
+
+## 2026-12-18 · Direction-opened · D26: Goal 18's configuration on 40 MOTSynth videos (first 900 frames), no tuning
+- Decision: Open D26 as written in its approved Design Note: 40 MOTSynth videos by a seeded sample (seed 20261218), first 900 frames each, every frame scored; RT-DETR R50 at 0.6, D10 unchanged; LK every frame and strides 4, 8, 12, 16, D10 stride 12; gates G-0059 (HOTA CI lower of D10 s12 − LK s8 > −1), G-0060 (mean IDSW difference ≤ 0), G-0061 (HOTA CI lower of LK s8 − LK s12 > 0), committed after the video manifest and before any cache or run on the 40 videos; a frame-alignment check on positions 60–61 before the gates.
+- Why: Goal 20's question with the owner's Rulings of 2026-12-18.
+- Cost if wrong: Up to 8 GPU-hours and several CPU hours.
+- Evidence: research/designs/2026-12-18-d26-motsynth-replication.md; research/decisions-log.md OC-190..OC-195
+- Source: conversation 2026-12-18, owner: "так, схвалюю".
+
+## 2026-12-18 · Ruling · D26 code review decisions (promoted from the SDD ledger)
+- Decision: Task 1 (sdb/motsynth.py: listing, HTTP range fetch, preparation, alignment check): approved, 0 Critical/Important; controller rulings: seqinfo width/height from the decoded frames (MOTSynth 1920×1080); an HTTP or CRC failure in fetch is not a skip (exit non-zero, no .partial, no seq dir; a rerun reuses completed mp4s); data_manifest/d26_motsynth_mp4.sha256 lists only the 40 prepared ids with repo-relative paths; implementer choices accepted (align over the frames valid at every offset, 3..898; labels and repeated ids checked over the whole GT file, stricter than frames 1..900; visibility written as a float); Minors parked. Task 2 (gate modes G-0059..G-0061, scripts/d26_motsynth.sh): approved, 0 Critical/Important; every-frame scoring through --eval-frames with an all-frames list (OC-196) supersedes the Design Note's "no key frames" wording; the script does not check frames, so the Orchestrator re-runs research/diagnostics/pp22_frames_sha256.py and compares with data_manifest/d26_motsynth_frames.sha256 before the smoke and before the gate run; duplicated per-gate helpers accepted (file convention). Final whole-branch review (2f0e01b..4bb5eab): ready, 0 Critical/Important, 5 Minor; one fix wave dcf5db2 (literal keyframes-line match; no-op head check removed; align tie prefers offset 0); scoped re-review: all addressed, no new breakage; 1402 passed. The Design Note's data/motsynth/<NNN> reads ms<NNN> in code and plan (the plan's Global Constraints govern).
+- Why: Fetch failures must not change the sample; the frames check keeps the inputs bound without new code.
+- Cost if wrong: None for results; all fixes landed before any D26 cache or run on the 40 videos.
+- Evidence: commits 2f0e01b..dcf5db2; .superpowers/sdd/2026-12-18-d26-motsynth-replication/progress.md (workspace, deleted after this entry)
+- Source: SDD ledger of docs/superpowers/plans/2026-12-18-d26-motsynth-replication.md.
+
+## 2026-12-18 · Gate-committed · G-0059 D26:paired bootstrap 95% CI lower bound of the mean per-video HOTA difference of D10 stride 12 - LK stride 8 > -1 on 40 MOTSynth videos (RT-DETR, every-frame HOTA, first 900 frames)
+- Decision: Commit G-0059 after the gate-video manifests (9b07f1b), before any detector cache, tracker run or metric on the 40 gate videos.
+- Why: Bar from the owner's Ruling 2026-12-18 "Goal 20 design: Goal 18's configuration on 40 MOTSynth videos (first 900 frames each), Goal 18's three gates" (gate 1, the G-0053 bar); text generated from G-0053 by research/diagnostics/d26_make_gates.py with the D26 constants only.
+- Cost if wrong: A definition the run cannot meet gives the sentinel; only the owner can withdraw a gate before its data exists.
+- Evidence: research/gates/G-0059.toml @ 792f2f0bc66b sha256:fca79865a1da4e65c4f297791d3d1306fb413637046aaa38b64d3e8b758977b8
+- Source: orchestrator, 2026-12-18.
+
+## 2026-12-18 · Gate-committed · G-0060 D26:mean per-video IDSW difference of D10 stride 12 - LK stride 8 <= 0 on 40 MOTSynth videos (RT-DETR, every-frame evaluation, first 900 frames)
+- Decision: Commit G-0060 with G-0059, before any detector cache, tracker run or metric on the 40 gate videos.
+- Why: Bar from the owner's Ruling 2026-12-18 "Goal 20 design …" (gate 2, the G-0054 bar); generated from G-0054.
+- Cost if wrong: As G-0059.
+- Evidence: research/gates/G-0060.toml @ 792f2f0bc66b sha256:8afcf153e0904597f9959f5c11bb7f7b44073c2888974bdde597c7298cfc3511
+- Source: orchestrator, 2026-12-18.
+
+## 2026-12-18 · Gate-committed · G-0061 D26:paired bootstrap 95% CI lower bound of the mean per-video HOTA difference of LK stride 8 - LK stride 12 > 0 on 40 MOTSynth videos (RT-DETR, every-frame HOTA, first 900 frames)
+- Decision: Commit G-0061 with G-0059, before any detector cache, tracker run or metric on the 40 gate videos.
+- Why: Bar from the owner's Ruling 2026-12-18 "Goal 20 design …" (gate 3, the G-0055 bar); generated from G-0055.
+- Cost if wrong: As G-0059.
+- Evidence: research/gates/G-0061.toml @ 792f2f0bc66b sha256:643b53262d0356da7e5a7355fb4b3894f11381fa92b2de28ef754f45d73f4a80
+- Source: orchestrator, 2026-12-18.
+
+## 2026-12-19 · Gate-evaluated · G-0059 passed
+- Decision: G-0059 (HOTA CI lower of D10 s12 − LK s8, 40 MOTSynth videos, first 900 frames, RT-DETR 0.6, every-frame HOTA) = 0.12065203203758292, bar > −1: passed (mean difference +0.736, 16 of 40 videos negative; mean HOTA 21.34 vs 20.61; descriptive). Recomputed from results/d26_motsynth_d10.csv and d26_motsynth_lk.csv (first committed in 45ca01d, after the gate at 792f2f0) with research/gates/cmds/G-0059_recompute.txt; blind value 0.12065203203758292 from research/gates/cmds/G-0059_blind.py.
+- Why: Blind brief, quoted: "read ONLY the `metric` text (and `comparison`/`threshold` for context) in research/gates/<id>.toml … Do NOT read or import anything under sdb/ (in particular sdb/gate_stats.py)"; inputs: the metric texts and the raw files results/d26_motsynth_*.csv with their meta files, data_manifest/d26_motsynth_{videos.txt,gt.sha256,rtdetr.sha256,light.sha256}, configs/d10_attempt01.json. All validity conditions held in the blind run. The metas carry git_dirty true (the cache manifests written by the script were untracked during the run; as in D23–D25); the metric text does not condition on it. The run resumed once after a host ValueError (process-log 2026-12-18/19); A == B byte-identical on both arms.
+- Cost if wrong: A single run (A == B) on 40 videos; results-critique follows.
+- Evidence: research/gates/G-0059.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-19.
+
+## 2026-12-19 · Gate-evaluated · G-0060 passed
+- Decision: G-0060 (mean per-video IDSW difference of D10 s12 − LK s8, same videos and scoring) = -17.715625, bar ≤ 0: passed (34 of 40 videos negative; mean IDSW 170.41 vs 188.12 per video over frames 1..900; descriptive). Recomputed from results/d26_motsynth_d10.csv and d26_motsynth_lk.csv (45ca01d) with research/gates/cmds/G-0060_recompute.txt; blind value -17.715625 from research/gates/cmds/G-0060_blind.py.
+- Why: As G-0059.
+- Cost if wrong: As G-0059.
+- Evidence: research/gates/G-0060.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-19.
+
+## 2026-12-19 · Gate-evaluated · G-0061 passed
+- Decision: G-0061 (HOTA CI lower of LK s8 − LK s12, same videos and scoring) = 1.1746081622904796, bar > 0: passed (mean difference +1.378, 40 of 40 videos positive; mean HOTA 20.61 vs 19.23; descriptive). Recomputed from results/d26_motsynth_lk.csv (45ca01d) with research/gates/cmds/G-0061_recompute.txt; blind value 1.1746081622904796 from research/gates/cmds/G-0061_blind.py.
+- Why: As G-0059.
+- Cost if wrong: As G-0059.
+- Evidence: research/gates/G-0061.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-19.
+
+## 2026-12-19 · Ruling · D26 results critique — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: G-0059, G-0060, G-0061 @ 45ca01d; run at HEAD 4536be3 after the gate commit 792f2f0, no change to sdb/, scripts/, configs/ or the gates between them). Findings: 1. [noise] G-0059 pass robust as non-inferiority: D10 s12 − LK s8 HOTA mean +0.736, median +0.382, CI [0.121, 1.468], 16/40 negative, leave-one-out lower 0.011..0.223, bootstrap seeds 0..19 lower 0.104..0.129, t-interval lower 0.028; supported "within 1 HOTA point (CI excludes −1)"; "better than LK s8" fragile (lower bound just above 0, skewed; gain larger on easier videos, r = 0.42 with LK-every HOTA, low half +0.21, high half +1.26) — verified by running. 2. [noise] G-0061 robust (+1.378, CI [1.175, 1.601], 40/40 positive, LOO lower ≥ 1.140); G-0060 robust (−17.716, CI [−24.49, −12.18], 34/40 negative; 39.5% of the sum from 5 videos; without them −12.26 [−15.72, −8.75], ≈ −9.5% relative) — verified by running. 3. [best-of-n] no iteration within D26 (K = 1, one run); inherited selection: RT-DETR 0.6 best of 5 on DanceTrack train1; D10 light threshold 0.5 kept; three gates without multiplicity correction; third external test of the −1 bar: failed on PersonPath22 (G-0053, G-0056/57), passed on MOTSynth; a claim that D10 "holds" or "replicates" must say 1 of 2 external datasets (the synthetic one), failed on the real one — read only. 4. [disjointness] no dev set; smoke/alignment videos ∩ gate = 0; skips none; metas match the manifests 40/40; A/B CSVs identical; git_dirty and resumed true, not gate conditions — verified by running. 5. [confound] calls count RT-DETR calls only (D10 s12 = LK s12 = 75.92, LK s8 = 113.38 per video-phase; 0.67×); D10 runs the light detector on 91.6% of frames; no timing ratio can be formed; "fewer expensive (RT-DETR) calls" supported, "less compute or time" not — verified by running. 6. [confound] IDSW falls with stride in LK as detection falls (every 257.6 … s16 181.6); D10 s12 − LK s8: MOTA −0.805 [−1.366, −0.133], DetA −0.161 [−0.570, 0.303], AssA +1.370 [0.466, 2.573], IDF1 +0.330 [−0.157, 0.897]; supported "fewer counted switches, higher AssA", not "better tracking overall" — verified by running. 7. [confound] at equal calls D10 s12 − LK s12 +2.114 [1.346, 3.012] (reported, not gated), unlike PersonPath22; domain, frame rate, every-frame scoring and unclipped GT differ at once, so any explanation of the contrast is a hypothesis; absolute HOTA low (LK every 25.6, per-video 9.6–57.2) — verified by running. 8. [scope] one RT-DETR checkpoint at 0.6, D10 attempt 1 (light 0.5), one run, 40 MOTSynth videos, first 900 frames, every frame against MOT17-style GT; matches the Design Note's scope; not real video, other detectors or thresholds, the rest of each clip; G-0061 covers only s8→s12 — read only. Not checked: GT conversion, alignment and TrackEval preprocessing correctness; dirty tree contents; caches on disk against manifests; cause of the host ValueError; seed variance; representativeness of the first 900 frames.
+- Why: results-critique (practice 9) on the three D26 gates; findings 1, 3, 5, 6, 7 make claim wording misleading if left unstated; none is covered by a Ruling on this evidence; on_pass is not blocked.
+- Cost if wrong: Claims narrower than warranted.
+- Evidence: critic output (opus, 2026-12-19); critic script outside the repo (not committed).
+- Source: results-critique subagent (opus).
+
+## 2026-12-19 · Ruling · D26 claims: accept the critic's conditions
+- Decision: Every text that states a D26 result says: D10 s12 is within 1 HOTA point of LK s8 on 40 MOTSynth videos (first 900 frames; CI lower bound +0.12, excludes −1); "better than LK s8" only with the caveat that the lower bound is just above 0 and the gain is skewed toward easier videos; the −1 bar passed on 1 of 2 external datasets, the synthetic one, and failed on the real one (PersonPath22, Goals 18 and 19); RT-DETR at 0.6 was best of 5 thresholds on DanceTrack train1 and the D10 light threshold stayed 0.5; "fewer expensive (RT-DETR) calls", never less compute or time; "fewer counted identity switches and higher AssA", never "better tracking overall" (MOTA lower, IDF1 not separable from 0); any explanation of the MOTSynth–PersonPath22 contrast is a hypothesis. D26 closes positive within its scope (on_pass of G-0059, G-0060, G-0061).
+- Why: Owner chose "Прийняти умови (Recommended)".
+- Cost if wrong: Texts may understate a real-video effect that a further dataset would show; noticed only by a further run.
+- Evidence: research/LEDGER.md (2026-12-19 · Ruling · D26 results critique — blocking (claims))
+- Source: conversation 2026-12-19, owner's answer.
+
+## 2026-12-19 · Ruling · claim-audit: D26 outcome note — blocking
+- Decision: Verdict line: "Verdict: blocking" (claim-audit: research/designs/2026-12-18-d26-motsynth-replication.outcome.md @ 04c8ff5). Findings: 1 ORPHAN / TOO BROAD: "larger on videos where LK scores higher" had no tracked source, and against LK stride 8's own HOTA the auditor found correlation −0.03 (+1.01 on the 20 lower videos, +0.46 on the 20 higher). The critic's figure (r = 0.42, +0.21 / +1.26) is against LK every-frame HOTA; both hold, so the clause depends on the difficulty measure. Fix: the note states both, from new lines of research/diagnostics/d26_reported.py. Minor: seed, 20 fps and 1920×1080 cited to the README, which lacks them; now cited to the Design Note. All other numbers verified by running the reported script.
+- Why: claim-audit (practice 10) before the closure entries.
+- Cost if wrong: None; scoped re-audit follows.
+- Evidence: research/review/2026-12-19-d26-outcome.reaudit1.diff
+- Source: claim-audit subagent (sonnet), 2026-12-19.
+
+## 2026-12-19 · Ruling · claim-audit: D26 outcome note (re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear" (claim-audit: research/designs/2026-12-18-d26-motsynth-replication.outcome.md @ 8a157ba; scope: re-audit of research/review/2026-12-19-d26-outcome.reaudit1.diff). Both previous findings resolved; every changed number reproduced by research/diagnostics/d26_reported.py.
+- Why: claim-audit (practice 10), scoped re-audit.
+- Cost if wrong: None beyond the audited wording.
+- Evidence: research/review/2026-12-19-d26-outcome.reaudit1.diff
+- Source: claim-audit subagent (sonnet), 2026-12-19.
+
+## 2026-12-19 · Ruling · claim-audit: Goal 20 closure entries — blocking
+- Decision: Verdict line: "Verdict: blocking" (claim-audit: research/review/2026-12-19-goal20-closure-entries.md @ d2e181c). Finding: 1 ORPHAN, "≈ 1.8 of 8 GPU-hours" (GPU accounting lives only in research/process-log.md, not an allowed source). Fix: the sentence is removed from the Goal-closed entry; resource use stays in the process-log. All gate values verified by running sdb.gate_stats; no TOO BROAD.
+- Why: claim-audit (practice 10) before the closure entries are appended.
+- Cost if wrong: None; scoped re-audit follows.
+- Evidence: research/review/2026-12-19-goal20-closure.reaudit1.diff
+- Source: claim-audit subagent (sonnet), 2026-12-19.
+
+## 2026-12-19 · Ruling · claim-audit: Goal 20 closure entries (re-audit 1) — clear
+- Decision: Verdict line: "Verdict: clear" (claim-audit: research/review/2026-12-19-goal20-closure-entries.md @ 3d92760; scope: re-audit of research/review/2026-12-19-goal20-closure.reaudit1.diff). The previous finding (ORPHAN GPU figure) resolved; no new finding.
+- Why: claim-audit (practice 10), scoped re-audit.
+- Cost if wrong: None beyond the audited wording.
+- Evidence: research/review/2026-12-19-goal20-closure.reaudit1.diff
+- Source: claim-audit subagent (sonnet), 2026-12-19.
+
+## 2026-12-19 · Direction-closed · D26: Goal 18's configuration on 40 MOTSynth videos (first 900 frames), Goal 18's three gates
+- Decision: Close D26 positive within the tested scope: G-0059 (HOTA CI lower of D10 stride 12 − LK stride 8) 0.12065203203758292, bar > −1, passed; G-0060 (mean IDSW difference of the same arms) -17.715625, bar ≤ 0, passed; G-0061 (HOTA CI lower of LK stride 8 − LK stride 12) 1.1746081622904796, bar > 0, passed. 40 MOTSynth videos (synthetic), first 900 frames, every frame scored, RT-DETR R50 at 0.6 (best of 5 thresholds on DanceTrack train1), D10 attempt 1 unchanged (light threshold 0.5), one run. D10 stride 12 within 1 HOTA point of LK stride 8; "better than LK stride 8" only with the caveat that the lower bound is just above 0; fewer expensive (RT-DETR) calls, not less compute or time; fewer counted identity switches and higher AssA, not better tracking overall (MOTA lower, IDF1 not separable from 0).
+- Why: All three gates passed (on_pass: results-critique, claim audit, report within scope); claims as in 2026-12-19 · Ruling · D26 claims: accept the critic's conditions.
+- Cost if wrong: As in the claims Ruling.
+- Evidence: research/designs/2026-12-18-d26-motsynth-replication.outcome.md; research/gates/G-0059.toml, G-0060.toml, G-0061.toml
+- Source: outcome note, claim-audit (re-audit) 2026-12-19.
+
+## 2026-12-19 · Goal-closed · Goal 20: does the D10 result hold on a third, unused dataset (MOTSynth)?
+- Decision: Close Goal 20 positive within the tested scope (D26, one of K = 1 directions): with every setting fixed as in Goal 18, D10 at stride 12 kept HOTA within one point of LK at stride 8 on 40 MOTSynth videos (first 900 frames, every frame scored), and the identity-switch and LK stride 8 → 12 results of Goals 17 and 18 held there. Across the two external datasets tested with this bar it passed on 1 of 2: on MOTSynth, which is synthetic, and not on the real PersonPath22 videos (Goals 18 and 19); any explanation of the contrast is a hypothesis. Project budget of 2026-12-18: 1 of 1 Goal used; a project review by the owner is next.
+- Why: The Goal's gates passed, which is the Goal's positive answer.
+- Cost if wrong: As in 2026-12-19 · Ruling · D26 claims: accept the critic's conditions.
+- Evidence: research/goal-20-motsynth-replication.md; research/designs/2026-12-18-d26-motsynth-replication.outcome.md
+- Source: gate results; owner's Ruling 2026-12-19.
+
+## 2026-12-20 · Ruling · Project review: finish the research; report v1.4 with Goal 20
+- Decision: After Goal 20 (budget 1 of 1 used), the owner closes the research and orders report v1.4: Goal 20 (D26, MOTSynth) added to paper/paper.md, its tables and the READMEs, claim-audited, merged to main. Nothing is published without a separate order.
+- Why: Owner chose "Завершити + звіт v1.4 (Recommended)".
+- Cost if wrong: A further dataset that would separate synthetic from real video stays untested.
+- Evidence: research/LEDGER.md (2026-12-19 · Goal-closed · Goal 20)
+- Source: conversation 2026-12-20, owner's answer.
+
+## 2026-12-20 · Ruling · claim-audit: paper/paper.md and paper/table_levels.csv (v1.4 changes) — blocking
+- Decision: Verdict line: "Verdict: blocking" (paper/paper.m12.diff and stale unchanged sentences @ c5b0579). 0 ORPHAN, 0 stale sentences; 2 TOO BROAD against the owner's Ruling "D26 claims": (1) Goal 20 statements (§4.11, abstract, contributions, conclusion) gave RT-DETR 0.6 without "best of 5 on DanceTrack train1"; (2) Discussion "it held on MOTSynth" broader than the passed bars (MOTA lower). Fixed: best of 5 and light threshold 0.5 stated in each Goal 20 statement (both abstracts); Discussion now "its non-inferiority and identity-switch bars passed, with lower MOTA"; "a third unused dataset" changed to "another unused dataset" for consistency with the README fix.
+- Why: claim-audit (practice 10) of report v1.4.
+- Cost if wrong: None for the record; fixed (paper/paper.m12.reaudit1.diff). Scoped re-audit next.
+- Evidence: paper/paper.m12.reaudit1.diff
+- Source: claim-audit subagent (sonnet), 2026-12-20.
+
+## 2026-12-20 · Ruling · claim-audit: README.md, README.uk.md, CITATION.cff (v1.4 changes) — blocking
+- Decision: Verdict line: "Verdict: blocking" (paper/readme.m12.diff @ c5b0579). 0 ORPHAN, no stale lines; TOO BROAD (both languages): the Goal 20 bullet omitted "RT-DETR 0.6, the best of 5 on DanceTrack train1" and the light threshold 0.5; its "better" caveat omitted the skew of per-video differences; heading "A third unused dataset" had no basis in the README. Fixed in both languages ("A further unused dataset"; best of 5 and 0.5 stated; skew stated with mean +0.736, median +0.382, larger where LK at every frame scores higher).
+- Why: claim-audit (practice 10) of report v1.4.
+- Cost if wrong: None for the record; fixed (paper/readme.m12.reaudit1.diff). Scoped re-audit next.
+- Evidence: paper/readme.m12.reaudit1.diff
+- Source: claim-audit subagent (sonnet), 2026-12-20.
+
+## 2026-12-20 · Ruling · claim-audit: report v1.4 (re-audit 1, paper and READMEs) — clear
+- Decision: Verdict lines: "Verdict: clear" for paper/paper.md @ 776965c (re-audit of paper/paper.m12.reaudit1.diff) and "Verdict: clear" for README.md and README.uk.md @ 776965c (re-audit of paper/readme.m12.reaudit1.diff). All previous findings resolved; no new finding.
+- Why: claim-audit (practice 10), scoped re-audits.
+- Cost if wrong: None beyond the audited wording.
+- Evidence: paper/paper.m12.reaudit1.diff; paper/readme.m12.reaudit1.diff
+- Source: claim-audit subagent (sonnet), 2026-12-20.

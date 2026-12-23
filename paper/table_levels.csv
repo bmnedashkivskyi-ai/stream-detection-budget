@@ -27,6 +27,12 @@ PersonPath22 (RT-DETR),D10 stride 12,d24_pp22_d10,stride12,40,31.18,29.14,35.51,
 "PersonPath22, Goal 19, visible (RT-DETR)",LK stride 12,d25_gate_lk_vis,stride12,40,31.84,31.40,35.38,33.27,35.34,48.81,0.0851,
 "PersonPath22, Goal 19, visible (RT-DETR)","D10 stride 12, light 0.3",d25_gate_d10_vis,stride12,40,31.73,31.22,35.39,33.66,35.46,47.03,0.0851,
 "PersonPath22, Goal 19, visible (RT-DETR)","D10 stride 12, light 0.5",d25_gate_d10_05_vis,stride12,40,31.68,31.15,35.41,33.62,35.40,47.30,0.0851,
+MOTSynth (RT-DETR),every frame (LK),d26_motsynth_lk,every,40,25.64,32.89,21.38,34.44,25.91,257.60,1.0000,
+MOTSynth (RT-DETR),LK stride 4,d26_motsynth_lk,stride4,40,23.11,29.78,19.29,32.26,25.22,194.11,0.2508,
+MOTSynth (RT-DETR),LK stride 8,d26_motsynth_lk,stride8,40,20.61,26.57,17.26,26.61,23.28,188.12,0.1260,
+MOTSynth (RT-DETR),LK stride 12,d26_motsynth_lk,stride12,40,19.23,24.48,16.31,22.33,22.13,183.87,0.0844,
+MOTSynth (RT-DETR),LK stride 16,d26_motsynth_lk,stride16,40,17.93,22.72,15.31,18.39,20.74,181.56,0.0635,
+MOTSynth (RT-DETR),D10 stride 12,d26_motsynth_d10,stride12,40,21.34,26.41,18.63,25.80,23.61,170.41,0.0844,
 SportsMOT val,LK stride 8,d10_val_lk,stride8,45,30.45,28.03,34.58,-146.77,30.27,66.92,0.1268,5.48
 SportsMOT val,LK stride 12,d14_val_lk12,stride12,45,28.59,26.73,31.96,-152.49,28.90,69.51,0.0852,3.68
 SportsMOT val,masked LK stride 12,d14_val_lkb,stride12,45,29.22,26.76,33.30,-151.12,29.84,62.15,0.0852,3.68
