@@ -1,0 +1,1 @@
+.venv/bin/python -m sdb.gate_stats G-0062 results/d27_caltech_d10.csv results/d27_caltech_lk.csv --det-score 0.6

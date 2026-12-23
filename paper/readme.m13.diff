@@ -1,0 +1,195 @@
+diff --git a/CITATION.cff b/CITATION.cff
+index e469ee6..1575432 100644
+--- a/CITATION.cff
++++ b/CITATION.cff
+@@ -1,11 +1,11 @@
+ cff-version: 1.2.0
+ message: "If you use this work, please cite it as below."
+-title: "Detector Calls and Box Carriers in Video Multi-Object Tracking: Twenty Research Questions with Pre-committed Gates, Mostly Negative"
++title: "Detector Calls and Box Carriers in Video Multi-Object Tracking: Twenty-One Research Questions with Pre-committed Gates, Mostly Negative"
+ authors:
+   - family-names: Nedashkivskyi
+     given-names: Bogdan
+-version: "1.4"
+-date-released: 2026-12-20
++version: "1.5"
++date-released: 2026-12-23
+ doi: 10.5281/zenodo.24841574
+ identifiers:
+   - type: doi
+diff --git a/README.md b/README.md
+index a737537..82ba399 100644
+--- a/README.md
++++ b/README.md
+@@ -5,20 +5,20 @@
+ [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
+ 
+ How often does a video stream need the expensive detector when a cheap
+-tracker carries objects between detections? This repository holds twenty
+-research questions on it, twelve tested on held-out data and one timed end
++tracker carries objects between detections? This repository holds twenty-one
++research questions on it, thirteen tested on held-out data and one timed end
+ to end under gates committed in advance on public multi-object tracking
+ benchmarks, their code, every acceptance gate, the decision ledger and the
+ per-sequence results.
+ 
+ Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
+-in Video Multi-Object Tracking: Twenty Research Questions with
++in Video Multi-Object Tracking: Twenty-One Research Questions with
+ Pre-committed Gates, Mostly Negative").
+ 
+ ## Findings
+ 
+ All findings hold only for the setup tested: torchvision Faster R-CNN
+-R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17–20
++R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17–21
+ only), a pyramidal
+ Lucas–Kanade (LK) carrier, MobileNetV3-Large-FPN as the light detector,
+ HOTA (TrackEval) as the primary metric, and the datasets named.
+@@ -133,10 +133,23 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
+   fewer counted identity switches (G-0060, −17.716 per video) and higher
+   AssA but lower MOTA, so not better tracking overall; LK again lost HOTA
+   from stride 8 to stride 12 (G-0061, CI lower bound 1.175 against 0).
+-  Fewer expensive (RT-DETR) calls, not less compute. Across the two
+-  external datasets the non-inferiority bar passed on 1 of 2, the
+-  synthetic one, and not on the real PersonPath22 videos; why is a
+-  hypothesis.
++  Fewer expensive (RT-DETR) calls, not less compute.
++- **An unused real dataset (Goal 21).** The same configuration, untuned
++  (RT-DETR threshold 0.6, the best of 5 on DanceTrack train1; D10's light
++  threshold 0.5), on 40 of the 62 real Caltech Pedestrians videos with
++  enough pedestrians (camera in a moving car; first 900 frames each, every frame scored; a one-frame image shift in five
++  recording sets, fixed on other videos after the pre-set alignment check
++  failed), one run: D10 at stride 12 was more than one point below LK at
++  stride 8 (G-0062 failed, HOTA CI [−2.126, −1.333] against −1), and below
++  LK at stride 12 at equal calls (HOTA −0.989); no identity-switch
++  difference was shown (G-0063 failed at noise level, +0.016 per video,
++  which does not show more switches); LK again lost HOTA from stride 8 to
++  stride 12 (G-0064, CI lower bound 0.536 against 0). HOTA is low (median
++  20.9 with detection on every frame), the ground truth is not shown to be
++  aligned frame for frame, and the 40 videos come from 9 related recording
++  sets. Across the three external datasets the non-inferiority bar passed
++  on 1 of 3, the synthetic MOTSynth; the datasets differ in more than
++  being real or synthetic, and why is a hypothesis.
+ 
+ Summaries, each claim-audited:
+ [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
+@@ -149,7 +162,8 @@ Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](resea
+ Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md);
+ Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
+ Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md);
+-Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](research/designs/2026-12-18-d26-motsynth-replication.outcome.md).
++Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](research/designs/2026-12-18-d26-motsynth-replication.outcome.md);
++Goal 21: [`research/designs/2026-12-23-d27-caltech-replication.outcome.md`](research/designs/2026-12-23-d27-caltech-replication.outcome.md).
+ 
+ ## How the results were obtained
+ 
+@@ -192,7 +206,10 @@ Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](res
+    (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip,
+    raw_data/videos.zip and, for Goal 19, annotation/anno_visible.zip), MOTSynth
+    (https://motchallenge.net/data/: MOTSynth_mot_annotations.zip; the 40 videos
+-   are read one by one from MOTSynth_1/2/3.zip by `python -m sdb.motsynth`).
++   are read one by one from MOTSynth_1/2/3.zip by `python -m sdb.motsynth`),
++   Caltech Pedestrians (https://data.caltech.edu/records/f6rph-90m20:
++   data_and_labels.zip; the 40 videos are read from it by HTTP range
++   requests by `python -m sdb.caltech`).
+ 3. Build the detection caches with the cache scripts in `scripts/`
+    (e.g. `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) and check them
+    against `data_manifest/README.md`.
+@@ -213,7 +230,7 @@ Datasets and model weights are not included and are not covered by this
+ repository's licences. Each dataset is available from its provider under
+ its own terms, which may restrict redistribution or commercial use; check
+ them before use (PersonPath22, for example, is CC BY-NC 4.0, and its
+-authors ask that it not be used to identify people; MOTSynth is CC BY-NC-SA 3.0). Model weights come from torchvision and the OpenCV model
++authors ask that it not be used to identify people; MOTSynth is CC BY-NC-SA 3.0; Caltech Pedestrians is CC BY 4.0). Model weights come from torchvision and the OpenCV model
+ zoo and the NanoTrack repository and, for RT-DETR R50, Hugging Face (sources and checksums in
+ `data_manifest/README.md`).
+ 
+diff --git a/README.uk.md b/README.uk.md
+index b0ae39d..dd9f903 100644
+--- a/README.uk.md
++++ b/README.uk.md
+@@ -5,21 +5,21 @@
+ [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
+ 
+ Як часто відеопотоку потрібен дорогий детектор, якщо між детекціями об'єкти
+-переносить дешевий трекер? Цей репозиторій містить двадцять дослідницьких
+-питань на цю тему, дванадцять із яких перевірено на відкладених даних, а одне —
++переносить дешевий трекер? Цей репозиторій містить двадцять одне дослідницьке
++питання на цю тему, тринадцять із яких перевірено на відкладених даних, а одне —
+ наскрізним вимірюванням часу, за гейтами, зафіксованими заздалегідь, на публічних бенчмарках трекінгу багатьох
+ об'єктів; а також їхній код, усі гейти прийняття, журнал рішень і
+ результати по кожній послідовності.
+ 
+ Звіт: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
+-in Video Multi-Object Tracking: Twenty Research Questions with
++in Video Multi-Object Tracking: Twenty-One Research Questions with
+ Pre-committed Gates, Mostly Negative"; англійською, з анотацією
+ українською).
+ 
+ ## Висновки
+ 
+ Усі висновки стосуються лише перевіреної конфігурації: torchvision Faster
+-R-CNN R50-FPN v2 (клас person з COCO) як дорогий детектор (лише в Goals 17–20 —
++R-CNN R50-FPN v2 (клас person з COCO) як дорогий детектор (лише в Goals 17–21 —
+ RT-DETR R50), пірамідальний
+ переносник Лукаса–Канаде (LK), MobileNetV3-Large-FPN як легкий детектор,
+ HOTA (TrackEval) як основна метрика і названі набори даних.
+@@ -143,8 +143,24 @@ HOTA (TrackEval) як основна метрика і названі набор
+   на відео) і вищу AssA, але нижчу MOTA, тобто не кращий трекінг загалом;
+   LK знову втратив HOTA від кроку 8 до кроку 12 (G-0061, нижня межа CI
+   1,175 проти 0). Менше дорогих викликів (RT-DETR), а не менше обчислень.
+-  На двох зовнішніх наборах поріг не-гіршості пройдено на 1 з 2 —
+-  синтетичному, а не на реальних відео PersonPath22; чому — гіпотеза.
++- **Невикористаний реальний набір даних (Goal 21).** Та сама конфігурація
++  без налаштування (поріг RT-DETR 0,6, найкращий з 5 на DanceTrack train1;
++  поріг легкого детектора D10 0,5) на 40 з 62 реальних відео Caltech
++  Pedestrians з достатньою кількістю пішоходів (камера в
++  автомобілі, що рухається; перші 900 кадрів кожного, оцінка на кожному
++  кадрі; зсув зображень на один кадр у п'яти записах, визначений на інших
++  відео після невдалої заздалегідь заданої перевірки вирівнювання), один
++  прогін: D10 з кроком 12 був гіршим за LK з кроком 8 більш ніж на один
++  пункт (G-0062 не пройдено, CI HOTA [−2,126; −1,333] проти −1) і гіршим
++  за LK з кроком 12 за однакових викликів (HOTA −0,989); різниці в
++  перемиканнях ідентичності не показано (G-0063 не пройдено на рівні шуму,
++  +0,016 на відео, що не означає більше перемикань); LK знову втратив HOTA
++  від кроку 8 до кроку 12 (G-0064, нижня межа CI 0,536 проти 0). HOTA
++  низька (медіана 20,9 з детекцією на кожному кадрі), вирівнювання розмітки
++  покадрово не доведено, а 40 відео походять із 9 пов'язаних записів. На
++  трьох зовнішніх наборах поріг не-гіршості пройдено на 1 з 3 — на
++  синтетичному MOTSynth; набори відрізняються не лише тим, реальні вони чи
++  синтетичні, і чому — гіпотеза.
+ 
+ Підсумки, кожен пройшов аудит тверджень (англійською):
+ [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
+@@ -157,7 +173,8 @@ Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](resea
+ Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md);
+ Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
+ Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md);
+-Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](research/designs/2026-12-18-d26-motsynth-replication.outcome.md).
++Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](research/designs/2026-12-18-d26-motsynth-replication.outcome.md);
++Goal 21: [`research/designs/2026-12-23-d27-caltech-replication.outcome.md`](research/designs/2026-12-23-d27-caltech-replication.outcome.md).
+ 
+ ## Як отримано результати
+ 
+@@ -203,7 +220,10 @@ Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](res
+    (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip,
+    raw_data/videos.zip і, для Goal 19, annotation/anno_visible.zip), MOTSynth
+    (https://motchallenge.net/data/: MOTSynth_mot_annotations.zip; 40 відео
+-   читаються поодинці з MOTSynth_1/2/3.zip командою `python -m sdb.motsynth`).
++   читаються поодинці з MOTSynth_1/2/3.zip командою `python -m sdb.motsynth`),
++   Caltech Pedestrians (https://data.caltech.edu/records/f6rph-90m20:
++   data_and_labels.zip; 40 відео читаються з нього HTTP-запитами діапазонів
++   командою `python -m sdb.caltech`).
+ 3. Побудуйте кеші детекцій скриптами кешів із `scripts/`
+    (наприклад, `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) і
+    перевірте їх за `data_manifest/README.md`.
+@@ -226,7 +246,7 @@ Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](res
+ його власних умовах, які можуть обмежувати поширення або комерційне
+ використання; перевірте їх перед використанням (наприклад, PersonPath22
+ поширюється за CC BY-NC 4.0, і його автори просять не використовувати його
+-для ідентифікації людей; MOTSynth поширюється за CC BY-NC-SA 3.0). Ваги моделей походять з
++для ідентифікації людей; MOTSynth поширюється за CC BY-NC-SA 3.0, Caltech Pedestrians — за CC BY 4.0). Ваги моделей походять з
+ torchvision, зоопарку моделей OpenCV, репозиторію NanoTrack і, для RT-DETR
+ R50, з Hugging Face (джерела й
+ контрольні суми — у `data_manifest/README.md`).

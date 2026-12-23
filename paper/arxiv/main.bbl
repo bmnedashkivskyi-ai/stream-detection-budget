@@ -1,4 +1,4 @@
-\begin{thebibliography}{25}
+\begin{thebibliography}{26}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -197,5 +197,13 @@ Matteo Fabbri, Guillem Bras{\'o}, Gianluca Maugeri, Orcun Cetintas, Riccardo
   (ICCV)}, pages 10849--10859, 2021.
 \newblock \doi{10.48550/arXiv.2108.09518}.
 \newblock arXiv:2108.09518.
+
+\bibitem[Doll{\'a}r et~al.(2009)Doll{\'a}r, Wojek, Schiele, and
+  Perona]{dollar2009caltech}
+Piotr Doll{\'a}r, Christian Wojek, Bernt Schiele, and Pietro Perona.
+\newblock Pedestrian detection: A benchmark.
+\newblock In \emph{Proc. IEEE Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, pages 304--311, 2009.
+\newblock \doi{10.1109/CVPR.2009.5206631}.
 
 \end{thebibliography}

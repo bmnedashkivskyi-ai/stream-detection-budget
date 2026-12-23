@@ -1,0 +1,19 @@
+# Hand-off for claim-audit: the D27 and Goal 21 closure entries of research/LEDGER.md (verbatim, to be appended), and the Goal 21 note's closing lines
+
+## 2026-12-23 · Direction-closed · D27: Goal 20's configuration on 40 Caltech Pedestrians videos (first 900 frames), no tuning
+- Decision: Close D27 negative within the tested scope (G-0062's on_fail): G-0062 (HOTA CI lower of D10 stride 12 − LK stride 8) -2.126217297393028, bar > −1, failed; G-0063 (mean IDSW difference of the same arms) 0.015625000000000076, bar ≤ 0, failed; G-0064 (HOTA CI lower of LK stride 8 − LK stride 12) 0.536069418364271, bar > 0, passed; a partial result, 1 of 3 gates passed. 40 of the 62 Caltech Pedestrians videos that pass OC-197 (real), first 900 frames, every frame scored, images of sets 00, 01, 02, 06 and 08 shifted by one frame by the owner's alignment Rulings, RT-DETR R50 at 0.6 (best of 5 thresholds on DanceTrack train1), D10 attempt 1 unchanged (light threshold 0.5), one run. D10 stride 12 more than 1 HOTA point below LK stride 8 (whole CI below −1); no IDSW difference shown (G-0063's fail is noise-level, not "more switches"); at equal stride and RT-DETR calls D10 is ≈ 1 HOTA below LK stride 12; the GT is not shown aligned frame for frame (post-hoc best offset 0 on 17 of 40), with the subgroup mean differences of the same sign and about the same size (D10 stride 12 − LK stride 8 −1.82 and −1.65; LK stride 8 − stride 12 +0.76 and +0.71; no subgroup CI computed); a low-HOTA regime (LK every-frame median 20.9).
+- Why: G-0062 failed (on_fail: close D27 negative); claims as in 2026-12-23 · Ruling · D27 claims: accept the critic's conditions.
+- Cost if wrong: As in the claims Ruling.
+- Evidence: research/designs/2026-12-23-d27-caltech-replication.outcome.md; research/gates/G-0062.toml, G-0063.toml, G-0064.toml
+- Source: outcome note, claim-audit (re-audit) 2026-12-23.
+
+## 2026-12-23 · Goal-closed · Goal 21: does the D10 result hold on a further, unused real dataset (Caltech Pedestrians)?
+- Decision: Close Goal 21 negative within the tested scope (D27, one of K = 1 directions): with every setting fixed as in Goals 18 and 20, D10 at stride 12 did not keep HOTA within one point of LK at stride 8 on 40 Caltech Pedestrians videos (first 900 frames, every frame scored); no identity-switch difference was shown; LK's loss from stride 8 to stride 12 held. Across the external datasets tested with this bar it passed on 1 of 3: on synthetic MOTSynth, not on PersonPath22 (Goals 18 and 19) and not on Caltech. Caltech differs from the other two in more than being real, so the contrast is not attributed to real versus synthetic video; any explanation is a hypothesis. Project budget of 2026-12-23: 1 of 1 Goal used; a project review by the owner is next.
+- Why: G-0062, the Goal's first gate, failed, which is the Goal's negative answer.
+- Cost if wrong: As in 2026-12-23 · Ruling · D27 claims: accept the critic's conditions.
+- Evidence: research/goal-21-caltech-replication.md; research/designs/2026-12-23-d27-caltech-replication.outcome.md
+- Source: gate results; owner's Ruling 2026-12-23.
+
+## Goal 21 note (research/goal-21-caltech-replication.md), status and direction lines
+Date: 2026-12-23 · Status: closed negative (2026-12-23)
+- 2026-12-23 · research/designs/2026-12-23-d27-caltech-replication.md · negative within the tested scope: G-0062 (HOTA CI lower of D10 stride 12 − LK stride 8) -2.126217297393028, bar > −1, failed; G-0063 (mean IDSW difference of the same arms) 0.015625000000000076, bar ≤ 0, failed (noise-level; no IDSW difference shown); G-0064 (HOTA CI lower of LK stride 8 − LK stride 12) 0.536069418364271, bar > 0, passed; D10 stride 12 more than 1 HOTA point below LK stride 8 on 40 Caltech videos (first 900 frames, one-frame shift in five recording sets); the −1 bar passed on 1 of 3 external datasets (the synthetic one); outcome research/designs/2026-12-23-d27-caltech-replication.outcome.md

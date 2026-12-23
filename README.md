@@ -5,20 +5,20 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
 
 How often does a video stream need the expensive detector when a cheap
-tracker carries objects between detections? This repository holds twenty
-research questions on it, twelve tested on held-out data and one timed end
+tracker carries objects between detections? This repository holds twenty-one
+research questions on it, thirteen tested on held-out data and one timed end
 to end under gates committed in advance on public multi-object tracking
 benchmarks, their code, every acceptance gate, the decision ledger and the
 per-sequence results.
 
 Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
-in Video Multi-Object Tracking: Twenty Research Questions with
+in Video Multi-Object Tracking: Twenty-One Research Questions with
 Pre-committed Gates, Mostly Negative").
 
 ## Findings
 
 All findings hold only for the setup tested: torchvision Faster R-CNN
-R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17–20
+R50-FPN v2 (COCO person) as the expensive detector (RT-DETR R50 in Goals 17–21
 only), a pyramidal
 Lucas–Kanade (LK) carrier, MobileNetV3-Large-FPN as the light detector,
 HOTA (TrackEval) as the primary metric, and the datasets named.
@@ -133,10 +133,23 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
   fewer counted identity switches (G-0060, −17.716 per video) and higher
   AssA but lower MOTA, so not better tracking overall; LK again lost HOTA
   from stride 8 to stride 12 (G-0061, CI lower bound 1.175 against 0).
-  Fewer expensive (RT-DETR) calls, not less compute. Across the two
-  external datasets the non-inferiority bar passed on 1 of 2, the
-  synthetic one, and not on the real PersonPath22 videos; why is a
-  hypothesis.
+  Fewer expensive (RT-DETR) calls, not less compute.
+- **An unused real dataset (Goal 21).** The same configuration, untuned
+  (RT-DETR threshold 0.6, the best of 5 on DanceTrack train1; D10's light
+  threshold 0.5), on 40 of the 62 real Caltech Pedestrians videos with
+  enough pedestrians (camera in a moving car; first 900 frames each, every frame scored; a one-frame image shift in five
+  recording sets, fixed on other videos after the pre-set alignment check
+  failed), one run: D10 at stride 12 was more than one point below LK at
+  stride 8 (G-0062 failed, HOTA CI [−2.126, −1.333] against −1), and below
+  LK at stride 12 at equal calls (HOTA −0.989); no identity-switch
+  difference was shown (G-0063 failed at noise level, +0.016 per video,
+  which does not show more switches); LK again lost HOTA from stride 8 to
+  stride 12 (G-0064, CI lower bound 0.536 against 0). HOTA is low (median
+  20.9 with detection on every frame), the ground truth is not shown to be
+  aligned frame for frame, and the 40 videos come from 9 related recording
+  sets. Across the three external datasets the non-inferiority bar passed
+  on 1 of 3, the synthetic MOTSynth; the datasets differ in more than
+  being real or synthetic, and why is a hypothesis.
 
 Summaries, each claim-audited:
 [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
@@ -149,7 +162,8 @@ Goal 16: [`research/designs/2026-12-07-d22-call-timing-oracle.outcome.md`](resea
 Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md);
 Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
 Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md);
-Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](research/designs/2026-12-18-d26-motsynth-replication.outcome.md).
+Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](research/designs/2026-12-18-d26-motsynth-replication.outcome.md);
+Goal 21: [`research/designs/2026-12-23-d27-caltech-replication.outcome.md`](research/designs/2026-12-23-d27-caltech-replication.outcome.md).
 
 ## How the results were obtained
 
@@ -208,7 +222,10 @@ map; the files they name are here.
    (s3://tracking-dataset-eccv-2022/dataset/: annotation/anno_amodal.zip,
    raw_data/videos.zip and, for Goal 19, annotation/anno_visible.zip), MOTSynth
    (https://motchallenge.net/data/: MOTSynth_mot_annotations.zip; the 40 videos
-   are read one by one from MOTSynth_1/2/3.zip by `python -m sdb.motsynth`).
+   are read one by one from MOTSynth_1/2/3.zip by `python -m sdb.motsynth`),
+   Caltech Pedestrians (https://data.caltech.edu/records/f6rph-90m20:
+   data_and_labels.zip; the 40 videos are read from it by HTTP range
+   requests by `python -m sdb.caltech`).
 3. Build the detection caches with the cache scripts in `scripts/`
    (e.g. `scripts/d10_caches.sh`, `scripts/d16_caches.sh`) and check them
    against `data_manifest/README.md`.
@@ -229,7 +246,7 @@ Datasets and model weights are not included and are not covered by this
 repository's licences. Each dataset is available from its provider under
 its own terms, which may restrict redistribution or commercial use; check
 them before use (PersonPath22, for example, is CC BY-NC 4.0, and its
-authors ask that it not be used to identify people; MOTSynth is CC BY-NC-SA 3.0). Model weights come from torchvision and the OpenCV model
+authors ask that it not be used to identify people; MOTSynth is CC BY-NC-SA 3.0; Caltech Pedestrians is CC BY 4.0). Model weights come from torchvision and the OpenCV model
 zoo and the NanoTrack repository and, for RT-DETR R50, Hugging Face (sources and checksums in
 `data_manifest/README.md`).
 

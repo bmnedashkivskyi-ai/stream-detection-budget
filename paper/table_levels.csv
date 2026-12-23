@@ -33,6 +33,12 @@ MOTSynth (RT-DETR),LK stride 8,d26_motsynth_lk,stride8,40,20.61,26.57,17.26,26.6
 MOTSynth (RT-DETR),LK stride 12,d26_motsynth_lk,stride12,40,19.23,24.48,16.31,22.33,22.13,183.87,0.0844,
 MOTSynth (RT-DETR),LK stride 16,d26_motsynth_lk,stride16,40,17.93,22.72,15.31,18.39,20.74,181.56,0.0635,
 MOTSynth (RT-DETR),D10 stride 12,d26_motsynth_d10,stride12,40,21.34,26.41,18.63,25.80,23.61,170.41,0.0844,
+Caltech Pedestrians (RT-DETR),every frame (LK),d27_caltech_lk,every,40,22.31,20.55,25.83,17.12,29.88,22.70,1.0000,
+Caltech Pedestrians (RT-DETR),LK stride 4,d27_caltech_lk,stride4,40,23.29,20.37,28.28,17.33,32.01,9.60,0.2508,
+Caltech Pedestrians (RT-DETR),LK stride 8,d27_caltech_lk,stride8,40,22.95,19.85,28.18,16.01,31.81,8.00,0.1260,
+Caltech Pedestrians (RT-DETR),LK stride 12,d27_caltech_lk,stride12,40,22.22,19.21,27.36,14.17,30.79,7.79,0.0844,
+Caltech Pedestrians (RT-DETR),LK stride 16,d27_caltech_lk,stride16,40,21.45,18.53,26.51,12.22,29.59,7.74,0.0635,
+Caltech Pedestrians (RT-DETR),D10 stride 12,d27_caltech_d10,stride12,40,21.23,18.49,25.88,11.45,29.14,8.01,0.0844,
 SportsMOT val,LK stride 8,d10_val_lk,stride8,45,30.45,28.03,34.58,-146.77,30.27,66.92,0.1268,5.48
 SportsMOT val,LK stride 12,d14_val_lk12,stride12,45,28.59,26.73,31.96,-152.49,28.90,69.51,0.0852,3.68
 SportsMOT val,masked LK stride 12,d14_val_lkb,stride12,45,29.22,26.76,33.30,-151.12,29.84,62.15,0.0852,3.68

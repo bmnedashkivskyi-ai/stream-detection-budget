@@ -3669,3 +3669,178 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: None beyond the audited wording.
 - Evidence: paper/paper.m12.reaudit1.diff; paper/readme.m12.reaudit1.diff
 - Source: claim-audit subagent (sonnet), 2026-12-20.
+
+## 2026-12-23 · Ruling · Release v1.4: publication copy pushed, tagged and released
+- Decision: The tree of main at e693523 (tracked files only, without CLAUDE.md) was copied into the publication copy /home/consul/prjs/stream-detection-budget-public with its README "Commit hashes" sections and research/commit-map.txt kept (every other file byte-identical to main, checked by blob hash; no deletions), committed there as 6b109f0 (author and committer b.m.nedashkivskyi, no co-author line), pushed to github.com/bmnedashkivskyi-ai/stream-detection-budget main, tagged v1.4, and released as v1.4 (2026-12-23T10:51:40Z); the release notes state Goal 20 with the owner's claim conditions and that paper/paper.pdf and the arXiv source are rebuilt. The Zenodo webhook took the release event (202 for "created" and "published"; 500 for the duplicate "released", where v1.3 had 409); Zenodo lists version v1.4 as 10.5281/zenodo.25562570 (concept DOI 10.5281/zenodo.24841574). This working repository still has no remote.
+- Why: Owner, verbatim: "так виконуй", in answer to the offer to check the MOTSynth reference, rebuild the PDF and release v1.4 as v1.3 — an explicit instruction that lifts, for this release, the standing rule "Nothing is pushed". Procedure as for v1.3.
+- Cost if wrong: A public release and a Zenodo version cannot be unpublished cleanly.
+- Evidence: https://github.com/bmnedashkivskyi-ai/stream-detection-budget/releases/tag/v1.4; https://doi.org/10.5281/zenodo.25562570
+- Source: conversation 2026-12-23, owner.
+
+## 2026-12-23 · Ruling · Project budget: 1 more Goal (Goal 21) on a further real dataset
+- Decision: The research is reopened for one more Goal (Goal 21): Goal 20's question on a further unused *real* dataset, to separate "synthetic vs real video" from the other differences between MOTSynth and PersonPath22. Then a project review again.
+- Why: Owner, verbatim: "так, бюджет 1 Goal на ще один реальний набір даних", in answer to the list of open questions (recommended: №1, a further real dataset).
+- Cost if wrong: The other open questions (other explanations of the PersonPath22 result, equal-cost comparison on DanceTrack val, call policy under the oracle ceiling, pipelined timing, another detector regime) wait for a later budget Ruling.
+- Evidence: research/LEDGER.md (2026-12-20 · Ruling · Project review: finish the research; report v1.4 with Goal 20)
+- Source: conversation 2026-12-23, owner's answer.
+
+## 2026-12-23 · Ruling · Goal 21 question: does the D10 result hold on a further, unused real dataset?
+- Decision: Goal 21 asks whether D10 at stride 12 keeps HOTA within one point of LK at stride 8 (the bar of G-0018, G-0047, G-0050, G-0053 and G-0059) on a real person-tracking dataset that no part of the study has used, scored on every frame, to tell whether the MOTSynth pass (Goal 20) or the PersonPath22 failures (Goals 18 and 19) are the exception among real-video results.
+- Why: Owner's budget Ruling of 2026-12-23 ("ще один реальний набір даних").
+- Cost if wrong: A single further real domain cannot attribute the cause of the difference either; it adds one more data point.
+- Evidence: research/LEDGER.md (2026-12-23 · Ruling · Project budget: 1 more Goal (Goal 21) on a further real dataset)
+- Source: conversation 2026-12-23.
+
+## 2026-12-23 · Ruling · Goal 21 design: Goal 20's configuration on 40 Caltech Pedestrians videos (first 900 frames each), the same three gates
+- Decision: Data: Caltech Pedestrians (real, camera in a moving car, 30 fps, 640×480, every frame annotated with ids; CC BY 4.0 on CaltechDATA record f6rph-90m20), 40 videos by a seeded sample among the eligible ones, drawn before any run, the first 900 frames of each; no part of the study has used it. Configuration fixed and not tuned, as Goals 18 and 20: RT-DETR R50 at 0.6, D10 unchanged (configs/d10_attempt01.json, light threshold 0.5), LK at every frame and strides 4, 8, 12, 16, all phases. Gates as G-0059..G-0061 (HOTA CI lower of D10 s12 − LK s8 > −1; mean IDSW difference ≤ 0; HOTA CI lower of LK s8 − LK s12 > 0), paired bootstrap over the 40 videos. K = 1, M = 3, 8 GPU-hours, calendar to 2026-12-30.
+- Why: Owner chose "Caltech Pedestrians (Recommended)", "Як Goal 20 (Recommended)" and "40 відео × 900 кадрів (Recommended)", over BDD100K MOT (frames at 5 fps only), VisDrone-MOT (aerial view; licence not confirmed) and MOT20 (4 annotated videos).
+- Cost if wrong: Caltech differs from PersonPath22 and MOTSynth in more than realness (moving car camera, 640×480, small and sparse pedestrians); a pass or fail does not isolate "real vs synthetic".
+- Evidence: https://data.caltech.edu/records/f6rph-90m20 (licence cc-by-4.0; data_and_labels.zip 11,848,898,217 B, 137 .seq + 137 .vbb members, read over HTTP ranges)
+- Source: conversation 2026-12-23, owner's answers.
+
+## 2026-12-23 · Goal-opened · Goal 21: does the D10 result hold on a further, unused real dataset (Caltech Pedestrians)?
+- Decision: Open Goal 21 (research/goal-21-caltech-replication.md) as in the Rulings above. The one Goal of the project budget of 2026-12-23 (1 of 1): after it, no Goal opens before the owner's `Project review: …` Ruling.
+- Why: Tells whether the MOTSynth pass or the PersonPath22 failures of D10 are the exception, on a further real domain.
+- Cost if wrong: Up to 8 GPU-hours; the only Goal of the budget.
+- Evidence: research/goal-21-caltech-replication.md
+- Source: conversation 2026-12-23.
+
+## 2026-12-23 · Direction-opened · D27: Goal 20's configuration on 40 Caltech Pedestrians videos (first 900 frames), no tuning
+- Decision: Open D27 as written in its approved Design Note: 40 Caltech videos by a seeded sample (seed 20261223) among the 62 eligible under OC-197, first 900 frames each, every frame scored; RT-DETR R50 at 0.6, D10 unchanged; LK every frame and strides 4, 8, 12, 16, D10 stride 12; gates G-0062 (HOTA CI lower of D10 s12 − LK s8 > −1), G-0063 (mean IDSW difference ≤ 0), G-0064 (HOTA CI lower of LK s8 − LK s12 > 0), committed after the video manifest and before any cache or run on the 40 videos; a frame-alignment check on positions 60–61 before the gates.
+- Why: Goal 21's question with the owner's Rulings of 2026-12-23.
+- Cost if wrong: Up to 8 GPU-hours and several CPU hours.
+- Evidence: research/designs/2026-12-23-d27-caltech-replication.md; research/decisions-log.md OC-197..OC-202
+- Source: conversation 2026-12-23, owner: "так, схвалюю".
+
+## 2026-12-23 · Ruling · D27 alignment: check more videos outside the sample, rule fixed in advance
+- Decision: The OC-200 check failed (c07_V010 best −2 on a nearly static scene; c01_V000 best +1). More videos are checked, all outside the 62 eligible: the Caltech videos with nFrame ≥ 901, ≥ 300 `person` boxes on frames 1..900 and a median per-track GT centre speed ≥ 0.5 px/frame on frames 1..900 (from the .vbb only), taken in the order `random.Random(20261223).sample(sorted names, len)`, the first 8. Each gets an RT-DETR cache (rtdetr_r50vd --deterministic) on frames 1..900 as prepared by sdb/caltech.py (runs/scratch) and `sdb.caltech align` (offsets −2..+2, 0.6). Rule: +1 best on ≥ 5 of the 8 → every D27 video is prepared with images starting at the second .seq frame (img1 frame k = .seq frame k + 1, GT frame k = vbb index k − 1 unchanged), which replaces OC-200's pass condition; 0 best on ≥ 5 → mapping unchanged, OC-200 recorded as failed on an uninformative and a single informative video; otherwise the owner decides.
+- Why: Owner chose "Перевірити ще відео (Recommended)".
+- Cost if wrong: About 10 minutes of GPU; a wrong shift (or none) offsets every GT box by one frame in every arm.
+- Evidence: research/process-log.md (2026-12-23, D27 alignment check); runs/scratch/d27_align
+- Source: conversation 2026-12-23, owner's answer.
+
+## 2026-12-23 · Ruling · D27 alignment: frame shift decided per recording set, rule fixed in advance
+- Decision: The remaining 15 videos of the 23 informative non-sample videos (same selection as the Ruling "check more videos": not eligible, nFrame ≥ 901, ≥ 300 `person` boxes and median per-track centre speed ≥ 0.5 px/frame on frames 1..900) get the same RT-DETR cache and `sdb.caltech align`. Per recording set, over its informative non-sample videos (these 23, plus c01_V000 at position 61; c07_V010 at position 60 is not informative, median speed 0.06 px/frame): if +1 is the best offset in more than half of them, every D27 video of that set is prepared with images starting at the second .seq frame (img1 frame k = .seq frame k + 1; GT frame k = vbb index k − 1, unchanged); otherwise, and for a set with no informative video, the mapping is unchanged. After the change, `align` on the shifted sets' informative videos must give best offset 0 in more than half of them, else the owner decides. This replaces OC-200's pass condition.
+- Why: Owner chose "Зсув окремо для кожного set (Recommended)" after the 8-video check (+1 on 3 of 8, all in set08; 0 on 4 of 8 in sets 04/09/10; set01's one informative video +1).
+- Cost if wrong: About 15 minutes of GPU; a set shifted wrongly (or left unshifted) offsets its GT by one frame (33 ms) in every arm.
+- Evidence: research/process-log.md (2026-12-23, D27 alignment entries); runs/scratch/d27_align8
+- Source: conversation 2026-12-23, owner's answer.
+
+## 2026-12-23 · Ruling · D27 code review decisions (promoted from the SDD ledger)
+- Decision: Task 1 (sdb/caltech.py: GET-range reader, OC-197 eligibility, .seq parser, vbb → MOT GT, prepare, align): reviewed (opus), one fix round (strict `pos`; labels, ids and `pos` of every name validated before any fetch or write), re-review clear. Task 1b (owner Rulings on the alignment check: per-set one-frame image shift, `prepare --shift-sets/--shifts`): approved (sonnet). Task 2 (gate modes G-0062..G-0064, scripts/d27_caltech.sh): approved (opus). Controller rulings: the D26 gate helpers and the D26 `prepare` driver are copied, not shared (OC-202; D24–D26 code untouched; cost: a later fix may reach one copy only); the label-timing deviation was fixed with the first finding as a spec Review Focus item. Final whole-branch review (opus, 0148eff..7c3987e): ready with fixes, 0 Critical; Important: nothing bound the per-set shift to the gate inputs → one fix wave 34bc687 (`SHIFT_SETS`, `sdb.caltech verify`, script pre-cache checks of data_manifest/d27_caltech_shifts.txt and d27_caltech_frames.sha256), scoped re-review clear; the stale smoke pair and the plan text were the controller's (smoke pair re-prepared with the shift, verify ok; plan Task 3 and the Design Note amended, 70a8230, c75a351). Deferred minors (none needed before the run): skip-limit and non-206 tests could pin more; helpers copied from sdb/motsynth.py instead of imported; .vbb parsed several times; no retry on a transient GET; no repeated-id check (none in the 62 eligible files); non-ValueError loadmat failures; manifest/shifts/skips written separately; `\d` vs `[0-9]`; stand-in names in tests. 1526 tests pass.
+- Why: subagent-driven development of docs/superpowers/plans/2026-12-23-d27-caltech-replication.md; rulings delegated to the Orchestrator (memory: delegated design calls).
+- Cost if wrong: As stated per item.
+- Evidence: commits 58ea3f9, 6f856fe, 972bc49, ca57e96, 34bc687
+- Source: SDD ledger (deleted after promotion), 2026-12-23.
+
+## 2026-12-23 · Gate-committed · G-0062 D27:paired bootstrap 95% CI lower bound of the mean per-video HOTA difference of D10 stride 12 - LK stride 8 > -1 on 40 Caltech Pedestrians videos (RT-DETR, every-frame HOTA, first 900 frames)
+- Decision: Commit G-0062 after the gate-video manifests (a1d2d91), before any detector cache, tracker run or metric on the 40 gate videos.
+- Why: Bar from the owner's Ruling 2026-12-23 "Goal 21 design: Goal 20's configuration on 40 Caltech Pedestrians videos (first 900 frames each), the same three gates" (gate 1, the G-0059 bar); text generated from G-0059 by research/diagnostics/d27_make_gates.py with the D27 constants only (and the per-set frame shift of the owner's alignment Rulings named in the scoring text).
+- Cost if wrong: A definition the run cannot meet gives the sentinel; only the owner can withdraw a gate before its data exists.
+- Evidence: research/gates/G-0062.toml @ e2b2696e283a sha256:38faef64ff2c4cd27d7fdd1a6542af9405541cd54f33111ae8302057959bf66d
+- Source: orchestrator, 2026-12-23.
+
+## 2026-12-23 · Gate-committed · G-0063 D27:mean per-video IDSW difference of D10 stride 12 - LK stride 8 <= 0 on 40 Caltech Pedestrians videos (RT-DETR, every-frame evaluation, first 900 frames)
+- Decision: Commit G-0063 with G-0062, before any detector cache, tracker run or metric on the 40 gate videos.
+- Why: Bar from the owner's Ruling 2026-12-23 "Goal 21 design …" (gate 2, the G-0060 bar); generated from G-0060.
+- Cost if wrong: As G-0062.
+- Evidence: research/gates/G-0063.toml @ e2b2696e283a sha256:650a592c838efcf7c503741b811de81ba8e377d58ab2a95ab1bdd16b42592ee4
+- Source: orchestrator, 2026-12-23.
+
+## 2026-12-23 · Gate-committed · G-0064 D27:paired bootstrap 95% CI lower bound of the mean per-video HOTA difference of LK stride 8 - LK stride 12 > 0 on 40 Caltech Pedestrians videos (RT-DETR, every-frame HOTA, first 900 frames)
+- Decision: Commit G-0064 with G-0062, before any detector cache, tracker run or metric on the 40 gate videos.
+- Why: Bar from the owner's Ruling 2026-12-23 "Goal 21 design …" (gate 3, the G-0061 bar); generated from G-0061.
+- Cost if wrong: As G-0062.
+- Evidence: research/gates/G-0064.toml @ e2b2696e283a sha256:9811e4409cb1a2818838db857f586f81bd2437dbf12875862c0d97ef15db7672
+- Source: orchestrator, 2026-12-23.
+
+## 2026-12-23 · Gate-evaluated · G-0062 failed
+- Decision: G-0062 (HOTA CI lower of D10 s12 − LK s8, 40 Caltech Pedestrians videos, first 900 frames, RT-DETR 0.6, every-frame HOTA) = -2.126217297393028, bar > −1: failed (mean difference −1.718, 38 of 40 videos negative; mean HOTA 21.23 vs 22.95; descriptive). Recomputed from results/d27_caltech_d10.csv and d27_caltech_lk.csv (first committed in e108c21, after the gate at e2b2696) with research/gates/cmds/G-0062_recompute.txt; blind value -2.126217297393028 from research/gates/cmds/G-0062_blind.py.
+- Why: Blind brief: read only the gate texts, the raw results with their metas, the named data_manifest files and configs/d10_attempt01.json; do not read sdb/ (in particular sdb/gate_stats.py), research/gates/cmds/, the Ledger or the process-log. All validity conditions held in the blind run. The metas carry git_dirty true (the cache manifests written by the script were untracked during the run; as in D23–D26); the metric text does not condition on it. One pass, no resume; A == B byte-identical on both arms.
+- Cost if wrong: A single run (A == B) on 40 videos; results-critique follows.
+- Evidence: research/gates/G-0062.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-23.
+
+## 2026-12-23 · Gate-evaluated · G-0063 failed
+- Decision: G-0063 (mean per-video IDSW difference of D10 s12 − LK s8, same videos and arms) = 0.015625000000000076, bar ≤ 0: failed (D10 fewer on 25 videos, more on 11, equal on 4; mean IDSW 8.01 vs 8.00; descriptive). Recomputed with research/gates/cmds/G-0063_recompute.txt; blind value 0.015625000000000076 from research/gates/cmds/G-0063_blind.py.
+- Why: As G-0062.
+- Cost if wrong: As G-0062.
+- Evidence: research/gates/G-0063.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-23.
+
+## 2026-12-23 · Gate-evaluated · G-0064 passed
+- Decision: G-0064 (HOTA CI lower of LK s8 − LK s12, same videos) = 0.536069418364271, bar > 0: passed (mean difference +0.729, 2 of 40 videos negative; mean HOTA 22.95 vs 22.22; descriptive). Recomputed from results/d27_caltech_lk.csv with research/gates/cmds/G-0064_recompute.txt; blind value 0.536069418364271 from research/gates/cmds/G-0064_blind.py.
+- Why: As G-0062.
+- Cost if wrong: As G-0062.
+- Evidence: research/gates/G-0064.toml [result]
+- Source: orchestrator evaluation and blind recompute (sonnet), 2026-12-23.
+
+## 2026-12-23 · Ruling · D27 results critique — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: G-0062, G-0063, G-0064 @ e108c21; run at HEAD e323c15 after the gate commit e2b2696). Findings: 1. [noise] G-0062 fail far outside noise: D10 s12 − LK s8 HOTA mean −1.718, sd 1.283, 38/40 negative, CI upper −1.333 (whole CI below −1), bootstrap seeds lower −2.132..−2.100, t lower −2.128, set-cluster lower −2.182. 2. [noise] G-0063 "failed" is noise: mean +0.0156 IDSW, CI −0.483..+0.535, D10 fewer on 25, more on 11, equal on 4; sign flips with the shift subgroup (shifted −0.308, unshifted +0.373); "D10 has more ID switches" would mislead. 3. [confound] IDSW raw counts with different matched boxes (DetA 18.49 vs 19.85); AssA −2.30, IDF1 29.14 vs 31.81. 4. [confound] at equal stride and equal RT-DETR calls, D10 s12 − LK s12 HOTA −0.989 (CI −1.416..−0.572; 33/40 negative): the light carrier costs HOTA on Caltech, not only the sparser stride; D10 also runs the light detector on 824 frames per video. 5. [confound] post-hoc `align` on the 40 gate videos: best offset 0 on 17/40 (8 shifted-set videos peak at −1, 8 unshifted at +1, 3 at +2; many curves flat); verdicts hold in every alignment subgroup; "aligned GT" overstates. 6. [scope] low level: LK every-frame HOTA 0.0–42.0 (median 20.9); c08_V006 HOTA 0 in every arm (no RT-DETR box ≥ 0.6 on its GT); r = −0.57 between the G-0062 difference and HOTA level; holds for a regime where RT-DETR at 0.6 finds few small pedestrians, not "real video" in general. 7. [scope] 40 videos from 9 recording sets; cluster bootstrap changes no verdict (G-0064 cluster lower 0.452); fail statement keeps the Design Note limits (40 of 62 eligible, first 900 frames, RT-DETR R50 0.6, D10 attempt01). 8. [noise] G-0064 pass robust (mean +0.729, 2/40 negative, all checks > 0); LK every-frame HOTA 22.31 below s8 22.95 and s4 23.29: not monotone in calls. 9. [best-of-n] one configuration, one run; data-preparation forking (3 alignment rounds) fixed by owner Rulings on non-sample videos before the gates; 1 of 3 gates passed: a partial result. 10. [disjointness] alignment videos ∩ gate videos = 0; set-level information from non-gate videos shaped preprocessing, by design.
+- Why: results-critique (practice 9) on the three D27 gates; findings 2–6 make claim wording misleading if left unstated; none is covered by a Ruling on this evidence; on_fail (close D27 negative) is not blocked.
+- Cost if wrong: Claims narrower than warranted.
+- Evidence: critic output (opus, 2026-12-23); critic scripts outside the repo (not committed).
+- Source: results-critique subagent (opus).
+
+## 2026-12-23 · Ruling · D27 claims: accept the critic's conditions
+- Decision: Every statement of D27 / Goal 21 results carries: (1) G-0063's fail is noise-level: no IDSW difference shown (CI −0.48..+0.54), not "D10 has more identity switches"; (2) at equal stride and equal RT-DETR calls D10 s12 is ≈ 1 HOTA below LK s12, so the gap is not only the sparser stride, and D10's extra light-detector work is named; (3) the GT is not called "aligned": the per-set shift was fixed on non-sample videos, and on the 40 the best offset is 0 on 17; the verdicts hold in every alignment subgroup; (4) scope: a low-HOTA regime (LK every-frame median ≈ 21) where RT-DETR at 0.6 finds few of Caltech's small pedestrians, 40 of the 62 eligible videos, first 900 frames, RT-DETR R50 at 0.6 (best of 5 on DanceTrack train1), D10 attempt01 (light 0.5); not "real video" in general; videos of one recording set are related; (5) a partial result: 1 of 3 gates passed. D27 closes negative (G-0062's on_fail).
+- Why: Owner chose "Прийняти умови (Recommended)".
+- Cost if wrong: Claims narrower than the data allow.
+- Evidence: research/LEDGER.md (2026-12-23 · Ruling · D27 results critique — blocking (claims))
+- Source: conversation 2026-12-23, owner's answer.
+
+## 2026-12-23 · Ruling · claim-audit: D27 outcome note — blocking
+- Decision: Verdict line: "Verdict: blocking" (research/designs/2026-12-23-d27-caltech-replication.outcome.md @ 80a8aa7). 0 ORPHAN; TOO BROAD: (1) "holds here only for the step from 8 to 12" (other steps not gated) → "only the step from 8 to 12 was gated; LK's mean HOTA is not monotone in calls"; (2) "Caltech differs from both in … small and sparse pedestrians, every-frame scoring" (MOTSynth was also scored on every frame; size not measured) → differences named per dataset, size from the Design Note's two-file reading, none tested; (3) "RT-DETR at 0.6 finding few of Caltech's small pedestrians" stated as fact → a hypothesis, not tested (c08_V006 the one known case); (4) "The gate verdicts hold in each of these subgroups" (wrong for G-0063; no subgroup CIs tracked) → subgroup means for HOTA and LK s8−s12 given, IDSW sign flip named; (5) "every alignment and shift subgroup" (the critique states alignment subgroups only) → alignment from the critique, shift-subgroup means cited; inaccurate count "24 informative videos outside the 62" → "outside the 40 gate videos (23 outside the 62, plus c01_V000)", also fixed in data_manifest/README.md.
+- Why: claim-audit (practice 10) of the D27 outcome note.
+- Cost if wrong: None for the record; fixed (research/review/2026-12-23-d27-outcome.reaudit1.diff). Scoped re-audit next.
+- Evidence: research/review/2026-12-23-d27-outcome.reaudit1.diff
+- Source: claim-audit subagent (sonnet), 2026-12-23.
+
+## 2026-12-23 · Ruling · claim-audit: Goal 21 closure entries — blocking
+- Decision: Verdict line: "Verdict: blocking" (research/review/2026-12-23-goal21-closure-entries.md @ 6b2a4c3). 0 ORPHAN; one TOO BROAD: "with the HOTA and stride results unchanged in those subgroups" (only subgroup means are tracked, no subgroup CI) → "with the subgroup mean differences of the same sign and about the same size (−1.82 and −1.65; +0.76 and +0.71; no subgroup CI computed)".
+- Why: claim-audit (practice 10) of the closure entries before they are appended.
+- Cost if wrong: None for the record; fixed (research/review/2026-12-23-goal21-closure.reaudit1.diff). Scoped re-audit next.
+- Evidence: research/review/2026-12-23-goal21-closure.reaudit1.diff
+- Source: claim-audit subagent (sonnet), 2026-12-23.
+
+## 2026-12-23 · Direction-closed · D27: Goal 20's configuration on 40 Caltech Pedestrians videos (first 900 frames), no tuning
+- Decision: Close D27 negative within the tested scope (G-0062's on_fail): G-0062 (HOTA CI lower of D10 stride 12 − LK stride 8) -2.126217297393028, bar > −1, failed; G-0063 (mean IDSW difference of the same arms) 0.015625000000000076, bar ≤ 0, failed; G-0064 (HOTA CI lower of LK stride 8 − LK stride 12) 0.536069418364271, bar > 0, passed; a partial result, 1 of 3 gates passed. 40 of the 62 Caltech Pedestrians videos that pass OC-197 (real), first 900 frames, every frame scored, images of sets 00, 01, 02, 06 and 08 shifted by one frame by the owner's alignment Rulings, RT-DETR R50 at 0.6 (best of 5 thresholds on DanceTrack train1), D10 attempt 1 unchanged (light threshold 0.5), one run. D10 stride 12 more than 1 HOTA point below LK stride 8 (whole CI below −1); no IDSW difference shown (G-0063's fail is noise-level, not "more switches"); at equal stride and RT-DETR calls D10 is ≈ 1 HOTA below LK stride 12; the GT is not shown aligned frame for frame (post-hoc best offset 0 on 17 of 40), with the subgroup mean differences of the same sign and about the same size (D10 stride 12 − LK stride 8 −1.82 and −1.65; LK stride 8 − stride 12 +0.76 and +0.71; no subgroup CI computed); a low-HOTA regime (LK every-frame median 20.9).
+- Why: G-0062 failed (on_fail: close D27 negative); claims as in 2026-12-23 · Ruling · D27 claims: accept the critic's conditions.
+- Cost if wrong: As in the claims Ruling.
+- Evidence: research/designs/2026-12-23-d27-caltech-replication.outcome.md; research/gates/G-0062.toml, G-0063.toml, G-0064.toml
+- Source: outcome note, claim-audit (re-audit) 2026-12-23.
+
+## 2026-12-23 · Goal-closed · Goal 21: does the D10 result hold on a further, unused real dataset (Caltech Pedestrians)?
+- Decision: Close Goal 21 negative within the tested scope (D27, one of K = 1 directions): with every setting fixed as in Goals 18 and 20, D10 at stride 12 did not keep HOTA within one point of LK at stride 8 on 40 Caltech Pedestrians videos (first 900 frames, every frame scored); no identity-switch difference was shown; LK's loss from stride 8 to stride 12 held. Across the external datasets tested with this bar it passed on 1 of 3: on synthetic MOTSynth, not on PersonPath22 (Goals 18 and 19) and not on Caltech. Caltech differs from the other two in more than being real, so the contrast is not attributed to real versus synthetic video; any explanation is a hypothesis. Project budget of 2026-12-23: 1 of 1 Goal used; a project review by the owner is next.
+- Why: G-0062, the Goal's first gate, failed, which is the Goal's negative answer.
+- Cost if wrong: As in 2026-12-23 · Ruling · D27 claims: accept the critic's conditions.
+- Evidence: research/goal-21-caltech-replication.md; research/designs/2026-12-23-d27-caltech-replication.outcome.md
+- Source: gate results; owner's Ruling 2026-12-23.
+
+## 2026-12-23 · Ruling · Project review: finish the research; report v1.5 with Goal 21
+- Decision: After Goal 21 (budget 1 of 1 used), the owner closes the research and orders report v1.5: Goal 21 (D27, Caltech Pedestrians) added to paper/paper.md, its tables and the READMEs, claim-audited, merged to main. Nothing is published without a separate order.
+- Why: Owner chose "Завершити + звіт v1.5 (Recommended)".
+- Cost if wrong: The open questions (equal-cost comparison on DanceTrack val, call policy under the oracle ceiling, pipelined timing, another detector regime, the cause of the dataset contrast) stay untested.
+- Evidence: research/LEDGER.md (2026-12-23 · Goal-closed · Goal 21)
+- Source: conversation 2026-12-23, owner's answer.
+
+## 2026-12-23 · Ruling · claim-audit: paper/paper.md, paper/table_levels.csv, paper/references.bib (v1.5 changes) — clear
+- Decision: Verdict line: "Verdict: clear" (paper/paper.m13.diff, first version). 0 ORPHAN, 0 TOO BROAD; 3 non-blocking wording notes, all applied in b17e89c: §4.12 "the three gates of Goal 20" → "Goal 20's three gates, with the same metrics and bars"; the garbled sentence on the 24 informative videos outside the 40 gate videos rewritten; the pedestrian-size difference anchored to the Design Note's reading of two annotation files.
+- Why: claim-audit (practice 10) of report v1.5.
+- Cost if wrong: None beyond the audited wording.
+- Evidence: research/review/2026-12-23-paper-m13-audit.md; paper/paper.m13.diff
+- Source: claim-audit subagent (sonnet), 2026-12-23.
+
+## 2026-12-23 · Ruling · claim-audit: README.md, README.uk.md, CITATION.cff (v1.5 changes) — blocking, then clear on re-audit 1
+- Decision: Verdict lines: "Verdict: blocking" (paper/readme.m13.diff): 0 ORPHAN, 1 TOO BROAD (both languages): the Goal 21 bullet omitted "40 of the 62", RT-DETR 0.6 (best of 5 on DanceTrack train1) and light threshold 0.5. Fixed in both languages; scoped re-audit "Verdict: clear", no new finding.
+- Why: claim-audit (practice 10) of report v1.5.
+- Cost if wrong: None beyond the audited wording.
+- Evidence: research/review/2026-12-23-readme-m13-audit.md; paper/readme.m13.reaudit1.diff
+- Source: claim-audit subagent (sonnet), 2026-12-23.
+
+## 2026-12-23 · Ruling · Release v1.5 ordered
+- Decision: Publish report v1.5 (Goal 21) as v1.4 was: rebuild paper/paper.pdf and the arXiv package from paper.md v1.5, sync the publication copy from main, push, tag v1.5, GitHub release v1.5, Zenodo version through the webhook.
+- Why: Owner, verbatim: "так, публікуй v1.5" — an explicit instruction that lifts, for this release, the standing rule "Nothing is pushed".
+- Cost if wrong: A public release and a Zenodo version cannot be unpublished cleanly.
+- Evidence: research/LEDGER.md (2026-12-23 · Ruling · claim-audit, v1.5 changes)
+- Source: conversation 2026-12-23, owner.

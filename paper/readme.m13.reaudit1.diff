@@ -1,0 +1,29 @@
+--- /tmp/claude-1000/s/931215967230/scratchpad/README.md.pre	2026-12-23 15:51:18.792878798 +0000
++++ README.md	2026-12-23 15:49:59.125466423 +0000
+@@ -134,9 +134,10 @@
+   AssA but lower MOTA, so not better tracking overall; LK again lost HOTA
+   from stride 8 to stride 12 (G-0061, CI lower bound 1.175 against 0).
+   Fewer expensive (RT-DETR) calls, not less compute.
+-- **An unused real dataset (Goal 21).** The same configuration, untuned,
+-  on 40 real Caltech Pedestrians videos (camera in a moving car; first 900
+-  frames each, every frame scored; a one-frame image shift in five
++- **An unused real dataset (Goal 21).** The same configuration, untuned
++  (RT-DETR threshold 0.6, the best of 5 on DanceTrack train1; D10's light
++  threshold 0.5), on 40 of the 62 real Caltech Pedestrians videos with
++  enough pedestrians (camera in a moving car; first 900 frames each, every frame scored; a one-frame image shift in five
+   recording sets, fixed on other videos after the pre-set alignment check
+   failed), one run: D10 at stride 12 was more than one point below LK at
+   stride 8 (G-0062 failed, HOTA CI [−2.126, −1.333] against −1), and below
+--- /tmp/claude-1000/s/931215967230/scratchpad/README.uk.md.pre	2026-12-23 15:51:18.792878798 +0000
++++ README.uk.md	2026-12-23 15:49:59.125466423 +0000
+@@ -144,7 +144,9 @@
+   LK знову втратив HOTA від кроку 8 до кроку 12 (G-0061, нижня межа CI
+   1,175 проти 0). Менше дорогих викликів (RT-DETR), а не менше обчислень.
+ - **Невикористаний реальний набір даних (Goal 21).** Та сама конфігурація
+-  без налаштування на 40 реальних відео Caltech Pedestrians (камера в
++  без налаштування (поріг RT-DETR 0,6, найкращий з 5 на DanceTrack train1;
++  поріг легкого детектора D10 0,5) на 40 з 62 реальних відео Caltech
++  Pedestrians з достатньою кількістю пішоходів (камера в
+   автомобілі, що рухається; перші 900 кадрів кожного, оцінка на кожному
+   кадрі; зсув зображень на один кадр у п'яти записах, визначений на інших
+   відео після невдалої заздалегідь заданої перевірки вирівнювання), один

@@ -1,0 +1,28 @@
+id = "G-0064"
+title = "D27: paired bootstrap 95% CI lower bound of the mean per-video HOTA difference of LK stride 8 - LK stride 12 > 0 on 40 Caltech Pedestrians videos (RT-DETR, every-frame HOTA, first 900 frames)"
+status = "passed"
+plan = "docs/superpowers/plans/2026-12-23-d27-caltech-replication.md"
+design_note = "research/designs/2026-12-23-d27-caltech-replication.md"
+
+stage = "no dev iteration (Goal 18/20 configuration: RT-DETR R50 at 0.6 as pinned on DanceTrack train1, D10 config unchanged) -> Caltech Pedestrians, 40 videos, first 900 frames each (seeded sample among the 62 eligible under OC-197, first use), one run"
+metric = """
+Raw file: results/d27_caltech_lk.csv, written by sdb.run_schedules with the LK tracker (meta tracker lk), RT-DETR expensive caches runs/dets_rtdetr/caltech with --det-score 0.6, schedules every, stride4, stride8, stride12, stride16, on Caltech Pedestrians. One row per (schedule, phase, seq) with columns schedule, phase, seq, calls, frames, HOTA, DetA, AssA, MOTA, IDF1, IDSW. Scoring: TrackEval MOT17 (sdb.evaluate) on every frame 1..900 of each video, through sdb.run_schedules --eval-frames data/caltech/keyframes.json (frames 1..900 of every video; sha256 bfe0b1483b45ecde8bdd2e2b326c247fcb0e20f9499b17ecddee9b5eccbd72f3) --eval-gt data/caltech (gt/gt.txt per video: Caltech `person` boxes class 1 conf 1 and `people`/`person?`/`person-fa` boxes class 8 conf 0, frames 1..900, boxes unclipped; seqinfo seqLength 900; MOT17 distractor preprocessing). Images of sets 00, 01, 02, 06, 08 start at the second .seq frame (data_manifest/d27_caltech_shifts.txt; owner Ruling 2026-12-23 "D27 alignment: frame shift decided per recording set"). Each CSV has a sidecar <file>.meta.json written by sdb.run_schedules; the value is -1000000000.0 unless every input meta has det_score 0.6, eval_frames_sha256 bfe0b1483b45ecde8bdd2e2b326c247fcb0e20f9499b17ecddee9b5eccbd72f3, eval_gt_sha256 equal to the 40 gt.txt lines of data_manifest/d27_caltech_gt.sha256 (which has exactly those 40 lines and the keyframes.json line), a non-empty git_commit, dets_sha256 equal to the 40 lines of data_manifest/d27_caltech_rtdetr.sha256 (RT-DETR caches runs/dets_rtdetr/caltech), and the tracker named below. The sequences are the 40 Caltech Pedestrians videos of data_manifest/d27_caltech_videos.txt: c07_V005, c06_V012, c06_V002, c10_V011, c00_V007, c10_V010, c07_V011, c09_V000, c00_V009, c09_V003, c00_V010, c00_V013, c09_V010, c07_V004, c01_V005, c10_V009, c00_V001, c03_V005, c00_V002, c08_V006, c02_V010, c09_V009, c07_V006, c10_V001, c06_V001, c06_V008, c07_V003, c06_V010, c07_V002, c02_V009, c07_V008, c03_V011, c06_V015, c03_V008, c03_V009, c00_V008, c00_V011, c06_V017, c01_V001, c00_V012. If the file does not have exactly these 40 sequences with exactly 8 stride8 rows (phases 0..7) and exactly 12 stride12 rows (phases 0..11) each, the value is -1000000000.0. Per sequence: E = mean of HOTA over the 8 stride8 rows; T = mean of HOTA over the 12 stride12 rows. Rows of other schedules do not enter the value.
+Order sequences by seq name ascending; d = array of (E - T) per sequence in that order (length 40). idx = numpy.random.default_rng(20261223).integers(0, 40, size=(10000, 40)); m = d[idx].mean(axis=1); Value = numpy.percentile(m, 2.5) (numpy default linear interpolation), in HOTA points.
+"""
+comparison = ">"
+threshold = 0.0
+threshold_derivation = """
+Owner Ruling 2026-12-23 "Goal 21 design: Goal 20's configuration on 40 Caltech Pedestrians videos (first 900 frames each), the same three gates". The G-0061 bar (= the G-0055 and G-0052 bar).
+"""
+on_pass = "with the other two of G-0062..G-0064: results-critique, claim audit, then report D27 (Goal 21 direction 1) within its scope; a partial pass is reported as such"
+on_fail = "close D27 (Goal 21 direction 1) negative; document as negative result"
+
+[result]
+value = 0.536069418364271
+recomputed_from = "results/d27_caltech_lk.csv"
+recompute_cmd = ".venv/bin/python -m sdb.gate_stats G-0064 results/d27_caltech_lk.csv --det-score 0.6"
+verdict = "passed"
+evaluated_by = "orchestrator"
+blind_cmd = ".venv/bin/python research/gates/cmds/G-0064_blind.py"
+blind_value = 0.536069418364271
+date = 2026-12-23

@@ -1,0 +1,94 @@
+# D27 A/B record, extracted from the untracked run log runs/d27_gate.out (HEAD e323c15, PIN 0.6, exit 0, 100 min, one pass) and from sha256sum of the A (results/) and B (runs/d27_caltech/check/) CSVs, 2026-12-23.
+## runs/d27_gate.out: sdb.compare_dets and A/B lines
+verify ok: 40 videos
+HEAD e323c15b03cde9fbe2728f38525447aa69d6f4e4 PIN 0.6 seqs 40
+MATCH c00_V001 boxes=12200 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V002 boxes=6113 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V007 boxes=25650 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V008 boxes=28104 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V009 boxes=34199 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V010 boxes=42440 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V011 boxes=5054 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V012 boxes=7607 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V013 boxes=21985 max_dbox=0.0 max_dscore=0.0
+MATCH c01_V001 boxes=5006 max_dbox=0.0 max_dscore=0.0
+MATCH c01_V005 boxes=6153 max_dbox=0.0 max_dscore=0.0
+MATCH c02_V009 boxes=15451 max_dbox=0.0 max_dscore=0.0
+MATCH c02_V010 boxes=8752 max_dbox=0.0 max_dscore=0.0
+MATCH c03_V005 boxes=1332 max_dbox=0.0 max_dscore=0.0
+MATCH c03_V008 boxes=39092 max_dbox=0.0 max_dscore=0.0
+MATCH c03_V009 boxes=11798 max_dbox=0.0 max_dscore=0.0
+MATCH c03_V011 boxes=8482 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V001 boxes=5979 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V002 boxes=12516 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V008 boxes=5213 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V010 boxes=10237 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V012 boxes=6198 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V015 boxes=7248 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V017 boxes=4688 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V002 boxes=7969 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V003 boxes=5684 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V004 boxes=8784 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V005 boxes=5169 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V006 boxes=8552 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V008 boxes=8489 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V011 boxes=12881 max_dbox=0.0 max_dscore=0.0
+MATCH c08_V006 boxes=5624 max_dbox=0.0 max_dscore=0.0
+MATCH c09_V000 boxes=4730 max_dbox=0.0 max_dscore=0.0
+MATCH c09_V003 boxes=4822 max_dbox=0.0 max_dscore=0.0
+MATCH c09_V009 boxes=5915 max_dbox=0.0 max_dscore=0.0
+MATCH c09_V010 boxes=2188 max_dbox=0.0 max_dscore=0.0
+MATCH c10_V001 boxes=3161 max_dbox=0.0 max_dscore=0.0
+MATCH c10_V009 boxes=5809 max_dbox=0.0 max_dscore=0.0
+MATCH c10_V010 boxes=7994 max_dbox=0.0 max_dscore=0.0
+MATCH c10_V011 boxes=11326 max_dbox=0.0 max_dscore=0.0
+dets check: ok
+MATCH c00_V001 boxes=41743 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V002 boxes=25314 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V007 boxes=70818 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V008 boxes=65728 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V009 boxes=75720 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V010 boxes=96665 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V011 boxes=26825 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V012 boxes=25978 max_dbox=0.0 max_dscore=0.0
+MATCH c00_V013 boxes=49132 max_dbox=0.0 max_dscore=0.0
+MATCH c01_V001 boxes=27702 max_dbox=0.0 max_dscore=0.0
+MATCH c01_V005 boxes=19878 max_dbox=0.0 max_dscore=0.0
+MATCH c02_V009 boxes=38337 max_dbox=0.0 max_dscore=0.0
+MATCH c02_V010 boxes=28691 max_dbox=0.0 max_dscore=0.0
+MATCH c03_V005 boxes=7701 max_dbox=0.0 max_dscore=0.0
+MATCH c03_V008 boxes=79215 max_dbox=0.0 max_dscore=0.0
+MATCH c03_V009 boxes=37810 max_dbox=0.0 max_dscore=0.0
+MATCH c03_V011 boxes=38601 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V001 boxes=20685 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V002 boxes=52238 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V008 boxes=23787 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V010 boxes=37507 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V012 boxes=24030 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V015 boxes=21456 max_dbox=0.0 max_dscore=0.0
+MATCH c06_V017 boxes=22214 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V002 boxes=25434 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V003 boxes=24728 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V004 boxes=18494 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V005 boxes=23848 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V006 boxes=23336 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V008 boxes=21063 max_dbox=0.0 max_dscore=0.0
+MATCH c07_V011 boxes=30833 max_dbox=0.0 max_dscore=0.0
+MATCH c08_V006 boxes=15850 max_dbox=0.0 max_dscore=0.0
+MATCH c09_V000 boxes=20422 max_dbox=0.0 max_dscore=0.0
+MATCH c09_V003 boxes=26803 max_dbox=0.0 max_dscore=0.0
+MATCH c09_V009 boxes=18812 max_dbox=0.0 max_dscore=0.0
+MATCH c09_V010 boxes=14696 max_dbox=0.0 max_dscore=0.0
+MATCH c10_V001 boxes=15180 max_dbox=0.0 max_dscore=0.0
+MATCH c10_V009 boxes=30339 max_dbox=0.0 max_dscore=0.0
+MATCH c10_V010 boxes=27625 max_dbox=0.0 max_dscore=0.0
+MATCH c10_V011 boxes=36877 max_dbox=0.0 max_dscore=0.0
+dets check: ok
+A == B
+A == B
+d27 caltech: A == B (both arms, PIN 0.6, 40 seqs); git commit e323c15b03cde9fbe2728f38525447aa69d6f4e4
+## sha256sum A and B
+a6df01f9c2c89dc0bc30012227ad5195e4356077523a8c37c27d6566a41cbdf7  results/d27_caltech_lk.csv
+c9644499bc13a7b16767caaf427ae11b3d8934586372c89c195a32eeb140ac17  results/d27_caltech_d10.csv
+a6df01f9c2c89dc0bc30012227ad5195e4356077523a8c37c27d6566a41cbdf7  runs/d27_caltech/check/d27_caltech_lk_B.csv
+c9644499bc13a7b16767caaf427ae11b3d8934586372c89c195a32eeb140ac17  runs/d27_caltech/check/d27_caltech_d10_B.csv

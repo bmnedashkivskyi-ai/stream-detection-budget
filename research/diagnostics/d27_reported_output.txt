@@ -1,0 +1,29 @@
+== 40 Caltech Pedestrians videos, frames 1..900, every frame scored; means (HOTA, DetA, AssA, MOTA, IDF1, IDSW per video, RT-DETR calls per video-phase):
+  LK every: HOTA=22.31, DetA=20.55, AssA=25.83, MOTA=17.12, IDF1=29.88, IDSW=22.70, calls=900.00
+  LK stride4: HOTA=23.29, DetA=20.37, AssA=28.28, MOTA=17.33, IDF1=32.01, IDSW=9.60, calls=225.75
+  LK stride8: HOTA=22.95, DetA=19.85, AssA=28.18, MOTA=16.01, IDF1=31.81, IDSW=8.00, calls=113.38
+  LK stride12: HOTA=22.22, DetA=19.21, AssA=27.36, MOTA=14.17, IDF1=30.79, IDSW=7.79, calls=75.92
+  LK stride16: HOTA=21.45, DetA=18.53, AssA=26.51, MOTA=12.22, IDF1=29.59, IDSW=7.74, calls=57.19
+  D10 stride12: HOTA=21.23, DetA=18.49, AssA=25.88, MOTA=11.45, IDF1=29.14, IDSW=8.01, calls=75.92
+D10 s12 - LK s8 HOTA: mean -1.718 median -1.401 CI [-2.126, -1.333]; negative on 38 of 40
+D10 s12 - LK s8 DetA: mean -1.362 median -1.217 CI [-1.633, -1.102]; negative on 39 of 40
+D10 s12 - LK s8 AssA: mean -2.298 median -1.833 CI [-3.033, -1.612]; negative on 35 of 40
+D10 s12 - LK s8 MOTA: mean -4.554 median -2.712 CI [-5.750, -3.450]; negative on 37 of 40
+D10 s12 - LK s8 IDF1: mean -2.668 median -2.068 CI [-3.433, -1.944]; negative on 36 of 40
+D10 s12 - LK s8 IDSW: mean 0.016 median -0.083 CI [-0.492, 0.518]; negative on 25 of 40
+D10 s12 - LK s12 (equal calls) HOTA: mean -0.989 median -0.767 CI [-1.416, -0.572]; negative on 33 of 40
+D10 s12 - LK s12 (equal calls) DetA: mean -0.722 median -0.491 CI [-0.979, -0.483]; negative on 33 of 40
+D10 s12 - LK s12 (equal calls) AssA: mean -1.479 median -1.395 CI [-2.264, -0.721]; negative on 30 of 40
+D10 s12 - LK s12 (equal calls) IDSW: mean 0.223 median 0.083 CI [-0.396, 0.802]; negative on 14 of 40
+LK s8 - LK s12 HOTA: mean 0.729 median 0.586 CI [0.536, 0.935]; negative on 2 of 40
+LK every per-video HOTA: min 0.0 median 20.9 max 42.0
+D10 s12 - LK s8 HOTA against LK every HOTA per video: r -0.57; mean on the 20 lower -1.04, on the 20 higher -2.40
+D10 s12 - LK s8 HOTA against LK s8 HOTA per video: r -0.62; mean on the 20 lower -1.04, on the 20 higher -2.40
+D10 light-detector frames 395560 of 432000 video-phase frames (91.6%)
+subgroup shifted (n 21): HOTA s12-s8 mean -1.849, IDSW s12-s8 mean -0.308, LK s8-s12 mean 0.729
+subgroup unshifted (n 19): HOTA s12-s8 mean -1.574, IDSW s12-s8 mean 0.373, LK s8-s12 mean 0.730
+subgroup align best 0 (n 17): HOTA s12-s8 mean -1.817, IDSW s12-s8 mean 0.206, LK s8-s12 mean 0.760
+subgroup align best != 0 (n 23): HOTA s12-s8 mean -1.645, IDSW s12-s8 mean -0.125, LK s8-s12 mean 0.707
+recording sets 9: c00 9, c01 2, c02 2, c03 4, c06 7, c07 7, c08 1, c09 4, c10 4
+videos with LK every-frame HOTA 0: c08_V006
+alignment best offset 0 on 17 of 40

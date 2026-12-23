@@ -1,5 +1,5 @@
 ---
-title: "Detector Calls and Box Carriers in Video Multi-Object Tracking: Twenty Research Questions with Pre-committed Gates, Mostly Negative"
+title: "Detector Calls and Box Carriers in Video Multi-Object Tracking: Twenty-One Research Questions with Pre-committed Gates, Mostly Negative"
 author: "Bogdan Nedashkivskyi"
 date: "December 2026"
 ---
@@ -10,13 +10,13 @@ When a person detector runs on every frame, it dominates the cost of
 tracking-by-detection in video. Two levers can reduce it: calling the
 expensive detector only when the tracker seems to need it, and carrying
 boxes between calls with something better than a point tracker. We report
-twenty research questions ("Goals") on these levers, asked in sequence
+twenty-one research questions ("Goals") on these levers, asked in sequence
 under one protocol. Acceptance gates were committed to version control
 before their candidate arm ran on the gate data, settings were iterated only on a development
 split, and each held-out gate was evaluated once and recomputed blind by a
-separate agent. Thirteen Goals reached a gate (twelve on held-out data); six
+separate agent. Fourteen Goals reached a gate (thirteen on held-out data); six
 closed on their development bars, and one was an exploratory bound on
-development data without a gate. Except in Goals 17–20, the expensive detector is an unfiltered COCO-person Faster R-CNN,
+development data without a gate. Except in Goals 17–21, the expensive detector is an unfiltered COCO-person Faster R-CNN,
 so on SportsMOT every arm works in a false-positive-dominated regime (HOTA
 about 30, MOTA about −150). With the LK carrier on DanceTrack,
 D1 and D3–D6 did not meet their development bars (a 5% relative HOTA
@@ -79,8 +79,15 @@ of 5 on DanceTrack train1; light threshold 0.5) passed all three bars: D10
 at stride 12 was within one point of LK at stride 8 (HOTA CI lower bound
 +0.121, bar −1; a reading of it as better rests on a lower bound just
 above 0), with fewer counted identity switches but lower MOTA, and LK lost
-HOTA from stride 8 to stride 12; the non-inferiority bar thus passed on 1
-of the 2 external datasets, the synthetic one, for reasons not known. The one robust positive change to the LK carrier itself is a background-motion mask
+HOTA from stride 8 to stride 12. On 40 real videos of Caltech Pedestrians,
+also unused before (Goal 21; first 900 frames, every frame scored, with a
+one-frame image shift in five recording sets fixed on other videos after a
+failed alignment check), the same configuration failed: D10 at stride 12
+was more than one point below LK at stride 8 (HOTA CI [−2.126, −1.333],
+bar −1), no identity-switch difference was shown, and LK again lost HOTA
+from stride 8 to stride 12. The non-inferiority bar thus passed on 1 of the
+3 external datasets, the synthetic one; Caltech differs from the other two
+in more than being real, and the reasons are not known. The one robust positive change to the LK carrier itself is a background-motion mask
 that improved plain LK at equal calls (stride 12) on SportsMOT val (HOTA
 +0.63, video-clustered 95% CI [0.275, 0.952]; the configuration was the
 best of two development attempts). Other carrier changes passed only
@@ -91,14 +98,14 @@ per-sequence results are released.
 визначає більшу частину вартості трекінгу «виявлення, потім
 відстеження». Ми перевірили два способи її зменшити: викликати дорогий
 детектор лише тоді, коли трекер цього потребує, і переносити рамки між
-викликами чимось кращим за точковий трекер Лукаса–Канаде (LK). Двадцять
-дослідницьких питань пройшли один протокол: пороги прийняття фіксувалися
+викликами чимось кращим за точковий трекер Лукаса–Канаде (LK). Двадцять одне
+дослідницьке питання пройшло один протокол: пороги прийняття фіксувалися
 в системі контролю версій до запуску кандидата на даних порогу, налаштування підбиралися лише
 на наборі для розробки, а кожен поріг на відкладених даних оцінювався
-один раз і незалежно перераховувався. Тринадцять питань дійшли до порогу
-(дванадцять — на відкладених даних), шість закрилися на порогах розробки, а
+один раз і незалежно перераховувався. Чотирнадцять питань дійшли до порогу
+(тринадцять — на відкладених даних), шість закрилися на порогах розробки, а
 одне було розвідувальною оцінкою межі на даних розробки без порогу. Дорогий
-детектор (крім Goals 17–20) — Faster R-CNN, що не фільтрує хибні
+детектор (крім Goals 17–21) — Faster R-CNN, що не фільтрує хибні
 спрацьовування класу «людина», тож на SportsMOT усі варіанти працюють за
 HOTA близько 30 і MOTA близько −150. Правила виклику D1 і D3–D6 (з LK на DanceTrack) не досягли
 своїх порогів на розробці (відносна перевага 5% HOTA над кроком 16 при 1
@@ -161,9 +168,17 @@ MOTSynth, теж раніше не використаних (Goal 20; перші
 пройшла всі три пороги: D10 з кроком 12 утримав HOTA в межах одного пункту від LK з кроком 8
 (нижня межа CI HOTA +0,121 при порозі −1; прочитання як «кращий» спирається
 на нижню межу ледь вище 0), з меншою кількістю порахованих перемикань
-ідентичності, але нижчою MOTA, а LK втратив HOTA від кроку 8 до кроку 12;
-отже, поріг не-гіршості пройдено на 1 з 2 зовнішніх наборів — синтетичному,
-і причина цього невідома.
+ідентичності, але нижчою MOTA, а LK втратив HOTA від кроку 8 до кроку 12.
+На 40 реальних відео Caltech Pedestrians, теж раніше не використаних
+(Goal 21; перші 900 кадрів, оцінка на кожному кадрі, зі зсувом зображень на
+один кадр у п'яти записах, визначеним на інших відео після невдалої
+перевірки вирівнювання), та сама конфігурація поріг не пройшла: D10 з
+кроком 12 був гіршим за LK з кроком 8 більш ніж на один пункт (CI HOTA
+[−2,126; −1,333] при порозі −1), різниці в перемиканнях ідентичності не
+показано, а LK знову втратив HOTA від кроку 8 до кроку 12. Отже, поріг
+не-гіршості пройдено на 1 з 3 зовнішніх наборів — синтетичному; Caltech
+відрізняється від двох інших не лише тим, що він реальний, і причини
+невідомі.
 Єдина надійна позитивна зміна самого LK — маска
 руху фону, що покращила звичайний LK за однакових викликів (крок 12) на
 SportsMOT val (HOTA +0.63; найкраща з двох спроб на розробці). Код, пороги, журнал рішень і сирі результати відкрито.
@@ -189,7 +204,7 @@ be carried between calls: by a point tracker such as Lucas–Kanade
 at the image again, such as a cheap detector [@liu2019lookingfast;
 @mao2019catdet] or a single-object tracker per track?
 
-This report collects twenty research questions on these two levers,
+This report collects twenty-one research questions on these two levers,
 asked in sequence on public multi-object tracking (MOT) benchmarks. Its
 value lies less in any single method than in how the answers were obtained
 and in the fact that most of them are negative. Each question had its
@@ -206,13 +221,14 @@ same work.
 The results hold for one operating regime, which the reader should keep in
 mind throughout: an off-the-shelf COCO-person detector without score
 filtering or fine-tuning, whose false positives make MOTA strongly negative
-on SportsMOT (Table 3). Only Goals 17–20 replace it, with RT-DETR R50 at a
+on SportsMOT (Table 3). Only Goals 17–21 replace it, with RT-DETR R50 at a
 score threshold chosen on development data.
 
 Our contributions are:
 
-- twenty research questions on detector-call schedules and box carriers
-  on DanceTrack, SportsMOT, MOT17, PersonPath22 and MOTSynth, twelve of them tested on held-out data
+- twenty-one research questions on detector-call schedules and box carriers
+  on DanceTrack, SportsMOT, MOT17, PersonPath22, MOTSynth and Caltech
+  Pedestrians, thirteen of them tested on held-out data
   and one timed end to end, under gates committed in advance, with all gate values, blind
   recomputations and decisions released;
 - the finding that D1 and D3–D6 did not meet their development bars (a 5% relative HOTA
@@ -263,9 +279,16 @@ Our contributions are:
 - a replication of the Goal 18 configuration, untuned (RT-DETR at 0.6, the
   best of 5 on DanceTrack train1; light threshold 0.5), on 40 videos of the
   synthetic MOTSynth dataset (Goal 20, first 900 frames, every frame
-  scored): all three bars passed (G-0059–G-0061), so D10's non-inferiority
-  to LK at stride 8 passed on 1 of the 2 external datasets, the synthetic
-  one; fewer counted identity switches and higher AssA, but lower MOTA;
+  scored): all three bars passed (G-0059–G-0061); fewer counted identity
+  switches and higher AssA, but lower MOTA;
+- a failed replication of the same configuration on 40 real videos of
+  Caltech Pedestrians (Goal 21, first 900 frames, every frame scored, with
+  a one-frame image shift in five recording sets): D10 at stride 12 was
+  more than one point below LK at stride 8 (G-0062 failed, the whole CI
+  below −1), no identity-switch difference was shown (G-0063 failed at
+  noise level), and LK's loss from stride 8 to stride 12 passed again
+  (G-0064); D10's non-inferiority to LK at stride 8 thus passed on 1 of the
+  3 external datasets, the synthetic one;
 - one robust positive result: background-motion masking of LK improved
   HOTA, MOTA and identity switches at equal calls (stride 12) on SportsMOT
   val, with a configuration that was the best of two dev attempts;
@@ -306,7 +329,7 @@ frames, so absolute scores are not comparable with those of these trackers.
 [@ren2015faster] with a ResNet-50 FPN [@lin2017fpn] backbone trained with
 the recipe of Li et al. [@li2021benchmarking]; the cheap detector is Faster
 R-CNN with a MobileNetV3-Large FPN backbone [@howard2019mobilenetv3]. Both
-use COCO person scores. In Goals 17–20 only, the expensive detector is RT-DETR
+use COCO person scores. In Goals 17–21 only, the expensive detector is RT-DETR
 R50 (Hugging Face checkpoint PekingU/rtdetr_r50vd, weights trained on COCO
 2017 only, person class). The LK implementation is OpenCV's
 [@bradski2000opencv].
@@ -326,7 +349,7 @@ secondary.
 Every arm uses the same expensive detector, whose detections are computed
 once per split and cached; in Goal 17 every arm uses RT-DETR R50 instead
 (fp32, deterministic settings), with the light detector unchanged, and so
-do Goals 18–20 (Goal 19 changed only the light detector's threshold). Each cache was computed twice and accepted only
+do Goals 18–21 (Goal 19 changed only the light detector's threshold). Each cache was computed twice and accepted only
 when the copies matched within 0.01 px for boxes and 1e-4 for scores (the
 two copies of each RT-DETR cache differed by 0.0 in every box and score). The
 base carrier is a pyramidal LK point tracker that moves each track's box
@@ -340,8 +363,9 @@ metrics are averaged over phases, then over sequences. PersonPath22
 trackers run on every frame at the native frame rate, and only the key
 frames are scored, against the amodal boxes; in Goal 19 the same tracker
 output was also rescored against the visible boxes on the same key frames.
-MOTSynth (Goal 20) is annotated on every frame; trackers ran on the first
-900 frames of each video and every one of them was scored.
+MOTSynth (Goal 20) and Caltech Pedestrians (Goal 21) are annotated on
+every frame; trackers ran on the first 900 frames of each video and every
+one of them was scored.
 
 ## 3.2 Discipline
 
@@ -378,7 +402,7 @@ direction, D2, ran once).
 ## 3.3 Data use and statistics
 
 Dev data were DanceTrack train subsets (Goals 01–06) and the 45 SportsMOT
-train sequences (Goals 07–13); Goal 14 had no dev runs; Goal 15's only dev runs were two harness checks on two DanceTrack train1 sequences, with no timing value read; Goals 16 and 17 used all 20 DanceTrack train1 sequences (the dev and training sequences of Goals 01–05), Goal 16 for its oracle and Goal 17 to choose its detector's score threshold; Goal 18 had no dev runs and took every setting from Goal 17; Goal 19 used 20 further PersonPath22 videos to choose the light detector's threshold; Goal 20 had no dev runs and took every setting from Goal 18. Gate data were
+train sequences (Goals 07–13); Goal 14 had no dev runs; Goal 15's only dev runs were two harness checks on two DanceTrack train1 sequences, with no timing value read; Goals 16 and 17 used all 20 DanceTrack train1 sequences (the dev and training sequences of Goals 01–05), Goal 16 for its oracle and Goal 17 to choose its detector's score threshold; Goal 18 had no dev runs and took every setting from Goal 17; Goal 19 used 20 further PersonPath22 videos to choose the light detector's threshold; Goals 20 and 21 had no dev runs and took every setting from Goal 18. Gate data were
 DanceTrack val (25 sequences), SportsMOT val (45 sequences), MOT17 train
 (7 videos), DanceTrack train2 (20 sequences, 20,077 frames, none shared
 with the train1 dev and training sequences or with val) and PersonPath22
@@ -387,12 +411,16 @@ frames, for Goal 19, taken in order from one seeded sample of the 173
 eligible videos drawn before any run, disjoint from each other and from
 Goal 19's dev videos), and MOTSynth (40 videos, the first 900 frames of
 each, 36,000 frames, for Goal 20, from a seeded sample of its 764 videos
-drawn before any run). A
+drawn before any run), and Caltech Pedestrians (40 videos, the first 900
+frames of each, 36,000 frames, for Goal 21, from a seeded sample of the 62
+of its 137 videos with at least 900 pedestrian boxes from at least 2
+people in those frames, drawn before any run; the frame-alignment check
+used other videos). A
 split counts as used once any gate on it has been evaluated, and reuse is
 tracked by content: a comparison may not be gated on data where one of its
 arms' results is already known. DanceTrack val was used three times,
 SportsMOT val three times, MOT17 train once, DanceTrack train2 twice
-(Goals 14 and 17), each of the two PersonPath22 sets once (Goals 18 and 19) and MOTSynth once (Goal 20); Goal 15 timed the frames of DanceTrack train2 without
+(Goals 14 and 17), each of the two PersonPath22 sets once (Goals 18 and 19), MOTSynth once (Goal 20) and Caltech Pedestrians once (Goal 21); Goal 15 timed the frames of DanceTrack train2 without
 reading labels, a reuse that the comparison of Goal 14 had chosen. Goal 17
 used a new expensive detector, and no RT-DETR arm had run on any split
 before it, but the Faster R-CNN result of the same D10 comparison on DanceTrack train2
@@ -415,7 +443,7 @@ sequence. The caches were built in separate runs, so these timings are not
 a controlled measurement, and the CPU time of the LK step, the box snap
 and the single-object trackers is not counted. The timings stored with the
 RT-DETR caches include CPU pre- and post-processing, so they are not
-comparable with the others; they are not used, and Goals 17–20 make no
+comparable with the others; they are not used, and Goals 17–21 make no
 cost claim.
 
 Goal 15 measured one comparison live instead. In one process, phase 0
@@ -459,6 +487,7 @@ Table: Table 1. Goals, directions, gate data and outcomes.
 | 18 | Goal 17 repeated on unused data, no tuning | D24 | PersonPath22 (40 videos) | negative; G-0053 failed |
 | 19 | Goal 18 with the light threshold pinned on PersonPath22, and visible boxes | D25 | PersonPath22 (40 further videos) | negative; G-0056–G-0058 failed |
 | 20 | Goal 18 repeated on another unused dataset, no tuning | D26 | MOTSynth (40 videos, first 900 frames) | positive within scope |
+| 21 | Goal 18 repeated on an unused real dataset, no tuning | D27 | Caltech Pedestrians (40 videos, first 900 frames) | negative; G-0062 and G-0063 failed |
 
 Table: Table 2. Evaluated gates. "CI lower" and "CI upper" are the 2.5th and 97.5th percentiles of the paired bootstrap mean over sequences; "mean" is the plain mean of per-sequence differences. Values rounded; full precision in `research/gates/`. Each equals its blind recomputation within 4e-15.
 
@@ -494,8 +523,11 @@ Table: Table 2. Evaluated gates. "CI lower" and "CI upper" are the 2.5th and 97.
 | G-0059 | 20 | D10 s12 − LK s8 (RT-DETR, MOTSynth) | HOTA | CI lower | 0.121 | > −1 | passed |
 | G-0060 | 20 | same | IDSW | mean | −17.716 | ≤ 0 | passed |
 | G-0061 | 20 | LK s8 − LK s12 (RT-DETR, MOTSynth) | HOTA | CI lower | 1.175 | > 0 | passed |
+| G-0062 | 21 | D10 s12 − LK s8 (RT-DETR, Caltech) | HOTA | CI lower | −2.126 | > −1 | failed |
+| G-0063 | 21 | same | IDSW | mean | 0.016 | ≤ 0 | failed |
+| G-0064 | 21 | LK s8 − LK s12 (RT-DETR, Caltech) | HOTA | CI lower | 0.536 | > 0 | passed |
 
-Table: Table 3. Absolute levels of the arms run on held-out gate data (the learned policy of G-0015 is omitted; MOT17 has no LK arm) (per-sequence phase means, then mean over sequences; not gated) and cached detector time (Section 3.4; left empty for the RT-DETR rows, whose stored timings include CPU pre- and post-processing and are not comparable; PersonPath22 metrics are on key frames only, calls per frame over all frames; Goal 19's visible rows rescore the same tracker runs against the visible boxes; MOTSynth metrics on every frame of the first 900). From `paper/make_levels.py`, output `paper/table_levels.csv`.
+Table: Table 3. Absolute levels of the arms run on held-out gate data (the learned policy of G-0015 is omitted; MOT17 has no LK arm) (per-sequence phase means, then mean over sequences; not gated) and cached detector time (Section 3.4; left empty for the RT-DETR rows, whose stored timings include CPU pre- and post-processing and are not comparable; PersonPath22 metrics are on key frames only, calls per frame over all frames; Goal 19's visible rows rescore the same tracker runs against the visible boxes; MOTSynth and Caltech Pedestrians metrics on every frame of the first 900). From `paper/make_levels.py`, output `paper/table_levels.csv`.
 
 | Split | Arm | HOTA | DetA | AssA | MOTA | IDF1 | IDSW | Calls/frame | Detector ms/frame |
 |---|---|---|---|---|---|---|---|---|---|
@@ -533,6 +565,12 @@ Table: Table 3. Absolute levels of the arms run on held-out gate data (the learn
 | MOTSynth (RT-DETR) | LK stride 12 | 19.23 | 24.48 | 16.31 | 22.33 | 22.13 | 183.87 | 0.084 | — |
 | MOTSynth (RT-DETR) | LK stride 16 | 17.93 | 22.72 | 15.31 | 18.39 | 20.74 | 181.56 | 0.064 | — |
 | MOTSynth (RT-DETR) | D10 stride 12 | 21.34 | 26.41 | 18.63 | 25.80 | 23.61 | 170.41 | 0.084 | — |
+| Caltech Pedestrians (RT-DETR) | every frame (LK) | 22.31 | 20.55 | 25.83 | 17.12 | 29.88 | 22.70 | 1.000 | — |
+| Caltech Pedestrians (RT-DETR) | LK stride 4 | 23.29 | 20.37 | 28.28 | 17.33 | 32.01 | 9.60 | 0.251 | — |
+| Caltech Pedestrians (RT-DETR) | LK stride 8 | 22.95 | 19.85 | 28.18 | 16.01 | 31.81 | 8.00 | 0.126 | — |
+| Caltech Pedestrians (RT-DETR) | LK stride 12 | 22.22 | 19.21 | 27.36 | 14.17 | 30.79 | 7.79 | 0.084 | — |
+| Caltech Pedestrians (RT-DETR) | LK stride 16 | 21.45 | 18.53 | 26.51 | 12.22 | 29.59 | 7.74 | 0.064 | — |
+| Caltech Pedestrians (RT-DETR) | D10 stride 12 | 21.23 | 18.49 | 25.88 | 11.45 | 29.14 | 8.01 | 0.084 | — |
 | SportsMOT val | LK stride 8 | 30.45 | 28.03 | 34.58 | −146.77 | 30.27 | 66.92 | 0.127 | 5.48 |
 | SportsMOT val | LK stride 12 | 28.59 | 26.73 | 31.96 | −152.49 | 28.90 | 69.51 | 0.085 | 3.68 |
 | SportsMOT val | masked LK stride 12 | 29.22 | 26.76 | 33.30 | −151.12 | 29.84 | 62.15 | 0.085 | 3.68 |
@@ -946,7 +984,8 @@ at stride 8 (Table 3). D10 made a third fewer expensive calls than LK at
 stride 8 but ran its light detector on 395,560 of 432,000 video-phase
 frames (91.6%); nothing was timed.
 
-Across the two external datasets tested with this bar, D10's
+Across the two external datasets tested with this bar up to Goal 20
+(Section 4.12 adds a third), D10's
 non-inferiority to LK at stride 8 passed on 1 of 2: on MOTSynth, which is
 synthetic, and not on the real PersonPath22 videos (Goals 18 and 19). The
 domain, the frame rate, every-frame scoring and the ground-truth
@@ -963,6 +1002,69 @@ Table: Table 10. Goal 20 on 40 MOTSynth videos (first 900 frames, every frame sc
 | MOTA | −0.805 | [−1.366, −0.133] |
 | IDF1 | +0.330 | [−0.157, 0.897] |
 | IDSW | −17.716 | [−24.490, −12.184] |
+
+## 4.12 An unused real dataset (Goal 21)
+
+Goal 21 repeated Goal 20 on real video, with every setting unchanged
+(RT-DETR R50 at threshold 0.6, the best of 5 on DanceTrack train1; D10 with
+light threshold 0.5; LK at every frame and strides 4, 8, 12 and 16, all
+phases). The data were 40 videos of Caltech Pedestrians
+[@dollar2009caltech], filmed by a camera in a moving car, at 30 fps
+and 640×480: the first 40 of a seeded sample of the 62 of its 137 videos
+that hold, in their first 900 frames, at least 900 pedestrian boxes from at
+least 2 people, none skipped; only the first 900 frames of each were used
+(36,000 frames). Every frame was scored against boxes not clipped to the
+image and without a height or visibility filter; boxes labelled as groups
+of people or as uncertain were distractors. The alignment check fixed
+before the data failed on the two videos set aside for it; the author
+then had 24 informative videos outside the 40 gate videos checked, and by
+the rule then fixed,
+the images of five of the dataset's recording sets start one frame later
+against the ground truth (21 of the 40 videos). On the 40, a post-hoc check
+found the best alignment at offset 0 on only 17, often on flat curves, so
+the ground truth is not shown to be aligned frame for frame; every arm was
+scored against the same ground truth. Goal 20's three gates, with the
+same metrics and bars, were committed before any detector ran on the 40 videos, and every arm ran once
+(two byte-identical copies).
+
+G-0062 and G-0063 failed and G-0064 passed (Table 2). D10 at stride 12
+was more than one point below LK at stride 8: the whole HOTA CI lies below
+−1 (mean −1.718, CI [−2.126, −1.333], lower on 38 of 40 videos; Table 11),
+and the critic found the same under other bootstrap seeds, a t-interval
+and a bootstrap over the 9 recording sets. No identity-switch difference
+was shown: G-0063 failed by +0.016 switches per video, with a CI from
+−0.49 to +0.52, which does not show that D10 has more switches. At equal
+expensive calls, D10 at stride 12 was also below LK at stride 12 (HOTA
+−0.989, CI [−1.416, −0.572]), so the gap is not only the sparser stride.
+LK at stride 8 against stride 12 had a HOTA CI lower bound of 0.536
+(G-0064; mean +0.729). Absolute HOTA was low (LK at every frame, mean
+22.31, median 20.9 over videos, from 0 to 42; Table 3), and LK's HOTA was
+not monotone in calls (every frame below strides 4 and 8). That RT-DETR at
+0.6 misses Caltech's small pedestrians is a hypothesis, not tested (one
+video has no RT-DETR box at 0.6 on its ground truth and scores 0 in every
+arm). D10 ran its light detector on 395,560 of 432,000 video-phase frames
+(91.6%); nothing was timed. The 40 videos come from 9 recording sets, and
+videos of one set are related.
+
+Across the external datasets tested with this bar, D10's non-inferiority
+to LK at stride 8 thus passed on 1 of 3: on synthetic MOTSynth, not on
+PersonPath22 (Goals 18 and 19) and not on Caltech. Caltech differs from
+PersonPath22 in every-frame against key-frame scoring and from both in its
+camera, in a moving car, and its resolution, and, by the Design Note's
+reading of two annotation files, in pedestrian size; none of these was tested, so the
+contrast is not attributed to real against synthetic video, and any
+explanation is a hypothesis.
+
+Table: Table 11. Goal 21 on 40 Caltech Pedestrians videos (first 900 frames, every frame scored) with RT-DETR R50 at threshold 0.6 (one run): mean per-video difference D10 stride 12 − LK stride 8, paired bootstrap 95% CI (seed 20261223), and the number of videos where it is negative. From `research/diagnostics/d27_reported.py`.
+
+| Metric | Difference | 95% CI | Videos negative |
+|---|---|---|---|
+| HOTA | −1.718 | [−2.126, −1.333] | 38 of 40 |
+| DetA | −1.362 | [−1.633, −1.102] | 39 of 40 |
+| AssA | −2.298 | [−3.033, −1.612] | 35 of 40 |
+| MOTA | −4.554 | [−5.750, −3.450] | 37 of 40 |
+| IDF1 | −2.668 | [−3.433, −1.944] | 36 of 40 |
+| IDSW | +0.016 | [−0.492, 0.518] | 25 of 40 |
 
 # 5 Discussion
 
@@ -988,7 +1090,9 @@ configuration (Goal 18), where it was worse than LK at stride 8 and added no
 detectable HOTA over LK at equal calls, nor there with its light threshold
 pinned on PersonPath22 or against visible boxes (Goal 19), while on 40
 unused MOTSynth videos, which are synthetic, the same configuration passed
-all three bars (Goal 20); its light detector runs on almost every frame, and timed
+all three bars (Goal 20), and on 40 unused real Caltech Pedestrians videos
+it was more than one point below LK at stride 8, and below LK at stride 12
+at equal calls (Goal 21); its light detector runs on almost every frame, and timed
 end to end on those frames (serial stages, batch 1, phase 0, one run, one
 RTX 4070 Ti, torch default settings) it did not show less time per frame
 than LK at stride 8. On the one split where D10 was compared with a denser stride chosen
@@ -1000,8 +1104,8 @@ motion out of LK helped plain LK at equal calls (Goal 09; stride 12, best
 of two dev attempts), but did not show
 a measurable difference once the light detector was in place (Goal 10).
 
-The protocol changed what we would otherwise have reported. Twelve of the
-thirteen critiques that followed gate evaluations blocked the wording of the
+The protocol changed what we would otherwise have reported. Thirteen of the
+fourteen critiques that followed gate evaluations blocked the wording of the
 claims, as did the critique of Goal 16's exploratory result, and the author ruled that the critic's conditions be part of every
 statement: a 0.03 margin above a bar (G-0017), three passes with every CI
 containing zero (G-0038–G-0040), an identity-switch pass that came with
@@ -1010,13 +1114,16 @@ phase (Goal 16), and passes that replicate an earlier result on the same
 sequences rather than show a gain from a stronger detector (G-0050–G-0052), and
 an identity-switch pass on PersonPath22 that again came with worse detection
 (G-0054), a threshold comparison that failed by a margin inside the
-noise (G-0058), and a non-inferiority pass on MOTSynth whose reading as
-better rests on a lower bound just above 0 (G-0059). The two passes of the D10 comparison on DanceTrack train2 shared
+noise (G-0058), a non-inferiority pass on MOTSynth whose reading as
+better rests on a lower bound just above 0 (G-0059), and an identity-switch
+fail on Caltech Pedestrians that is noise-level, not evidence of more
+switches (G-0063). The two passes of the D10 comparison on DanceTrack train2 shared
 their sequences; the fixed configuration run on unused data tested the
 result elsewhere: it did not hold on PersonPath22 (Goal 18), Goal 19's two
 settings did not change this, and on MOTSynth (Goal 20), a synthetic
 dataset, its non-inferiority and identity-switch bars passed, with lower
-MOTA. A final review found that an earlier cost ratio
+MOTA, while on Caltech Pedestrians (Goal 21), a real dataset, it failed
+non-inferiority with the whole CI below −1. A final review found that an earlier cost ratio
 compared the full step of one carrier with only the LK step of another; the
 ratio was removed. D17's margins on dev were larger than its means on
 MOT17, which only the gate run on held-out data showed.
@@ -1031,34 +1138,41 @@ gated on DanceTrack val because D10's results on the other splits were
 already known; Goal 14 needed a split downloaded for it, DanceTrack
 train2, and Goal 17 used it a second time, with the Faster R-CNN result of
 the same comparison known; Goal 18 then needed another new dataset,
-PersonPath22, Goal 19 a further 60 of its videos, and Goal 20 a third
-dataset, MOTSynth.
+PersonPath22, Goal 19 a further 60 of its videos, Goal 20 a third
+dataset, MOTSynth, and Goal 21 a fourth, Caltech Pedestrians. Preparing an
+unused dataset can also fork: on Caltech the alignment check fixed in
+advance failed, and the author fixed a per-set frame shift on other videos,
+in three rounds, before the gates.
 
 # 6 Limitations
 
-Except in Goals 17–20, the expensive detector is an off-the-shelf COCO-person Faster R-CNN without score
+Except in Goals 17–21, the expensive detector is an off-the-shelf COCO-person Faster R-CNN without score
 filtering or fine-tuning; on SportsMOT its false positives make MOTA about
 −150 for every arm (Table 3), and conclusions may not transfer to filtered
 or fine-tuned detectors or to trackers with appearance association. One LK
 implementation and two expensive detector families are covered: Faster
-R-CNN in every Goal but four, and RT-DETR R50 in Goals 17–20 only, at one score
+R-CNN in every Goal but five, and RT-DETR R50 in Goals 17–21 only, at one score
 threshold (0.6, the best of 5 on DanceTrack dev data and not separable there from
-0.5, never checked on PersonPath22 or MOTSynth), on DanceTrack train2 in its
+0.5, never checked on PersonPath22, MOTSynth or Caltech Pedestrians), on DanceTrack train2 in its
 second gate use, on two sets of 40 PersonPath22 videos scored on key frames
 against amodal boxes (and, in Goal 19, visible boxes), and on 40 synthetic
-MOTSynth videos, first 900 frames only, scored on every frame against
-unclipped boxes without a visibility filter. Before Goal 19 the light
+MOTSynth videos and 40 real Caltech Pedestrians videos (of the 62 with
+enough pedestrians), first 900 frames only, scored on every frame against
+unclipped boxes without a visibility filter; on Caltech the ground truth
+is not shown to be aligned frame for frame (a per-set one-frame image
+shift, best post-hoc offset 0 on 17 of the 40 videos), and HOTA is low
+(median 20.9 with detection on every frame). Before Goal 19 the light
 detector's threshold was changed in only one development attempt (D11
 attempt 2, 0.3, on SportsMOT train), and every gated arm with the light
 detector used 0.5; Goal 19 varied it from 0.3 to 0.7 on PersonPath22
 development videos.
 Held-out data covered
-strides 1 (every frame, on DanceTrack, PersonPath22 and MOTSynth), 4, 8 and
-12; stride 16 appeared on held-out data only in Goals 17, 18 and 20,
+strides 1 (every frame, on DanceTrack, PersonPath22, MOTSynth and Caltech Pedestrians), 4, 8 and
+12; stride 16 appeared on held-out data only in Goals 17, 18, 20 and 21,
 reported but not gated. Costs are cached detector timings on one GPU at batch 1, from
 separate cache runs, except one end-to-end timing (Goal 15) with serial
 stages, one phase and one run on the same GPU; batching and pipelined
-deployment are not measured, and Goals 17–20 have no cost measurement. Goal
+deployment are not measured, and Goals 17–21 have no cost measurement. Goal
 16's oracle minimises a box-error proxy and ignores identities, so it is
 not the HOTA-optimal schedule, and it reads the GT of the same development
 sequences it is scored on. Dev splits were reused across many directions, so the pinned
@@ -1074,7 +1188,7 @@ on its gate videos.
 
 # 7 Conclusion
 
-In twenty research questions, twelve tested on held-out data and one
+In twenty-one research questions, thirteen tested on held-out data and one
 timed end to end under gates committed in advance, no trigger rule tried passed a pre-registered
 held-out gate against a fixed stride (the one that reached a gate, D7,
 failed it). An oracle schedule that reads GT on 20 DanceTrack train1 dev
@@ -1108,11 +1222,13 @@ scoring against visible boxes did not change this on 40 further videos
 (Goal 19), while on 40 unused videos of the synthetic MOTSynth dataset,
 with the same threshold of 0.6, it passed all three bars (Goal 20; HOTA CI
 lower bound +0.121, within one
-point, with fewer counted identity switches but lower MOTA), so its
-non-inferiority to LK at stride 8 passed on 1 of the 2 external datasets,
-the synthetic one. The one robust gain from changing the LK carrier itself was
+point, with fewer counted identity switches but lower MOTA), and on 40
+unused real Caltech Pedestrians videos it failed (Goal 21; HOTA CI
+[−2.126, −1.333], more than one point below), so its non-inferiority to LK
+at stride 8 passed on 1 of the 3 external datasets, the synthetic one, for
+reasons not tested. The one robust gain from changing the LK carrier itself was
 background-motion masking of LK at equal calls (stride 12, SportsMOT val,
-best of two dev attempts). Except Goals 17–20, these
+best of two dev attempts). Except Goals 17–21, these
 results hold in a low-precision detection regime; all hold on small gate sets. We
 release the gates, the decision ledger and the raw results so that each
 test can be repeated or extended.
@@ -1121,7 +1237,7 @@ test can be repeated or extended.
 
 **Data availability.** Code, gate files, decision ledger, per-sequence
 results and diagnostics are in the accompanying repository. The video
-datasets (DanceTrack, SportsMOT, MOT17, PersonPath22, MOTSynth) and model weights are not
+datasets (DanceTrack, SportsMOT, MOT17, PersonPath22, MOTSynth, Caltech Pedestrians) and model weights are not
 redistributed; they must be obtained from their providers under their own
 terms. Checksums of every cache and download are listed in
 `data_manifest/README.md`.
