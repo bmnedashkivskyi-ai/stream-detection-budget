@@ -3844,3 +3844,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A public release and a Zenodo version cannot be unpublished cleanly.
 - Evidence: research/LEDGER.md (2026-12-23 · Ruling · claim-audit, v1.5 changes)
 - Source: conversation 2026-12-23, owner.
+
+## 2026-12-23 · Ruling · Release v1.5: publication copy pushed, tagged and released
+- Decision: The tree of main at 20425da (tracked files only, without CLAUDE.md) was copied into the publication copy /home/consul/prjs/stream-detection-budget-public with its README "Commit hashes" sections and research/commit-map.txt kept (every other file byte-identical to main, checked by blob hash; no deletions; secret scan clean), committed there as 35c86e7 (author and committer b.m.nedashkivskyi, no co-author line), pushed to github.com/bmnedashkivskyi-ai/stream-detection-budget main, tagged v1.5, and released as v1.5 (2026-12-23T15:57:22Z); the release notes state Goal 21 with the owner's claim conditions and that paper/paper.pdf (25 pages) and the arXiv source are rebuilt. The Zenodo webhook took the release event (202 for "created" and "released"; 500 for the duplicate "published", as the duplicate had in v1.4); Zenodo lists version v1.5 as 10.5281/zenodo.25573467 (concept DOI 10.5281/zenodo.24841574). This working repository still has no remote; paper/arxiv_metadata.md was not updated (no arXiv submission ordered).
+- Why: Owner, verbatim: "так, публікуй v1.5". Procedure as for v1.4.
+- Cost if wrong: A public release and a Zenodo version cannot be unpublished cleanly.
+- Evidence: https://github.com/bmnedashkivskyi-ai/stream-detection-budget/releases/tag/v1.5; https://doi.org/10.5281/zenodo.25573467
+- Source: conversation 2026-12-23, owner.
+
+## 2026-12-23 · Ruling · claim-audit: paper/arxiv_metadata.md (v1.5) — blocking, then clear on re-audit 1
+- Decision: Owner asked to update paper/arxiv_metadata.md to v1.5 (title, Comments: 27 pages, 1 figure, 11 tables, Zenodo v1.5 DOI; new abstract). Verdict line "Verdict: blocking": 0 ORPHAN, 1 TOO BROAD ("untuned" also covered PersonPath22's second set, whose light threshold was pinned on PersonPath22 dev videos), 4 advisories (Caltech scope; oracle CI lower bound about 0; lower MOTA/DetA dropped; "more than one point below" readable as covering PersonPath22). All fixed; abstract shortened to 1912 characters (limit 1920); scoped re-audit "Verdict: clear", no new finding. Committed 637384c. No arXiv submission is made.
+- Why: claim-audit (practice 10); owner's order "оновити arxiv_metadata.md до v1.5".
+- Cost if wrong: None beyond the audited wording.
+- Evidence: research/review/2026-12-23-arxiv-metadata-v1.5-audit.md; paper/arxiv_metadata.v1.5.reaudit1.diff
+- Source: claim-audit subagents (sonnet), 2026-12-23.
+
+## 2026-12-23 · Ruling · Publication copy: arXiv metadata v1.5 pushed
+- Decision: Copy the files changed on main since the v1.5 release sync (20425da) into the publication copy, byte for byte (paper/arxiv_metadata.md, its re-audit diff, the audit report, research/LEDGER.md, research/process-log.md), commit there as b.m.nedashkivskyi without a co-author line and push to its main; no new tag, release or Zenodo version.
+- Why: Owner, verbatim: "перенеси arxiv_metadata.md у публічну копію" — lifts, for this push, the standing rule "Nothing is pushed". The Ledger and process-log travel with it so the public record holds the audit of the file.
+- Cost if wrong: A public commit cannot be removed cleanly; it changes no released version.
+- Evidence: research/LEDGER.md (2026-12-23 · Ruling · claim-audit: paper/arxiv_metadata.md (v1.5))
+- Source: conversation 2026-12-23, owner.
