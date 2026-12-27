@@ -5,14 +5,14 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
 
 How often does a video stream need the expensive detector when a cheap
-tracker carries objects between detections? This repository holds twenty-one
+tracker carries objects between detections? This repository holds twenty-two
 research questions on it, thirteen tested on held-out data and one timed end
 to end under gates committed in advance on public multi-object tracking
 benchmarks, their code, every acceptance gate, the decision ledger and the
 per-sequence results.
 
 Report: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
-in Video Multi-Object Tracking: Twenty-One Research Questions with
+in Video Multi-Object Tracking: Twenty-Two Research Questions with
 Pre-committed Gates, Mostly Negative").
 
 ## Findings
@@ -149,7 +149,19 @@ HOTA (TrackEval) as the primary metric, and the datasets named.
   aligned frame for frame, and the 40 videos come from 9 related recording
   sets. Across the three external datasets the non-inferiority bar passed
   on 1 of 3, the synthetic MOTSynth; the datasets differ in more than
-  being real or synthetic, and why is a hypothesis.
+  being real or synthetic.
+- **Why the external datasets differ: a diagnosis (Goal 22).** Exploratory,
+  without a gate, since the 120 videos of Goals 18, 20 and 21 had already
+  been used; the decision rule was fixed before the run. With RT-DETR's
+  boxes (0.6) in place of the light detector's, D10 at stride 12 was not
+  more than one point below LK at stride 8 on PersonPath22 (+1.409, CI [0.949,
+  1.953]) and Caltech (−0.055, CI [−0.227, 0.130]) — a diagnostic arm that
+  uses the expensive detector on every frame, close to LK with detection on
+  every frame. But the substitution gained D10 about 2 HOTA on all three
+  sets, MOTSynth included (equal within noise), so the light boxes do not
+  explain the contrast. Post hoc, the contrast follows how much LK itself
+  loses from every frame to stride 8 (5.04 HOTA on MOTSynth, 1.16 on
+  PersonPath22, −0.64 on Caltech); this is a hypothesis on used data.
 
 Summaries, each claim-audited:
 [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
@@ -163,7 +175,8 @@ Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research
 Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
 Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md);
 Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](research/designs/2026-12-18-d26-motsynth-replication.outcome.md);
-Goal 21: [`research/designs/2026-12-23-d27-caltech-replication.outcome.md`](research/designs/2026-12-23-d27-caltech-replication.outcome.md).
+Goal 21: [`research/designs/2026-12-23-d27-caltech-replication.outcome.md`](research/designs/2026-12-23-d27-caltech-replication.outcome.md);
+Goal 22: [`research/designs/2026-12-25-d28-light-detector-cause.outcome.md`](research/designs/2026-12-25-d28-light-detector-cause.outcome.md).
 
 ## How the results were obtained
 

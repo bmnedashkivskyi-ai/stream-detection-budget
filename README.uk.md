@@ -5,14 +5,14 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841574.svg)](https://doi.org/10.5281/zenodo.24841574)
 
 Як часто відеопотоку потрібен дорогий детектор, якщо між детекціями об'єкти
-переносить дешевий трекер? Цей репозиторій містить двадцять одне дослідницьке
+переносить дешевий трекер? Цей репозиторій містить двадцять два дослідницькі
 питання на цю тему, тринадцять із яких перевірено на відкладених даних, а одне —
 наскрізним вимірюванням часу, за гейтами, зафіксованими заздалегідь, на публічних бенчмарках трекінгу багатьох
 об'єктів; а також їхній код, усі гейти прийняття, журнал рішень і
 результати по кожній послідовності.
 
 Звіт: [`paper/paper.md`](paper/paper.md) ("Detector Calls and Box Carriers
-in Video Multi-Object Tracking: Twenty-One Research Questions with
+in Video Multi-Object Tracking: Twenty-Two Research Questions with
 Pre-committed Gates, Mostly Negative"; англійською, з анотацією
 українською).
 
@@ -160,7 +160,20 @@ HOTA (TrackEval) як основна метрика і названі набор
   покадрово не доведено, а 40 відео походять із 9 пов'язаних записів. На
   трьох зовнішніх наборах поріг не-гіршості пройдено на 1 з 3 — на
   синтетичному MOTSynth; набори відрізняються не лише тим, реальні вони чи
-  синтетичні, і чому — гіпотеза.
+  синтетичні.
+- **Чому зовнішні набори відрізняються: діагностика (Goal 22).**
+  Розвідувальна, без порогу, бо 120 відео Goals 18, 20 і 21 уже були
+  використані; правило рішення зафіксовано до прогону. З рамками RT-DETR
+  (0,6) замість рамок легкого детектора D10 з кроком 12 був гіршим за LK з
+  кроком 8 не більш ніж на один пункт на PersonPath22 (+1,409, CI [0,949;
+  1,953]) і Caltech (−0,055, CI [−0,227; 0,130]) — це діагностичний варіант,
+  що використовує дорогий детектор на кожному кадрі, близький до LK з
+  детекцією на кожному кадрі. Але заміна додала D10 близько 2 HOTA на всіх
+  трьох наборах, зокрема на MOTSynth (однаково в межах шуму), тож легкі
+  рамки різниці не пояснюють. За апостеріорним аналізом різниця
+  відповідає тому, скільки сам LK втрачає від кожного кадру до кроку 8
+  (5,04 HOTA на MOTSynth, 1,16 на PersonPath22, −0,64 на Caltech); це
+  гіпотеза на вже використаних даних.
 
 Підсумки, кожен пройшов аудит тверджень (англійською):
 [`research/summary-2026-11-06-goals-01-04.md`](research/summary-2026-11-06-goals-01-04.md),
@@ -174,7 +187,8 @@ Goal 17: [`research/designs/2026-12-08-d23-rtdetr-pipeline.outcome.md`](research
 Goal 18: [`research/designs/2026-12-09-d24-personpath22-replication.outcome.md`](research/designs/2026-12-09-d24-personpath22-replication.outcome.md);
 Goal 19: [`research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md`](research/designs/2026-12-10-d25-personpath22-threshold-visible.outcome.md);
 Goal 20: [`research/designs/2026-12-18-d26-motsynth-replication.outcome.md`](research/designs/2026-12-18-d26-motsynth-replication.outcome.md);
-Goal 21: [`research/designs/2026-12-23-d27-caltech-replication.outcome.md`](research/designs/2026-12-23-d27-caltech-replication.outcome.md).
+Goal 21: [`research/designs/2026-12-23-d27-caltech-replication.outcome.md`](research/designs/2026-12-23-d27-caltech-replication.outcome.md);
+Goal 22: [`research/designs/2026-12-25-d28-light-detector-cause.outcome.md`](research/designs/2026-12-25-d28-light-detector-cause.outcome.md).
 
 ## Як отримано результати
 

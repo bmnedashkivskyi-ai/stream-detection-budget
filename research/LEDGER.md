@@ -3865,3 +3865,94 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A public commit cannot be removed cleanly; it changes no released version.
 - Evidence: research/LEDGER.md (2026-12-23 · Ruling · claim-audit: paper/arxiv_metadata.md (v1.5))
 - Source: conversation 2026-12-23, owner.
+
+## 2026-12-25 · Ruling · arXiv submission of report v1.5: deferred, pending the owner
+- Decision: The arXiv submission ordered by the owner ("подай на arXiv", 2026-12-25) is recorded as a deferred event. It cannot be made by the agents: arXiv submits only from the author's own logged-in account, has no submission API usable here, and a first cs.CV submission may need an endorsement. The package is ready: paper/arxiv/stream-detection-budget-arxiv.tar.gz (main.tex, main.bbl, fig1_g0045_hota.csv; built from paper.md v1.5; compiles standalone with pdfLaTeX to 27 pages, checked 2026-12-25) with form data in paper/arxiv_metadata.md (claim-audited abstract, 1912 characters; licence CC BY 4.0; cs.CV, cross-list cs.LG). Open until the owner submits and reports the arXiv identifier; then record it here and, if the owner orders, add it to README.md, README.uk.md and CITATION.cff.
+- Why: Owner, verbatim: "запиши це як відкладену подію".
+- Cost if wrong: None; nothing is submitted until the owner does it.
+- Evidence: paper/arxiv_metadata.md; research/LEDGER.md (2026-12-23 · Ruling · claim-audit: paper/arxiv_metadata.md (v1.5))
+- Source: conversation 2026-12-25, owner.
+
+## 2026-12-25 · Ruling · Project budget: 1 more Goal (Goal 22), a diagnosis of the cause
+- Decision: The research is reopened for one more Goal (Goal 22): a diagnosis of why D10's non-inferiority to LK at stride 8 passed on MOTSynth and failed on PersonPath22 and Caltech Pedestrians, on the existing caches and results. Then a project review again.
+- Why: Owner, verbatim: "так, бюджет 1 Goal на діагностику причини", in answer to the list of open questions (recommended: №1, the diagnosis).
+- Cost if wrong: The other open questions (equal-cost comparison on external data, another detector regime, pipelined timing, call policy under the oracle ceiling) wait for a later budget Ruling.
+- Evidence: research/LEDGER.md (2026-12-23 · Ruling · Project review: finish the research; report v1.5 with Goal 21)
+- Source: conversation 2026-12-25, owner's answer.
+
+## 2026-12-25 · Ruling · Goal 22 question and design: substitute RT-DETR boxes for D10's light boxes, and measure both detectors, on the three external sets
+- Decision: Goal 22 asks whether the light detector's quality explains D10's failures on PersonPath22 (Goal 18's 40 videos) and Caltech Pedestrians (Goal 21's 40 videos), with MOTSynth (Goal 20's 40 videos) as the control. Design D28: one diagnostic arm, D10 at stride 12 with RT-DETR's boxes (0.6) in place of the light detector's, on the existing caches (CPU only); per-video recall and precision of both detectors against the scored GT by pedestrian height. Exploratory, no gates (every video already used by a gate); decision rule fixed in the Design Note before any run. K = 1, M = 3, 0 GPU-hours, 12 CPU-hours, calendar to 2027-01-08.
+- Why: Owner chose "Substitute + measure (Recommended)" over "Measurements only" and "Substitute + GT oracle", and "3 external sets (Recommended)" over "All RT-DETR sets".
+- Cost if wrong: RT-DETR at 0.6 may itself miss Caltech's small pedestrians, so a non-"sufficient" outcome would not by itself clear the light detector; the result holds only on used data.
+- Evidence: research/goal-22-cause-diagnosis.md; research/designs/2026-12-25-d28-light-detector-cause.md
+- Source: conversation 2026-12-25, owner's answers.
+
+## 2026-12-27 · Goal-opened · Goal 22: why did D10 pass on MOTSynth and fail on PersonPath22 and Caltech Pedestrians?
+- Decision: Open Goal 22 (research/goal-22-cause-diagnosis.md) as in the Rulings of 2026-12-25. The one Goal of the project budget of 2026-12-25 (1 of 1): after it, no Goal opens before the owner's `Project review: …` Ruling.
+- Why: The report states three times that the cause of the dataset contrast is a hypothesis.
+- Cost if wrong: Up to 12 CPU-hours; the only Goal of the budget.
+- Evidence: research/goal-22-cause-diagnosis.md
+- Source: conversation 2026-12-27.
+
+## 2026-12-27 · Direction-opened · D28: D10 with RT-DETR boxes in place of the light detector's, and detector quality by height, on the three external sets
+- Decision: Open D28 as written in its approved Design Note: D10rt (D10 attempt 1 with light_model rtdetr_r50vd, light_score 0.6, light dets = each set's RT-DETR cache; every other argument as the original D10 run) on Goal 18's 40 PersonPath22, Goal 20's 40 MOTSynth and Goal 21's 40 Caltech videos, twice (A == B); recall and precision of both detectors by GT height; exploratory decision rule OC-205 (sufficient / partial / not shown per failing set, seed 20261225), fixed before any run. No gates.
+- Why: Goal 22's question with the owner's Ruling of 2026-12-25.
+- Cost if wrong: A few CPU hours; the outcome is exploratory on used data.
+- Evidence: research/designs/2026-12-25-d28-light-detector-cause.md; research/decisions-log.md OC-203..OC-207
+- Source: conversation 2026-12-27, owner: "так, схвалюю".
+
+## 2026-12-27 · Ruling · D28 results critique — blocking (claims)
+- Decision: Verdict line: "Verdict: blocking (claims)" (results-critique: D28 decision rule OC-205, no gates, @ 3090c7c). Outcome by the rule: "sufficient" on PersonPath22 (S +2.256 [1.892, 2.665], G +1.409 [0.949, 1.953]) and Caltech (S +1.663 [1.287, 2.049], G −0.055 [−0.227, 0.130]); MOTSynth control S +1.964, G +2.700. Findings: 1. [confound] S is the same on all three sets within noise (PP22 − MOTSynth +0.29 [−0.19, 0.79]; Caltech − MOTSynth −0.30 [−0.81, 0.19]), so the between-set contrast of D10 − LK s8 lies in LK's loss from every frame to stride 8 (+5.04 MOTSynth, +1.16 PP22, −0.64 Caltech), not in the light penalty. 2. [scope] D10rt ≈ LK every frame with D10's snapping (+0.25 [−0.53, 1.04] PP22, +0.58 [0.16, 1.06] Caltech); "sufficient" licenses only "with expensive boxes on every frame D10 is within 1 HOTA of LK s8", not "the light detector is the cause", and nothing about cost. 3. [confound] per-video light recall tracks scene difficulty (ρ 0.90–0.96 with RT-DETR recall); light-specific residual unrelated to the gap (p 0.17/0.51/0.27). 4. [confound] RT-DETR 0.6 has lower recall than light on PP22 and MOTSynth; the gain is precision and call/snap consistency (gain mostly AssA). 5. [confound] Caltech precision low for both detectors (GT coverage as plausible as the light model). 6. [scope] < 50 px: both detectors find almost nothing; small-pedestrian recall untested as an explanation. 7. [noise] margins far from thresholds; A == B; recomputation exact. 8. [best-of-n] N = 1; mention the D25 sweep. 9. [disjointness] all 120 videos used; F, LK every and LK s8 known when the rule was fixed and they largely set G: hypothesis-generating. 10. [confound] ≈ 11.5 worker-hours against an estimate of < 4 and a budget of 12; no further run without a Ruling. 11. [confound] git_dirty true from results/ written during the run; sdb/configs/scripts clean.
+- Why: results-critique (practice 9) after the D28 decision rule.
+- Cost if wrong: A claim that the light detector causes the dataset contrast would be unsupported.
+- Evidence: research/review/2026-12-27-d28-results-critique.md; research/diagnostics/d28_reported_output.txt
+- Source: results-critique subagent (opus), 2026-12-27.
+
+## 2026-12-27 · Ruling · D28 claims: accept the critic's conditions
+- Decision: D28 is reported under the critic's conditions: the rule's outcome is "sufficient" on PersonPath22 and Caltech, which licenses only "with RT-DETR boxes on every non-call frame, D10 at stride 12 is within 1 HOTA of LK at stride 8" (a diagnostic arm close to LK every frame with D10's snapping; no cost claim); the light-box penalty is the same on the three sets within noise, so it does not explain why D10 passed on MOTSynth and failed on the other two; a post-hoc reading, hypothesis-generating on used data, is that the contrast follows how much LK loses from every frame to stride 8 on each set; per-video light recall tracks scene difficulty, not the light model; RT-DETR at 0.6 does not have higher recall than the light detector on PersonPath22 and MOTSynth (its gain is precision and call/snap consistency); below 50 px neither detector finds pedestrians, so small-pedestrian recall is untested as an explanation; Caltech precision is low for both detectors; N = 1 after the D25 sweep; ≈ 11.5 worker-hours of a 12 CPU-hour budget, no further run without a Ruling. Then close Goal 22 and update the report as v1.6.
+- Why: Owner chose "Accept conditions (Recommended)" over "Report rule only".
+- Cost if wrong: The between-set reading is post-hoc; a later test on unused data could contradict it.
+- Evidence: research/review/2026-12-27-d28-results-critique.md
+- Source: conversation 2026-12-27, owner's answer.
+
+## 2026-12-27 · Ruling · claim-audit: D28 outcome note and Goal 22 status — blocking, then clear on re-audit 1
+- Decision: Verdict line "Verdict: blocking" (research/designs/2026-12-25-d28-light-detector-cause.outcome.md and research/goal-22-cause-diagnosis.md @ 9267942): 0 ORPHAN, 3 TOO BROAD: (1) Goal status "cause of the dataset contrast not the light detector" → "the light-box penalty is the same on the three sets within noise, so it does not explain the dataset contrast"; (2) "per-video light recall tracks how hard a video is, not the light model" → the Spearman with RT-DETR recall (0.904, 0.953, 0.959, now printed by research/diagnostics/d28_posthoc.py), "not a measure of the light model alone"; (3) "positive by the rule" → '"sufficient" by rule OC-205'. Also noted MOTSynth's original `--resume`. Scoped re-audit "Verdict: clear".
+- Why: claim-audit (practice 10).
+- Cost if wrong: None beyond the audited wording.
+- Evidence: research/review/2026-12-27-d28-outcome-audit.md; research/designs/2026-12-25-d28-light-detector-cause.outcome.reaudit1.diff
+- Source: claim-audit subagents (sonnet), 2026-12-27.
+
+## 2026-12-27 · Direction-closed · D28: D10 with RT-DETR boxes in place of the light detector's, and detector quality by height, on the three external sets
+- Decision: Close D28: "sufficient" by the exploratory rule OC-205 on PersonPath22 (S +2.256 [1.892, 2.665], G +1.409 [0.949, 1.953]) and Caltech (S +1.663 [1.287, 2.049], G −0.055 [−0.227, 0.130]); MOTSynth control S +1.964, G +2.700. Under the owner's claims Ruling: with RT-DETR boxes on every non-call frame D10 at stride 12 is within 1 HOTA of LK at stride 8 (a diagnostic arm close to LK every frame); the light-box penalty is equal across the sets within noise and does not explain the contrast, which post hoc follows LK's loss from every frame to stride 8 (+5.036 MOTSynth, +1.158 PersonPath22, −0.639 Caltech).
+- Why: The decision rule fixed before the run; results critique and claim-audit done.
+- Cost if wrong: Exploratory on used data; the post-hoc reading may not hold on unused data.
+- Evidence: research/designs/2026-12-25-d28-light-detector-cause.outcome.md
+- Source: conversation 2026-12-27.
+
+## 2026-12-27 · Goal-closed · Goal 22: why did D10 pass on MOTSynth and fail on PersonPath22 and Caltech Pedestrians?
+- Decision: Close Goal 22 (1 of 1 directions). Answer, exploratory: replacing the light boxes by RT-DETR's brings D10 within 1 HOTA of LK at stride 8 on both failing sets, but the gain is the same on the control, so the light detector's quality does not explain the dataset contrast; post hoc, the contrast follows how much LK loses from every frame to stride 8 on each set. The budget of 2026-12-25 is spent (1 of 1).
+- Why: D28 closed.
+- Cost if wrong: As D28.
+- Evidence: research/goal-22-cause-diagnosis.md; research/designs/2026-12-25-d28-light-detector-cause.outcome.md
+- Source: conversation 2026-12-27.
+
+## 2026-12-27 · Ruling · Project review: finish the research; report v1.6 with Goal 22
+- Decision: After Goal 22, the research is closed again and the report is updated to v1.6 with Goal 22 (paper.md, tables, READMEs), claim-audited and merged to main. Publication only by a separate order.
+- Why: Owner chose "Accept conditions (Recommended)", whose text included "Then close Goal 22 and update the report as v1.6".
+- Cost if wrong: The post-hoc reading (LK's stride loss) stays untested on unused data.
+- Evidence: research/LEDGER.md (2026-12-27 · Ruling · D28 claims: accept the critic's conditions)
+- Source: conversation 2026-12-27, owner's answer.
+
+## 2026-12-27 · Ruling · claim-audit: report v1.6 (paper, READMEs, CITATION.cff) — blocking, then clear on re-audit 1
+- Decision: Verdict line "Verdict: blocking" (paper/paper.m14.diff, paper/readme.m14.diff): 0 ORPHAN; TOO BROAD/stale: F1 "D10 came within one point of LK at stride 8" for Goal 22 (G on PersonPath22 is +1.409) → "not more than one point below" everywhere (abstracts, contributions, §4.13, READMEs); F2 AssA > DetA limited to PersonPath22 and Caltech; F3 Discussion's mechanism wording → "the light boxes do not explain it; post hoc it follows LK's own loss"; F4 the critique count now names Goal 22's critique; F5 "light-box penalty/cost" → "gain from the substitution". Scoped re-audit "Verdict: clear"; its minor note ("the light detector's quality" in both abstracts → "the light boxes") applied in 5c490ce. Tests unchanged (no code change).
+- Why: claim-audit (practice 10) of report v1.6.
+- Cost if wrong: None beyond the audited wording.
+- Evidence: research/review/2026-12-27-report-v1.6-audit.md; paper/report.m14.reaudit1.diff
+- Source: claim-audit subagents (sonnet), 2026-12-27.
+
+## 2026-12-27 · Ruling · Release v1.6 ordered
+- Decision: Publish report v1.6 (Goal 22) as v1.5 was: rebuild paper/paper.pdf and the arXiv package from paper.md v1.6, sync the publication copy from main, push, tag v1.6, GitHub release v1.6, Zenodo version through the webhook.
+- Why: Owner, verbatim: "так, публікуй v1.6" — an explicit instruction that lifts, for this release, the standing rule "Nothing is pushed".
+- Cost if wrong: A public release and a Zenodo version cannot be unpublished cleanly.
+- Evidence: research/LEDGER.md (2026-12-27 · Ruling · claim-audit: report v1.6)
+- Source: conversation 2026-12-27, owner.

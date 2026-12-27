@@ -1,0 +1,71 @@
+--- /tmp/claude-1000/s/931215967230/scratchpad/o.pre	2026-12-27 22:24:35.183607413 +0000
++++ research/designs/2026-12-25-d28-light-detector-cause.outcome.md	2026-12-27 22:24:35.194740228 +0000
+@@ -11,7 +11,9 @@
+   detector's boxes replaced by RT-DETR R50's at 0.6 (the expensive
+   detector's own cache; configs/d28_light_rtdetr.json differs from
+   configs/d10_attempt01.json only in light_model and light_score). Every
+-  other argument as the original D10 run (checked on the run metas). On
++  other argument as the original D10 run (checked on the run metas;
++  MOTSynth's original run also had `--resume`, which a fresh run does not
++  need). On
+   Goal 18's 40 PersonPath22 videos (key frames, amodal boxes), Goal 20's 40
+   MOTSynth videos and Goal 21's 40 Caltech Pedestrians videos (every
+   frame), each run twice with byte-identical outputs
+@@ -36,7 +38,7 @@
+ | Caltech | +1.663 [1.287, 2.049] | −0.055 [−0.227, 0.130] | sufficient |
+ | MOTSynth (control) | +1.964 [1.665, 2.300] | +2.700 [2.061, 3.452] | — |
+ 
+-Both failing sets "sufficient": the direction is positive by the rule.
++Both failing sets are "sufficient" by rule OC-205.
+ 
+ ## What the result does and does not show (results critique)
+ - With RT-DETR's boxes on every non-call frame, D10 at stride 12 is not
+@@ -56,9 +58,10 @@
+   LK stride 8: +5.036 [3.754, 6.479] on MOTSynth, +1.158 [0.228, 2.198] on
+   PersonPath22, −0.639 [−1.145, −0.170] on Caltech, where LK every frame is
+   below LK stride 8).
+-- Per-video light recall tracks how hard a video is, not the light model:
+-  it correlates with RT-DETR's recall (Spearman 0.90–0.96 per set, per the
+-  critique), and on Caltech light recall and D10 − LK stride 8 correlate
++- Per-video light recall correlates with RT-DETR's recall (Spearman
++  0.904, 0.953 and 0.959 on PersonPath22, MOTSynth and Caltech;
++  research/diagnostics/d28_posthoc_output.txt), so it is not a measure of
++  the light model alone, and on Caltech light recall and D10 − LK stride 8 correlate
+   negatively (Spearman −0.555).
+ - RT-DETR at 0.6 does not have higher recall than the light detector on
+   PersonPath22 (0.343 against 0.403, pooled) or MOTSynth (0.329 against
+--- /tmp/claude-1000/s/931215967230/scratchpad/g.pre	2026-12-27 22:24:35.183607413 +0000
++++ research/goal-22-cause-diagnosis.md	2026-12-27 22:24:35.194740228 +0000
+@@ -1,6 +1,6 @@
+ # Goal Note: Goal 22: why did D10 pass on MOTSynth and fail on PersonPath22 and Caltech Pedestrians?
+ 
+-Date: 2026-12-25 · Status: closed (2026-12-27), exploratory; rule outcome "sufficient" on both failing sets, cause of the dataset contrast not the light detector (post hoc)
++Date: 2026-12-25 · Status: closed (2026-12-27), exploratory; rule outcome "sufficient" on both failing sets; the light-box penalty is the same on the three sets within noise, so it does not explain the dataset contrast
+ 
+ Commit this note and record a `Goal-opened` Ledger entry before the
+ first direction under it (spec §4.6, ADR-0006). The numbers below are
+@@ -51,4 +51,4 @@
+ 
+ ## Directions
+ <Appended as they open. Each line: date · Design Note path · outcome.>
+-- 2026-12-27 · research/designs/2026-12-25-d28-light-detector-cause.md · positive by the exploratory rule OC-205: "sufficient" on PersonPath22 (S +2.256 [1.892, 2.665], G +1.409 [0.949, 1.953]) and Caltech (S +1.663 [1.287, 2.049], G −0.055 [−0.227, 0.130]); the light-box penalty S equal across the three sets within noise, so it does not explain the dataset contrast, which post hoc follows LK's loss from every frame to stride 8; outcome research/designs/2026-12-25-d28-light-detector-cause.outcome.md
++- 2026-12-27 · research/designs/2026-12-25-d28-light-detector-cause.md · "sufficient" by the exploratory rule OC-205 on PersonPath22 (S +2.256 [1.892, 2.665], G +1.409 [0.949, 1.953]) and Caltech (S +1.663 [1.287, 2.049], G −0.055 [−0.227, 0.130]); the light-box penalty S equal across the three sets within noise, so it does not explain the dataset contrast, which post hoc follows LK's loss from every frame to stride 8; outcome research/designs/2026-12-25-d28-light-detector-cause.outcome.md
+diff --git a/research/diagnostics/d28_posthoc.py b/research/diagnostics/d28_posthoc.py
+index 2290b78..49c895e 100644
+--- a/research/diagnostics/d28_posthoc.py
++++ b/research/diagnostics/d28_posthoc.py
+@@ -38,3 +38,14 @@ for f in ("PersonPath22", "Caltech"):
+     for k in ("F", "S", "G", "E"):
+         m, lo, hi = ci2(V[f][k], V["MOTSynth"][k])
+         print(f"  {f} - MOTSynth {k}: {m:+.3f}  CI [{lo:+.3f}, {hi:+.3f}]")
++
++from scipy.stats import spearmanr
++import csv
++from collections import defaultdict
++q = defaultdict(lambda: defaultdict(dict))
++for r in csv.DictReader(open("research/diagnostics/d28_detector_quality.csv")):
++    q[r["set"]][r["detector"]][r["seq"]] = float(r["recall"])
++print("Spearman(light recall, RT-DETR recall) per video")
++for name in SETS:
++    s = sorted(q[name]["light"])
++    print(f"  {name}: {spearmanr([q[name]['light'][x] for x in s], [q[name]['rtdetr'][x] for x in s]).statistic:.3f}")

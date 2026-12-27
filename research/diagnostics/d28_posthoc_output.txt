@@ -1,0 +1,28 @@
+PersonPath22
+  F: mean -0.846  CI [-1.288, -0.336]
+  S: mean +2.256  CI [+1.892, +2.665]
+  G: mean +1.409  CI [+0.949, +1.953]
+  E: mean +1.158  CI [+0.228, +2.198]
+MOTSynth
+  F: mean +0.736  CI [+0.113, +1.469]
+  S: mean +1.964  CI [+1.665, +2.300]
+  G: mean +2.700  CI [+2.061, +3.452]
+  E: mean +5.036  CI [+3.754, +6.479]
+Caltech
+  F: mean -1.718  CI [-2.114, -1.334]
+  S: mean +1.663  CI [+1.287, +2.049]
+  G: mean -0.055  CI [-0.227, +0.130]
+  E: mean -0.639  CI [-1.145, -0.170]
+failing - MOTSynth (unpaired)
+  PersonPath22 - MOTSynth F: -1.583  CI [-2.416, -0.788]
+  PersonPath22 - MOTSynth S: +0.292  CI [-0.193, +0.806]
+  PersonPath22 - MOTSynth G: -1.290  CI [-2.168, -0.464]
+  PersonPath22 - MOTSynth E: -3.878  CI [-5.601, -2.213]
+  Caltech - MOTSynth F: -2.454  CI [-3.270, -1.721]
+  Caltech - MOTSynth S: -0.301  CI [-0.806, +0.197]
+  Caltech - MOTSynth G: -2.755  CI [-3.515, -2.092]
+  Caltech - MOTSynth E: -5.675  CI [-7.221, -4.285]
+Spearman(light recall, RT-DETR recall) per video
+  PersonPath22: 0.904
+  MOTSynth: 0.953
+  Caltech: 0.959

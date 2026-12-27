@@ -1,0 +1,36 @@
+PersonPath22 (40 videos; argv as the original D10 run except the replaced flags: True)
+  mean HOTA: LK every 33.18, LK s8 32.02, D10 s12 31.18, D10rt s12 33.43
+  S = D10rt - D10:     mean +2.256  CI [1.892, 2.665]  negative on 0
+  G = D10rt - LK s8:   mean +1.409  CI [0.949, 1.953]  negative on 2
+  D10rt - LK every:    mean +0.251  CI [-0.526, 1.039]
+  Spearman(light recall, D10 - LK s8 HOTA): rho +0.220, p 0.173
+  DetA D10rt - D10: mean +1.878  CI [1.543, 2.276]
+  AssA D10rt - D10: mean +2.846  CI [2.314, 3.396]
+  MOTA D10rt - D10: mean +1.425  CI [1.112, 1.789]
+  IDF1 D10rt - D10: mean +1.073  CI [0.805, 1.373]
+  IDSW D10rt - D10: mean -2.933  CI [-4.204, -1.798]
+  outcome: sufficient
+MOTSynth (40 videos; argv as the original D10 run except the replaced flags: True)
+  mean HOTA: LK every 25.64, LK s8 20.61, D10 s12 21.34, D10rt s12 23.31
+  S = D10rt - D10:     mean +1.964  CI [1.665, 2.300]  negative on 0
+  G = D10rt - LK s8:   mean +2.700  CI [2.061, 3.452]  negative on 0
+  D10rt - LK every:    mean -2.336  CI [-3.173, -1.558]
+  Spearman(light recall, D10 - LK s8 HOTA): rho +0.370, p 0.019
+  DetA D10rt - D10: mean +2.157  CI [1.841, 2.502]
+  AssA D10rt - D10: mean +1.880  CI [1.495, 2.306]
+  MOTA D10rt - D10: mean +1.590  CI [1.325, 1.864]
+  IDF1 D10rt - D10: mean +0.930  CI [0.727, 1.151]
+  IDSW D10rt - D10: mean -10.421  CI [-12.785, -8.177]
+  outcome: control (no outcome)
+Caltech (40 videos; argv as the original D10 run except the replaced flags: True)
+  mean HOTA: LK every 22.31, LK s8 22.95, D10 s12 21.23, D10rt s12 22.90
+  S = D10rt - D10:     mean +1.663  CI [1.287, 2.049]  negative on 1
+  G = D10rt - LK s8:   mean -0.055  CI [-0.227, 0.130]  negative on 24
+  D10rt - LK every:    mean +0.584  CI [0.157, 1.055]
+  Spearman(light recall, D10 - LK s8 HOTA): rho -0.555, p 0.000
+  DetA D10rt - D10: mean +1.058  CI [0.806, 1.318]
+  AssA D10rt - D10: mean +2.572  CI [1.904, 3.252]
+  MOTA D10rt - D10: mean +3.910  CI [2.707, 5.197]
+  IDF1 D10rt - D10: mean +2.796  CI [2.065, 3.578]
+  IDSW D10rt - D10: mean -1.229  CI [-1.746, -0.792]
+  outcome: sufficient
