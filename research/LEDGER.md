@@ -3956,3 +3956,24 @@ Goal-opened · Concept-review · Goal-closed
 - Cost if wrong: A public release and a Zenodo version cannot be unpublished cleanly.
 - Evidence: research/LEDGER.md (2026-12-27 · Ruling · claim-audit: report v1.6)
 - Source: conversation 2026-12-27, owner.
+
+## 2026-12-27 · Ruling · Release v1.6: publication copy pushed, tagged and released
+- Decision: The tree of main at 92a1471 (tracked files only, without CLAUDE.md) was copied into the publication copy with its README "Commit hashes" sections and research/commit-map.txt kept (every other file byte-identical to main, checked by blob hash; no deletions; secret scan clean), committed there as ce5eebd (author and committer b.m.nedashkivskyi, no co-author line), pushed to main, tagged v1.6, and released as v1.6 (2026-12-27T22:37:49Z); the release notes state Goal 22 with the owner's claim conditions and that paper/paper.pdf (27 pages) and the arXiv source (28 pages) are rebuilt. The Zenodo webhook took the release event (202 for "created" and "published"; 409 for the duplicate "released"); Zenodo lists version v1.6 as 10.5281/zenodo.25699876 (concept DOI 10.5281/zenodo.24841574). paper/arxiv_metadata.md still describes v1.5 (no arXiv submission ordered; the deferred submission of 2026-12-25 stays open).
+- Why: Owner, verbatim: "так, публікуй v1.6". Procedure as for v1.5.
+- Cost if wrong: A public release and a Zenodo version cannot be unpublished cleanly.
+- Evidence: https://github.com/bmnedashkivskyi-ai/stream-detection-budget/releases/tag/v1.6; https://doi.org/10.5281/zenodo.25699876
+- Source: conversation 2026-12-27, owner.
+
+## 2026-12-28 · Ruling · claim-audit: paper/arxiv_metadata.md (v1.6) — clear
+- Decision: Owner asked to update paper/arxiv_metadata.md to v1.6 (title Twenty-Two; Comments: 28 pages, 1 figure, 12 tables, Zenodo v1.6 DOI 10.5281/zenodo.25699876; abstract with Goal 22, 1908 characters; the Goal 16 oracle sentence removed for length). Verdict line "Verdict: clear", 0 ORPHAN, 0 TOO BROAD. Committed bbf6cf3. No arXiv submission is made; the deferred submission of 2026-12-25 stays open, now with the v1.6 package.
+- Why: claim-audit (practice 10); owner's order "оновити arxiv_metadata.md до v1.6".
+- Cost if wrong: None beyond the audited wording.
+- Evidence: research/review/2026-12-28-arxiv-metadata-v1.6-audit.md; paper/arxiv_metadata.v1.6.diff
+- Source: claim-audit subagent (sonnet), 2026-12-28.
+
+## 2026-12-28 · Ruling · Publication copy: arXiv metadata v1.6 pushed
+- Decision: Copy the files changed on main since the v1.6 release sync (92a1471) into the publication copy, byte for byte (paper/arxiv_metadata.md, its diff, the audit report, research/LEDGER.md, research/process-log.md), commit there as b.m.nedashkivskyi without a co-author line and push to its main; no new tag, release or Zenodo version.
+- Why: Owner, verbatim: "перенеси arxiv_metadata.md у публічну копію" — lifts, for this push, the standing rule "Nothing is pushed".
+- Cost if wrong: A public commit cannot be removed cleanly; it changes no released version.
+- Evidence: research/LEDGER.md (2026-12-28 · Ruling · claim-audit: paper/arxiv_metadata.md (v1.6))
+- Source: conversation 2026-12-28, owner.
